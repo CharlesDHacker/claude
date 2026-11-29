@@ -130,9 +130,5 @@ The demo set is `town` in `p3d/kitsets.js`: a festival street at dusk, with mach
   - a heavier outer ink contour
   - a thin light "sticker" rim, as in the references
   - Turn it off per actor with `finish: false`.
-- **Story cast uses chunky proportions.** Set `chunky: true` on the episode (`EP.chunky`) or on an actor.
-  - The head grows 1.45×, so it's about a third of the height. The legs and torso are compressed and slightly widened.
-  - It's a smooth warp of the drawn figure, so every pose, prop and side view still works.
-  - Kids, including Mio, are never warped.
+- **Keep the current proportions for everyone** (decided after the lineup test). Chunky big-head mode still exists in the engine (`chunky: true`) but stays off; don't use it unless asked.
 - **Mio and Kon keep their designs.** Only the finish applies to them.
-- Chunky adults stand roughly 15% shorter on screen, so children still read smaller than adults but not tiny.
