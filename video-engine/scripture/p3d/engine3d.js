@@ -9,7 +9,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { makeDrawn } from './drawn.js';
 
 const W = 1080, H = 1920, glc = document.getElementById('gl'), oc = document.getElementById('ov'), O = oc.getContext('2d');
-const R = new THREE.WebGLRenderer({ canvas: glc, antialias: true, preserveDrawingBuffer: true }); R.setSize(W, H, false); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+const R = new THREE.WebGLRenderer({ canvas: glc, antialias: true, preserveDrawingBuffer: true }); R.setSize(W, H, false); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;   // hard, drawn-looking cast shadows
 R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.08; R.outputColorSpace = THREE.SRGBColorSpace;
 const cam = new THREE.PerspectiveCamera(45, W / H, .05, 600);
 const comp = new EffectComposer(R); comp.setSize(W, H); const rp = new RenderPass(new THREE.Scene(), cam); comp.addPass(rp);
@@ -17,7 +17,7 @@ const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), .5, .55, .8);
 const DR = makeDrawn(R, W, H); comp.insertPass(DR.pass, 1); R.shadowMap.autoUpdate = false;   // painted-world pass sits between the 3D render and the bloom
 let EP = null; const built = {}; let envTex = null;
 // bronze needs something to reflect: a soft studio environment, warmed, only on the bell
-const getSet = n => { if (built[n]) return built[n]; const st = built[n] = SETS[n](); if (st.bell) { envTex = envTex || new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture; const m = st.bell.userData.mat; m.envMap = envTex; m.envMapIntensity = .85; m.color.set(0x8a6a3c); m.metalness = .72; m.roughness = .36; st.heatLight = new THREE.PointLight(0xff3a10, 0, 9, 1.4); st.heatLight.position.set(0, 1.8, 1.3); st.scene.add(st.heatLight); m.needsUpdate = true; st.bell.traverse(x => { if (x.isMesh) x.receiveShadow = false; }); } return st; };
+const getSet = n => { if (built[n]) return built[n]; const st = built[n] = SETS[n](); if (st.bell) { st.heatLight = new THREE.PointLight(0xff3a10, 0, 9, 1.4); st.heatLight.position.set(0, 1.8, 1.3); st.scene.add(st.heatLight); st.bell.traverse(x => { if (x.isMesh) x.receiveShadow = false; }); } return st; };
 
 // ---------- animated values: {a,b,t0,t1,e} | {osc:[c,amp,hz,ph]} | {k:[[t,v],..],e} ----------
 const E = { lin: x => x, io: x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2, o: x => 1 - Math.pow(1 - x, 3), i: x => x * x * x };
@@ -116,7 +116,7 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
   if (set.bell) set.bell.position.y = av(o.bellY ?? 2.45, lt); if (set.boat) { set.boat.position.x = av(o.boatX ?? 1.0, lt); set.boat.position.z = av(o.boatZ ?? 2.8, lt); set.boat.rotation.y = av(o.boatRot ?? 0, lt); }
   if (set.bell) { if (!set.ash) { set.ash = new THREE.Mesh(new THREE.SphereGeometry(.62, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x3a3634, roughness: 1 })); set.ash.scale.y = .28; set.ash.receiveShadow = true; scene.add(set.ash); } const ak = av(o.ash ?? 0, lt); set.ash.visible = ak > .01; set.ash.scale.set(ak, .28 * ak, ak); set.ash.position.y = .6; }
   serp2(o, set, scene, T, lt); clearView(scene, cam.position, l);
-  if (set.bell) { const h = av(o.bellHeat ?? 0, lt), m = set.bell.userData.mat; m.emissive.setRGB(.025 + h * 1.0, .016 + h * .2, .006 + h * .04); m.emissiveIntensity = 1 + h * 1.5; if (set.heatLight) { set.heatLight.intensity = h * 40; set.heatLight.position.y = av(o.bellY ?? 2.45, lt) + 1.2; } }
+  if (set.bell) { const h = av(o.bellHeat ?? 0, lt), m = set.bell.userData.mat; m.emissive.setRGB(h * 1.0, h * .2, h * .04); m.emissiveIntensity = 1 + h * 1.5; if (set.heatLight) { set.heatLight.intensity = h * 40; set.heatLight.position.y = av(o.bellY ?? 2.45, lt) + 1.2; } }
   bloom.strength = av(o.bloom ?? .5, lt);
   DR.pass.uniforms.amt.value = av(o.drawn ?? EP.drawn ?? 1, lt);
   if (DR.pass.uniforms.amt.value > .01) { DR.pass.enabled = true; DR.prepass(scene, cam, [...Object.values(cards).map(c => c.m), ...Object.values(SC).map(c => c.m)], EP.shots.indexOf(sh)); } else DR.pass.enabled = false;

@@ -41,13 +41,11 @@ export function makeDrawn(R, W, H) {
         return best; }
       void main(){
         vec2 px = 1. / res; vec3 src = texture2D(tDiffuse, vUv).rgb; float mask = texture2D(tMask, vUv).r;
-        vec3 col = mix(kuwa(vUv, px), src, mask);
+        vec3 col = src;   // flat cel colour comes from the drawn materials now; no brush blur
         // pigment grade: lift and warm the shadows, a little more colour in the mids
         float L = dot(col, vec3(.299, .587, .114));
-        col = mix(col, col * vec3(1.04, .98, .9) + vec3(.035, .02, .03), (1. - smoothstep(.0, .35, L)) * .8);
-        col = mix(vec3(L), col, 1.15);
-        // soft cel banding: light falls in painted steps rather than smooth CG gradients
-        float Lq = (floor(L * 5. + .5) / 5.); col *= mix(1., clamp(Lq / max(L, .02), .6, 1.6), .38);
+        col = mix(col, col * vec3(1.02, .97, 1.06) + vec3(.03, .015, .04), (1. - smoothstep(.0, .3, L)) * .6 * (1. - mask));
+        col = mix(vec3(L), col, 1.06);
         // linework: sample around a wobbled point (hand-drawn line), threshold depth/normal jumps
         vec2 q = vUv * vec2(9., 16.) * 5. + seed * 17.3;
         vec2 wob = (vec2(vnoise(q), vnoise(q + 31.7)) - .5) * px * 3.0;
@@ -57,11 +55,11 @@ export function makeDrawn(R, W, H) {
         float du = lin(texture2D(tDepth, uv - vec2(0, d.y)).r), dd = lin(texture2D(tDepth, uv + vec2(0, d.y)).r);
         float de = (abs(dl - dr) + abs(du - dd)) / max(dc, .5);
         vec3 nc = nrm(uv); float ne = length(nrm(uv - vec2(d.x, 0)) - nrm(uv + vec2(d.x, 0))) + length(nrm(uv - vec2(0, d.y)) - nrm(uv + vec2(0, d.y)));
-        float line = max(smoothstep(.04, .12, de), smoothstep(.4, .85, ne) * step(dc, 150.));
+        float line = max(smoothstep(.035, .1, de), smoothstep(.45, .9, ne) * step(dc, 150.));
         // pressure: the stroke breaks up a little along its length, and fades into the distance
         line *= .75 + .25 * vnoise(vUv * vec2(60., 107.) + seed);
-        line *= mix(1., .35, smoothstep(14., 90., dc)) * (1. - mask) * amt;
-        col = mix(col, ink * (.3 + .35 * col), line * .95);
+        line *= mix(1., .45, smoothstep(18., 110., dc)) * (1. - mask) * amt;
+        col = mix(col, ink * (.25 + .3 * col), line);
         // paper grain over everything (characters included, lightly)
         float g = vnoise(vUv * res * .5) * .6 + vnoise(vUv * res * .12) * .4;
         col *= 1. + (g - .5) * mix(.09, .045, mask);
