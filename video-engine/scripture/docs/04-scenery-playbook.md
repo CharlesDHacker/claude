@@ -121,3 +121,18 @@ The numbers are guardrails. Always also look at a contact sheet next to two refe
 5. Only then write the shots. Re-check the stills of each shot's mid-point before the full render.
 
 The demo set is `town` in `p3d/kitsets.js`: a festival street at dusk, with machiya both sides, bunting and lanterns, banners, crates, light pools, and a torii and pagoda as the landmark.
+
+## Characters (applies from the next episode)
+
+- **Drawn finish on every card**, automatic in `p3d/engine3d.js` → `finish()`:
+  - a hard cel shadow on the side away from the set's light (`set.rimDir`), tinted `set.shade`
+  - a thin rim light on the lit side
+  - a heavier outer ink contour
+  - a thin light "sticker" rim, as in the references
+  - Turn it off per actor with `finish: false`.
+- **Story cast uses chunky proportions.** Set `chunky: true` on the episode (`EP.chunky`) or on an actor.
+  - The head grows 1.45×, so it's about a third of the height. The legs and torso are compressed and slightly widened.
+  - It's a smooth warp of the drawn figure, so every pose, prop and side view still works.
+  - Kids, including Mio, are never warped.
+- **Mio and Kon keep their designs.** Only the finish applies to them.
+- Chunky adults stand roughly 15% shorter on screen, so children still read smaller than adults but not tiny.
