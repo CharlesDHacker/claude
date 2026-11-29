@@ -2,12 +2,17 @@
 
 // ---------- headgear ----------
 // Mongol helmet: steel bowl, spike, fur brim, leather neck flaps
-function mongolHelmT(g, L, rx, ry, o, t) { [-1, 1].forEach(sd => tsh(g, `M${sd * rx * .95} ${-ry * .3} L${sd * rx * 1.12} ${ry * .55} L${sd * rx * .7} ${ry * .5} L${sd * rx * .72} ${-ry * .1} Z`, L.flap || '#6a4a2e', 4));
+function mongolHelmT(g, L, rx, ry, o, t) { (o && o.view === 'side' ? [-1] : [-1, 1]).forEach(sd => tsh(g, `M${sd * rx * .95} ${-ry * .3} L${sd * rx * 1.12} ${ry * .55} L${sd * rx * .7} ${ry * .5} L${sd * rx * .72} ${-ry * .1} Z`, L.flap || '#6a4a2e', 4));
   tsh(g, `M${-rx * 1.02} ${-ry * .3} C${-rx * 1.0} ${-ry * 1.5} ${rx * 1.0} ${-ry * 1.5} ${rx * 1.02} ${-ry * .3} Z`, L.helm || '#7a7a86', 5); tln(g, [-rx * .5, -ry * 1.0, rx * .5, -ry * 1.0], 3, 'rgba(255,255,255,.45)');
   tsh(g, `M-8 ${-ry * 1.3} L8 ${-ry * 1.3} L2 ${-ry * 1.75} L-2 ${-ry * 1.75} Z`, '#c8a040', 3.4); tell(g, 0, -ry * 1.78, 8, 8, L.plume || '#c83a2e', 3);
   tsh(g, `M${-rx * 1.08} ${-ry * .42} Q0 ${-ry * .62} ${rx * 1.08} ${-ry * .42} L${rx * 1.04} ${-ry * .22} Q0 ${-ry * .4} ${-rx * 1.04} ${-ry * .22} Z`, '#8a6a44', 4); }
 // samurai kabuto: lacquered bowl with rivets, flared neck guard, gold kuwagata horns
 function kabutoT(g, L, rx, ry, o, t) { const lace = L.lace || '#c8342a';
+  if (o && o.view === 'side') {   // profile: neck guard flares behind, bowl, a single visible horn sweeping up and forward
+    tsh(g, `M${-rx * .7} ${-ry * .45} Q${-rx * 1.7} ${-ry * .1} ${-rx * 1.6} ${ry * .55} L${-rx * .8} ${ry * .25} Z`, L.helm || '#2a2228', 4); for (let k = 0; k < 3; k++) tln(g, [-rx * .8, -ry * .3 + k * 20, -rx * 1.55, -ry * .02 + k * 22], 4, lace);
+    tsh(g, `M${-rx * 1.0} ${-ry * .38} C${-rx * 1.0} ${-ry * 1.42} ${rx * .95} ${-ry * 1.42} ${rx * 1.0} ${-ry * .38} Z`, L.helm || '#2a2228', 5); for (let i = -3; i <= 3; i++) tell(g, i * rx * .26, -ry * (1.0 - Math.abs(i) * .06), 4, 4, '#e8c050', 0);
+    tsh(g, `M${-rx * 1.05} ${-ry * .44} L${rx * 1.15} ${-ry * .44} L${rx * 1.25} ${-ry * .3} L${-rx * .98} ${-ry * .28} Z`, '#e8c050', 3.4);
+    tsh(g, `M${rx * .55} ${-ry * .6} Q${rx * 1.0} ${-ry * 1.3} ${rx * 1.45} ${-ry * 2.0} Q${rx * .8} ${-ry * 1.35} ${rx * .35} ${-ry * .55} Z`, '#f2cc52', 4); tell(g, rx * .5, -ry * .62, 10, 9, '#f2cc52', 3.4); return; }
   [-1, 1].forEach(sd => tsh(g, `M${sd * rx * .9} ${-ry * .45} Q${sd * rx * 1.6} ${-ry * .2} ${sd * rx * 1.5} ${ry * .35} L${sd * rx * .95} ${ry * .1} Z`, L.helm || '#2a2228', 4));
   for (let k = 0; k < 3; k++) [-1, 1].forEach(sd => tln(g, [sd * rx * 1.0, -ry * .3 + k * 18, sd * rx * 1.45, -ry * .12 + k * 18], 4, lace));
   tsh(g, `M${-rx * 1.0} ${-ry * .38} C${-rx * .98} ${-ry * 1.42} ${rx * .98} ${-ry * 1.42} ${rx * 1.0} ${-ry * .38} Z`, L.helm || '#2a2228', 5); for (let i = -3; i <= 3; i++) tell(g, i * rx * .26, -ry * (1.0 - Math.abs(i) * .06), 4, 4, '#e8c050', 0);
@@ -36,11 +41,11 @@ Object.assign(TOON, {
   mongolC: { kind: 'adult', age: .2, skin: '#d4a072', skinD: '#b6865a', hair: '#16121a', hairHi: '#3e3848', hairStyle: 'buzz', top: '#3a4a3a', topD: '#2e3c2e', collar: '#c8a46a', armor: '#6e5a40', rivet: '#c8a040',
     bottom: 'pants', pants: '#4a3a2a', shoes: '#2a1e16', belt: '#2a1e16', eyes: 'adult', eyeShape: 'round', iris: '#1a1210', brow: 6, jaw: 'round', nose: 'button', bulk: .95, h: .97, headX: mongolHelmT, plume: '#e8c050' },
   // Takezaki Suenaga: red-laced armour, gold-horned kabuto
-  suenaga: { kind: 'adult', age: .3, skin: '#e8b88e', skinD: '#cc9a70', hair: '#16121a', hairHi: '#44405a', hairStyle: 'lowtie', top: '#2a2a34', topD: '#22222a', collar: '#f2ecde', armor: ARM.armor, rivet: ARM.rivet,
+  suenaga: { kind: 'adult', age: .3, skin: '#e8b88e', skinD: '#cc9a70', hair: '#16121a', hairHi: '#44405a', hairStyle: 'short', top: '#2a2a34', topD: '#22222a', collar: '#f2ecde', armor: ARM.armor, rivet: ARM.rivet,
     bottom: 'hakama', hakama: '#3a2e44', hakamaD: '#2e2438', belt: '#c8a04a', feet: 'straw', wraps: '#e8e0cc', eyes: 'adult', eyeShape: 'almond', iris: '#2a1810', brow: 7, jaw: 'long', nose: 'line', bulk: 1.1, h: 1.0, headX: kabutoT, lace: '#c8342a', helm: '#1e1a22' },
-  samuraiB: { kind: 'adult', age: .45, skin: '#dcaa80', skinD: '#c08e66', hair: '#16121a', hairHi: '#44405a', hairStyle: 'lowtie', beard: 'short', top: '#2e3a2e', topD: '#242e24', collar: '#f2ecde', armor: '#2a4a7a', rivet: '#d8d0c0',
+  samuraiB: { kind: 'adult', age: .45, skin: '#dcaa80', skinD: '#c08e66', hair: '#16121a', hairHi: '#44405a', hairStyle: 'short', beard: 'short', top: '#2e3a2e', topD: '#242e24', collar: '#f2ecde', armor: '#2a4a7a', rivet: '#d8d0c0',
     bottom: 'hakama', hakama: '#2e3a2e', hakamaD: '#242e24', belt: '#c8a04a', feet: 'straw', wraps: '#e8e0cc', eyes: 'adult', eyeShape: 'narrow', iris: '#2a1810', brow: 8, jaw: 'wide', nose: 'broad', bulk: 1.2, h: 1.02, headX: kabutoT, lace: '#2a6ac8', helm: '#2a2a2a' },
-  samuraiC: { kind: 'adult', age: .2, skin: '#eec09a', skinD: '#d6a07a', hair: '#16121a', hairHi: '#44405a', hairStyle: 'lowtie', top: '#4a2a2a', topD: '#3a2222', collar: '#f2ecde', armor: '#2a2a2a', rivet: '#e8c050',
+  samuraiC: { kind: 'adult', age: .2, skin: '#eec09a', skinD: '#d6a07a', hair: '#16121a', hairHi: '#44405a', hairStyle: 'short', top: '#4a2a2a', topD: '#3a2222', collar: '#f2ecde', armor: '#2a2a2a', rivet: '#e8c050',
     bottom: 'hakama', hakama: '#4a3a2a', hakamaD: '#3a2e22', belt: '#c8a04a', feet: 'straw', wraps: '#e8e0cc', eyes: 'adult', eyeShape: 'round', iris: '#2a1810', brow: 5, jaw: 'round', nose: 'button', bulk: .95, h: .98, headX: kabutoT, lace: '#e8a040', helm: '#3a2a22' },
   // a Shinto priest praying for the wind
   priest: { kind: 'adult', age: .75, skin: '#e2b48c', skinD: '#c4946c', hair: '#c8c4bc', hairHi: '#f0eee8', hairStyle: 'short', beard: 'short', top: '#f6f2e8', topD: '#e2dccc', collar: '#f6f2e8', layers: ['#c8342a'],

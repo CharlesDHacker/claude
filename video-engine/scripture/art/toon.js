@@ -45,7 +45,7 @@ function toon(g, o) {
   g.save(); g.translate(o.x + shake, o.y); g.scale((o.flip ? -1 : 1) * (o.s || 1) , (o.s || 1) * (L.h || 1));
   { const air = o.gy != null ? Math.max(0, (o.gy - o.y) / ((o.s || 1) * (L.h || 1))) : 0, sk = 1 / (1 + air / 900), sw0 = (kid ? 130 : 170) * (L.bulk || 1) * sk;
     if (o.shadow !== false) { g.fillStyle = rg(g, 0, air + 4, 10, sw0, [[0, `rgba(20,10,18,${.42 * sk})`], [1, 'rgba(20,10,18,0)']]); g.beginPath(); g.ellipse(0, air + 4, sw0, 22 * sk, 0, 0, 7); g.fill(); } }
-  g.translate(0, bob + hop); if (o.rot) { g.translate(0, -450); g.rotate(o.rot); g.translate(0, 450); }
+  g.translate((walk != null ? Math.sin(walk) * 5 : Math.sin(t * .55 + ph * 1.7) * 3), bob + hop); if (o.rot) { g.translate(0, -450); g.rotate(o.rot); g.translate(0, 450); }
   const lean = (L.stoop || 0) + (o.lean || 0); if (lean) { g.translate(0, G.hip); g.rotate(lean); g.translate(0, -G.hip); }
   // arms: poses as [left hand, right hand] in body space (left = viewer's left)
   const A = kid ? { down: [[-100, -128], [100, -128]], up: [[-150, -470], [150, -470]], ears: [[-128, -440], [128, -440]], cheeks: [[-96, -380], [96, -380]], mouth: [[-46, -360], [46, -360]], hips: [[-110, -200], [110, -200]],
@@ -55,7 +55,8 @@ function toon(g, o) {
   const armsK = o.arms || o.hands; let [hl, hr] = typeof armsK === 'object' && armsK ? armsK : (A[armsK || (L.cane ? 'cane' : 'down')] || A.down);
   if (o.arms2 && o.mix != null) { const B2 = A[o.arms2] || A.down, m = eio(o.mix); hl = [lerp(hl[0], B2[0][0], m), lerp(hl[1], B2[0][1], m)]; hr = [lerp(hr[0], B2[1][0], m), lerp(hr[1], B2[1][1], m)]; }
   const sway = Math.sin(t * 1.6 + ph) * 4; hl = [hl[0] - sway * .5, hl[1] + Math.abs(sway) * .2]; hr = [hr[0] + sway * .5, hr[1] + Math.abs(sway) * .2];
-  if (walk != null) { hl = [hl[0], hl[1] + Math.sin(walk) * 14]; hr = [hr[0], hr[1] - Math.sin(walk) * 14]; }
+  if (walk != null) { const sw = Math.sin(walk), lag = Math.sin(walk - .5); hl = [hl[0] + lag * 12, hl[1] + sw * 34]; hr = [hr[0] - lag * 12, hr[1] - sw * 34]; }
+  if (talk > .02 && ['relaxed', 'down', 'gesture', 'chest', 'open', 'offer', 'point', 'hold', 'clasp', 'hips'].includes(armsK || 'down')) { const tk = Math.min(1, talk * 1.6); hr = [hr[0] + Math.sin(t * 3.3 + ph) * 18 * tk, hr[1] + Math.cos(t * 2.6 + ph) * 16 * tk - 10 * tk]; hl = [hl[0] + Math.sin(t * 2.4 + ph + 1) * 8 * tk, hl[1] + Math.cos(t * 2.9 + ph) * 8 * tk]; }
   const sh0 = [-G.sw, G.shY + 16 + br * 2], sh1 = [G.sw, G.shY + 16 + br * 2];
   // back hair (behind body)
   if (o.foxTails) foxTailsT(g, o.foxTails, G, t, o.foxCol);
@@ -121,8 +122,9 @@ function toon(g, o) {
   const overHead = h => h[1] < G.shY - 40 && (Math.abs(h[0] - G.head[0]) > G.hr[0] * .85 || h[1] < G.head[1] - G.hr[1] * .6);
   const lateL = overHead(hl), lateR = overHead(hr) && !(o.noArmR > .5), holdR = () => { if (o.hold && THOLD[o.hold] && !(o.noArmR > .5)) THOLD[o.hold](g, hr, o, t, L); };
   if (armsK === 'behind') { /* hands tucked behind the back: drawn before the torso */ }
-  if (!lateL && armsK !== 'behind') armT(sh0, hl, -1, false); if (!lateR && !(o.noArmR > .5) && armsK !== 'behind') armT(sh1, hr, 1, true);   // noArmR: the right arm has been cut off
-  if (!lateR) holdR();
+  if (!lateL && armsK !== 'behind') armT(sh0, hl, -1, false); const under = o.hold && THOLD[o.hold] && THOLD[o.hold].under; if (!lateR && under) holdR();   // weapons sit under the gripping hand
+  if (!lateR && !(o.noArmR > .5) && armsK !== 'behind') armT(sh1, hr, 1, true);   // noArmR: the right arm has been cut off
+  if (!lateR && !under) holdR();
   if (L.cane) { tln(g, [hr[0] + 6, hr[1] - 20, hr[0] + 24, 0], 14, '#5a3a22'); tln(g, [hr[0] + 6, hr[1] - 20, hr[0] + 24, 0], 7, '#8a6040'); }
   // head
   const nod = talk * (.06 * Math.sin(t * 8.6 + ph) + .02) + .025 * Math.sin(t * .7 + ph * 2.3) + (o.headDown || 0);
@@ -131,7 +133,7 @@ function toon(g, o) {
   else ttube(g, 0, G.hr[1] * .7, 0, G.hr[1] * 1.08, 52, 56, L.skinD, 5);
   faceT(g, L, G, o, t, ph, ex, talk);
   g.restore();
-  if (lateL || lateR) { raisedHands.length = 0; if (lateL) armT(sh0, hl, -1, false); if (lateR) { armT(sh1, hr, 1, true); holdR(); } }   // raised arms go in front of the head
+  if (lateL || lateR) { raisedHands.length = 0; if (lateL) armT(sh0, hl, -1, false); if (lateR) { if (THOLD[o.hold] && THOLD[o.hold].under) { holdR(); armT(sh1, hr, 1, true); } else { armT(sh1, hr, 1, true); holdR(); } } }   // raised arms go in front of the head
   raisedHands.forEach(a => mitten(g, ...a));   // never behind the head
   if (L.bag) { tln(g, [-G.sw * .9, G.shY + 4, G.sw * .7, G.waist + 20], 7, L.bag); tsh(g, `M${G.sw * .5} ${G.waist} L${G.sw * 1.25} ${G.waist} L${G.sw * 1.2} ${G.waist + 90} L${G.sw * .55} ${G.waist + 90} Z`, L.bag, 4); }
   if (L.frontX) L.frontX(g, L, G, o, t);

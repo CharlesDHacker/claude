@@ -33,7 +33,7 @@ const avAll = (o, lt) => { const r = {}; for (const k in o) { const v = o[k]; r[
 function voice(who, T) { for (const l of EP.lines) if (l.who === who && T >= l.t0 && T < l.t1) { const f = (T - l.t0) * 30, i = Math.floor(f); return lerp(l.env[i] || 0, l.env[i + 1] || 0, f - i); } return 0; }
 
 // ---------- character cards: the toon rig draws each frame; the card casts a real shadow and takes the set's light ----------
-const KIND = { draw: { cw: 900, ch: 640, px: 330, y: 560, s: 1 }, toon: { cw: 600, ch: 1000, px: 860, y: 985, s: .98 }, mio: { cw: 600, ch: 760, px: 690, y: 748, s: 1.15 }, kon: { cw: 700, ch: 520, px: 430, y: 505, s: 1.3 } };
+const KIND = { draw: { cw: 900, ch: 640, px: 330, y: 560, s: 1, fu: 1.5 }, toon: { cw: 860, ch: 1560, px: 860, y: 1500, s: .98 }, mio: { cw: 820, ch: 1120, px: 690, y: 1090, s: 1.15 }, kon: { cw: 860, ch: 700, px: 430, y: 670, s: 1.3, fu: 1.17 } };
 const cards = {};
 function card(key, kind) { if (cards[key]) return cards[key]; const K = KIND[kind], cv = document.createElement('canvas'); cv.width = K.cw; cv.height = K.ch; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
   const mat = new THREE.MeshBasicMaterial({ map: tx, transparent: true, alphaTest: .06, side: THREE.DoubleSide }); const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); m.castShadow = true;
@@ -47,7 +47,7 @@ function drawCard(c, A, kind, T, set) { const g = c.g, K = c.K; g.setTransform(1
   else { const L = typeof TOON !== 'undefined' && TOON[A.c], chunky = kind === 'toon' && (A.chunky ?? EP.chunky) && L && L.kind !== 'kid';
     if (!chunky) toon(g, Object.assign({}, A, { c: kind === 'mio' ? 'mio' : A.c, x: K.cw / 2, y: K.y, s: K.s, t, talk }));
     else { const tg = fcv('chunk', K.cw, K.ch); tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, K.cw, K.ch); toon(tg, Object.assign({}, A, { x: K.cw / 2, y: K.y, s: K.s, t, talk })); chunkyWarp(g, tg.canvas, K, L.h || 1); } }
-  if (A.hearts) for (let i = 0; i < 5; i++) { const q = ((T * .45 + i / 5) % 1), x = K.cw * (.62 + Math.sin(i * 2.3 + T) * .12), y = K.ch * (.3 - q * .25), s2 = 18 + i % 2 * 8; g.save(); g.globalAlpha = Math.sin(q * Math.PI); g.translate(x, y); g.scale(s2 / 20, s2 / 20); g.fillStyle = '#ff4a6a'; g.beginPath(); g.moveTo(0, 6); g.bezierCurveTo(-20, -8, -10, -24, 0, -12); g.bezierCurveTo(10, -24, 20, -8, 0, 6); g.fill(); g.restore(); }
+  if (A.hearts) for (let i = 0; i < 5; i++) { const q = ((T * .45 + i / 5) % 1), x = K.cw / 2 + K.px * K.s * (.14 + Math.sin(i * 2.3 + T) * .08), y = K.y - K.px * K.s * (.78 + q * .3), s2 = 18 + i % 2 * 8; g.save(); g.globalAlpha = Math.sin(q * Math.PI); g.translate(x, y); g.scale(s2 / 20, s2 / 20); g.fillStyle = '#ff4a6a'; g.beginPath(); g.moveTo(0, 6); g.bezierCurveTo(-20, -8, -10, -24, 0, -12); g.bezierCurveTo(10, -24, 20, -8, 0, 6); g.fill(); g.restore(); }
   if (A.finish !== false) finish(c, set, A);
   c.tx.needsUpdate = true; }
 
@@ -55,7 +55,7 @@ function drawCard(c, A, kind, T, set) { const g = c.g, K = c.K; g.setTransform(1
 //  hard cel shadow on the side away from the set's light, crisp rim light on the lit side, a heavier outer ink contour and a thin light "sticker" rim
 const FIN = {}; const fcv = (k, w, h) => { const c = FIN[k] || (FIN[k] = document.createElement('canvas')); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return c.getContext('2d'); };
 function silhouette(gx, src, col, dx = 0, dy = 0) { gx.globalCompositeOperation = 'source-over'; gx.clearRect(0, 0, gx.canvas.width, gx.canvas.height); gx.drawImage(src, dx, dy); gx.globalCompositeOperation = 'source-in'; gx.fillStyle = col; gx.fillRect(0, 0, gx.canvas.width, gx.canvas.height); gx.globalCompositeOperation = 'source-over'; }
-function finish(c, set, A) { const K = c.K, cv = c.cv, g = c.g, W = K.cw, H = K.ch, d = set.rimDir || 1, u = W / 600;   // d > 0: light from the viewer's right
+function finish(c, set, A) { const K = c.K, cv = c.cv, g = c.g, W = K.cw, H = K.ch, d = set.rimDir || 1, u = K.fu || 1;   // d > 0: light from the viewer's right
   const sh = fcv('sh', W, H), rm = fcv('rm', W, H), ol = fcv('ol', W, H);
   // cel shadow: silhouette minus itself shifted toward the light leaves a hard crescent on the shadow side
   silhouette(sh, cv, set.shade || 'rgba(70,40,110,.34)'); sh.globalCompositeOperation = 'destination-out'; sh.drawImage(cv, d * 34 * u, -8 * u); sh.globalCompositeOperation = 'source-over';
@@ -166,7 +166,7 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
   let whip = 0; if (sh.tr === 'whip' && lt < .22) whip = 1 - lt / .22; cam.position.copy(p); cam.lookAt(l); if (whip) cam.rotateY(whip * .35);
   cam.fov = av(C.fov ?? 42, lt); cam.updateProjectionMatrix();
   // characters
-  const live = new Set(); (o.actors || []).forEach((a0, ai) => { const A = avAll(a0, lt); if (A.lean == null) A.lean = .014 * Math.sin(T * .9 + ai * 1.7); if (A.tilt == null) A.tilt = .025 * Math.sin(T * .6 + ai * 2.1); const A_ = A, kind = A.type === 'mio' ? 'mio' : A.type === 'kon' ? 'kon' : A.type === 'draw' ? 'draw' : 'toon', c = card(A.k || (kind + (A.c || '')), kind); live.add(c);
+  const live = new Set(); (o.actors || []).forEach((a0, ai) => { const A = avAll(a0, lt); if (A.poses) { const P = A.poses; let i = 0; while (i < P.length - 1 && lt >= P[i + 1][0]) i++; const nx = P[i + 1]; A.arms = P[i][1]; A.hands = null; if (nx && lt > nx[0] - .35) { A.arms2 = nx[1]; A.mix = (lt - (nx[0] - .35)) / .35; } else { A.arms2 = null; A.mix = null; } } if (A.lean == null) A.lean = .014 * Math.sin(T * .9 + ai * 1.7); if (A.tilt == null) A.tilt = .025 * Math.sin(T * .6 + ai * 2.1); const A_ = A, kind = A.type === 'mio' ? 'mio' : A.type === 'kon' ? 'kon' : A.type === 'draw' ? 'draw' : 'toon', c = card(A.k || (kind + (A.c || '')), kind); live.add(c);
     drawCard(c, A, kind, T, set); const h = A.h || (kind === 'mio' ? 1.15 : kind === 'kon' ? .75 : 1.65), ph = h * c.K.ch / c.K.px, pw = ph * c.K.cw / c.K.ch;
     c.m.scale.set(pw, ph, 1); c.m.position.set(A.p[0], A.p[1] + ph / 2 - h * (c.K.ch - c.K.y) / c.K.px, A.p[2]); c.m.rotation.set(0, Math.atan2(cam.position.x - A.p[0], cam.position.z - A.p[2]), 0);
     c.mat.color.set(set.tint || 0xffffff); if (A.alpha != null) { c.mat.opacity = A.alpha; c.m.visible = A.alpha > .02; } else { c.mat.opacity = 1; c.m.visible = true; }
