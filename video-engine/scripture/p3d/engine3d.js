@@ -137,7 +137,9 @@ function yearsOverlay(k, T, mode) { O.save(); O.fillStyle = `rgba(6,14,30,${.62 
   txt(String(yrs), 540, 1560, 170 * (1 + (yrs === 300 ? Math.max(0, .2 - (k - .92) * 2) : 0)), yrs === 300 ? '#e0322a' : '#ffffff', a2); txt('YEARS', 540, 1690, 56, '#ffffff', a2); O.restore(); }
 // the Moko Shurai Ekotoba: a scroll unrolls to show a mounted samurai and the Mongol bomb bursting (drawn in the scroll's own flat ink style)
 function scrollOverlay(k, T) { O.save(); O.fillStyle = `rgba(10,6,4,${.6 * cl(k * 5)})`; O.fillRect(0, 0, W, H); const u = E.o(cl(k * 1.6)), w = 960 * u, x0 = 540 - w / 2, y0 = 420, h = 640;
-  O.translate(Math.sin(T * 1.2) * 6, Math.sin(T * 1.6) * 6); O.fillStyle = '#efe0bc'; O.fillRect(x0, y0, w, h); O.save(); O.beginPath(); O.rect(x0, y0, w, h); O.clip();
+  for (let i = 0; i < 26; i++) { const q = ((T * .2 + i / 26) % 1), x = 100 + ((i * 397) % 880), y = 1800 - q * 1700; O.globalAlpha = .4 * Math.sin(q * Math.PI); O.fillStyle = '#ffd23f'; O.beginPath(); O.arc(x + Math.sin(T * 2 + i) * 16, y, 4 + (i % 3) * 3, 0, 7); O.fill(); } O.globalAlpha = 1;
+  { const z = 1 + .035 * Math.sin(T * .9); O.translate(540, 760); O.scale(z, z); O.rotate(Math.sin(T * .8) * .015); O.translate(-540, -760); }
+  O.translate(Math.sin(T * 1.2) * 12, Math.sin(T * 1.6) * 12); O.fillStyle = '#efe0bc'; O.fillRect(x0, y0, w, h); O.save(); O.beginPath(); O.rect(x0, y0, w, h); O.clip();
   O.strokeStyle = 'rgba(120,90,50,.25)'; O.lineWidth = 2; for (let i = 0; i < 30; i++) { O.beginPath(); O.moveTo(x0, y0 + i * 22); O.lineTo(x0 + w, y0 + i * 22 + 6); O.stroke(); }
   const ink = '#2a1a10', cx = 540; O.lineWidth = 6; O.strokeStyle = ink; O.lineJoin = 'round';
   // horse and rider (left), arrows, and the bomb bursting (right)
