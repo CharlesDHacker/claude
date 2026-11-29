@@ -132,3 +132,24 @@ The demo set is `town` in `p3d/kitsets.js`: a festival street at dusk, with mach
   - Turn it off per actor with `finish: false`.
 - **Keep the current proportions for everyone** (decided after the lineup test). Chunky big-head mode still exists in the engine (`chunky: true`) but stays off; don't use it unless asked.
 - **Mio and Kon keep their designs.** Only the finish applies to them.
+
+## Living places, furniture and extras (added for JP17)
+
+- **Crowds in every host scene in a town, city or beach.** People do what fits the place:
+  - strollers and joggers walking toward the camera
+  - people crossing the frame
+  - pairs chatting: `chatter: 1` makes their mouths move, and partners alternate via `ph`
+  - a tourist photographing the landmark: `hold: 'phone'`
+  - kids playing, someone waving
+- **Staging the crowd.**
+  - Shoot host scenes along the street or beach axis (one-point perspective), so the narrow 9:16 frame has depth to fill.
+  - Use the `crowd()` helper in `episodes/gen/genj17.py`. Keep extras out of the hosts' immediate frame.
+- **Background adults wear clothing for their setting.**
+  - Modern summer seaside: short sleeves (`sleeve: 'short'`), `bottom: 'shorts'` / `'dress'`, sandals, sunglasses (`glasses: true, shades: true`), bags (`bag`) and hats (`capT`, `sunHatT`). No business suits on a beach.
+  - Historical scenes: period dress (kimono, hakama, armour).
+- **Anything a person sits or stands on must be detailed:**
+  - thrones: `throne()` has a carved frame, dragon armrests, a lacquered dragon panel, a brocade cushion, a canopy, a footstool and a rug
+  - boats: `fishingBoat()` has gunwales, rowing seats, ribs, oars, a rope coil and an optional lantern
+  - war junks: `junk()` has railings, rigging, stern windows, a rudder and an anchor
+  - benches: slats with iron frames
+  - Never use a bare box as furniture.
