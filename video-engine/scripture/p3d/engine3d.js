@@ -42,10 +42,38 @@ function card(key, kind) { if (cards[key]) return cards[key]; const K = KIND[kin
 function drawCard(c, A, kind, T, set) { const g = c.g, K = c.K; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, K.cw, K.ch); const t = T + (A.ph || 0);
   const talk = A.mute ? 0 : voice(A.who || (kind === 'mio' ? 'mio' : kind === 'kon' ? 'kon' : A.c), T);
   if (kind === 'kon') kitsune(g, Object.assign({}, A, { x: K.cw / 2, y: K.y, s: K.s, t, talk }));
-  else toon(g, Object.assign({}, A, { c: kind === 'mio' ? 'mio' : A.c, x: K.cw / 2, y: K.y, s: K.s, t, talk }));
+  else { const L = typeof TOON !== 'undefined' && TOON[A.c], chunky = kind === 'toon' && (A.chunky ?? EP.chunky) && L && L.kind !== 'kid';
+    if (!chunky) toon(g, Object.assign({}, A, { c: kind === 'mio' ? 'mio' : A.c, x: K.cw / 2, y: K.y, s: K.s, t, talk }));
+    else { const tg = fcv('chunk', K.cw, K.ch); tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, K.cw, K.ch); toon(tg, Object.assign({}, A, { x: K.cw / 2, y: K.y, s: K.s, t, talk })); chunkyWarp(g, tg.canvas, K, L.h || 1); } }
   if (A.hearts) for (let i = 0; i < 5; i++) { const q = ((T * .45 + i / 5) % 1), x = K.cw * (.62 + Math.sin(i * 2.3 + T) * .12), y = K.ch * (.3 - q * .25), s2 = 18 + i % 2 * 8; g.save(); g.globalAlpha = Math.sin(q * Math.PI); g.translate(x, y); g.scale(s2 / 20, s2 / 20); g.fillStyle = '#ff4a6a'; g.beginPath(); g.moveTo(0, 6); g.bezierCurveTo(-20, -8, -10, -24, 0, -12); g.bezierCurveTo(10, -24, 20, -8, 0, 6); g.fill(); g.restore(); }
-  if (set.rim) { g.save(); g.globalCompositeOperation = 'source-atop'; const d = set.rimDir || 1, gr = g.createLinearGradient(d > 0 ? K.cw : 0, 0, d > 0 ? K.cw * .55 : K.cw * .45, 0); gr.addColorStop(0, set.rim); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, K.cw, K.ch); g.restore(); }
+  if (A.finish !== false) finish(c, set, A);
   c.tx.needsUpdate = true; }
+
+// drawn finish on every character card (playbook: characters read as 2.5D like the references):
+//  hard cel shadow on the side away from the set's light, crisp rim light on the lit side, a heavier outer ink contour and a thin light "sticker" rim
+const FIN = {}; const fcv = (k, w, h) => { const c = FIN[k] || (FIN[k] = document.createElement('canvas')); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return c.getContext('2d'); };
+function silhouette(gx, src, col, dx = 0, dy = 0) { gx.globalCompositeOperation = 'source-over'; gx.clearRect(0, 0, gx.canvas.width, gx.canvas.height); gx.drawImage(src, dx, dy); gx.globalCompositeOperation = 'source-in'; gx.fillStyle = col; gx.fillRect(0, 0, gx.canvas.width, gx.canvas.height); gx.globalCompositeOperation = 'source-over'; }
+function finish(c, set, A) { const K = c.K, cv = c.cv, g = c.g, W = K.cw, H = K.ch, d = set.rimDir || 1, u = W / 600;   // d > 0: light from the viewer's right
+  const sh = fcv('sh', W, H), rm = fcv('rm', W, H), ol = fcv('ol', W, H);
+  // cel shadow: silhouette minus itself shifted toward the light leaves a hard crescent on the shadow side
+  silhouette(sh, cv, set.shade || 'rgba(70,40,110,.34)'); sh.globalCompositeOperation = 'destination-out'; sh.drawImage(cv, d * 34 * u, -8 * u); sh.globalCompositeOperation = 'source-over';
+  // rim light: silhouette minus itself shifted away from the light, thin
+  silhouette(rm, cv, set.rimCol || set.rim || 'rgba(255,230,200,.7)'); rm.globalCompositeOperation = 'destination-out'; rm.drawImage(cv, -d * 7 * u, 3 * u); rm.globalCompositeOperation = 'source-over';
+  g.save(); g.globalCompositeOperation = 'source-atop'; g.drawImage(sh.canvas, 0, 0); g.globalAlpha = .85; g.drawImage(rm.canvas, 0, 0); g.restore();
+  // outer contour: dilate the silhouette (ink), then a thin light sticker rim outside it, both drawn behind the figure
+  ol.clearRect(0, 0, W, H); const ring = (r, col) => { const tmp = fcv('tmp', W, H); silhouette(tmp, cv, col); for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; ol.drawImage(tmp.canvas, Math.cos(a) * r, Math.sin(a) * r); } };
+  ring(9 * u, 'rgba(255,246,228,.92)'); ring(4.5 * u, '#160c08');
+  g.save(); g.globalCompositeOperation = 'destination-over'; g.drawImage(ol.canvas, 0, 0); g.restore(); }
+
+// chunky proportions for the story cast (big head, short stubby body), done as a smooth vertical warp of the drawn figure so every pose,
+// prop and side view comes along: body units u (0 at the feet, up positive) map to u' piecewise; width scales from 1.1x (body) to 1.45x (head)
+const CH_U = [[0, 0], [440, 250], [690, 430], [1200, 430 + 510 * 1.45]];
+const chMap = u => { for (let i = 1; i < CH_U.length; i++) if (u <= CH_U[i][0]) { const [a0, b0] = CH_U[i - 1], [a1, b1] = CH_U[i]; return b0 + (b1 - b0) * (u - a0) / (a1 - a0); } return CH_U[CH_U.length - 1][1]; };
+const chSx = u => u < 620 ? 1.1 : u > 720 ? 1.45 : 1.1 + .35 * (u - 620) / 100;
+function chunkyWarp(dst, src, K, Lh) { const k = K.s * Lh, cx = K.cw / 2, step = 3;
+  for (let v = 0; v < K.y; v += step) { const uTop = (K.y - v) / k, uBot = (K.y - v - step) / k, yTop = K.y - chMap(uTop) * k, yBot = K.y - chMap(Math.max(0, uBot)) * k, sx = chSx((uTop + uBot) / 2);
+    if (yBot < -50) continue; dst.drawImage(src, 0, v, K.cw, step, cx - K.cw * sx / 2, yTop, K.cw * sx, Math.max(1, yBot - yTop) + .6); }
+  dst.drawImage(src, 0, K.y, K.cw, K.ch - K.y, 0, K.y, K.cw, K.ch - K.y); }
 
 // ---------- 2D graphics ----------
 const FONT_C = "900 76px Nunito", FONT_T = "900 84px 'Inter Display', Inter";
