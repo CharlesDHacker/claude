@@ -7,6 +7,9 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SETS, makeSerpent } from './sets3d.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { makeDrawn } from './drawn.js';
+import { KITSETS } from './kitsets.js';
+import { fgLeafTex } from './kit.js';
+Object.assign(SETS, KITSETS);
 
 const W = 1080, H = 1920, glc = document.getElementById('gl'), oc = document.getElementById('ov'), O = oc.getContext('2d');
 const R = new THREE.WebGLRenderer({ canvas: glc, antialias: true, preserveDrawingBuffer: true }); R.setSize(W, H, false); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;   // hard, drawn-looking cast shadows
@@ -117,10 +120,16 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
   if (set.bell) set.bell.position.y = av(o.bellY ?? 2.45, lt); if (set.boat) { set.boat.position.x = av(o.boatX ?? 1.0, lt); set.boat.position.z = av(o.boatZ ?? 2.8, lt); set.boat.rotation.y = av(o.boatRot ?? 0, lt); }
   if (set.bell) { if (!set.ash) { set.ash = new THREE.Mesh(new THREE.SphereGeometry(.62, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x3a3634, roughness: 1 })); set.ash.scale.y = .28; set.ash.receiveShadow = true; scene.add(set.ash); } const ak = av(o.ash ?? 0, lt); set.ash.visible = ak > .01; set.ash.scale.set(ak, .28 * ak, ak); set.ash.position.y = .6; }
   serp2(o, set, scene, T, lt); clearView(scene, cam.position, l);
+  // foreground framing (playbook: a near element at a frame edge gives depth): o.fg = { side: 'tl'|'tr'|'bl'|'br', k: size }
+  if (!FG.m) { FG.m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: fgLeafTex(), transparent: true, alphaTest: .3, side: THREE.DoubleSide, fog: false, toneMapped: false })); FG.m.renderOrder = 10; }
+  if (o.fg) { const f = o.fg, sx = /l/.test(f.side) ? -1 : 1, sy = /t/.test(f.side) ? 1 : -1, d = .7, hh = Math.tan(cam.fov * Math.PI / 360) * d, ww = hh * cam.aspect, k = f.k || 1;
+    const fw = new THREE.Vector3(), up = cam.up.clone(); cam.getWorldDirection(fw); const rt = fw.clone().cross(up).normalize(), u2 = rt.clone().cross(fw).normalize();
+    FG.m.position.copy(cam.position).addScaledVector(fw, d).addScaledVector(rt, sx * ww * .62).addScaledVector(u2, sy * hh * .78); FG.m.quaternion.copy(cam.quaternion);
+    FG.m.rotateZ((sx * sy > 0 ? -.35 : .35) + Math.sin(T * 1.3) * .04); FG.m.scale.set(ww * 1.5 * k * -sx, ww * 1.5 * k * sy, 1); FG.m.visible = true; scene.add(FG.m); } else if (FG.m) FG.m.visible = false;
   if (set.bell) { const h = av(o.bellHeat ?? 0, lt), m = set.bell.userData.mat; m.emissive.setRGB(h * 1.0, h * .2, h * .04); m.emissiveIntensity = 1 + h * 1.5; if (set.heatLight) { set.heatLight.intensity = h * 40; set.heatLight.position.y = av(o.bellY ?? 2.45, lt) + 1.2; } }
   bloom.strength = av(o.bloom ?? .5, lt);
   DR.pass.uniforms.amt.value = av(o.drawn ?? EP.drawn ?? 1, lt);
-  if (DR.pass.uniforms.amt.value > .01) { DR.pass.enabled = true; DR.prepass(scene, cam, [...Object.values(cards).map(c => c.m), ...Object.values(SC).map(c => c.m)], EP.shots.indexOf(sh)); } else DR.pass.enabled = false;
+  if (DR.pass.uniforms.amt.value > .01) { DR.pass.enabled = true; DR.prepass(scene, cam, [...Object.values(cards).map(c => c.m), ...Object.values(SC).map(c => c.m), ...(FG.m ? [FG.m] : [])], EP.shots.indexOf(sh)); } else DR.pass.enabled = false;
   R.shadowMap.needsUpdate = true; rp.scene = scene; comp.render();
   // overlays
   O.setTransform(1, 0, 0, 1, 0, 0); O.clearRect(0, 0, W, H); vignette();
@@ -140,6 +149,7 @@ function clearView(scene, cp, target) { const L = scene.userData.occ || [], a = 
   for (const o of L) { if (o.obj) { const [d, t] = segDist(new THREE.Vector3(...o.c), a, b); o.obj.visible = !(d < o.r + .25 && t < .97); }
     else { let ch = false; for (let i = 0; i < o.pts.length; i++) { const [d, t] = segDist(new THREE.Vector3(...o.pts[i]), a, b), hide = d < o.r + .2 && t < .97; o.im.setMatrixAt(i, hide ? _m0 : o.base[i]); ch = true; } if (ch) o.im.instanceMatrix.needsUpdate = true; } } }
 // ---------- the 2D serpent on cards: rising from the river, slithering, or coiled round the 3D bell (back card behind it, front card in front) ----------
+const FG = {};
 const SC = {}; function scard(key) { if (SC[key]) return SC[key]; const cv = document.createElement('canvas'); cv.width = 900; cv.height = 1200; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
   const mat = new THREE.MeshBasicMaterial({ map: tx, transparent: true, alphaTest: .05, side: THREE.DoubleSide, toneMapped: false }); const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); m.castShadow = true; m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tx, alphaTest: .5 });
   return (SC[key] = { cv, g: cv.getContext('2d'), tx, m }); }

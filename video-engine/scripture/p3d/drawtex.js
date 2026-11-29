@@ -76,7 +76,8 @@ export const bronze = (seed = 13) => tex(1024, 512, (x, w, h, r) => { const base
   // painted shine on the camera-left flank (u near 0.9 faces the camera's left), and a smaller one opposite
   [[.9, 1, 22], [.935, .55, 10], [.12, .45, 9]].forEach(([u, len, wd]) => { const xx = u * w; x.globalAlpha = .9; stroke(x, seg(xx, h * .2, xx + 4, h * (.2 + .6 * len), 8), wd, '#fff4d8', r, .8); x.globalAlpha = 1; }); }, null, seed);
 // ---- drawn clouds for the sky: puffy outline, light top, shaded belly ----
-export function cloud(top = '#ffe6cc', belly = '#e8a0a0', seed = 14) { return tex(512, 256, (x, w, h, r) => { const P = []; for (let i = 0; i < 6; i++) P.push([90 + i * 66 + (r() - .5) * 20, 150 - Math.sin(i / 5 * Math.PI) * 50 - r() * 16, 40 + Math.sin(i / 5 * Math.PI) * 34 + r() * 10]);
-  const shape = () => { x.beginPath(); P.forEach(([cx, cy, s]) => { x.moveTo(cx + s, cy); x.arc(cx, cy, s, 0, 7); }); x.rect(70, 150, 380, 44); };
-  x.save(); x.lineWidth = 14; x.strokeStyle = '#2a1a2a'; shape(); x.stroke(); x.fillStyle = top; shape(); x.fill(); x.clip(); x.fillStyle = belly; x.fillRect(0, 160, w, 60); x.restore();
-  x.strokeStyle = '#fffaf0'; x.lineWidth = 6; P.slice(1, 4).forEach(([cx, cy, s]) => { x.beginPath(); x.arc(cx, cy, s * .7, Math.PI * 1.15, Math.PI * 1.6); x.stroke(); }); }, null, seed); }
+export function cloud(top = '#ffe6cc', belly = '#e8a0a0', seed = 14) { return tex(512, 256, (x, w, h, r) => { const P = []; const n = 5 + ((r() * 3) | 0);
+  for (let i = 0; i < n; i++) { const k = i / (n - 1), s = 34 + Math.sin(k * Math.PI) * 40 + r() * 12; P.push([80 + k * 352 + (r() - .5) * 16, 176 - s * .9 - Math.sin(k * Math.PI) * 22, s]); }
+  const shape = () => { x.beginPath(); P.forEach(([cx, cy, s]) => { x.moveTo(cx + s, cy); x.arc(cx, cy, s, 0, 7); }); x.moveTo(440, 186); x.ellipse(256, 186, 190, 30, 0, 0, 7); };
+  x.save(); x.lineWidth = 12; x.strokeStyle = '#3a2a3e'; shape(); x.stroke(); x.fillStyle = top; shape(); x.fill(); x.clip(); x.fillStyle = belly; x.beginPath(); x.ellipse(256, 222, 260, 52, 0, 0, 7); x.fill(); x.restore();
+  x.strokeStyle = '#fffaf0'; x.lineWidth = 6; P.slice(1, -1).forEach(([cx, cy, s]) => { x.beginPath(); x.arc(cx, cy, s * .68, Math.PI * 1.15, Math.PI * 1.6); x.stroke(); }); }, null, seed); }
