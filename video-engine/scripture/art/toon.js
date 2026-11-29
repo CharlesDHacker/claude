@@ -67,6 +67,7 @@ function toon(g, o) {
   const armT = (s0, h, side, front) => { const dx = h[0] - s0[0], dy = h[1] - s0[1], d = Math.min(Math.hypot(dx, dy), G.armU + G.armF - 1), a2 = (G.armU * G.armU - G.armF * G.armF + d * d) / (2 * d), hh = Math.sqrt(Math.max(0, G.armU * G.armU - a2 * a2)), D = Math.hypot(dx, dy) || 1;
     const soft = h[1] > s0[1] - 10 ? (armsK === 'hips' ? .78 : .5) : 1; const hh2 = hh * soft; const px = s0[0] + a2 * dx / D, py = s0[1] + a2 * dy / D; let c1 = [px - hh2 * dy / D, py + hh2 * dx / D], c2 = [px + hh2 * dy / D, py - hh2 * dx / D]; const el = (c1[0] * side > c2[0] * side) ? c1 : c2;
     const skin = L.skin, sw = kid ? 50 : 50, cuff = kid ? 36 : 34, col = side < 0 ? L.topD : L.top;
+    if (L.sleeve === 'short') { const m = [s0[0] + (el[0] - s0[0]) * .55, s0[1] + (el[1] - s0[1]) * .55]; ttube(g, s0[0], s0[1], el[0], el[1], sw * .78, sw * .72, skin, 5); ttube(g, s0[0], s0[1], m[0], m[1], sw * 1.02, sw * .98, col, 5); ttube(g, el[0], el[1], h[0], h[1], sw * .66, sw * .6, skin, 5); const hA = [h[0], h[1], Math.atan2(h[1] - el[1], h[0] - el[0]), G.hand, skin, front && ['gesture', 'point', 'open', 'up', 'offer', 'ears', 'cheeks', 'shrug'].includes(armsK)]; mitten(g, ...hA); if (h[1] < G.shY + 30) raisedHands.push(hA); return; }
     ttube(g, s0[0], s0[1], el[0], el[1], sw, sw * .92, col, 5);
     const fdx = h[0] - el[0], fdy = h[1] - el[1], fl = Math.hypot(fdx, fdy) || 1, ux = fdx / fl, uy = fdy / fl; let nx = -uy, ny = ux; if (ny < 0) { nx = -nx; ny = -ny; }
     if (L.sleeve === 'wide' && !kid) { // kimono sleeve: a bell of cloth from the elbow, its lower edge sagging under gravity
@@ -86,7 +87,7 @@ function toon(g, o) {
   if (L.cape) { tsh(g, `M${-tw - 10} ${G.shY} L${-tw - 70} ${G.waist + 260} L${tw + 70} ${G.waist + 260} L${tw + 10} ${G.shY} Z`, L.cape, 5); }
   tsh(g, top, L.top, 5); if (L.pat) tpattern(g, top, L.pat, L.patCol, kid ? .8 : 1);
   g.save(); g.clip(path(top)); g.fillStyle = 'rgba(40,20,40,.16)'; g.fillRect(tw * .45, G.shY - 40, 300, 900);
-  if (!kid) { const hy2 = G.waist + 50; trim(g, -ww - 20, ww + 20, hy2 - 26, 26, L.trimCol || mix(L.topD, '#000', .15), L.trimDot || '#e8c45a'); }
+  if (!kid && !L.tee) { const hy2 = G.waist + 50; trim(g, -ww - 20, ww + 20, hy2 - 26, 26, L.trimCol || mix(L.topD, '#000', .15), L.trimDot || '#e8c45a'); }
   [-1, 1].forEach(sd => tln(g, [sd * tw * .62, G.shY - 6, sd * tw * .9, G.shY + 50], 2.4, 'rgba(40,20,20,.35)')); g.restore(); tsh(g, top, null, 5);
   if (L.armor) { const ad = `M${-tw + 6} ${G.shY + 30} L${tw - 6} ${G.shY + 30} L${ww + 4} ${G.waist + 4} L${-ww - 4} ${G.waist + 4} Z`; tsh(g, ad, lg(g, -tw, 0, tw, 0, [[0, mix(L.armor, '#000', .3)], [.5, L.armor], [1, mix(L.armor, '#000', .35)]]), 5);
     g.save(); g.clip(path(ad)); for (let y = G.shY + 56; y < G.waist; y += 30) { tln(g, [-tw, y, tw, y], 3, 'rgba(20,20,30,.6)'); for (let x = -tw + 14; x < tw; x += 26) tell(g, x, y - 12, 3, 3, L.rivet || '#e8c45a', 0); } g.restore(); tsh(g, ad, null, 5);
@@ -97,12 +98,13 @@ function toon(g, o) {
   const cy0 = G.shY - 12, cy1 = G.waist - (kid ? 10 : 30);
   if (L.suit) { tsh(g, `M${-tw * .3} ${cy0} L0 ${cy0 + 150} L${tw * .3} ${cy0} Z`, '#f4f2ec', 4); tsh(g, `M-12 ${cy0 + 8} L12 ${cy0 + 8} L18 ${cy0 + 120} L0 ${cy0 + 146} L-18 ${cy0 + 120} Z`, L.tie || '#7a2a2a', 3.4);
     [-1, 1].forEach(sd => tsh(g, `M${sd * tw * .32} ${cy0 - 4} L${sd * tw * .06} ${cy0 + 170} L${sd * tw * .2} ${cy0 + 60} L${sd * tw * .5} ${cy0 + 30} Z`, L.topD, 4)); [0, 1, 2].forEach(k => tell(g, -tw * .02, cy0 + 200 + k * 50, 5, 5, '#2a2020', 0)); }
+  else if (L.tee) { tsh(g, `M${-tw * .34} ${cy0 - 4} Q0 ${cy0 + 46} ${tw * .34} ${cy0 - 4} Z`, L.skin, 4); if (L.print) tsh(g, `M${-tw * .3} ${cy0 + 90} L${tw * .3} ${cy0 + 90} L${tw * .3} ${cy0 + 170} L${-tw * .3} ${cy0 + 170} Z`, L.print, 0); }
   else {
   tsh(g, `M${-tw * .38} ${cy0} L${tw * .12} ${cy1} L${tw * .3} ${cy1 - 18} L${-tw * .14} ${cy0 - 4} Z`, L.collar, 4); tsh(g, `M${tw * .38} ${cy0} L${-tw * .02} ${cy1 - 30} L${-tw * .18} ${cy1 - 44} L${tw * .14} ${cy0 - 4} Z`, L.collar, 4);
   }
-  if (kid) tln(g, [tw * .1, cy1 + 6, -ww + 6, G.waist + 146], 4, L.topD);
+  if (kid && !L.tee) tln(g, [tw * .1, cy1 + 6, -ww + 6, G.waist + 146], 4, L.topD);
   // belt / obi
-  if (kid) { tsh(g, `M${-ww - 4} ${G.waist - 40} Q0 ${G.waist - 30} ${ww + 4} ${G.waist - 40} L${ww + 6} ${G.waist + 22} Q0 ${G.waist + 32} ${-ww - 6} ${G.waist + 22} Z`, L.obi, 5); tln(g, [-ww - 4, G.waist - 6, 0, G.waist + 2, ww + 4, G.waist - 6], 5, L.obiCord); tell(g, 0, G.waist + 1, 9, 9, L.obiCord, 4); }
+  if (kid && !L.tee) { tsh(g, `M${-ww - 4} ${G.waist - 40} Q0 ${G.waist - 30} ${ww + 4} ${G.waist - 40} L${ww + 6} ${G.waist + 22} Q0 ${G.waist + 32} ${-ww - 6} ${G.waist + 22} Z`, L.obi, 5); tln(g, [-ww - 4, G.waist - 6, 0, G.waist + 2, ww + 4, G.waist - 6], 5, L.obiCord); tell(g, 0, G.waist + 1, 9, 9, L.obiCord, 4); }
   else if (L.suit) { }
   else { tsh(g, `M${-ww - 2} ${G.waist - 18} L${ww + 2} ${G.waist - 18} L${ww + 2} ${G.waist + 14} L${-ww - 2} ${G.waist + 14} Z`, L.belt, 4.4); tln(g, [-ww, G.waist - 2, ww, G.waist - 2], 2, 'rgba(255,255,255,.3)');
     tsh(g, `M18 ${G.waist - 14} Q32 ${G.waist} 18 ${G.waist + 12} Q6 ${G.waist} 18 ${G.waist - 14} Z`, mix(L.belt, '#000', .15), 3.4); const bs = Math.sin(t * 1.5 + ph) * 3;
@@ -131,6 +133,7 @@ function toon(g, o) {
   g.restore();
   if (lateL || lateR) { raisedHands.length = 0; if (lateL) armT(sh0, hl, -1, false); if (lateR) { armT(sh1, hr, 1, true); holdR(); } }   // raised arms go in front of the head
   raisedHands.forEach(a => mitten(g, ...a));   // never behind the head
+  if (L.bag) { tln(g, [-G.sw * .9, G.shY + 4, G.sw * .7, G.waist + 20], 7, L.bag); tsh(g, `M${G.sw * .5} ${G.waist} L${G.sw * 1.25} ${G.waist} L${G.sw * 1.2} ${G.waist + 90} L${G.sw * .55} ${G.waist + 90} Z`, L.bag, 4); }
   if (L.frontX) L.frontX(g, L, G, o, t);
   if (o.arrows) arrowsStuck(g, G, o.arrows, o.arrowSeed || 3, kid);
   g.restore();
@@ -169,6 +172,13 @@ function lowerT(g, L, G, t, walk) { const kid = L.kind === 'kid', lw = walk != n
       const hk = `M0 ${G.waist + 10} L${sd * 104 + sw2 * .2} ${G.waist + 20} L${sd * 112 + sw2 * .5} -236 Q${sd * 60 + sw2 * .5} -214 ${sd * 10 + sw2 * .4} -238 L${sd * 6} ${G.hip + 120} L0 ${G.hip + 100} Z`;
       tsh(g, hk, sd < 0 ? L.hakamaD : L.hakama, 5); if (L.hakamaPat) { tpattern(g, hk, L.hakamaPat, L.hakamaPatCol || '#1a1410', 1); tsh(g, hk, null, 5); } for (let k = 1; k < 4; k++) tln(g, [sd * (12 + k * 24), G.waist + 30, sd * (16 + k * 26) + sw2 * .5, -246], 2.4, 'rgba(60,40,30,.3)');
       tln(g, [sd * 22 + sw2 * .5, -220, sd * 100 + sw2 * .6, -218], 7, L.cord || OUT); tln(g, [sd * 76 + sw2 * .6, -218, sd * 86 + sw2 * .6, -184], 5, L.cord || OUT); }); return; }
+  if (L.bottom === 'shorts' || L.bottom === 'dress') { const kneeY = G.hip * .48; [[-1], [1]].forEach(([sd]) => { const x = sd * 38, sw2 = walk != null ? sd * lw * 22 : 0, lift = walk != null ? Math.max(0, sd * lw) * 22 : 0;
+      ttube(g, sd * 30, G.hip, x + sw2, -22 - lift, 50, 40, sd < 0 ? mix(L.skin, '#000', .12) : L.skin, 5);
+      if (L.bottom === 'shorts') ttube(g, sd * 30, G.hip, sd * 36 + sw2 * .5, kneeY, 76, 70, sd < 0 ? mix(L.shorts, '#000', .18) : L.shorts, 5);
+      const sh = L.shoes || '#f2f2f2'; tsh(g, `M${x - 28 + sw2} ${-22 - lift} L${x + 38 + sw2} ${-22 - lift} Q${x + 50 + sw2} ${-2 - lift} ${x + 38 + sw2} ${4 - lift} L${x - 30 + sw2} ${4 - lift} Z`, sh, 4); if (L.sandals) tln(g, [x - 10 + sw2, -20 - lift, x + 14 + sw2, -34 - lift], 4, mix(sh, '#000', .3)); });
+    if (L.bottom === 'shorts') tsh(g, `M${-82} ${G.waist - 10} L82 ${G.waist - 10} L84 ${G.hip + 20} L-84 ${G.hip + 20} Z`, L.shorts, 4);
+    else { const dr = `M${-80} ${G.waist - 20} L80 ${G.waist - 20} Q${126} ${kneeY - 40} ${136} ${kneeY + 30} Q0 ${kneeY + 54} ${-136} ${kneeY + 30} Q${-126} ${kneeY - 40} ${-80} ${G.waist - 20} Z`; tsh(g, dr, L.dress, 5); if (L.pat) tpattern(g, dr, L.pat, L.patCol, 1); tsh(g, dr, null, 5); }
+    return; }
   if (L.bottom === 'pants') { [[-1], [1]].forEach(([sd]) => { const x = sd * 40, sw2 = walk != null ? sd * lw * 22 : 0, lift = walk != null ? Math.max(0, sd * lw) * 22 : 0;
       ttube(g, sd * 30, G.hip, x + sw2, -26 - lift, 74, 60, sd < 0 ? mix(L.pants, '#000', .2) : L.pants, 5); tln(g, [sd * 26, G.hip + 40, x + sw2 + sd * 4, -60 - lift], 2, 'rgba(0,0,0,.25)');
       tsh(g, `M${x - 30 + sw2} ${-26 - lift} L${x + 40 + sw2} ${-26 - lift} Q${x + 52 + sw2} ${-4 - lift} ${x + 40 + sw2} ${4 - lift} L${x - 32 + sw2} ${4 - lift} Z`, L.shoes || '#1e1616', 4); });
@@ -280,7 +290,7 @@ function hairFrontT(g, L, G, t, ph) { const H = L.hair, HL = L.hairHi, [rx, ry] 
   if (L.hairStyle === 'heian') { tsh(g, `M${-rx - 8} 120 C${-rx - 14} -${ry * 1.2} ${rx + 14} -${ry * 1.2} ${rx + 8} 120 L${rx - 4} 110 C${rx} -${ry * .2} ${rx * .5} -${ry * .78} 4 -${ry * .86} L0 -${ry * .7} L-4 -${ry * .86} C${-rx * .5} -${ry * .78} ${-rx} -${ry * .2} ${-rx + 4} 110 Z`, H, 5);
     tsh(g, `M${-rx * .5} -${ry * .9} Q0 -${ry * 1.0} ${rx * .5} -${ry * .9}`, null, 4, HL); [-1, 1].forEach(sd => tsh(g, `M${sd * rx * .92} 0 C${sd * rx * 1.02} 160 ${sd * rx * .96} 260 ${sd * rx * .84} 330 L${sd * rx * .7} 320 C${sd * rx * .8} 240 ${sd * rx * .86} 140 ${sd * rx * .8} 0 Z`, H, 4)); return; }
   if (L.hairStyle === 'side') { tsh(g, `M${-rx - 4} -10 C${-rx - 8} -${ry * 1.16} ${rx + 8} -${ry * 1.16} ${rx + 4} -10 C${rx} -${ry * .56} ${rx * .5} -${ry * .74} ${-rx * .2} -${ry * .66} C${-rx * .6} -${ry * .6} ${-rx} -${ry * .4} ${-rx - 4} -10 Z`, H, 5);
-    tln(g, [-rx * .2, -ry * 1.04, -rx * .24, -ry * .7], 2.4, HL); if (L.moustache) tsh(g, `M-${rx * .34} ${ry * .44} Q0 ${ry * .3} ${rx * .34} ${ry * .44} Q0 ${ry * .4} -${rx * .34} ${ry * .44} Z`, H, 3); if (L.glasses) { [-1, 1].forEach(sd => tell(g, sd * rx * .42, -ry * .05, rx * .24, ry * .17, 'rgba(220,240,255,.15)', 4)); tln(g, [-rx * .18, -ry * .07, rx * .18, -ry * .07], 3); } return; }
+    tln(g, [-rx * .2, -ry * 1.04, -rx * .24, -ry * .7], 2.4, HL); if (L.moustache) tsh(g, `M-${rx * .34} ${ry * .44} Q0 ${ry * .3} ${rx * .34} ${ry * .44} Q0 ${ry * .4} -${rx * .34} ${ry * .44} Z`, H, 3); if (L.glasses) { [-1, 1].forEach(sd => tell(g, sd * rx * .42, -ry * .05, rx * .24, ry * .17, L.shades ? 'rgba(20,24,34,.92)' : 'rgba(220,240,255,.15)', 4)); if (L.shades) [-1, 1].forEach(sd => tln(g, [sd * rx * .42 - 8, -ry * .12, sd * rx * .42 + 4, -ry * .02], 3, 'rgba(255,255,255,.6)')); tln(g, [-rx * .18, -ry * .07, rx * .18, -ry * .07], 3); } return; }
   if (L.hairStyle === 'lowtie') { tsh(g, `M${-rx - 6} 10 C${-rx - 8} -${ry * 1.14} ${rx + 8} -${ry * 1.14} ${rx + 6} 10 C${rx} -${ry * .64} ${rx * .3} -${ry * .74} 0 -${ry * .66} C${-rx * .3} -${ry * .74} ${-rx} -${ry * .64} ${-rx - 6} 10 Z`, H, 5); tln(g, [0, -ry * 1.04, 0, -ry * .68], 3, 'rgba(160,150,140,.8)'); return; }
 }
 // ---------------- Kon: a small white-and-red kitsune ----------------

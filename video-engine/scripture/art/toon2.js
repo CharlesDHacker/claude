@@ -34,7 +34,7 @@ function toonSide(g, o, L) {
   g.save(); g.translate(o.x, o.y); g.scale((o.flip ? -1 : 1) * (o.s || 1), (o.s || 1) * (L.h || 1));
   if (o.shadow !== false) { g.fillStyle = rg(g, 0, 4, 10, 150 * bk, [[0, 'rgba(20,10,18,.42)'], [1, 'rgba(20,10,18,0)']]); g.beginPath(); g.ellipse(0, 4, 150 * bk, 20, 0, 0, 7); g.fill(); }
   g.translate(0, bob); const lean = (L.stoop || 0) + (o.lean || 0); if (lean) { g.translate(0, hipY); g.rotate(lean); g.translate(0, -hipY); }
-  const lowCol = L.bottom === 'pants' ? L.pants : L.bottom === 'hakama' ? L.hakama : null;
+  const lowCol = L.bottom === 'pants' ? L.pants : L.bottom === 'hakama' ? L.hakama : null, shortsCol = L.bottom === 'shorts' ? L.shorts : null;
   // legs: thigh + shin, the back leg bends at the knee as it swings
   const skirted = L.bottom === 'skirt' || L.bottom === 'robe';
   const leg = (sd, far) => { if (skirted) { const fx = sd * lw * 58 + 10, lift = Math.max(0, -sd * lw) * 8, fy = -4 - lift, shoe = '#c8a868';   // under a long skirt: only the feet step out below the hem
@@ -43,14 +43,15 @@ function toonSide(g, o, L) {
     const c0 = lowCol || skin, c = far ? D(c0) : c0, wTop = L.bottom === 'hakama' ? 96 : L.bottom === 'pants' ? 70 : 36, wLow = L.bottom === 'hakama' ? 84 : L.bottom === 'pants' ? 58 : 32;
     if (L.bottom === 'hakama') { ttube(g, kx, ky, fx, fy, 40, 34, far ? D(L.wraps || skin) : (L.wraps || skin), 5); ttube(g, kx * .9, ky - 20, (kx + fx) / 2, (ky + fy) / 2, wLow, wLow, c, 5); }
     else ttube(g, kx, ky, fx, fy, wLow, wLow * .92, c, 5);
-    ttube(g, 0, hipY, kx, ky, wTop, wTop * .9, c, 5);
-    const shoe = L.bottom === 'pants' ? (L.shoes || '#1e1616') : '#c8a868'; tsh(g, `M${fx - 26} ${fy - 14} L${fx + 34} ${fy - 12} Q${fx + 52} ${fy - 4} ${fx + 46} ${fy + 6} L${fx - 28} ${fy + 6} Z`, far ? D(shoe) : shoe, 4); };
+    ttube(g, 0, hipY, kx, ky, wTop, wTop * .9, c, 5); if (shortsCol) ttube(g, 0, hipY, kx * .8, hipY + (ky - hipY) * .8, 76, 70, far ? D(shortsCol) : shortsCol, 5);
+    const shoe = L.bottom === 'pants' || L.bottom === 'shorts' ? (L.shoes || '#1e1616') : '#c8a868'; tsh(g, `M${fx - 26} ${fy - 14} L${fx + 34} ${fy - 12} Q${fx + 52} ${fy - 4} ${fx + 46} ${fy + 6} L${fx - 28} ${fy + 6} Z`, far ? D(shoe) : shoe, 4); };
   // arms: upper arm swings opposite the legs; held poses bend the forearm forward
   const held = ['hold', 'offer', 'clasp', 'chest', 'open', 'gesture', 'point'].includes(armsK) || o.hold;
   const arm = (far) => { const sh = [far ? 8 : -4, shY + 34 + br * 2], swing = (far ? 1 : -1) * lw * .38;
     let a = swing, b = .22; if (!far && held) { a = .28; b = armsK === 'point' ? 1.3 : 1.25; } if (far && held && armsK !== 'point') { a = .22; b = 1.15; } if (!far && (armsK === 'up' || armsK === 'wave' || armsK === 'raise')) { a = 2.5; b = .3; }
     const el = [sh[0] + Math.sin(a) * 134, sh[1] + Math.cos(a) * 134], h = [el[0] + Math.sin(a + b) * 128, el[1] + Math.cos(a + b) * 128];
-    const col = far ? D(L.top) : L.top; ttube(g, sh[0], sh[1], el[0], el[1], 52, 48, col, 5); ttube(g, el[0], el[1], el[0] + (h[0] - el[0]) * .8, el[1] + (h[1] - el[1]) * .8, 46, 40, col, 5);
+    const col = far ? D(L.top) : L.top; if (L.sleeve === 'short') { const sk2 = far ? D(skin) : skin; ttube(g, sh[0], sh[1], el[0], el[1], 42, 38, sk2, 5); ttube(g, sh[0], sh[1], sh[0] + (el[0] - sh[0]) * .55, sh[1] + (el[1] - sh[1]) * .55, 54, 52, col, 5); ttube(g, el[0], el[1], h[0], h[1], 34, 30, sk2, 5); mitten(g, h[0], h[1], Math.atan2(h[1] - el[1], h[0] - el[0]), 1.2, sk2, false); return h; }
+    ttube(g, sh[0], sh[1], el[0], el[1], 52, 48, col, 5); ttube(g, el[0], el[1], el[0] + (h[0] - el[0]) * .8, el[1] + (h[1] - el[1]) * .8, 46, 40, col, 5);
     ttube(g, el[0] + (h[0] - el[0]) * .78, el[1] + (h[1] - el[1]) * .78, h[0], h[1], 30, 28, far ? D(skin) : skin, 5); mitten(g, h[0], h[1], Math.atan2(h[1] - el[1], h[0] - el[0]), 1.2, far ? D(skin) : skin, false); return h; };
   // back hair that hangs behind the shoulders
   const st = L.hairStyle, longBack = ['long', 'longBangs', 'goddess', 'heian', 'lowtie'].includes(st);
@@ -59,6 +60,7 @@ function toonSide(g, o, L) {
   arm(true); leg(-1, true);
   if (L.bottom === 'skirt') { leg(1, false); const s2 = lw * 14; const sk = `M${-tw * .9} ${waist} L${tw} ${waist} C${tw + 20} ${waist + 200} ${tw + 40 + s2} -120 ${tw + 46 + s2} -10 Q0 2 ${-tw - 34 + s2 * .4} -10 C${-tw - 30} -140 ${-tw - 10} ${waist + 200} ${-tw * .9} ${waist} Z`; tsh(g, sk, L.skirt, 5); g.save(); g.clip(path(sk)); for (let k = -3; k <= 3; k++) tln(g, [k * 20, waist + 20, k * 26 + s2 * .5, -10], 3, L.skirtD || D(L.skirt)); g.restore(); tsh(g, sk, null, 5); }
   else if (L.bottom === 'robe') { leg(1, false); tsh(g, `M${-tw * .9} ${waist} L${tw} ${waist} L${tw + 20} -26 L${-tw - 10} -26 Z`, L.top, 5); }
+  else if (L.bottom === 'dress') { leg(1, false); const s2 = lw * 12, hem = hipY * .44; const dr = `M${-tw * .9} ${waist} L${tw} ${waist} Q${tw + 30} ${hem - 60} ${tw + 48 + s2} ${hem} Q0 ${hem + 22} ${-tw - 40 + s2 * .4} ${hem} Q${-tw - 26} ${hem - 60} ${-tw * .9} ${waist} Z`; tsh(g, dr, L.dress, 5); if (L.pat) { tpattern(g, dr, L.pat, L.patCol, 1); tsh(g, dr, null, 5); } }
   else leg(1, false);
   // torso in profile: rounded back, chest forward
   const body = `M${-tw * .9} ${shY + 6} C${-tw * 1.05} ${shY + 120} ${-tw * 1.0} ${waist - 40} ${-tw * .95} ${waist + 46} L${tw * .9} ${waist + 46} C${tw * .98} ${waist - 60} ${tw * 1.12} ${shY + 160} ${tw * .86} ${shY + 20} Q${tw * .2} ${shY - 18} ${-tw * .9} ${shY + 6} Z`;
@@ -85,7 +87,7 @@ function toonSide(g, o, L) {
     tln(g, [ex0 - ew - 2, ey, ex0, ey - eh * 1.8, ex0 + ew * .7 + 2, ey + 2 + ES.tilt * .4], 5); if (L.lashes) tln(g, [ex0 + ew * .7, ey + 1, ex0 + ew * .7 + 10, ey - 6], 4); }
   if (age >= .6) tln(g, [ex0 - ew * .4, ey + eh * 1.8, ex0 + ew * .4, ey + eh * 1.7], 2, 'rgba(120,60,40,.45)');
   if (age >= .45) tln(g, [rx * .9, ry * .32, rx * .78, ry * .52], 2.2, 'rgba(150,80,50,.35)');
-  if (L.glasses) { tell(g, ex0 + 4, ey, ew * 1.2, eh * 2.2, 'rgba(220,240,255,.15)', 4); tln(g, [ex0 - ew * 1.2, ey - 4, -rx * .1, ey - 8], 3); }
+  if (L.glasses) { tell(g, ex0 + 4, ey, ew * 1.2, eh * 2.2, L.shades ? 'rgba(20,24,34,.92)' : 'rgba(220,240,255,.15)', 4); tln(g, [ex0 - ew * 1.2, ey - 4, -rx * .1, ey - 8], 3); }
   const by = -ry * .3 + ({ angry: 6, fierce: 6, shock: -10, scared: -8, sad: -4, worry: -4, happy: -3 }[ex] || 0); tln(g, [rx * .38, by + 2, rx * .62, by - 6, rx * .86, by + (ex === 'angry' ? 8 : 0)], L.brow || 6, L.browCol || L.hair);
   if (L.beard === 'stubble') { const r = rng(4); for (let i = 0; i < 26; i++) tell(g, rx * (.2 + r() * .7), ry * (.5 + r() * .4), 1.8, 1.8, 'rgba(40,30,30,.45)', 0); }
   if (L.beard === 'longWhite' || L.beard === 'short' || L.beard === 'storm') tsh(g, `M${-rx * .2} ${ry * .5} Q${rx * .4} ${ry * .74} ${rx * .9} ${ry * .66} Q${rx * .9} ${ry * (L.beard === 'longWhite' ? 2.0 : 1.25)} ${rx * .3} ${ry * (L.beard === 'longWhite' ? 1.9 : 1.15)} Q${-rx * .1} ${ry * .9} ${-rx * .2} ${ry * .5} Z`, L.beard === 'longWhite' ? L.hair : L.hair, 5);

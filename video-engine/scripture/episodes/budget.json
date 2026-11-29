@@ -1,7 +1,7 @@
 {
- "_note": "ElevenLabs Starter: 30,000 chars/month, about 20 videos. Kon narrates (Mio narrates her own backstory). 85 s +-5, 1,500 chars per video. Check: python3 tools/voice_budget.py episodes/X.lines.json Nov 29: new combined format targets 65-75 s.",
+ "_note": "ElevenLabs Starter: 30,000 chars/month, about 20 videos. Kon narrates (Mio narrates her own backstory). 85 s +-5, 1,500 chars per video. Check: python3 tools/voice_budget.py episodes/X.lines.json Nov 29: new combined format targets 65-75 s. Nov 29: competitors run longer on average -> target 80 +- 8 s.",
  "elevenlabs_chars_per_video": 1500,
- "target_seconds": 72,
- "tolerance_seconds": 7,
+ "target_seconds": 80,
+ "tolerance_seconds": 8,
  "offline_speakers": []
 }

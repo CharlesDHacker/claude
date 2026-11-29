@@ -41,7 +41,7 @@ function card(key, kind) { if (cards[key]) return cards[key]; const K = KIND[kin
   const blob = new THREE.Mesh(new THREE.CircleGeometry(.5, 24), new THREE.MeshBasicMaterial({ color: 0x140c08, transparent: true, opacity: .38, depthWrite: false })); blob.rotation.x = -Math.PI / 2;
   return (cards[key] = { K, cv, g: cv.getContext('2d'), tx, m, mat, blob }); }
 function drawCard(c, A, kind, T, set) { const g = c.g, K = c.K; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, K.cw, K.ch); const t = T + (A.ph || 0);
-  const talk = A.mute ? 0 : voice(A.who || (kind === 'mio' ? 'mio' : kind === 'kon' ? 'kon' : A.c), T);
+  const talk = A.mute ? 0 : A.chatter ? A.chatter * Math.max(0, Math.sin(T * 8.3 + (A.ph || 0) * 3)) * (Math.sin(T * 1.7 + (A.ph || 0)) > -.1 ? 1 : 0) : voice(A.who || (kind === 'mio' ? 'mio' : kind === 'kon' ? 'kon' : A.c), T);
   if (kind === 'draw') window[A.fn](g, Object.assign({}, A, { x: K.cw / 2, y: K.y, s: K.s * (A.ds || .62), t, talk }));
   else if (kind === 'kon') kitsune(g, Object.assign({}, A, { x: K.cw / 2, y: K.y, s: K.s, t, talk }));
   else { const L = typeof TOON !== 'undefined' && TOON[A.c], chunky = kind === 'toon' && (A.chunky ?? EP.chunky) && L && L.kind !== 'kid';
@@ -135,6 +135,21 @@ function yearsOverlay(k, T, mode) { O.save(); O.fillStyle = `rgba(6,14,30,${.62 
   txt(Math.min(3, Math.floor(cl((k - .05) / .35) * 3.99)) + ' DAYS', 540, 650, 72, '#ffd23f', a1);
   const a2 = cl((k - .45) * 5), yrs = Math.round(300 * E.i(cl((k - .5) / .42))); panel(1330, 1760, '#e8a868', '#b8683a'); txt('UP ON LAND', 540, 1410, 52, '#ffffff', a2);
   txt(String(yrs), 540, 1560, 170 * (1 + (yrs === 300 ? Math.max(0, .2 - (k - .92) * 2) : 0)), yrs === 300 ? '#e0322a' : '#ffffff', a2); txt('YEARS', 540, 1690, 56, '#ffffff', a2); O.restore(); }
+// the Moko Shurai Ekotoba: a scroll unrolls to show a mounted samurai and the Mongol bomb bursting (drawn in the scroll's own flat ink style)
+function scrollOverlay(k, T) { O.save(); O.fillStyle = `rgba(10,6,4,${.6 * cl(k * 5)})`; O.fillRect(0, 0, W, H); const u = E.o(cl(k * 1.6)), w = 960 * u, x0 = 540 - w / 2, y0 = 420, h = 640;
+  O.translate(Math.sin(T * 1.2) * 6, Math.sin(T * 1.6) * 6); O.fillStyle = '#efe0bc'; O.fillRect(x0, y0, w, h); O.save(); O.beginPath(); O.rect(x0, y0, w, h); O.clip();
+  O.strokeStyle = 'rgba(120,90,50,.25)'; O.lineWidth = 2; for (let i = 0; i < 30; i++) { O.beginPath(); O.moveTo(x0, y0 + i * 22); O.lineTo(x0 + w, y0 + i * 22 + 6); O.stroke(); }
+  const ink = '#2a1a10', cx = 540; O.lineWidth = 6; O.strokeStyle = ink; O.lineJoin = 'round';
+  // horse and rider (left), arrows, and the bomb bursting (right)
+  O.fillStyle = '#c8a070'; O.beginPath(); O.ellipse(cx - 200, y0 + 430, 130, 60, 0, 0, 7); O.fill(); O.stroke(); [[-290, 0], [-240, 10], [-150, 10], [-110, 0]].forEach(([dx]) => { O.beginPath(); O.moveTo(cx + dx, y0 + 470); O.lineTo(cx + dx - 10, y0 + 580); O.stroke(); });
+  O.beginPath(); O.moveTo(cx - 90, y0 + 400); O.quadraticCurveTo(cx - 40, y0 + 330, cx - 20, y0 + 360); O.lineTo(cx - 70, y0 + 430); O.stroke(); O.fillStyle = '#c8342a'; O.beginPath(); O.moveTo(cx - 250, y0 + 380); O.lineTo(cx - 170, y0 + 380); O.lineTo(cx - 180, y0 + 260); O.lineTo(cx - 240, y0 + 260); O.closePath(); O.fill(); O.stroke();
+  O.fillStyle = '#f2d8b0'; O.beginPath(); O.arc(cx - 210, y0 + 230, 34, 0, 7); O.fill(); O.stroke(); O.fillStyle = '#1a1618'; O.beginPath(); O.arc(cx - 210, y0 + 216, 38, Math.PI, 0); O.fill(); O.stroke();
+  const pulse = 1 + .08 * Math.sin(T * 9); O.save(); O.translate(cx + 210, y0 + 300); O.scale(pulse, pulse); O.fillStyle = '#e0542a'; O.beginPath(); for (let i = 0; i < 16; i++) { const r = i % 2 ? 60 : 130, a = i / 16 * Math.PI * 2; O.lineTo(Math.cos(a) * r, Math.sin(a) * r); } O.closePath(); O.fill(); O.stroke();
+  O.fillStyle = '#ffd23f'; O.beginPath(); O.arc(0, 0, 46, 0, 7); O.fill(); O.fillStyle = '#1a1618'; O.beginPath(); O.arc(0, 0, 20, 0, 7); O.fill(); O.restore();
+  for (let i = 0; i < 5; i++) { O.beginPath(); O.moveTo(cx - 60 + i * 30, y0 + 120 + i * 20); O.lineTo(cx + 120 + i * 20, y0 + 220 + i * 14); O.stroke(); }
+  O.restore(); [x0, x0 + w].forEach(x => { O.fillStyle = '#6a3a1e'; O.fillRect(x - 14, y0 - 30, 28, h + 60); O.strokeStyle = ink; O.lineWidth = 5; O.strokeRect(x - 14, y0 - 30, 28, h + 60); });
+  O.textAlign = 'center'; O.font = '900 46px Nunito'; O.lineWidth = 10; O.strokeStyle = '#120a08'; O.globalAlpha = cl((k - .45) * 4); O.strokeText('MŌKO SHŪRAI EKOTOBA', 540, y0 - 110); O.fillStyle = '#ffd23f'; O.fillText('MŌKO SHŪRAI EKOTOBA', 540, y0 - 110);
+  O.font = '800 36px Nunito'; O.strokeText('c. 1293 · still survives', 540, y0 - 58); O.fillStyle = '#fff'; O.fillText('c. 1293 · still survives', 540, y0 - 58); O.restore(); }
 function endCard(T) { const ec = EP.endCard; if (!ec || T < ec.t0) return; const k = E.o(cl((T - ec.t0) / .3)); O.save(); O.globalAlpha = k; O.textAlign = 'center'; O.font = "900 54px Nunito"; O.lineJoin = 'round'; O.lineWidth = 12; O.strokeStyle = '#120a08';
   O.strokeText(ec.text, 540, 1500); O.fillStyle = '#fff'; O.fillText(ec.text, 540, 1500); const bw = 420, bh = 96, y = 1560; O.translate(540, y + bh / 2); O.scale(.8 + .2 * k, .8 + .2 * k); O.fillStyle = '#e0322a'; O.beginPath(); O.roundRect(-bw / 2, -bh / 2, bw, bh, 26); O.fill();
   O.lineWidth = 6; O.strokeStyle = '#fff'; O.stroke(); O.fillStyle = '#fff'; O.font = "900 50px Nunito"; O.fillText('FOLLOW  🔔', 0, 18); O.restore(); }
@@ -165,6 +180,16 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
   if (set.bell) set.bell.position.y = av(o.bellY ?? 2.45, lt); if (set.boat) { set.boat.position.x = av(o.boatX ?? 1.0, lt); set.boat.position.z = av(o.boatZ ?? 2.8, lt); set.boat.rotation.y = av(o.boatRot ?? 0, lt); }
   if (set.bell) { if (!set.ash) { set.ash = new THREE.Mesh(new THREE.SphereGeometry(.62, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x3a3634, roughness: 1 })); set.ash.scale.y = .28; set.ash.receiveShadow = true; scene.add(set.ash); } const ak = av(o.ash ?? 0, lt); set.ash.visible = ak > .01; set.ash.scale.set(ak, .28 * ak, ak); set.ash.position.y = .6; }
   serp2(o, set, scene, T, lt); clearView(scene, cam.position, l);
+  // bombs: o.blasts = [[x, y, z, t0], ...] flash + dark smoke ring; storm: o.rain (0..1), o.lightning = [t, ...]
+  BL.list.forEach(m => m.visible = false); Object.values(BL.fx).forEach(f => f.visible = false); let bi = 0; BL.flash = 0;
+  (o.blasts || []).forEach(([bx, by, bz, bt]) => { const a = lt - bt; if (a < 0 || a > 2.2) return; BL.flash = Math.max(BL.flash, a < .12 ? 1 - a / .12 : 0);
+    BL.mat = BL.mat || new THREE.MeshBasicMaterial({ map: puff(7), transparent: true, alphaTest: .3, toneMapped: false, fog: false, color: 0x6a5a5a });
+    BL.fire = BL.fire || new THREE.SpriteMaterial({ map: glowTexE('rgba(255,170,60,1)'), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false });
+    for (let i = 0; i < 9; i++) { let m = BL.list[bi]; if (!m) { m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), BL.mat); BL.list.push(m); } bi++; scene.add(m); m.visible = true; const an = i / 9 * Math.PI * 2, r = E.o(cl(a / .8)) * 1.4;
+      m.position.set(bx + Math.cos(an) * r, by + .2 + Math.abs(Math.sin(an)) * r * .6 + a * .4, bz + Math.sin(an) * r * .4); const sz = (.5 + .5 * E.o(cl(a / .6))) * (1 - cl((a - 1.4) / .8)) * 1.1; m.scale.set(sz, sz, 1); m.lookAt(cam.position); m.rotateZ(i); }
+    let f = BL.fx[bi]; if (!f) { f = new THREE.Sprite(BL.fire); BL.fx[bi] = f; } scene.add(f); f.visible = a < .5; f.position.set(bx, by + .3, bz); f.scale.setScalar(4 * (1 - a / .5) + 1); });
+  if (set.rain) { const rk = av(o.rain ?? 0, lt); set.rain.visible = rk > .01; set.rain.material.opacity = rk; }
+  BL.light = 0; (o.lightning || []).forEach(lt0 => { const a = lt - lt0; if (a >= 0 && a < .35) BL.light = Math.max(BL.light, (a < .06 ? 1 : (1 - (a - .06) / .29)) * (a > .1 && a < .14 ? .3 : 1)); });
   // smoke burst (drawn puffs, camera-facing, masked like characters): o.smoke = { x, y, z, k: 0..1 growth, fade: 0..1, r, h, s, n }
   SMK.list.forEach(m => m.visible = false); if (set.box) set.box.visible = o.boxVis !== false;
   if (o.smoke) { const sm = avAll(o.smoke, lt), n = sm.n || 22; SMK.mat = SMK.mat || new THREE.MeshBasicMaterial({ map: puff(), transparent: true, alphaTest: .3, toneMapped: false, fog: false }); SMK.mat.opacity = 1 - (sm.fade || 0);
@@ -181,11 +206,12 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
   if (set.bell) { const h = av(o.bellHeat ?? 0, lt), m = set.bell.userData.mat; m.emissive.setRGB(h * 1.0, h * .2, h * .04); m.emissiveIntensity = 1 + h * 1.5; if (set.heatLight) { set.heatLight.intensity = h * 40; set.heatLight.position.y = av(o.bellY ?? 2.45, lt) + 1.2; } }
   bloom.strength = av(o.bloom ?? .5, lt);
   DR.pass.uniforms.amt.value = av(o.drawn ?? EP.drawn ?? 1, lt);
-  if (DR.pass.uniforms.amt.value > .01) { DR.pass.enabled = true; DR.prepass(scene, cam, [...Object.values(cards).map(c => c.m), ...Object.values(SC).map(c => c.m), ...(FG.m ? [FG.m] : []), ...SMK.list], EP.shots.indexOf(sh)); } else DR.pass.enabled = false;
+  if (DR.pass.uniforms.amt.value > .01) { DR.pass.enabled = true; DR.prepass(scene, cam, [...Object.values(cards).map(c => c.m), ...Object.values(SC).map(c => c.m), ...(FG.m ? [FG.m] : []), ...SMK.list, ...BL.list], EP.shots.indexOf(sh)); } else DR.pass.enabled = false;
   R.shadowMap.needsUpdate = true; rp.scene = scene; comp.render();
   // overlays
   O.setTransform(1, 0, 0, 1, 0, 0); O.clearRect(0, 0, W, H); vignette();
-  if (o.ov) { const ov = avAll(o.ov, lt); if (ov.type === 'map') mapOverlay(ov.k, T); if (ov.type === 'scales') scalesOverlay(ov.k, T); if (ov.type === 'years') yearsOverlay(ov.k, T, ov.mode); }
+  if (BL.flash > 0) { O.fillStyle = `rgba(255,230,180,${BL.flash * .75})`; O.fillRect(0, 0, W, H); } if (BL.light > 0) { O.fillStyle = `rgba(230,240,255,${BL.light * .7})`; O.fillRect(0, 0, W, H); }
+  if (o.ov) { const ov = avAll(o.ov, lt); if (ov.type === 'map') mapOverlay(ov.k, T); if (ov.type === 'scales') scalesOverlay(ov.k, T); if (ov.type === 'years') yearsOverlay(ov.k, T, ov.mode); if (ov.type === 'scroll') scrollOverlay(ov.k, T); }
   if (o.label && lt >= (o.labelAt || 0)) label(o.label, lt - (o.labelAt || 0)); impact(sh, lt);
   if (sh.tr === 'flash' && lt < .3) { O.fillStyle = `rgba(255,250,240,${(1 - lt / .3) * .9})`; O.fillRect(0, 0, W, H); }
   if (whip) { glc.style.filter = `blur(${(whip * 10).toFixed(1)}px)`; } else glc.style.filter = 'none';
@@ -201,7 +227,8 @@ function clearView(scene, cp, target) { const L = scene.userData.occ || [], a = 
   for (const o of L) { if (o.obj) { const [d, t] = segDist(new THREE.Vector3(...o.c), a, b); o.obj.visible = !(d < o.r + .25 && t < .97); }
     else { let ch = false; for (let i = 0; i < o.pts.length; i++) { const [d, t] = segDist(new THREE.Vector3(...o.pts[i]), a, b), hide = d < o.r + .2 && t < .97; o.im.setMatrixAt(i, hide ? _m0 : o.base[i]); ch = true; } if (ch) o.im.instanceMatrix.needsUpdate = true; } } }
 // ---------- the 2D serpent on cards: rising from the river, slithering, or coiled round the 3D bell (back card behind it, front card in front) ----------
-const FG = {}, SMK = { list: [] };
+const FG = {}, SMK = { list: [] }, BL = { list: [], fx: {}, flash: 0, light: 0 };
+const _gle = {}; function glowTexE(col) { if (_gle[col]) return _gle[col]; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, col); g.addColorStop(.3, col.replace(/[\d.]+\)$/, '.5)')); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return (_gle[col] = t); }
 const SC = {}; function scard(key) { if (SC[key]) return SC[key]; const cv = document.createElement('canvas'); cv.width = 900; cv.height = 1200; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
   const mat = new THREE.MeshBasicMaterial({ map: tx, transparent: true, alphaTest: .05, side: THREE.DoubleSide, toneMapped: false }); const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); m.castShadow = true; m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tx, alphaTest: .5 });
   return (SC[key] = { cv, g: cv.getContext('2d'), tx, m }); }
