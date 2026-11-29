@@ -81,3 +81,28 @@ export function cloud(top = '#ffe6cc', belly = '#e8a0a0', seed = 14) { return te
   const shape = () => { x.beginPath(); P.forEach(([cx, cy, s]) => { x.moveTo(cx + s, cy); x.arc(cx, cy, s, 0, 7); }); x.moveTo(440, 186); x.ellipse(256, 186, 190, 30, 0, 0, 7); };
   x.save(); x.lineWidth = 12; x.strokeStyle = '#3a2a3e'; shape(); x.stroke(); x.fillStyle = top; shape(); x.fill(); x.clip(); x.fillStyle = belly; x.beginPath(); x.ellipse(256, 222, 260, 52, 0, 0, 7); x.fill(); x.restore();
   x.strokeStyle = '#fffaf0'; x.lineWidth = 6; P.slice(1, -1).forEach(([cx, cy, s]) => { x.beginPath(); x.arc(cx, cy, s * .68, Math.PI * 1.15, Math.PI * 1.6); x.stroke(); }); }, null, seed); }
+
+// ---- thatch: straw bundles in rows, ink strokes ----
+export const thatch = (base = '#c8a45a', rep = [2, 1], seed = 15) => tex(512, 512, (x, w, h, r) => { x.fillStyle = base; x.fillRect(0, 0, w, h);
+  for (let j = 0; j < 6; j++) { const y0 = j * h / 6; x.fillStyle = mixc(base, '#5a3a14', .25); x.fillRect(0, y0 + h / 6 - 14, w, 14);
+    for (let i = 0; i < 70; i++) { const xx = r() * w; stroke(x, [[xx, y0 + 4], [xx + (r() - .5) * 8, y0 + h / 6 - 6]], 2 + r() * 1.5, r() < .5 ? mixc(base, '#5a3a14', .5) : mixc(base, '#fff4c8', .35), r, .5); }
+    stroke(x, seg(0, y0 + h / 6 - 2, w, y0 + h / 6 - 2, 12), 4, inkOf(base), r); } }, rep, seed);
+// ---- sand: warm, with drawn shells, little pebbles and wind ripples ----
+export const sand = (base = '#f0d49c', rep = [12, 12], seed = 16) => tex(1024, 1024, (x, w, h, r) => { x.fillStyle = base; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 70; i++) { const cx = r() * w, cy = r() * h, L = 40 + r() * 60; wrapDraw(w, h, cx, cy, L, (X, Y) => stroke(x, [[X - L / 2, Y], [X, Y - 5], [X + L / 2, Y]], 2.2, mixc(base, '#8a6a3a', .35), r, .4)); }
+  for (let i = 0; i < 90; i++) { const cx = r() * w, cy = r() * h, s = 5 + r() * 6, c = ['#f6e6d2', '#f2c6b0', '#e8d8f0'][i % 3]; wrapDraw(w, h, cx, cy, 20, (X, Y) => { x.fillStyle = c; x.beginPath(); x.moveTo(X - s, Y + s * .4); x.quadraticCurveTo(X, Y - s * 1.2, X + s, Y + s * .4); x.closePath(); x.fill(); x.strokeStyle = inkOf(base); x.lineWidth = 1.6; x.stroke(); for (let k = -1; k <= 1; k++) { x.beginPath(); x.moveTo(X, Y + s * .3); x.lineTo(X + k * s * .6, Y - s * .5); x.stroke(); } }); }
+  for (let i = 0; i < 260; i++) { const cx = r() * w, cy = r() * h; x.fillStyle = mixc(base, r() < .5 ? '#8a6a3a' : '#ffffff', .3); x.beginPath(); x.ellipse(cx, cy, 2 + r() * 3, 1.5 + r() * 2, r(), 0, 7); x.fill(); } }, rep, seed);
+// ---- foam strip for the shoreline ----
+export const foam = (seed = 17) => tex(1024, 128, (x, w, h, r) => { x.clearRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.95)'; x.beginPath(); x.moveTo(0, h); for (let i = 0; i <= 32; i++) { const xx = i * w / 32; x.lineTo(xx, 50 + Math.sin(i * 1.7) * 18 + r() * 10); } x.lineTo(w, h); x.closePath(); x.fill();
+  x.strokeStyle = '#7ac0d8'; x.lineWidth = 4; x.beginPath(); for (let i = 0; i <= 32; i++) { const xx = i * w / 32; x[i ? 'lineTo' : 'moveTo'](xx, 50 + Math.sin(i * 1.7) * 18); } x.stroke(); for (let i = 0; i < 40; i++) { x.beginPath(); x.arc(r() * w, 30 + r() * 30, 3 + r() * 4, 0, 7); x.fill(); } }, [6, 1], seed);
+// ---- kelp blade with a midrib, transparent background ----
+export const kelp = (base = '#4a9a5a', seed = 18) => tex(128, 512, (x, w, h, r) => { x.clearRect(0, 0, w, h); const pts = []; for (let y = h; y >= 0; y -= 32) pts.push([w / 2 + Math.sin(y * .02) * 18, y]);
+  x.fillStyle = base; x.beginPath(); pts.forEach(([px, py], i) => x[i ? 'lineTo' : 'moveTo'](px - 22 * (py / h + .3), py)); for (let i = pts.length - 1; i >= 0; i--) x.lineTo(pts[i][0] + 22 * (pts[i][1] / h + .3), pts[i][1]); x.closePath(); x.fill(); x.strokeStyle = inkOf(base); x.lineWidth = 4; x.stroke();
+  stroke(x, pts, 2.4, mixc(base, '#e8ffe0', .4), r, .5); }, null, seed);
+// ---- fish (for schools) and a gull, transparent ----
+export const fishTex = (col = '#f2a03a', seed = 19) => tex(128, 64, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = col; x.beginPath(); x.ellipse(56, 32, 40, 18, 0, 0, 7); x.fill(); x.beginPath(); x.moveTo(96, 32); x.lineTo(124, 12); x.lineTo(124, 52); x.closePath(); x.fill();
+  x.strokeStyle = '#1c120c'; x.lineWidth = 4; x.beginPath(); x.ellipse(56, 32, 40, 18, 0, 0, 7); x.stroke(); x.fillStyle = '#fff'; x.beginPath(); x.arc(34, 28, 6, 0, 7); x.fill(); x.fillStyle = '#1c120c'; x.beginPath(); x.arc(33, 28, 3, 0, 7); x.fill(); x.strokeStyle = mixc(col, '#ffffff', .5); x.lineWidth = 3; x.beginPath(); x.moveTo(50, 22); x.quadraticCurveTo(62, 18, 74, 24); x.stroke(); }, null, seed);
+export const gullTex = () => tex(128, 64, (x, w, h) => { x.clearRect(0, 0, w, h); x.strokeStyle = '#2a2430'; x.lineWidth = 7; x.beginPath(); x.moveTo(8, 34); x.quadraticCurveTo(36, 8, 64, 34); x.quadraticCurveTo(92, 8, 120, 34); x.stroke(); x.strokeStyle = '#ffffff'; x.lineWidth = 3; x.stroke(); }, null, 20);
+// ---- drawn smoke puff (white, ink rim) ----
+export const puff = (seed = 21) => tex(256, 256, (x, w, h, r) => { x.clearRect(0, 0, w, h); const P = []; for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28; P.push([128 + Math.cos(a) * 46, 128 + Math.sin(a) * 40, 44 + r() * 16]); } P.push([128, 128, 62]);
+  const sh = () => { x.beginPath(); P.forEach(([cx, cy, s]) => { x.moveTo(cx + s, cy); x.arc(cx, cy, s, 0, 7); }); }; x.lineWidth = 8; x.strokeStyle = 'rgba(120,130,150,.9)'; sh(); x.stroke(); x.fillStyle = '#ffffff'; sh(); x.fill(); x.save(); sh(); x.clip(); x.fillStyle = 'rgba(200,210,230,.8)'; x.beginPath(); x.ellipse(150, 190, 110, 50, 0, 0, 7); x.fill(); x.restore(); }, null, seed);

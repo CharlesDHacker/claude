@@ -6,7 +6,7 @@
 //   LIGHT POOLS: warm circles on the ground under every lamp
 import * as THREE from 'three';
 import { M, mesh, inst, rnd, glowTex, occAdd, roof } from './sets3d.js';
-import { planks, woodGrain, stones, roofTiles, mixc } from './drawtex.js';
+import { planks, woodGrain, stones, roofTiles, mixc, thatch, kelp as kelpTex, foliage as foliageTex } from './drawtex.js';
 
 const tx = (w, h, draw, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.lineCap = x.lineJoin = 'round'; draw(x, w, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(...rep); t.anisotropy = 8; return t; };
@@ -15,12 +15,12 @@ const cache = {}; const once = (k, f) => cache[k] || (cache[k] = f());
 
 // ---------- drawn textures for the kit ----------
 // plaster wall with a dark timber frame and a few cracks
-const plaster = (base = '#efe2c8') => once('pl' + base, () => tx(512, 512, (x, w, h) => { x.fillStyle = base; x.fillRect(0, 0, w, h); const r = rnd(7);
+export const plaster = (base = '#efe2c8') => once('pl' + base, () => tx(512, 512, (x, w, h) => { x.fillStyle = base; x.fillRect(0, 0, w, h); const r = rnd(7);
   x.fillStyle = mixc(base, '#7a5a40', .12); for (let i = 0; i < 9; i++) { x.beginPath(); x.ellipse(r() * w, r() * h, 30 + r() * 60, 12 + r() * 20, r(), 0, 7); x.fill(); }
   x.strokeStyle = mixc(base, INKC, .6); x.lineWidth = 2; for (let i = 0; i < 6; i++) { let px = r() * w, py = r() * h; x.beginPath(); x.moveTo(px, py); for (let k = 0; k < 4; k++) { px += (r() - .5) * 30; py += 10 + r() * 14; x.lineTo(px, py); } x.stroke(); }
   x.fillStyle = '#4a2e1c'; x.fillRect(0, 0, w, 18); x.fillRect(0, h - 18, w, 18); x.fillRect(0, 0, 18, h); x.fillRect(w - 18, 0, 18, h); x.strokeStyle = INKC; x.lineWidth = 5; x.strokeRect(9, 9, w - 18, h - 18); }));
 // koshi lattice (vertical slats) for townhouse fronts
-const lattice = (base = '#a8602e') => once('la' + base, () => tx(256, 256, (x, w, h) => { x.fillStyle = mixc(base, '#2a1408', .62); x.fillRect(0, 0, w, h); for (let i = 0; i < 8; i++) { const xx = i * w / 8 + 3; x.fillStyle = base; x.fillRect(xx, 0, w / 8 - 9, h); x.fillStyle = mixc(base, '#ffe0b0', .4); x.fillRect(xx + 3, 0, 4, h); x.strokeStyle = INKC; x.lineWidth = 2.5; x.strokeRect(xx, -2, w / 8 - 9, h + 4); }
+export const lattice = (base = '#a8602e') => once('la' + base, () => tx(256, 256, (x, w, h) => { x.fillStyle = mixc(base, '#2a1408', .62); x.fillRect(0, 0, w, h); for (let i = 0; i < 8; i++) { const xx = i * w / 8 + 3; x.fillStyle = base; x.fillRect(xx, 0, w / 8 - 9, h); x.fillStyle = mixc(base, '#ffe0b0', .4); x.fillRect(xx + 3, 0, 4, h); x.strokeStyle = INKC; x.lineWidth = 2.5; x.strokeRect(xx, -2, w / 8 - 9, h + 4); }
   x.fillStyle = base; x.fillRect(0, h * .48, w, 14); x.strokeStyle = INKC; x.strokeRect(0, h * .48, w, 14); }, [2, 1]));
 // noren shop curtain: split cloth with a white crest
 const noren = (col = '#2a3e6a', seed = 1) => once('no' + col + seed, () => tx(256, 200, (x, w, h) => { const r = rnd(seed); for (let i = 0; i < 3; i++) { x.fillStyle = col; x.fillRect(i * w / 3 + 3, 0, w / 3 - 6, h - 4); x.strokeStyle = INKC; x.lineWidth = 4; x.strokeRect(i * w / 3 + 3, 0, w / 3 - 6, h - 4); }
@@ -95,3 +95,62 @@ export function pagoda(par, x, z, s = 1) { const g = new THREE.Group(); g.positi
 export const fgLeafTex = () => once('fgl', () => tx(512, 512, (x, w, h) => { x.strokeStyle = '#3a2416'; x.lineWidth = 16; x.beginPath(); x.moveTo(0, h * .2); x.quadraticCurveTo(w * .5, h * .3, w, h * .1); x.stroke(); const r = rnd(5);
   for (let i = 0; i < 9; i++) { const px = 40 + i * 52, py = h * .2 + Math.sin(i) * 20 + 30, a = .6 + r() * .9, L = 110 + r() * 60; x.save(); x.translate(px, py); x.rotate(a); x.fillStyle = ['#3e7a3e', '#4e8e44', '#2e6234'][i % 3]; x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(L * .5, -L * .28, L, 0); x.quadraticCurveTo(L * .5, L * .28, 0, 0); x.fill();
     x.strokeStyle = INKC; x.lineWidth = 5; x.stroke(); x.lineWidth = 3; x.beginPath(); x.moveTo(4, 0); x.lineTo(L - 10, 0); x.stroke(); x.strokeStyle = '#8ac878'; x.lineWidth = 4; x.beginPath(); x.moveTo(L * .2, -L * .1); x.quadraticCurveTo(L * .5, -L * .2, L * .75, -L * .1); x.stroke(); x.restore(); } }));
+
+// ---------- JP16 additions: seaside and undersea ----------
+// a thatched fisherman's hut
+export function hut(par, x, z, o = {}) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = o.ry || 0; par.add(g); occAdd({ obj: g, c: [x, 1.4, z], r: 2.2 }); const w = o.w || 3.2, d = o.d || 2.8;
+  mesh(g, new THREE.BoxGeometry(w, 2.0, d), M(0xffffff, { map: planks(o.wood || '#9a6a3e', 5, [1, 1], 71) }), 0, 1, 0, { ink: 1.01 }); mesh(g, new THREE.BoxGeometry(w * .3, 1.5, .08), M(0x2a1a10), w * .15, .76, d / 2 + .02);
+  mesh(g, new THREE.PlaneGeometry(w * .28, .9), new THREE.MeshToonMaterial({ map: noren(o.noren || '#2a58a8', 7), side: THREE.DoubleSide }), w * .15, 1.12, d / 2 + .06, { cast: false });
+  roof(g, w, d + .8, 1.4, M(0xffffff, { map: thatch(o.straw || '#c8a45a', [2, 1], 72) }), M(0x8a6a3e), 0, 2.0, 0); return g; }
+// Ine's funaya: two-storey boathouses at the water's edge, boat bay below
+export function funaya(par, x, z, o = {}) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = o.ry || 0; par.add(g); const w = o.w || 3.6, d = 4;
+  mesh(g, new THREE.BoxGeometry(w, 2.1, d), M(0xffffff, { map: plaster(o.wall || '#f2e2c4') }), 0, 3.0, -d / 2, { ink: 1.01 }); mesh(g, new THREE.BoxGeometry(w * .8, .9, .1), M(0xffffff, { map: lattice() }), 0, 3.1, .02);
+  [[-w / 2 + .1], [w / 2 - .1]].forEach(([px]) => mesh(g, new THREE.BoxGeometry(.2, 2, .2), M(0xffffff, { map: woodGrain('#6a4428', [1, 1], 73) }), px, 1, -.1, { ink: true }));
+  mesh(g, new THREE.BoxGeometry(w, 2, d - .2), M(0x1a1410), 0, 1, -d / 2 - .1); mesh(g, new THREE.BoxGeometry(w, .2, .3), M(0xffffff, { map: woodGrain('#6a4428', [2, 1], 74) }), 0, 1.95, 0, { ink: true });
+  roof(g, w, d + .7, 1.3, M(0xffffff, { map: roofTiles(o.tile || '#46609a', [1, 1], 75) }), M(0x6a4030), 0, 4.05, -d / 2); return g; }
+// a small fishing boat (bow toward +x)
+export function fishingBoat(par, x, z, o = {}) { const g = new THREE.Group(); g.position.set(x, o.y ?? 0, z); g.rotation.y = o.ry || 0; par.add(g); occAdd({ obj: g, c: [x, .5, z], r: 1.6 });
+  const s = new THREE.Shape(); s.moveTo(-1.8, .45); s.quadraticCurveTo(-1.6, -.15, -1, -.2); s.lineTo(1.1, -.2); s.quadraticCurveTo(1.8, -.05, 2.1, .55); s.lineTo(-1.8, .45);
+  const hull = new THREE.ExtrudeGeometry(s, { depth: .9, bevelEnabled: false }); hull.translate(0, 0, -.45); mesh(g, hull, M(0xffffff, { map: planks(o.wood || '#a8743e', 4, [1, 1], 76) }), 0, 0, 0, { ink: 1.02 });
+  mesh(g, new THREE.BoxGeometry(3.2, .06, .1), M(0xc83a2e), .1, .44, .46, { cast: false }); mesh(g, new THREE.BoxGeometry(3.2, .06, .1), M(0xc83a2e), .1, .44, -.46, { cast: false });
+  if (o.oar !== false) mesh(g, new THREE.CylinderGeometry(.03, .03, 2.4, 6), M(0x6a4a2a), -1.2, .6, .3, { rz: 1.1, rx: .2 }); return g; }
+// fishing nets drying on poles
+export function netRack(par, x, z, o = {}) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = o.ry || 0; par.add(g); occAdd({ obj: g, c: [x, 1, z], r: 1.4 });
+  [-1.3, 1.3].forEach(px => mesh(g, new THREE.CylinderGeometry(.05, .06, 2.2, 6), M(0x6a4a2a), px, 1.1, 0, { ink: true })); mesh(g, new THREE.CylinderGeometry(.03, .03, 2.8, 6), M(0x6a4a2a), 0, 2.1, 0, { rz: Math.PI / 2 });
+  const nt = tx(256, 256, (x2, w, h) => { x2.clearRect(0, 0, w, h); x2.strokeStyle = '#3a3a3a'; x2.lineWidth = 3; for (let i = 0; i <= 16; i++) { x2.beginPath(); x2.moveTo(i * 16, 0); x2.lineTo(i * 16 + 8, h); x2.stroke(); x2.beginPath(); x2.moveTo(0, i * 16); x2.lineTo(w, i * 16 + 4); x2.stroke(); } [40, 120, 200].forEach(px => { x2.fillStyle = '#e8b84a'; x2.beginPath(); x2.arc(px, 30, 9, 0, 7); x2.fill(); }); });
+  const n = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.7, 8, 4), new THREE.MeshToonMaterial({ map: nt, transparent: true, alphaTest: .3, side: THREE.DoubleSide })); n.position.set(0, 1.2, 0); g.add(n);
+  return t => { n.rotation.x = Math.sin(t * 1.3 + x) * .06; }; }
+// a line of drying fish strung overhead
+export function dryingLine(par, a, b, o = {}) { const n = o.n || 9, pts = sag(a, b, n + 1, o.droop ?? .3); rope(par, pts, .015); const ft = tx(128, 64, (x2, w, h) => { x2.clearRect(0, 0, w, h); x2.fillStyle = '#c8b8a0'; x2.beginPath(); x2.ellipse(64, 32, 50, 16, 0, 0, 7); x2.fill(); x2.strokeStyle = '#2a1a10'; x2.lineWidth = 4; x2.stroke(); x2.beginPath(); x2.moveTo(110, 32); x2.lineTo(124, 18); x2.lineTo(124, 46); x2.closePath(); x2.fill(); });
+  const m = new THREE.MeshToonMaterial({ map: ft, transparent: true, alphaTest: .3, side: THREE.DoubleSide }); for (let i = 1; i <= n; i++) { const p = pts[i], f = new THREE.Mesh(new THREE.PlaneGeometry(.18, .42), m); f.position.set(p.x, p.y - .22, p.z); f.rotation.z = Math.PI / 2; par.add(f); } }
+// market stall (yatai) with a cloth awning, wares and a small lantern
+export function stall(par, x, z, o = {}) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = o.ry || 0; par.add(g); occAdd({ obj: g, c: [x, 1.2, z], r: 1.6 });
+  mesh(g, new THREE.BoxGeometry(2.2, .9, 1.0), M(0xffffff, { map: planks('#a8703c', 3, [1, 1], 77) }), 0, .45, 0, { ink: 1.02 }); mesh(g, new THREE.BoxGeometry(2.3, .06, 1.1), M(0xffffff, { map: planks('#c08a50', 4, [1, 1], 78) }), 0, .93, 0, { ink: true });
+  [-1.05, 1.05].forEach(px => mesh(g, new THREE.CylinderGeometry(.04, .04, 2.2, 6), M(0x5a3a22), px, 1.1, -.45, { ink: true }));
+  const aw = tx(256, 128, (x2, w, h) => { for (let i = 0; i < 8; i++) { x2.fillStyle = i % 2 ? '#f4ead4' : (o.col || '#c83a2e'); x2.fillRect(i * 32, 0, 32, h); } x2.strokeStyle = '#1c120c'; x2.lineWidth = 6; x2.strokeRect(0, 0, w, h); x2.beginPath(); for (let i = 0; i < 8; i++) x2.arc(i * 32 + 16, h, 16, Math.PI, 0); x2.stroke(); });
+  mesh(g, new THREE.BoxGeometry(2.5, .05, 1.3), new THREE.MeshToonMaterial({ map: aw }), 0, 2.15, -.1, { rx: -.25 }); lanternString(g, [-1.05, 2.0, .3], [1.05, 2.0, .3], { n: 2, droop: .08 });
+  if (o.wares !== false) [[-.7, .3], [-.35, .1], [.5, .25]].forEach(([px, pz], i) => mesh(g, new THREE.BoxGeometry(.24, .18, .24), M([0xd8a040, 0x4a8ac8, 0xe06a6a][i]), px, 1.05, pz, { ink: 1.05 }));
+  return g; }
+// the tamatebako as a 3D prop: black lacquer, gold trim, red cord
+export function tamatebako(par, x, y, z, s = .32) { const t2 = tx(256, 256, (x2, w, h) => { x2.fillStyle = '#18121a'; x2.fillRect(0, 0, w, h); x2.strokeStyle = '#e8b84a'; x2.lineWidth = 6; x2.strokeRect(12, 12, w - 24, h - 24); x2.lineWidth = 3; x2.beginPath(); x2.arc(w / 2, h / 2, 40, 0, 7); x2.stroke(); x2.strokeStyle = '#d0343a'; x2.lineWidth = 18; x2.beginPath(); x2.moveTo(w / 2, 0); x2.lineTo(w / 2, h); x2.moveTo(0, h / 2); x2.lineTo(w, h / 2); x2.stroke(); });
+  const g = new THREE.Group(); g.position.set(x, y, z); par.add(g); mesh(g, new THREE.BoxGeometry(s, s * .7, s * .8), M(0xffffff, { map: t2 }), 0, s * .35, 0, { ink: 1.06 });
+  mesh(g, new THREE.TorusGeometry(s * .12, s * .04, 6, 12), M(0xd0343a), -s * .1, s * .78, 0, { cast: false }); mesh(g, new THREE.TorusGeometry(s * .12, s * .04, 6, 12), M(0xd0343a), s * .1, s * .78, 0, { cast: false }); return g; }
+// coral: clusters of drawn branches/blobs
+export function coral(par, x, z, s = 1, col = '#f08a8a', seed = 1) { const r = rnd(seed), g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); par.add(g); occAdd({ obj: g, c: [x, .6 * s, z], r: .9 * s }); const m = M(0xffffff, { map: foliageTex(col, [1, 1], 90 + seed) });
+  for (let i = 0; i < 6; i++) { const a = r() * 6.28, rr = r() * .5; mesh(g, new THREE.CylinderGeometry(.05, .09, .6 + r() * .6, 6), m, Math.cos(a) * rr, .4, Math.sin(a) * rr, { rz: (r() - .5) * .8, rx: (r() - .5) * .8, ink: 1.15 }); mesh(g, new THREE.SphereGeometry(.16 + r() * .12, 8, 6), m, Math.cos(a) * rr * 1.4, .8 + r() * .4, Math.sin(a) * rr * 1.4, { ink: 1.08 }); } return g; }
+// swaying kelp forest
+export function kelpForest(par, n, area, seed = 1, h = 3) { const r = rnd(seed), T = [kelpTex('#4a9a5a', 91), kelpTex('#5aa86a', 92), kelpTex('#3a8a6a', 93)], blades = [];
+  for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(.5, h * (.6 + r() * .7)), new THREE.MeshToonMaterial({ map: T[i % 3], transparent: true, alphaTest: .4, side: THREE.DoubleSide })); m.geometry.translate(0, m.geometry.parameters.height / 2, 0);
+    const x = area[0] + r() * (area[1] - area[0]), z = area[2] + r() * (area[3] - area[2]); m.position.set(x, 0, z); m.rotation.y = r() * 6; par.add(m); blades.push([m, r() * 6]); }
+  return t => blades.forEach(([m, ph]) => { m.rotation.z = Math.sin(t * .9 + ph) * .12; m.rotation.x = Math.sin(t * .7 + ph * 1.3) * .08; }); }
+// a two-storey palace gate (romon): vermilion, gold trim, double roof
+export function palaceGate(par, x, z, s = 1, o = {}) { const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); par.add(g); const red = M(0xffffff, { map: woodGrain('#d8442c', [1, 1], 94) }), tiles = M(0xffffff, { map: roofTiles(o.tile || '#2e8a7a', [1, 1], 95) });
+  [-2.4, -.9, .9, 2.4].forEach(px => mesh(g, new THREE.CylinderGeometry(.22, .24, 3.2, 12), red, px, 1.6, 0, { ink: true })); mesh(g, new THREE.BoxGeometry(6, .4, 1.6), red, 0, 3.3, 0, { ink: true });
+  roof(g, 6.2, 2.6, .9, tiles, M(0x6a4030), 0, 3.5, 0); mesh(g, new THREE.BoxGeometry(4.6, 1.3, 1.4), M(0xffffff, { map: plaster('#f6ecd8') }), 0, 4.9, 0, { ink: true }); mesh(g, new THREE.BoxGeometry(3.6, .8, .1), M(0xffffff, { map: lattice('#d8442c') }), 0, 4.9, .72);
+  roof(g, 5, 2.4, 1.3, tiles, M(0x6a4030), 0, 5.55, 0); [-2.4, 2.4].forEach(px => mesh(g, new THREE.SphereGeometry(.16, 10, 8), M(0xf2c84a), px * 1.05, 6.6, 0)); return g; }
+// arched red bridge (taikobashi)
+export function archBridge(par, x, z, o = {}) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = o.ry || 0; par.add(g); const L = o.len || 6, H = o.h || 1.2, red = M(0xffffff, { map: woodGrain('#d8442c', [1, 1], 96) });
+  const pts = []; for (let i = 0; i <= 16; i++) { const u = i / 16; pts.push(new THREE.Vector3(-L / 2 + u * L, Math.sin(u * Math.PI) * H + .3, 0)); } const deck = new THREE.CatmullRomCurve3(pts);
+  mesh(g, new THREE.TubeGeometry(deck, 32, .08, 6), red, 0, 0, .9, { ink: 1.2 }); mesh(g, new THREE.TubeGeometry(deck, 32, .08, 6), red, 0, 0, -.9, { ink: 1.2 });
+  pts.forEach((p, i) => { if (i % 2 === 0) { [.9, -.9].forEach(pz => mesh(g, new THREE.CylinderGeometry(.05, .05, .7, 6), red, p.x, p.y + .05, pz, { ink: true })); } mesh(g, new THREE.BoxGeometry(L / 15, .1, 1.8), M(0xffffff, { map: planks('#b07a48', 2, [1, 1], 97) }), p.x, p.y - .35, 0, { rz: Math.atan2(Math.cos(i / 16 * Math.PI) * H * Math.PI / L, 1), cast: true }); });
+  [.9, -.9].forEach(pz => [-L / 2, L / 2].forEach(px => mesh(g, new THREE.SphereGeometry(.12, 8, 6), M(0xf2c84a), px, 1.1, pz))); return g; }

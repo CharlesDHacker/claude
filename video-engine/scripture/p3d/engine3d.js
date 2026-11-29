@@ -9,6 +9,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { makeDrawn } from './drawn.js';
 import { KITSETS } from './kitsets.js';
 import { fgLeafTex } from './kit.js';
+import { puff } from './drawtex.js';
 Object.assign(SETS, KITSETS);
 
 const W = 1080, H = 1920, glc = document.getElementById('gl'), oc = document.getElementById('ov'), O = oc.getContext('2d');
@@ -32,7 +33,7 @@ const avAll = (o, lt) => { const r = {}; for (const k in o) { const v = o[k]; r[
 function voice(who, T) { for (const l of EP.lines) if (l.who === who && T >= l.t0 && T < l.t1) { const f = (T - l.t0) * 30, i = Math.floor(f); return lerp(l.env[i] || 0, l.env[i + 1] || 0, f - i); } return 0; }
 
 // ---------- character cards: the toon rig draws each frame; the card casts a real shadow and takes the set's light ----------
-const KIND = { toon: { cw: 600, ch: 1000, px: 860, y: 985, s: .98 }, mio: { cw: 600, ch: 760, px: 690, y: 748, s: 1.15 }, kon: { cw: 700, ch: 520, px: 430, y: 505, s: 1.3 } };
+const KIND = { draw: { cw: 900, ch: 640, px: 330, y: 560, s: 1 }, toon: { cw: 600, ch: 1000, px: 860, y: 985, s: .98 }, mio: { cw: 600, ch: 760, px: 690, y: 748, s: 1.15 }, kon: { cw: 700, ch: 520, px: 430, y: 505, s: 1.3 } };
 const cards = {};
 function card(key, kind) { if (cards[key]) return cards[key]; const K = KIND[kind], cv = document.createElement('canvas'); cv.width = K.cw; cv.height = K.ch; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
   const mat = new THREE.MeshBasicMaterial({ map: tx, transparent: true, alphaTest: .06, side: THREE.DoubleSide }); const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); m.castShadow = true;
@@ -41,7 +42,8 @@ function card(key, kind) { if (cards[key]) return cards[key]; const K = KIND[kin
   return (cards[key] = { K, cv, g: cv.getContext('2d'), tx, m, mat, blob }); }
 function drawCard(c, A, kind, T, set) { const g = c.g, K = c.K; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, K.cw, K.ch); const t = T + (A.ph || 0);
   const talk = A.mute ? 0 : voice(A.who || (kind === 'mio' ? 'mio' : kind === 'kon' ? 'kon' : A.c), T);
-  if (kind === 'kon') kitsune(g, Object.assign({}, A, { x: K.cw / 2, y: K.y, s: K.s, t, talk }));
+  if (kind === 'draw') window[A.fn](g, Object.assign({}, A, { x: K.cw / 2, y: K.y, s: K.s * (A.ds || .62), t, talk }));
+  else if (kind === 'kon') kitsune(g, Object.assign({}, A, { x: K.cw / 2, y: K.y, s: K.s, t, talk }));
   else { const L = typeof TOON !== 'undefined' && TOON[A.c], chunky = kind === 'toon' && (A.chunky ?? EP.chunky) && L && L.kind !== 'kid';
     if (!chunky) toon(g, Object.assign({}, A, { c: kind === 'mio' ? 'mio' : A.c, x: K.cw / 2, y: K.y, s: K.s, t, talk }));
     else { const tg = fcv('chunk', K.cw, K.ch); tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, K.cw, K.ch); toon(tg, Object.assign({}, A, { x: K.cw / 2, y: K.y, s: K.s, t, talk })); chunkyWarp(g, tg.canvas, K, L.h || 1); } }
@@ -118,6 +120,20 @@ function scalesOverlay(k, T) { O.save(); const g = O.createRadialGradient(540, 1
   O.globalAlpha = 1; const gl = O.createLinearGradient(0, front - 60, 0, front + 40); gl.addColorStop(0, 'rgba(160,255,210,0)'); gl.addColorStop(.5, 'rgba(160,255,210,.55)'); gl.addColorStop(1, 'rgba(160,255,210,0)'); O.fillStyle = gl; O.fillRect(-260, front - 60, 520, 100); O.restore();
   O.save(); O.clip(hand); const sy = 520 - ((T * 420) % 1300); const sg = O.createLinearGradient(0, sy - 90, 0, sy + 90); sg.addColorStop(0, 'rgba(200,255,230,0)'); sg.addColorStop(.5, 'rgba(220,255,240,.5)'); sg.addColorStop(1, 'rgba(200,255,230,0)'); O.fillStyle = sg; O.fillRect(-260, sy - 90, 520, 180); O.restore();   
   O.lineWidth = 7; O.strokeStyle = '#2a1810'; O.stroke(hand); O.restore(); }
+// explainer: time under the sea vs time on land ('days'), or the shrine's dates as a timeline ('timeline')
+function yearsOverlay(k, T, mode) { O.save(); O.fillStyle = `rgba(6,14,30,${.62 * cl(k * 6)})`; O.fillRect(0, 0, W, H); O.textAlign = 'center'; O.textBaseline = 'middle'; O.lineJoin = 'round';
+  const txt = (s, x, y, size, col, a = 1) => { O.globalAlpha = a; O.font = `900 ${size}px Nunito`; O.lineWidth = size * .2; O.strokeStyle = '#120a08'; O.strokeText(s, x, y); O.fillStyle = col; O.fillText(s, x, y); O.globalAlpha = 1; };
+  const panel = (y0, y1, c0, c1) => { const g = O.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, c0); g.addColorStop(1, c1); O.fillStyle = g; O.beginPath(); O.roundRect(90, y0, 900, y1 - y0, 40); O.fill(); O.lineWidth = 8; O.strokeStyle = '#120a08'; O.stroke(); };
+  if (mode === 'timeline') { const a = cl(k * 3), b = E.io(cl((k - .25) / .55)); panel(380, 1000, '#f6e6c4', '#e0c896'); O.globalAlpha = a; O.lineWidth = 14; O.strokeStyle = '#3a2614'; O.beginPath(); O.moveTo(190, 700); O.lineTo(890, 700); O.stroke();
+    O.strokeStyle = '#e0322a'; O.lineWidth = 18; O.beginPath(); O.moveTo(190, 700); O.lineTo(190 + 700 * b, 700); O.stroke(); [[190, '478', 'LEFT'], [890, '825', 'CAME HOME']].forEach(([x, yr, lab], i) => { if (i && b < .98) return; O.fillStyle = '#3a2614'; O.beginPath(); O.arc(x, 700, 22, 0, 7); O.fill(); txt(yr, x, 590, 92, '#ffd23f'); txt(lab, x, 800, 44, '#ffffff'); });
+    O.font = "900 40px Nunito"; txt('TANGO, JAPAN', 540, 450, 44, '#ffffff', a); txt(Math.round(347 * b) + ' YEARS', 540, 900, 96 * (1 + Math.max(0, .15 - (k - .8) * .8)), '#e0322a', cl((k - .3) * 4)); O.restore(); return; }
+  // days vs years
+  const a1 = cl(k * 4); panel(300, 720, '#2a8ab8', '#145a7a'); txt('UNDER THE SEA', 540, 380, 52, '#ffffff', a1);
+  for (let i = 0; i < 3; i++) { const on = cl((k - .08 - i * .1) * 8), x = 360 + i * 180; O.globalAlpha = on; O.fillStyle = '#ffd23f'; O.beginPath(); O.arc(x, 520, 46 * (.6 + .4 * on), 0, 7); O.fill(); O.lineWidth = 7; O.strokeStyle = '#120a08'; O.stroke();
+    for (let r = 0; r < 8; r++) { const an = r / 8 * Math.PI * 2 + T; O.beginPath(); O.moveTo(x + Math.cos(an) * 58, 520 + Math.sin(an) * 58); O.lineTo(x + Math.cos(an) * 74, 520 + Math.sin(an) * 74); O.lineWidth = 8; O.strokeStyle = '#ffd23f'; O.stroke(); } O.globalAlpha = 1; }
+  txt(Math.min(3, Math.floor(cl((k - .05) / .35) * 3.99)) + ' DAYS', 540, 650, 72, '#ffd23f', a1);
+  const a2 = cl((k - .45) * 5), yrs = Math.round(300 * E.i(cl((k - .5) / .42))); panel(1330, 1760, '#e8a868', '#b8683a'); txt('UP ON LAND', 540, 1410, 52, '#ffffff', a2);
+  txt(String(yrs), 540, 1560, 170 * (1 + (yrs === 300 ? Math.max(0, .2 - (k - .92) * 2) : 0)), yrs === 300 ? '#e0322a' : '#ffffff', a2); txt('YEARS', 540, 1690, 56, '#ffffff', a2); O.restore(); }
 function endCard(T) { const ec = EP.endCard; if (!ec || T < ec.t0) return; const k = E.o(cl((T - ec.t0) / .3)); O.save(); O.globalAlpha = k; O.textAlign = 'center'; O.font = "900 54px Nunito"; O.lineJoin = 'round'; O.lineWidth = 12; O.strokeStyle = '#120a08';
   O.strokeText(ec.text, 540, 1500); O.fillStyle = '#fff'; O.fillText(ec.text, 540, 1500); const bw = 420, bh = 96, y = 1560; O.translate(540, y + bh / 2); O.scale(.8 + .2 * k, .8 + .2 * k); O.fillStyle = '#e0322a'; O.beginPath(); O.roundRect(-bw / 2, -bh / 2, bw, bh, 26); O.fill();
   O.lineWidth = 6; O.strokeStyle = '#fff'; O.stroke(); O.fillStyle = '#fff'; O.font = "900 50px Nunito"; O.fillText('FOLLOW  🔔', 0, 18); O.restore(); }
@@ -132,7 +148,7 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
   let whip = 0; if (sh.tr === 'whip' && lt < .22) whip = 1 - lt / .22; cam.position.copy(p); cam.lookAt(l); if (whip) cam.rotateY(whip * .35);
   cam.fov = av(C.fov ?? 42, lt); cam.updateProjectionMatrix();
   // characters
-  const live = new Set(); (o.actors || []).forEach((a0, ai) => { const A = avAll(a0, lt); if (A.lean == null) A.lean = .014 * Math.sin(T * .9 + ai * 1.7); if (A.tilt == null) A.tilt = .025 * Math.sin(T * .6 + ai * 2.1); const A_ = A, kind = A.type === 'mio' ? 'mio' : A.type === 'kon' ? 'kon' : 'toon', c = card(A.k || (kind + (A.c || '')), kind); live.add(c);
+  const live = new Set(); (o.actors || []).forEach((a0, ai) => { const A = avAll(a0, lt); if (A.lean == null) A.lean = .014 * Math.sin(T * .9 + ai * 1.7); if (A.tilt == null) A.tilt = .025 * Math.sin(T * .6 + ai * 2.1); const A_ = A, kind = A.type === 'mio' ? 'mio' : A.type === 'kon' ? 'kon' : A.type === 'draw' ? 'draw' : 'toon', c = card(A.k || (kind + (A.c || '')), kind); live.add(c);
     drawCard(c, A, kind, T, set); const h = A.h || (kind === 'mio' ? 1.15 : kind === 'kon' ? .75 : 1.65), ph = h * c.K.ch / c.K.px, pw = ph * c.K.cw / c.K.ch;
     c.m.scale.set(pw, ph, 1); c.m.position.set(A.p[0], A.p[1] + ph / 2 - h * (c.K.ch - c.K.y) / c.K.px, A.p[2]); c.m.rotation.set(0, Math.atan2(cam.position.x - A.p[0], cam.position.z - A.p[2]), 0);
     c.mat.color.set(set.tint || 0xffffff); if (A.alpha != null) { c.mat.opacity = A.alpha; c.m.visible = A.alpha > .02; } else { c.mat.opacity = 1; c.m.visible = true; }
@@ -148,6 +164,13 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
   if (set.bell) set.bell.position.y = av(o.bellY ?? 2.45, lt); if (set.boat) { set.boat.position.x = av(o.boatX ?? 1.0, lt); set.boat.position.z = av(o.boatZ ?? 2.8, lt); set.boat.rotation.y = av(o.boatRot ?? 0, lt); }
   if (set.bell) { if (!set.ash) { set.ash = new THREE.Mesh(new THREE.SphereGeometry(.62, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x3a3634, roughness: 1 })); set.ash.scale.y = .28; set.ash.receiveShadow = true; scene.add(set.ash); } const ak = av(o.ash ?? 0, lt); set.ash.visible = ak > .01; set.ash.scale.set(ak, .28 * ak, ak); set.ash.position.y = .6; }
   serp2(o, set, scene, T, lt); clearView(scene, cam.position, l);
+  // smoke burst (drawn puffs, camera-facing, masked like characters): o.smoke = { x, y, z, k: 0..1 growth, fade: 0..1, r, h, s, n }
+  SMK.list.forEach(m => m.visible = false); if (set.box) set.box.visible = o.boxVis !== false;
+  if (o.smoke) { const sm = avAll(o.smoke, lt), n = sm.n || 22; SMK.mat = SMK.mat || new THREE.MeshBasicMaterial({ map: puff(), transparent: true, alphaTest: .3, toneMapped: false, fog: false }); SMK.mat.opacity = 1 - (sm.fade || 0);
+    if (sm.k > 0 && (sm.fade || 0) < .98) for (let i = 0; i < n; i++) { let m = SMK.list[i]; if (!m) { m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), SMK.mat); SMK.list.push(m); } scene.add(m); m.visible = true;
+      const q = i / n, a = i * 2.39996 + T * .35, grow = E.o(cl(sm.k * 1.5 - q * .5)), rad = (.15 + q * .9) * (sm.r || 1.3) * grow * (1 + (sm.fade || 0) * .8);
+      m.position.set(sm.x + Math.cos(a) * rad, sm.y + q * (sm.h || 2.4) * grow + Math.sin(T * 1.6 + i) * .06 + (sm.fade || 0) * q * 1.2, sm.z + .25 + Math.sin(a) * rad * .5);
+      const sz = (.55 + (i % 3) * .22) * (sm.s || 1) * (.35 + .65 * grow) * (1 + .12 * Math.sin(T * 2.2 + i)) * (1 - (sm.fade || 0) * .5); m.scale.set(sz, sz, 1); m.lookAt(cam.position); m.rotateZ(i * 1.3 + T * .2); } }
   // foreground framing (playbook: a near element at a frame edge gives depth): o.fg = { side: 'tl'|'tr'|'bl'|'br', k: size }
   if (!FG.m) { FG.m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: fgLeafTex(), transparent: true, alphaTest: .3, side: THREE.DoubleSide, fog: false, toneMapped: false })); FG.m.renderOrder = 10; }
   if (o.fg) { const f = o.fg, sx = /l/.test(f.side) ? -1 : 1, sy = /t/.test(f.side) ? 1 : -1, d = .7, hh = Math.tan(cam.fov * Math.PI / 360) * d, ww = hh * cam.aspect, k = f.k || 1;
@@ -157,11 +180,11 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
   if (set.bell) { const h = av(o.bellHeat ?? 0, lt), m = set.bell.userData.mat; m.emissive.setRGB(h * 1.0, h * .2, h * .04); m.emissiveIntensity = 1 + h * 1.5; if (set.heatLight) { set.heatLight.intensity = h * 40; set.heatLight.position.y = av(o.bellY ?? 2.45, lt) + 1.2; } }
   bloom.strength = av(o.bloom ?? .5, lt);
   DR.pass.uniforms.amt.value = av(o.drawn ?? EP.drawn ?? 1, lt);
-  if (DR.pass.uniforms.amt.value > .01) { DR.pass.enabled = true; DR.prepass(scene, cam, [...Object.values(cards).map(c => c.m), ...Object.values(SC).map(c => c.m), ...(FG.m ? [FG.m] : [])], EP.shots.indexOf(sh)); } else DR.pass.enabled = false;
+  if (DR.pass.uniforms.amt.value > .01) { DR.pass.enabled = true; DR.prepass(scene, cam, [...Object.values(cards).map(c => c.m), ...Object.values(SC).map(c => c.m), ...(FG.m ? [FG.m] : []), ...SMK.list], EP.shots.indexOf(sh)); } else DR.pass.enabled = false;
   R.shadowMap.needsUpdate = true; rp.scene = scene; comp.render();
   // overlays
   O.setTransform(1, 0, 0, 1, 0, 0); O.clearRect(0, 0, W, H); vignette();
-  if (o.ov) { const ov = avAll(o.ov, lt); if (ov.type === 'map') mapOverlay(ov.k, T); if (ov.type === 'scales') scalesOverlay(ov.k, T); }
+  if (o.ov) { const ov = avAll(o.ov, lt); if (ov.type === 'map') mapOverlay(ov.k, T); if (ov.type === 'scales') scalesOverlay(ov.k, T); if (ov.type === 'years') yearsOverlay(ov.k, T, ov.mode); }
   if (o.label && lt >= (o.labelAt || 0)) label(o.label, lt - (o.labelAt || 0)); impact(sh, lt);
   if (sh.tr === 'flash' && lt < .3) { O.fillStyle = `rgba(255,250,240,${(1 - lt / .3) * .9})`; O.fillRect(0, 0, W, H); }
   if (whip) { glc.style.filter = `blur(${(whip * 10).toFixed(1)}px)`; } else glc.style.filter = 'none';
@@ -177,7 +200,7 @@ function clearView(scene, cp, target) { const L = scene.userData.occ || [], a = 
   for (const o of L) { if (o.obj) { const [d, t] = segDist(new THREE.Vector3(...o.c), a, b); o.obj.visible = !(d < o.r + .25 && t < .97); }
     else { let ch = false; for (let i = 0; i < o.pts.length; i++) { const [d, t] = segDist(new THREE.Vector3(...o.pts[i]), a, b), hide = d < o.r + .2 && t < .97; o.im.setMatrixAt(i, hide ? _m0 : o.base[i]); ch = true; } if (ch) o.im.instanceMatrix.needsUpdate = true; } } }
 // ---------- the 2D serpent on cards: rising from the river, slithering, or coiled round the 3D bell (back card behind it, front card in front) ----------
-const FG = {};
+const FG = {}, SMK = { list: [] };
 const SC = {}; function scard(key) { if (SC[key]) return SC[key]; const cv = document.createElement('canvas'); cv.width = 900; cv.height = 1200; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
   const mat = new THREE.MeshBasicMaterial({ map: tx, transparent: true, alphaTest: .05, side: THREE.DoubleSide, toneMapped: false }); const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); m.castShadow = true; m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tx, alphaTest: .5 });
   return (SC[key] = { cv, g: cv.getContext('2d'), tx, m }); }
