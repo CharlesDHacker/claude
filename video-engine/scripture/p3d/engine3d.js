@@ -6,6 +6,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { SETS, makeSerpent } from './sets3d.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { makeDrawn } from './drawn.js';
 
 const W = 1080, H = 1920, glc = document.getElementById('gl'), oc = document.getElementById('ov'), O = oc.getContext('2d');
 const R = new THREE.WebGLRenderer({ canvas: glc, antialias: true, preserveDrawingBuffer: true }); R.setSize(W, H, false); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -13,6 +14,7 @@ R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.08; R.out
 const cam = new THREE.PerspectiveCamera(45, W / H, .05, 600);
 const comp = new EffectComposer(R); comp.setSize(W, H); const rp = new RenderPass(new THREE.Scene(), cam); comp.addPass(rp);
 const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), .5, .55, .8); comp.addPass(bloom); comp.addPass(new OutputPass());
+const DR = makeDrawn(R, W, H); comp.insertPass(DR.pass, 1); R.shadowMap.autoUpdate = false;   // painted-world pass sits between the 3D render and the bloom
 let EP = null; const built = {}; let envTex = null;
 // bronze needs something to reflect: a soft studio environment, warmed, only on the bell
 const getSet = n => { if (built[n]) return built[n]; const st = built[n] = SETS[n](); if (st.bell) { envTex = envTex || new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture; const m = st.bell.userData.mat; m.envMap = envTex; m.envMapIntensity = .85; m.color.set(0x8a6a3c); m.metalness = .72; m.roughness = .36; st.heatLight = new THREE.PointLight(0xff3a10, 0, 9, 1.4); st.heatLight.position.set(0, 1.8, 1.3); st.scene.add(st.heatLight); m.needsUpdate = true; st.bell.traverse(x => { if (x.isMesh) x.receiveShadow = false; }); } return st; };
@@ -116,7 +118,9 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
   serp2(o, set, scene, T, lt); clearView(scene, cam.position, l);
   if (set.bell) { const h = av(o.bellHeat ?? 0, lt), m = set.bell.userData.mat; m.emissive.setRGB(.025 + h * 1.0, .016 + h * .2, .006 + h * .04); m.emissiveIntensity = 1 + h * 1.5; if (set.heatLight) { set.heatLight.intensity = h * 40; set.heatLight.position.y = av(o.bellY ?? 2.45, lt) + 1.2; } }
   bloom.strength = av(o.bloom ?? .5, lt);
-  rp.scene = scene; comp.render();
+  DR.pass.uniforms.amt.value = av(o.drawn ?? EP.drawn ?? 1, lt);
+  if (DR.pass.uniforms.amt.value > .01) { DR.pass.enabled = true; DR.prepass(scene, cam, [...Object.values(cards).map(c => c.m), ...Object.values(SC).map(c => c.m)], EP.shots.indexOf(sh)); } else DR.pass.enabled = false;
+  R.shadowMap.needsUpdate = true; rp.scene = scene; comp.render();
   // overlays
   O.setTransform(1, 0, 0, 1, 0, 0); O.clearRect(0, 0, W, H); vignette();
   if (o.ov) { const ov = avAll(o.ov, lt); if (ov.type === 'map') mapOverlay(ov.k, T); if (ov.type === 'scales') scalesOverlay(ov.k, T); }
