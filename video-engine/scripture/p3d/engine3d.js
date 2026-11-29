@@ -33,7 +33,7 @@ const avAll = (o, lt) => { const r = {}; for (const k in o) { const v = o[k]; r[
 function voice(who, T) { for (const l of EP.lines) if (l.who === who && T >= l.t0 && T < l.t1) { const f = (T - l.t0) * 30, i = Math.floor(f); return lerp(l.env[i] || 0, l.env[i + 1] || 0, f - i); } return 0; }
 
 // ---------- character cards: the toon rig draws each frame; the card casts a real shadow and takes the set's light ----------
-const KIND = { draw: { cw: 900, ch: 640, px: 330, y: 560, s: 1, fu: 1.5 }, toon: { cw: 860, ch: 1560, px: 860, y: 1500, s: .98 }, mio: { cw: 820, ch: 1120, px: 690, y: 1090, s: 1.15 }, kon: { cw: 860, ch: 700, px: 430, y: 670, s: 1.3, fu: 1.17 } };
+const KIND = { draw: { cw: 900, ch: 640, px: 330, y: 560, s: 1, fu: 1.5 }, toon: { cw: 860, ch: 1560, px: 860, y: 1500, s: .98 }, toonW: { cw: 1720, ch: 1900, px: 860, y: 1640, s: .98 }, mio: { cw: 820, ch: 1120, px: 690, y: 1090, s: 1.15 }, kon: { cw: 860, ch: 700, px: 430, y: 670, s: 1.3, fu: 1.17 } };
 const cards = {};
 function card(key, kind) { if (cards[key]) return cards[key]; const K = KIND[kind], cv = document.createElement('canvas'); cv.width = K.cw; cv.height = K.ch; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
   const mat = new THREE.MeshBasicMaterial({ map: tx, transparent: true, alphaTest: .06, side: THREE.DoubleSide }); const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); m.castShadow = true;
@@ -96,6 +96,15 @@ function label(text, lt) { const a = Math.min(cl(lt / .3), 1); if (a <= 0) retur
 function impact(sh, lt) { const im = sh.o.impact; if (!im) return; const at = im.at || 0, age = lt - at; if (age < 0 || age > (im.d || 1.6)) return; const k = E.o(cl(age / .18)), sc = (im.s || 1.6) * (1.6 - .6 * k);
   O.save(); O.translate(540, im.y || 880); O.rotate(-.06); O.scale(sc, sc); O.textAlign = 'center'; O.textBaseline = 'middle'; O.font = "900 96px 'Inter Display', Inter"; O.lineJoin = 'round'; O.globalAlpha = cl((im.d || 1.6) - age) * 2;
   O.lineWidth = 22; O.strokeStyle = '#120a08'; O.strokeText(im.text, 0, 0); O.fillStyle = im.col || '#ff3a26'; O.fillText(im.text, 0, 0); O.restore(); }
+// sword arcs: o.slashes = [[t0, cx, cy, r, a0, a1, col], ...] in screen pixels; a white-hot crescent that sweeps a0 -> a1 then fades
+function slashes(sh, lt) { (sh.o.slashes || []).forEach(([t0, cx, cy, r, a0, a1, col]) => { const age = lt - t0; if (age < 0 || age > .42) return; const k = E.o(cl(age / .11)), fade = 1 - cl((age - .1) / .32), aH = a0 + (a1 - a0) * k, aT = a0 + (a1 - a0) * Math.max(0, k - .75 - (1 - fade) * .25), n = 28, w = r * .16;
+  O.save(); O.globalAlpha = fade; O.shadowColor = col || '#9ad8ff'; O.shadowBlur = 40; O.beginPath();
+  for (let i = 0; i <= n; i++) { const a = aT + (aH - aT) * i / n; O.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); }
+  for (let i = n; i >= 0; i--) { const u = i / n, a = aT + (aH - aT) * u; const rr = r - w * Math.pow(u, .7) * (1 - .3 * u); O.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
+  O.closePath(); O.fillStyle = col || '#bfe8ff'; O.fill(); O.shadowBlur = 0; O.globalAlpha = fade * .95; O.lineWidth = 5; O.strokeStyle = '#ffffff'; O.beginPath(); for (let i = 0; i <= n; i++) { const a = aT + (aH - aT) * i / n; O.lineTo(cx + Math.cos(a) * (r - 4), cy + Math.sin(a) * (r - 4)); } O.stroke(); O.restore(); }); }
+// speed lines toward a point (flight, impacts): o.speed = {k, cx, cy}
+function speedLines(sp, T) { if (!sp || !(sp.k > .01)) return; O.save(); O.globalAlpha = sp.k; O.strokeStyle = 'rgba(255,255,255,.55)'; const r = (n => () => (n = (n * 16807) % 2147483647) / 2147483647)(Math.floor(T * 24) + 7);
+  for (let i = 0; i < 46; i++) { const a = r() * 6.283, d0 = 520 + r() * 300, d1 = d0 + 300 + r() * 500; O.lineWidth = 2 + r() * 5; O.beginPath(); O.moveTo((sp.cx ?? 540) + Math.cos(a) * d0, (sp.cy ?? 960) + Math.sin(a) * d0); O.lineTo((sp.cx ?? 540) + Math.cos(a) * d1, (sp.cy ?? 960) + Math.sin(a) * d1); O.stroke(); } O.restore(); }
 function vignette() { const g = O.createRadialGradient(540, 960, 600, 540, 960, 1250); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(10,4,2,.42)'); O.fillStyle = g; O.fillRect(0, 0, W, H); }
 // explainer map: the chase route from the inn to the river to Dojo-ji, drawn on an aged map
 function mapOverlay(k, T) { O.save(); O.fillStyle = 'rgba(10,6,4,.55)'; O.fillRect(0, 0, W, H); O.translate(540, 980); O.rotate(-.03); const w = 900, h = 1180;
@@ -166,7 +175,7 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
   let whip = 0; if (sh.tr === 'whip' && lt < .22) whip = 1 - lt / .22; cam.position.copy(p); cam.lookAt(l); if (whip) cam.rotateY(whip * .35);
   cam.fov = av(C.fov ?? 42, lt); cam.updateProjectionMatrix();
   // characters
-  const live = new Set(); (o.actors || []).forEach((a0, ai) => { const A = avAll(a0, lt); if (A.poses) { const P = A.poses; let i = 0; while (i < P.length - 1 && lt >= P[i + 1][0]) i++; const nx = P[i + 1]; A.arms = P[i][1]; A.hands = null; if (nx && lt > nx[0] - .35) { A.arms2 = nx[1]; A.mix = (lt - (nx[0] - .35)) / .35; } else { A.arms2 = null; A.mix = null; } } if (A.lean == null) A.lean = .014 * Math.sin(T * .9 + ai * 1.7); if (A.tilt == null) A.tilt = .025 * Math.sin(T * .6 + ai * 2.1); const A_ = A, kind = A.type === 'mio' ? 'mio' : A.type === 'kon' ? 'kon' : A.type === 'draw' ? 'draw' : 'toon', c = card(A.k || (kind + (A.c || '')), kind); live.add(c);
+  const live = new Set(); (o.actors || []).forEach((a0, ai) => { const A = avAll(a0, lt); if (A.poses) { const P = A.poses; let i = 0; while (i < P.length - 1 && lt >= P[i + 1][0]) i++; const nx = P[i + 1]; A.arms = P[i][1]; A.hands = null; if (nx && lt > nx[0] - .35) { A.arms2 = nx[1]; A.mix = (lt - (nx[0] - .35)) / .35; } else { A.arms2 = null; A.mix = null; } } if (A.lean == null) A.lean = .014 * Math.sin(T * .9 + ai * 1.7); if (A.tilt == null) A.tilt = .025 * Math.sin(T * .6 + ai * 2.1); const A_ = A, kind = A.type === 'mio' ? 'mio' : A.type === 'kon' ? 'kon' : A.type === 'draw' ? 'draw' : A.wide ? 'toonW' : 'toon', c = card(A.k || (kind + (A.c || '')), kind); live.add(c);
     drawCard(c, A, kind, T, set); const h = A.h || (kind === 'mio' ? 1.15 : kind === 'kon' ? .75 : 1.65), ph = h * c.K.ch / c.K.px, pw = ph * c.K.cw / c.K.ch;
     c.m.scale.set(pw, ph, 1); c.m.position.set(A.p[0], A.p[1] + ph / 2 - h * (c.K.ch - c.K.y) / c.K.px, A.p[2]); c.m.rotation.set(0, Math.atan2(cam.position.x - A.p[0], cam.position.z - A.p[2]), 0);
     c.mat.color.set(set.tint || 0xffffff); if (A.alpha != null) { c.mat.opacity = A.alpha; c.m.visible = A.alpha > .02; } else { c.mat.opacity = 1; c.m.visible = true; }
@@ -214,7 +223,7 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
   O.setTransform(1, 0, 0, 1, 0, 0); O.clearRect(0, 0, W, H); vignette();
   if (BL.flash > 0) { O.fillStyle = `rgba(255,230,180,${BL.flash * .75})`; O.fillRect(0, 0, W, H); } if (BL.light > 0) { O.fillStyle = `rgba(230,240,255,${BL.light * .7})`; O.fillRect(0, 0, W, H); }
   if (o.ov) { const ov = avAll(o.ov, lt); if (ov.type === 'map') mapOverlay(ov.k, T); if (ov.type === 'scales') scalesOverlay(ov.k, T); if (ov.type === 'years') yearsOverlay(ov.k, T, ov.mode); if (ov.type === 'scroll') scrollOverlay(ov.k, T); }
-  if (o.label && lt >= (o.labelAt || 0)) label(o.label, lt - (o.labelAt || 0)); impact(sh, lt);
+  if (o.label && lt >= (o.labelAt || 0)) label(o.label, lt - (o.labelAt || 0)); impact(sh, lt); slashes(sh, lt); if (o.speed) speedLines(avAll(o.speed, lt), T);
   if (sh.tr === 'flash' && lt < .3) { O.fillStyle = `rgba(255,250,240,${(1 - lt / .3) * .9})`; O.fillRect(0, 0, W, H); }
   if (whip) { glc.style.filter = `blur(${(whip * 10).toFixed(1)}px)`; } else glc.style.filter = 'none';
   titleCard(T); caption(T); endCard(T); }

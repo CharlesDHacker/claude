@@ -25,8 +25,11 @@
     frontOld(g, L, G, t, ph); };
 })();
 
+// side-view sword poses: [upper-arm angle from straight down, forearm bend, blade angle] (facing right; both hands on the grip)
+const SIDEP = { guard: [.55, .95, 1.05], jodan: [2.75, .2, -.75], cut: [1.15, .2, 2.15], cutup: [2.2, .5, .5], thrust: [1.45, .08, 1.57], low: [.35, .55, 2.5], waki: [.15, .35, -2.4], sheath: [.15, .9, .9], grab: [1.9, .1, 0], hang: [2.9, .05, 0] };
 // ---------------- side profile, facing right (flip faces left) ----------------
 function toonSide(g, o, L) {
+  window.__claws = L.claws || o.claws || null;
   const t = o.t || 0, ph = o.ph || 0, ex = o.expr || 'neutral', talk = o.talk || 0, bk = L.bulk || 1, age = L.age ?? (L.kind === 'elder' ? 1 : .3);
   const rx = 76 * (L.headW || 1), ry = 90 * (L.headH || 1), shY = -650, waist = -470, hipY = -412, tw = 76 * bk;
   const br = Math.sin(t * 1.9 + ph), walk = o.walk ? t * (o.walkRate || 7) : null, lw = walk != null ? Math.sin(walk) : 0, bob = walk != null ? -Math.abs(Math.sin(walk)) * 10 : 0;
@@ -49,6 +52,7 @@ function toonSide(g, o, L) {
   const held = ['hold', 'offer', 'clasp', 'chest', 'open', 'gesture', 'point'].includes(armsK) || o.hold;
   const arm = (far) => { const sh = [far ? 8 : -4, shY + 34 + br * 2], swing = (far ? 1 : -1) * lw * .38;
     let a = swing, b = .22; if (!far && held) { a = .28; b = armsK === 'point' ? 1.3 : 1.25; } if (far && held && armsK !== 'point') { a = .22; b = 1.15; } if (!far && (armsK === 'up' || armsK === 'wave' || armsK === 'raise')) { a = 2.5; b = .3; }
+    const sp = SIDEP[armsK]; if (sp) { let [sa, sb] = sp; const s2 = SIDEP[o.arms2]; if (s2 && o.mix != null) { const m = eio(o.mix); sa = lerp(sa, s2[0], m); sb = lerp(sb, s2[1], m); } a = sa - (far ? .1 : 0); b = sb + (far ? .12 : 0); }
     const el = [sh[0] + Math.sin(a) * 134, sh[1] + Math.cos(a) * 134], h = [el[0] + Math.sin(a + b) * 128, el[1] + Math.cos(a + b) * 128];
     const col = far ? D(L.top) : L.top; if (L.sleeve === 'short') { const sk2 = far ? D(skin) : skin; ttube(g, sh[0], sh[1], el[0], el[1], 42, 38, sk2, 5); ttube(g, sh[0], sh[1], sh[0] + (el[0] - sh[0]) * .55, sh[1] + (el[1] - sh[1]) * .55, 54, 52, col, 5); ttube(g, el[0], el[1], h[0], h[1], 34, 30, sk2, 5); mitten(g, h[0], h[1], Math.atan2(h[1] - el[1], h[0] - el[0]), 1.2, sk2, false); return h; }
     ttube(g, sh[0], sh[1], el[0], el[1], 52, 48, col, 5); ttube(g, el[0], el[1], el[0] + (h[0] - el[0]) * .8, el[1] + (h[1] - el[1]) * .8, 46, 40, col, 5);
@@ -105,7 +109,7 @@ function toonSide(g, o, L) {
   hatT(g, L, rx, ry, t); if (L.headX) L.headX(g, L, rx, ry, o, t, ex);
   g.restore();
   // near arm last, over the body
-  const hN = arm(false); if (o.hold && THOLD[o.hold]) THOLD[o.hold](g, hN, o, t, L);
+  const hN = arm(false); if (o.hold && THOLD[o.hold]) { const sp = SIDEP[armsK]; let o2 = o; if (sp && o.holdRot == null) { let r = sp[2]; const s2 = SIDEP[o.arms2]; if (s2 && o.mix != null) r = lerp(r, s2[2], eio(o.mix)); o2 = Object.assign({}, o, { holdRot: r }); } THOLD[o.hold](g, hN, o2, t, L); }
   g.restore();
 }
 function reflectSide() { }

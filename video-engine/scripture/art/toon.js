@@ -11,7 +11,9 @@ function ttube(g, x0, y0, x1, y1, w0, w1, fill, w = 5) { const dx = x1 - x0, dy 
 function mitten(g, x, y, ang, s, skin, open) { g.save(); g.translate(x, y); g.rotate(ang); g.scale(s, s);
   tsh(g, 'M-10 -16 C8 -20 26 -14 28 0 C30 14 14 20 -2 18 C-12 16 -14 6 -14 0 Z', skin, 5);
   if (open) { [-10, -2, 6].forEach(yy => tsh(g, `M20 ${yy - 4} Q38 ${yy - 2} 38 ${yy + 2} Q30 ${yy + 6} 20 ${yy + 4} Z`, skin, 4)); }
-  tsh(g, 'M0 -14 C4 -28 16 -30 18 -22 C16 -16 10 -12 6 -8 Z', skin, 4.4); g.restore(); }
+  tsh(g, 'M0 -14 C4 -28 16 -30 18 -22 C16 -16 10 -12 6 -8 Z', skin, 4.4);
+  if (window.__claws) [-12, -3, 6, 14].forEach((yy, i) => tsh(g, `M${24 - i * 2} ${yy - 4} Q${50 - i * 3} ${yy - 6} ${62 - i * 4} ${yy + 10} Q${46 - i * 3} ${yy + 2} ${24 - i * 2} ${yy + 4} Z`, window.__claws, 3));
+  g.restore(); }
 // wave (seigaiha), hemp-leaf dots, petals, diamonds: clipped fill patterns
 function tpattern(g, d, kind, col, sc = 1) { g.save(); g.clip(path(d)); g.globalAlpha = .9;
   if (kind === 'waves') for (let y = -1200; y < 200; y += 26 * sc) for (let x = -400 + ((y / (26 * sc)) | 0) % 2 * 26 * sc; x < 400; x += 52 * sc) for (let r = 24 * sc; r > 4; r -= 8 * sc) { g.beginPath(); g.arc(x, y, r, Math.PI, 0); g.lineWidth = 2.4; g.strokeStyle = col; g.stroke(); }
@@ -35,6 +37,7 @@ const TOON = {
 const EYES = { almond: { w: 1, h: 1, tilt: 0 }, round: { w: .9, h: 1.5, tilt: 0 }, narrow: { w: 1.06, h: .6, tilt: -2, lid: 6 }, droopy: { w: 1, h: 1.05, tilt: 7 }, upturned: { w: 1.02, h: .88, tilt: -9 }, big: { w: 1.12, h: 1.4, tilt: -2 } };
 function toon(g, o) {
   let L = typeof o.c === 'string' ? TOON[o.c] : o.c; if (o.pale) L = Object.assign({}, L, { skin: mix(L.skin, '#e6e2dc', o.pale), skinD: mix(L.skinD, '#c8c2bc', o.pale) });
+  window.__claws = L.claws || o.claws || null;
   if (o.view === 'side' && L.kind !== 'kid' && typeof toonSide === 'function') return toonSide(g, o, L);
   const t = o.t || 0, ph = o.ph || 0, ex = o.expr || 'neutral', talk = o.talk || 0, kid = L.kind === 'kid';
   // proportions
@@ -51,7 +54,7 @@ function toon(g, o) {
   const A = kid ? { down: [[-100, -128], [100, -128]], up: [[-150, -470], [150, -470]], ears: [[-128, -440], [128, -440]], cheeks: [[-96, -380], [96, -380]], mouth: [[-46, -360], [46, -360]], hips: [[-110, -200], [110, -200]],
       point: [[-92, -150], [200, -330]], shrug: [[-150, -250], [150, -250]], chest: [[-40, -250], [40, -250]], fists: [[-60, -260], [60, -260]], chin: [[-92, -150], [24, -330]], proud: [[-110, -200], [110, -200]] }
     : { down: [[-104, -396], [104, -396]], hips: [[-150, -470], [150, -470]], gesture: [[-104, -396], [150, -530]], point: [[-104, -396], [320, -640]], raise: [[-104, -396], [140, -940]], chest: [[-50, -560], [50, -560]],
-      clasp: [[-30, -540], [30, -540]], open: [[-222, -452], [222, -452]], relaxed: [[-92, -418], [92, -418]], wave: [[-104, -396], [178, -846]], behind: [[-46, -470], [46, -470]], pocket: [[-112, -430], [112, -430]], salute: [[-104, -396], [96, -812]], up: [[-190, -900], [190, -900]], hold: [[-60, -520], [60, -520]], offer: [[-60, -540], [170, -560]], cane: [[-104, -396], [126, -420]], weep: [[-40, -600], [40, -600]], sword2: [[-20, -1000], [30, -1010]], slash: [[-200, -600], [-150, -640]] };
+      clasp: [[-30, -540], [30, -540]], open: [[-222, -452], [222, -452]], relaxed: [[-92, -418], [92, -418]], wave: [[-104, -396], [178, -846]], behind: [[-46, -470], [46, -470]], pocket: [[-112, -430], [112, -430]], salute: [[-104, -396], [96, -812]], up: [[-190, -900], [190, -900]], hold: [[-60, -520], [60, -520]], offer: [[-60, -540], [170, -560]], cane: [[-104, -396], [126, -420]], weep: [[-40, -600], [40, -600]], sword2: [[-20, -1000], [30, -1010]], slash: [[-200, -600], [-150, -640]], guard: [[-34, -478], [14, -512]], draw: [[-110, -440], [-70, -462]], cutdown: [[-40, -560], [10, -590]], reach: [[-104, -396], [300, -780]], grab: [[-190, -700], [190, -700]], cower: [[-70, -700], [70, -700]] };
   const armsK = o.arms || o.hands; let [hl, hr] = typeof armsK === 'object' && armsK ? armsK : (A[armsK || (L.cane ? 'cane' : 'down')] || A.down);
   if (o.arms2 && o.mix != null) { const B2 = A[o.arms2] || A.down, m = eio(o.mix); hl = [lerp(hl[0], B2[0][0], m), lerp(hl[1], B2[0][1], m)]; hr = [lerp(hr[0], B2[1][0], m), lerp(hr[1], B2[1][1], m)]; }
   const sway = Math.sin(t * 1.6 + ph) * 4; hl = [hl[0] - sway * .5, hl[1] + Math.abs(sway) * .2]; hr = [hr[0] + sway * .5, hr[1] + Math.abs(sway) * .2];
@@ -124,6 +127,7 @@ function toon(g, o) {
   if (armsK === 'behind') { /* hands tucked behind the back: drawn before the torso */ }
   if (!lateL && armsK !== 'behind') armT(sh0, hl, -1, false); const under = o.hold && THOLD[o.hold] && THOLD[o.hold].under; if (!lateR && under) holdR();   // weapons sit under the gripping hand
   if (!lateR && !(o.noArmR > .5) && armsK !== 'behind') armT(sh1, hr, 1, true);   // noArmR: the right arm has been cut off
+  if (o.noArmR > .5) { const sx = sh1[0] + 6, sy = sh1[1] + 10; ttube(g, sx, sy, sx + 26, sy + 96, 62, 56, L.top, 5); tsh(g, `M${sx - 4} ${sy + 80} L${sx + 18} ${sy + 128} L${sx + 30} ${sy + 96} L${sx + 46} ${sy + 132} L${sx + 58} ${sy + 84} Z`, L.top, 4); tell(g, sx + 26, sy + 100, 24, 12, '#5a1418', 3); tell(g, sx + 26, sy + 100, 12, 6, '#2a0a0c', 0); }   // the stump: torn sleeve over a raw wound
   if (!lateR && !under) holdR();
   if (L.cane) { tln(g, [hr[0] + 6, hr[1] - 20, hr[0] + 24, 0], 14, '#5a3a22'); tln(g, [hr[0] + 6, hr[1] - 20, hr[0] + 24, 0], 7, '#8a6040'); }
   // head
