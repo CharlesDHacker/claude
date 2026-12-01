@@ -33,7 +33,7 @@ function mirroSet() { occReset(); const scene = new THREE.Scene(); scene.fog = n
 
 // ===== Katakuri's secret room: a pink mochi-walled hideaway; a tufted chaise longue, a table heaped with donuts, warm lamplight.
 function chaise(par, x, z, ry = 0) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; par.add(g); occAdd({ obj: g, c: [x, .6, z], r: 1.6 });
-  const wood = M(0xffffff, { map: planks('#7a4a2e', 2, [1, 1], 501) }), vel = M(0xc8487a), but = M(0xf2c84a);
+  const wood = M(0xffffff, { map: planks('#c8a050', 2, [1, 1], 501) }), vel = M(0xf4e8d4), but = M(0xd8a838);
   [[-1.3, -.35], [1.3, -.35], [-1.3, .35], [1.3, .35]].forEach(([lx, lz]) => { mesh(g, new THREE.CylinderGeometry(.05, .035, .36, 10), wood, lx, .18, lz, { ink: true }); mesh(g, new THREE.SphereGeometry(.06, 10, 8), but, lx, .02, lz); });
   mesh(g, new THREE.BoxGeometry(2.8, .14, .9), wood, 0, .4, 0, { ink: true }); mesh(g, new THREE.BoxGeometry(2.7, .2, .86), vel, 0, .57, 0, { ink: true });
   for (let i = 0; i < 6; i++) mesh(g, new THREE.SphereGeometry(.025, 8, 6), but, -1.1 + i * .44, .68, 0);

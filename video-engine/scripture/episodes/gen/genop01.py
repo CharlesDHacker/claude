@@ -9,7 +9,7 @@ def J(at, set_, actors, p, l, fov=44, e="io", hand=.02, **kw):
     if at.startswith("@"): d["at"] = at[1:].split(".")[0]; d["atc"] = at
     d.update(kw); S.append(d)
 def C(c, x, z=0, h=1.45, y=0, **k): return dict({"type": "paper", "c": c, "p": [x, y, z], "h": h}, **k)
-LU = lambda x=-.7, z=.5, **k: C("luffyTS", x, z, 1.45, k=k.pop("k", "lu"), **k)
+LU = lambda x=-.7, z=.5, **k: C("luffy@wci", x, z, 1.45, k=k.pop("k", "lu"), **k)
 KA = lambda x=.9, z=-.7, **k: C("katakuri", x, z, 3.2, k=k.pop("k", "ka"), **k)
 FL = lambda x=0, z=0, **k: C("flampe", x, z, 1.15, k=k.pop("k", "fl"), **k)
 WIDE = [[[0, 1.7, 7.4], [0, 1.6, 6.8]], [[0, 1.5, 0], [0, 1.5, 0]]]
@@ -43,11 +43,11 @@ J("N05", "mirro", [LU(x=-.5, z=.3, legPoses=[[0, "ready"]], poses=[[0, "fists"],
 J("@N05.3", "mirro", [LU(x=0, z=0, legPoses=[[0, "ready"]], poses=[[0, "punch"], [.35, "fists"], [.7, "punch"], [1.05, "strain"]], stretch=K([0, 1], [.15, 2.2], [.35, 1], [.75, 2.2], [1.0, 1]), exprs=[[0, "shout"], [1.05, "strain"]])], [[-.4, 1.0, 3.0], [-.3, 1.0, 2.7]], [[.3, .95, 0], [.3, .95, 0]], fov=44, tr="whip", sfx=[["whoosh", .1], ["whoosh", .7]])
 
 # ===== N06 hiding; the secret
-J("N06", "mirro", [LU(x=A(-2.2, -.4, 0, 2.2, "lin"), z=-4.0, walk=K([0, 1], [2.1, 1], [2.2, 0]), walkRate=11, legPoses=[[0, "crouch"]], arms="knees", expr="worry")], [[1.2, 1.2, 0], [.8, 1.1, -.6]], [[-1, .8, -4], [0, .8, -4.5]], fov=46, sfx=[["whoosh", .2]])
-J("@N06.2", "snackroom", [LU(x=-2.6, z=1.0, arms="cheeks", expr="surprised", legs="crouch", k="lu6")], [[-1.8, 1.0, 3.6], [-1.6, 1.0, 3.3]], [[0, .9, -1], [0, .9, -1]], fov=46, tr="whip", sfx=[["sparkle", .1]])
+J("N06", "mirro", [LU(x=A(-2.2, -.2, 0, 2.6, "lin"), z=-4.0, view="side", walk=1, walkRate=6, lean=.18, arms="hold", expr="worry")], [[1.2, 1.2, 0], [.8, 1.1, -.6]], [[-1, .8, -4], [0, .8, -4.5]], fov=46, sfx=[["whoosh", .2]])
+J("@N06.2", "snackroom", [LU(x=-1.1, z=1.0, arms="cheeks", expr="surprised", legs="crouch", k="lu6")], [[-1.8, 1.0, 3.6], [-1.6, 1.0, 3.3]], [[0, .9, -1], [0, .9, -1]], fov=46, tr="whip", sfx=[["sparkle", .1]])
 
 # ===== N07 on his back, mouth open, donuts
-KLIE = lambda **k: C("katakuri", .1, -.62, 2.9, y=-1.08, k="klie", unmask=1, roll=1.5, **k)
+KLIE = lambda **k: C("katakuri", .1, -.45, 2.9, y=-.98, k="klie", unmask=1, roll=1.5, **k)
 J("N07", "snackroom", [KLIE(arms="eat", hold="donut", expr="munch")], [[0, 2.6, 3.6], [0, 2.4, 3.2]], [[0, .9, -1], [0, .9, -1]], fov=48, music="warm", o={"impact": {"text": "ON HIS BACK", "at": .3, "y": 560, "col": "#ffd23f", "s": 1.0}}, sfx=[["sparkle", .2]])
 J("@N07.2", "snackroom", [KLIE(arms="eat", hold="donut", expr="munch")], [[-.6, 1.4, .9], [-.5, 1.45, .75]], [[-.6, .95, -1], [-.6, .95, -1]], fov=44, kicks=[.2], sfx=[["hit", .2]])
 J("@N07.4", "snackroom", [KLIE(arms="eat", hold="donut", expr="munch"), LU(x=-2.4, z=.8, arms="cheeks", expr="shock", legs="crouch", k="lu7")], [[0, 1.8, 4.4], [0, 1.8, 4.1]], [[-.6, .9, -.6], [-.6, .9, -.6]], fov=46, o={"impact": {"text": "DONUTS", "at": .2, "y": 640, "col": "#f27aa8"}}, sfx=[["boom", .2]])

@@ -12,9 +12,21 @@ PAPER.calib = { skin: '#f2e2cc', hair: { col: '#7a2a22', style: 'spiky' }, face:
 PAPER.base = { skin: '#f2e6d6', hair: { col: '#1c1820', style: 'spiky' }, face: { iris: '#3a2a22' }, layers: [{ type: 'shirt', col: '#eceae4' }, { type: 'jacket', col: '#2a3048', open: .16 }], belt: '#e8e4dc', bottom: { col: '#22222e' }, wraps: '#ececea', shoes: '#d8d4cc' };
 PAPER.baseCoat = Object.assign({}, PAPER.base, { hair: { col: '#e8e4ec', style: 'wild' }, layers: [{ type: 'shirt', col: '#eceae4' }, { type: 'jacket', col: '#22222e' }, { type: 'coat', col: '#5a7aa8', pat: 'clouds', pat2: '#eef2f8', open: .3, len: .45 }] });
 PAPER.baseHaori = Object.assign({}, PAPER.base, { hair: { col: '#6a2a22', style: 'spiky' }, face: { iris: '#a8201a' }, layers: [{ type: 'jacket', col: '#1e1e2a' }, { type: 'coat', col: '#1e6a4a', pat: 'checker', pat2: '#14141a', open: .3, len: .3 }] });
-// ---------- OP01: Whole Cake Island (post-timeskip) ----------
-PAPER.luffyTS = { skin: '#f4d8bc', hair: { col: '#16121a', style: 'spiky' }, face: { iris: '#2a1a14', scar: 'stitch' }, layers: [{ type: 'bare', col: '#f4d8bc', scarX: true, sleeve: 'none' }, { type: 'coat', col: '#d02a24', open: .42, len: .9, sleeve: 'none', band: '#a81e1a' }],
-  sash: '#f2c84a', knot: true, bottom: { col: '#2a5ab8' }, legLow: '#f4d8bc', cuffs: '#f2e6c8', shoes: '#c8a868', hat: 'strawHat' };
-PAPER.katakuri = { skin: '#e8c4a0', build: 1.18, headS: .9, hair: { col: '#8a1e34', style: 'wild', fringe: .2 }, face: { iris: '#7a1020', eyes: 'almond' }, scarf: '#ece0c8',
-  layers: [{ type: 'bare', col: '#e8c4a0', sleeve: 'none' }, { type: 'jacket', col: '#2a1c24', open: .45, sleeve: 'none', collar: false }], belt: '#3a2a20', bottom: { col: '#3a2a3e' }, shoes: '#1a1418', hands: '#e8c4a0' };
-PAPER.flampe = { skin: '#f6dcc8', headS: 1.05, legH: 330, hair: { col: '#f07aa8', style: 'bun', fringe: .25 }, face: { iris: '#5a2a6a', lashes: true, blush: true }, layers: [{ type: 'shirt', col: '#f6b8d0' }, { type: 'jacket', col: '#e84a8a', open: .2 }], bottom: { col: '#e84a8a' }, shoes: '#2a1a24', build: .85 };
+// ---------- One Piece cast, one outfit per arc (key: name@arc) ----------
+// Luffy, Whole Cake Island: open red cardigan (short rolled sleeves, buttons on both edges) over the bare chest and X scar, yellow sash with hanging ends,
+// blue shorts with fluffy white rolled cuffs, straw sandals, straw hat, the stitched scar under his left eye
+PAPER['luffy@wci'] = { skin: '#f4d8bc', hair: { col: '#16121a', style: 'spiky' }, face: { iris: '#2a1a14', scar: 'stitch' },
+  layers: [{ type: 'bare', col: '#f4d8bc', scarX: true, sleeve: 'none' }, { type: 'coat', col: '#d22a24', open: .42, len: .92, sleeve: 'short', cuffRoll: '#a81e1a', band: '#b8221e', buttons: true, buttonCol: '#f2d24a' }],
+  sash: '#f2c84a', knot: true, bottom: { col: '#3060c0' }, legLow: '#f4d8bc', cuffs: '#f6f0e4', shoes: '#c89a58', sandals: '#8a5a2a', hat: 'strawHat' };
+// Luffy, Wano (Luffytaro): dark blue kimono with a pale pattern, worn over a white undershirt, sash, straw hat
+PAPER['luffy@wano'] = { skin: '#f4d8bc', hair: { col: '#16121a', style: 'spiky' }, face: { iris: '#2a1a14', scar: 'stitch' },
+  layers: [{ type: 'shirt', col: '#f2ece0', collar: false }, { type: 'jacket', col: '#243c78', pat: 'dots', pat2: 'rgba(220,230,255,.5)', open: .14, sleeve: 'short', cuffRoll: '#1a2c5a' }], sash: '#e8c040', knot: true, bottom: { col: '#243c78' }, legLow: '#f4d8bc', shoes: '#c89a58', sandals: '#8a5a2a', hat: 'strawHat' };
+PAPER.luffyTS = PAPER['luffy@wci'];
+// Katakuri: maroon spiky hair, a big cream fur scarf over the mouth, a black studded leather jacket with shoulder spikes, scars on the chest,
+// tattoos on both arms, studded wristbands, belt with a buckle, dark trousers into boots
+PAPER.katakuri = { skin: '#e2be98', build: 1.18, headS: .9, hair: { col: '#8a1e34', style: 'wild', fringe: .2 }, face: { iris: '#7a1020', eyes: 'almond' }, scarf: '#efe2c8',
+  layers: [{ type: 'bare', col: '#e2be98', sleeve: 'none', scars: true }, { type: 'jacket', col: '#22181e', open: .45, sleeve: 'none', collar: false, spikes: true }], tattoo: 'rgba(110,20,30,.75)', wristbands: '#2a1c22',
+  belt: '#3a2a20', bottom: { col: '#3a2a3e' }, legLow: '#1c1418', shoes: '#14100e', hands: '#e2be98' };
+PAPER['katakuri@wci'] = PAPER.katakuri;
+// Flampe: pink hair in buns, a frilly pink outfit
+PAPER.flampe = { skin: '#f6dcc8', headS: 1.05, legH: 330, hair: { col: '#f07aa8', style: 'bun', fringe: .25 }, face: { iris: '#5a2a6a', lashes: true, blush: true }, layers: [{ type: 'shirt', col: '#fbe0ec' }, { type: 'jacket', col: '#e84a8a', open: .2, pat: 'dots', pat2: 'rgba(255,255,255,.5)' }], bottom: { col: '#e84a8a' }, shoes: '#2a1a24', build: .85 };
