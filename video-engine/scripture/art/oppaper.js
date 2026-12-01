@@ -24,9 +24,9 @@ PAPER['luffy@wano'] = { build: .7, thighW: 62, shinW: 17, armS: .86, skin: '#f4d
 PAPER.luffyTS = PAPER['luffy@wci'];
 // Katakuri: maroon spiky hair, a big cream fur scarf over the mouth, a black studded leather jacket with shoulder spikes, scars on the chest,
 // tattoos on both arms, studded wristbands, belt with a buckle, dark trousers into boots
-PAPER.katakuri = { skin: '#e2be98', build: 1.18, headS: .9, hair: { col: '#8a1e34', style: 'wild', fringe: .2 }, face: { iris: '#7a1020', eyes: 'almond' }, scarf: '#efe2c8',
-  layers: [{ type: 'bare', col: '#e2be98', sleeve: 'none', scars: true }, { type: 'jacket', col: '#22181e', open: .45, sleeve: 'none', collar: false, spikes: true }], tattoo: 'rgba(110,20,30,.75)', wristbands: '#2a1c22',
-  belt: '#3a2a20', bottom: { col: '#3a2a3e' }, legLow: '#1c1418', shoes: '#14100e', hands: '#e2be98' };
+PAPER.katakuri = { skin: '#e2be98', build: 1.08, vshape: 1, muscles: true, armS: 1.25, legS: 1.1, headS: .88, hair: { col: '#a8203a', style: 'flame' }, face: { iris: '#8a1028', eyes: 'almond', brow: '#5a1020' }, scarf: '#f2e6d2',
+  layers: [{ type: 'bare', col: '#e2be98', sleeve: 'none', scars: false }, { type: 'jacket', col: '#1e161c', open: .5, sleeve: 'none', collar: false, spikes: true }], tattoo: 'rgba(40,14,24,.9)',
+  belt: '#2a1e18', bottom: { col: '#2e2230' }, legLow: '#16100e', shoes: '#120e0c', hands: '#e2be98' };
 PAPER['katakuri@wci'] = PAPER.katakuri;
 // Flampe: pink hair in buns, a frilly pink outfit
 PAPER.flampe = { skin: '#f6dcc8', headS: 1.05, legH: 330, hair: { col: '#f07aa8', style: 'bun', fringe: .25 }, face: { iris: '#5a2a6a', lashes: true, blush: true }, layers: [{ type: 'shirt', col: '#fbe0ec' }, { type: 'jacket', col: '#e84a8a', open: .2, pat: 'dots', pat2: 'rgba(255,255,255,.5)' }], bottom: { col: '#e84a8a' }, shoes: '#2a1a24', build: .85 };
