@@ -190,10 +190,17 @@
   {
    "id": "N13",
    "who": "nar",
-   "say": "[shouting] Gear Fourth. Snakeman. King Cobra!",
+   "say": "[shouting] Gear Fourth. Snakeman.",
    "cap": [
     "{o:GEAR FOURTH.}",
-    "{o:SNAKEMAN.}",
+    "{o:SNAKEMAN.}"
+   ]
+  },
+  {
+   "id": "N13k",
+   "who": "nar",
+   "say": "[shouting] King Cobra!",
+   "cap": [
     "{r:KING COBRA!}"
    ]
   },

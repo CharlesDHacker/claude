@@ -35,14 +35,26 @@ PAPER['luffy@ts'] = Object.assign({}, PAPER['luffy@wci'], { layers: [{ type: 'ba
   sashTail: false, knot: true, bottom: { col: '#2a5ab8' }, hatBack: false });
 
 // ---- Whole Cake wedding cast (lead-up): Sanji in his wedding black suit, Pudding in her wedding dress, Big Mom
-PAPER['sanji@wci'] = { skin: '#f6e2cc', build: .8, legH: 500, hair: { col: '#f2d04a', style: 'sanji' }, face: { iris: '#2a4a8a', curlyBrow: true, goatee: '#d8b030', cig: true },
-  layers: [{ type: 'shirt', col: '#f6f4f0' }, { type: 'jacket', col: '#1a1a22', open: .2 }], bottom: { col: '#1a1a22' }, shoes: '#141418' };
+PAPER['sanji@wci'] = { skin: '#f6e2cc', build: .82, legH: 510, hair: { col: '#f2d04a', style: 'sanji' }, face: { iris: '#2a4a8a', curlyBrow: true, goatee: '#c8a030', cig: true },
+  layers: [{ type: 'bare', col: '#f6e2cc', sleeve: 'none' }, { type: 'coat', col: '#f4f8fc', open: .2, len: 1.12, sleeve: 'long', puff: 'small', cuffCol: '#f4f8fc', ruffle: '#f4f8fc', buttons: true, buttonCol: '#d8dce4', band: '#e4ecf4' }],
+  cape: { col: '#d8282c', len: .35, collar: true }, rope: '#e8b830', wristbands: '#e8b830', bottom: { col: '#18181e' }, shoes: '#141418' };
 PAPER.sanji = PAPER['sanji@wci'];
-PAPER['pudding@wedding'] = { skin: '#f8e0cc', build: .78, legH: 400, hair: { col: '#6a3e26', style: 'long', len: 2.0, fringe: .35 }, face: { iris: '#6a3a22', lashes: true, blush: true },
-  layers: [{ type: 'shirt', col: '#fbf8f4' }, { type: 'coat', col: '#fdfbf8', open: 0, len: .02, pat: 'flowers', pat2: 'rgba(230,220,235,.9)' }], bottom: { col: '#fdfbf8' }, shoes: '#f0e8e0' };
-PAPER.pudding = PAPER['pudding@wedding'];
-PAPER.bigmom = { skin: '#f4d4bc', build: 2.0, headS: 1.75, legH: 420, hair: { col: '#f27ab8', style: 'curly' }, face: { iris: '#2a1418', lips: '#c41e3a', lashes: true },
-  layers: [{ type: 'shirt', col: '#f27ab8' }, { type: 'coat', col: '#f06aa8', open: 0, len: .03, pat: 'dots', pat2: 'rgba(255,255,255,.9)' }], bottom: { col: '#f06aa8' }, shoes: '#3a1424' };
+PAPER['pudding@wci'] = { skin: '#f8e2d0', build: .74, legH: 430, hair: { col: '#d8a060', style: 'twintail', len: 2.3, tie: '#f2a6c0' }, face: { iris: '#a8282a', lashes: true },
+  layers: [{ type: 'coat', col: '#e6d8f4', open: 0, len: 1.06, sleeve: 'long', puff: 'small', cuffCol: '#e6d8f4', frill: '#f6a8c8', bow: '#fbf8f8', placket: '#f6a8c8', ruffle: '#e6d8f4' }],
+  bottom: { col: '#d8c8ee' }, thighW: 70, shinW: 15, cuffAt: .8, balloon: 1.45, legLow: '#f8e2d0', shoes: '#9a4a2a', sandals: '#7a3a20' };
+PAPER.pudding = PAPER['pudding@wci']; PAPER['pudding@wedding'] = PAPER['pudding@wci'];
+PAPER.bigmom = { skin: '#f2c8a8', build: 2.1, headS: 1.6, legH: 380, hair: { col: '#f07ab0', style: 'flare' }, hat2d: 'bigmom', face: { iris: '#3a1a3a', nose: 'long', lips: '#c41e3a', skinC: '#f2c8a8' },
+  layers: [{ type: 'coat', col: '#f48ab4', open: 0, len: .04, pat: 'bigdots', pat2: '#e0384e', neckTrim: '#f2c63a', ruffle: '#fbf6f2', sleeve: 'none' }],
+  cape: { col: '#f8f6f2', lining: '#f2d24a', len: .02 }, bottom: { col: '#f48ab4' }, shoes: '#3a1424', wristbands: '#f2c63a' };
 PAPER.sibA = Object.assign({}, PAPER.base, { hair: { col: '#3a6ad8', style: 'spiky' }, layers: [{ type: 'shirt', col: '#f4f0e8' }, { type: 'coat', col: '#5a2a8a', open: .3, len: .45 }] });
 PAPER.sibB = Object.assign({}, PAPER.base, { hair: { col: '#e8a020', style: 'wild' }, layers: [{ type: 'shirt', col: '#2a2430' }, { type: 'jacket', col: '#c8302a', open: .2 }] });
 PAPER.sibC = Object.assign({}, PAPER.base, { hair: { col: '#f2f2f2', style: 'long', len: 1.6 }, face: { iris: '#3a2a6a', lashes: true }, layers: [{ type: 'shirt', col: '#fbe6f2' }, { type: 'coat', col: '#3a9a8a', open: 0, len: .1 }], bottom: { col: '#3a9a8a' } });
+
+// ---- wedding guests (Totland citizens): varied hair and party clothes
+const GB = PAPER.base;
+PAPER.guest1 = Object.assign({}, GB, { hair: { col: '#6a3a1a', style: 'long', len: 1.5 }, face: { iris: '#3a2a22', lashes: true }, layers: [{ type: 'shirt', col: '#fbeef4' }, { type: 'coat', col: '#7ac8e8', open: 0, len: .15 }], bottom: { col: '#7ac8e8' } });
+PAPER.guest2 = Object.assign({}, GB, { hair: { col: '#2a2a2a', style: 'short' }, layers: [{ type: 'shirt', col: '#ffffff' }, { type: 'jacket', col: '#3a2a5a', open: .2 }], bottom: { col: '#3a2a5a' } });
+PAPER.guest3 = Object.assign({}, GB, { hair: { col: '#f2d24a', style: 'bun' }, face: { iris: '#2a5a3a', lashes: true, blush: true }, layers: [{ type: 'coat', col: '#f6a8c8', open: 0, len: .1, pat: 'dots', pat2: 'rgba(255,255,255,.7)' }], bottom: { col: '#f6a8c8' } });
+PAPER.guest4 = Object.assign({}, GB, { hair: { col: '#c8c8d0', style: 'buzz' }, build: 1.25, layers: [{ type: 'shirt', col: '#f4f0e8' }, { type: 'jacket', col: '#6a8a3a', open: .2 }], bottom: { col: '#2a2a2a' } });
+PAPER.guest5 = Object.assign({}, GB, { hair: { col: '#8a2a5a', style: 'swept' }, layers: [{ type: 'shirt', col: '#fff4d8' }, { type: 'jacket', col: '#e8a020', open: .2 }], bottom: { col: '#4a3a2a' } });
+PAPER.guest6 = Object.assign({}, GB, { hair: { col: '#3a6ad8', style: 'long', len: 1.3 }, face: { iris: '#2a3a6a', lashes: true }, layers: [{ type: 'coat', col: '#c8a8f0', open: 0, len: .1 }], bottom: { col: '#c8a8f0' } });

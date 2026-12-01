@@ -67,10 +67,10 @@ function snackSet() { occReset(); const scene = new THREE.Scene(); scene.backgro
 // ===== Whole Cake Chateau: the cake castle above a pastel candy town. Key: pink, mint, cream, cherry red; landmark: the castle.
 function cakeTier(par, x, y, z, r, h, col, icing) { mesh(par, new THREE.CylinderGeometry(r, r, h, 40), M(col), x, y + h / 2, z, { ink: true }); mesh(par, new THREE.TorusGeometry(r, h * .12, 10, 40), M(icing), x, y + h, z, { rx: Math.PI / 2 });
   for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, dl = h * (.2 + ((i * 7) % 5) * .08); mesh(par, new THREE.CapsuleGeometry(h * .07, dl, 4, 8), M(icing), x + Math.cos(a) * r, y + h - dl / 2, z + Math.sin(a) * r); } }
-function chateauSet() { occReset(); const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xf8d0e0, 50, 200);
+function chateauSet(opt = {}) { occReset(); const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xf8d0e0, 50, 200);
   skyDome(scene, [[0, '#5aa8e8'], [.5, '#a8d8f8'], [.82, '#f8d0e8'], [1, '#fff0f4']], { p: [-40, 30, -100], s: 60, col: 'rgba(255,240,220,1)', disc: 4, discCol: 0xfff8e0 });
-  lights(scene, { sky: 0xfff0f8, ground: 0x8a7aa8, hemi: 1.3, sunCol: 0xfff0d8, sun: 2.2, sunP: [-20, 30, 10], box: 40 });
-  mesh(scene, new THREE.PlaneGeometry(200, 200), M(0xffffff, { map: (() => { const t = checker('#f6c0d8', '#fff4f8', 8); t.repeat.set(30, 30); return t; })() }), 0, 0, 0, { rx: -Math.PI / 2, cast: false });
+  lights(scene, { sky: 0xfff0f8, ground: 0x7a6a98, hemi: .95, sunCol: 0xfff0d8, sun: 1.6, sunP: [-20, 30, 10], box: 40 });
+  mesh(scene, new THREE.PlaneGeometry(200, 200), M(0xffffff, { map: (() => { const t = checker('#e8a8c4', '#f4e2ea', 8); t.repeat.set(30, 30); return t; })() }), 0, 0, 0, { rx: -Math.PI / 2, cast: false });
   const c = new THREE.Group(); c.position.set(0, 0, -40); scene.add(c);
   [[14, 6, '#f8d8e8', '#ffffff'], [10.5, 6, '#f6b0c8', '#fff4f0'], [7, 6, '#fff0e0', '#f27aa8'], [4, 5, '#c8f0e0', '#ffffff']].reduce((y, [r, h, col, ic]) => { cakeTier(c, 0, y, 0, r, h, col, ic); return y + h; }, 0);
   for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; mesh(c, new THREE.CylinderGeometry(.25, .25, 2.4, 10), M([0xf27aa8, 0x7ac8f0, 0xf2d24a][i % 3]), Math.cos(a) * 3, 24.2, Math.sin(a) * 3, { ink: true }); mesh(c, new THREE.SphereGeometry(.3, 10, 8), M(0xffb040, { emissive: 0xff8020 }), Math.cos(a) * 3, 25.6, Math.sin(a) * 3); }
@@ -82,10 +82,33 @@ function chateauSet() { occReset(); const scene = new THREE.Scene(); scene.fog =
     mesh(g, new THREE.BoxGeometry(3, h, 2.8), M(cols[(i * 2 + (sd > 0)) % 5]), 0, h / 2, 0, { ink: true }); mesh(g, new THREE.ConeGeometry(2.3, 2, 4), M([0xf27aa8, 0xffffff, 0x7ac8f0][i % 3]), 0, h + 1, 0, { ry: Math.PI / 4, ink: true });
     [[-.7, h * .6], [.7, h * .6]].forEach(([wx, wy]) => mesh(g, new THREE.PlaneGeometry(.6, .8), M(0x6a4a8a), wx, wy, 1.41 * (sd < 0 ? 1 : 1))); }); }
   for (let i = 0; i < 8; i++) { const x = (i % 2 ? 1 : -1) * 3.6, z = 6 - i * 5; mesh(scene, new THREE.CylinderGeometry(.06, .06, 3, 8), M(0xffffff), x, 1.5, z, { ink: true }); const lp = new THREE.CylinderGeometry(.7, .7, .15, 24); mesh(scene, lp, M([0xf27aa8, 0x7ac8f0, 0xf2d24a][i % 3]), x, 3.3, z, { rx: Math.PI / 2, ink: true }); }
-  for (let i = 0; i < 6; i++) bunting(scene, [-7, 5.5, 8 - i * 7], [7, 5.5, 8 - i * 7 - 1], { droop: .8, cols: ['#f27aa8', '#7ac8f0', '#f2d24a', '#ffffff'] });
+  if (!opt.noBunting) for (let i = 0; i < 6; i++) bunting(scene, [-7, 5.5, 8 - i * 7], [7, 5.5, 8 - i * 7 - 1], { droop: .8, cols: ['#f27aa8', '#7ac8f0', '#f2d24a', '#ffffff'] });
   clouds(scene, [[-50, 50, -150, 50], [40, 60, -170, 60], [90, 40, -140, 44]], '#ffffff', '#f8c8e0'); godRays(scene, [-20, 30, 10], [0, 0, -20], 10, 0xfff0d8, .07, 62);
   const conf = particles(scene, 200, [-8, 8, 0, 10, -30, 10], 0xffffff, .12, 63, { fall: .5, dx: .5, wind: .2, add: false });
   scene.userData.occ = occReset(); return { scene, tint: 0xfff6fa, rim: 'rgba(255,210,230,.6)', rimDir: -1, update(t) { conf(t); } };
 }
 
-export const OPSETS = { mirro: mirroSet, snackroom: snackSet, chateau: chateauSet };
+
+// ===== the wedding venue (Whole Cake Chateau courtyard): the chateau backdrop plus a flower arch, pink aisle, guest benches, bouquets, garlands and falling petals
+function weddingSet() { const base = chateauSet({ noBunting: true }), scene = base.scene, r = rnd(77);
+  const white = M(0xfbf6f2), gold = M(0xe8c058), pinks = [0xf6a8c8, 0xffffff, 0xf27aa8, 0xffd0e0, 0xf8e070];
+  // aisle
+  mesh(scene, new THREE.PlaneGeometry(1.7, 16), M(0xe8507a), 0, .012, 2, { rx: -Math.PI / 2, cast: false }); [-1, 1].forEach(sd => mesh(scene, new THREE.PlaneGeometry(.08, 16), gold, sd * .88, .014, 2, { rx: -Math.PI / 2, cast: false }));
+  // flower arch behind the couple
+  const arch = new THREE.Group(); arch.position.set(0, 0, -2.6); scene.add(arch); occAdd({ obj: arch, c: [0, 2, -2.6], r: 2.4 });
+  [-1, 1].forEach(sd => mesh(arch, new THREE.CylinderGeometry(.12, .14, 3.2, 12), white, sd * 1.9, 1.6, 0, { ink: true }));
+  mesh(arch, new THREE.TorusGeometry(1.9, .13, 10, 40, Math.PI), white, 0, 3.2, 0, { ink: true });
+  for (let i = 0; i < 46; i++) { const a = i / 45 * Math.PI, rr = 1.9 + (r() - .5) * .25; mesh(arch, new THREE.SphereGeometry(.13 + r() * .1, 10, 8), M(pinks[i % 5]), Math.cos(a) * rr, 3.2 + Math.sin(a) * rr, (r() - .5) * .3, { ink: true }); }
+  for (let i = 0; i < 24; i++) { const sd = i % 2 ? 1 : -1, y = .3 + (i >> 1) * .24; mesh(arch, new THREE.SphereGeometry(.12 + r() * .06, 8, 6), M(pinks[(i + 2) % 5]), sd * (1.9 + (r() - .5) * .2), y, .12, { ink: true }); }
+  // guest benches either side of the aisle, bouquets on the aisle ends
+  for (let row = 0; row < 5; row++) [-1, 1].forEach(sd => { const z = 3.2 - row * 1.3, g = new THREE.Group(); g.position.set(sd * 2.8, 0, z); scene.add(g);
+    mesh(g, new THREE.BoxGeometry(3.0, .12, .5), white, 0, .5, 0, { ink: true }); mesh(g, new THREE.BoxGeometry(3.0, .6, .08), white, 0, .85, -.22, { ink: true }); [-1.35, 1.35].forEach(lx => mesh(g, new THREE.BoxGeometry(.1, .5, .45), white, lx, .25, 0, { ink: true }));
+    const b = new THREE.Group(); b.position.set(-sd * 1.5, .95, 0); g.add(b); for (let k = 0; k < 7; k++) mesh(b, new THREE.SphereGeometry(.1, 8, 6), M(pinks[(k + row) % 5]), (r() - .5) * .25, r() * .25, (r() - .5) * .25, { ink: true });
+    mesh(g, new THREE.TorusGeometry(.12, .03, 6, 14), M(0xf27aa8), -sd * 1.5, .7, .02); });
+  // garlands overhead and big flower pots
+  [[-3.6, -2.4], [3.6, -2.4], [-4.4, 1.5], [4.4, 1.5]].forEach(([x, z]) => { mesh(scene, new THREE.CylinderGeometry(.45, .32, .8, 14), gold, x, .4, z, { ink: true }); for (let k = 0; k < 12; k++) mesh(scene, new THREE.SphereGeometry(.18, 8, 6), M(pinks[k % 5]), x + (r() - .5) * .7, .95 + r() * .5, z + (r() - .5) * .7, { ink: true }); });
+  const pet = particles(scene, 160, [-6, 6, .2, 6, -6, 6], 0xf8b8d0, .1, 79, { fall: .35, dx: .6, wind: .3, add: false });
+  scene.userData.occ = occReset(); const up = base.update; return Object.assign(base, { update(t, sh, lt) { up && up(t, sh, lt); pet(t); } });
+}
+
+export const OPSETS = { mirro: mirroSet, snackroom: snackSet, chateau: chateauSet, wedding: weddingSet };
