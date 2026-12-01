@@ -33,3 +33,16 @@ PAPER.flampe = { skin: '#f6dcc8', headS: 1.05, legH: 330, hair: { col: '#f07aa8'
 // the classic post-timeskip outfit (as in the creator's reference): red short-sleeved shirt open over the X scar, yellow buttons, yellow sash, blue shorts with fur cuffs
 PAPER['luffy@ts'] = Object.assign({}, PAPER['luffy@wci'], { layers: [{ type: 'bare', col: '#f2cfa8', scarX: true, sleeve: 'none' }, { type: 'coat', col: '#d22a24', open: .28, len: .93, sleeve: 'short', cuffRoll: '#b8221e', band: '#b8221e', buttons: true, buttonCol: '#e8c050' }],
   sashTail: false, knot: true, bottom: { col: '#2a5ab8' }, hatBack: false });
+
+// ---- Whole Cake wedding cast (lead-up): Sanji in his wedding black suit, Pudding in her wedding dress, Big Mom
+PAPER['sanji@wci'] = { skin: '#f6e2cc', build: .8, legH: 500, hair: { col: '#f2d04a', style: 'sanji' }, face: { iris: '#2a4a8a', curlyBrow: true, goatee: '#d8b030', cig: true },
+  layers: [{ type: 'shirt', col: '#f6f4f0' }, { type: 'jacket', col: '#1a1a22', open: .2 }], bottom: { col: '#1a1a22' }, shoes: '#141418' };
+PAPER.sanji = PAPER['sanji@wci'];
+PAPER['pudding@wedding'] = { skin: '#f8e0cc', build: .78, legH: 400, hair: { col: '#6a3e26', style: 'long', len: 2.0, fringe: .35 }, face: { iris: '#6a3a22', lashes: true, blush: true },
+  layers: [{ type: 'shirt', col: '#fbf8f4' }, { type: 'coat', col: '#fdfbf8', open: 0, len: .02, pat: 'flowers', pat2: 'rgba(230,220,235,.9)' }], bottom: { col: '#fdfbf8' }, shoes: '#f0e8e0' };
+PAPER.pudding = PAPER['pudding@wedding'];
+PAPER.bigmom = { skin: '#f4d4bc', build: 2.0, headS: 1.75, legH: 420, hair: { col: '#f27ab8', style: 'curly' }, face: { iris: '#2a1418', lips: '#c41e3a', lashes: true },
+  layers: [{ type: 'shirt', col: '#f27ab8' }, { type: 'coat', col: '#f06aa8', open: 0, len: .03, pat: 'dots', pat2: 'rgba(255,255,255,.9)' }], bottom: { col: '#f06aa8' }, shoes: '#3a1424' };
+PAPER.sibA = Object.assign({}, PAPER.base, { hair: { col: '#3a6ad8', style: 'spiky' }, layers: [{ type: 'shirt', col: '#f4f0e8' }, { type: 'coat', col: '#5a2a8a', open: .3, len: .45 }] });
+PAPER.sibB = Object.assign({}, PAPER.base, { hair: { col: '#e8a020', style: 'wild' }, layers: [{ type: 'shirt', col: '#2a2430' }, { type: 'jacket', col: '#c8302a', open: .2 }] });
+PAPER.sibC = Object.assign({}, PAPER.base, { hair: { col: '#f2f2f2', style: 'long', len: 1.6 }, face: { iris: '#3a2a6a', lashes: true }, layers: [{ type: 'shirt', col: '#fbe6f2' }, { type: 'coat', col: '#3a9a8a', open: 0, len: .1 }], bottom: { col: '#3a9a8a' } });

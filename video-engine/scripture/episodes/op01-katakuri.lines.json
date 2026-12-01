@@ -58,13 +58,45 @@
    ]
   },
   {
+   "id": "N03c",
+   "who": "nar",
+   "say": "So why were they even fighting? Big Mom had arranged a political marriage between Sanji and her daughter, and Luffy came to take him back.",
+   "cap": [
+    "So why were they",
+    "even {o:fighting?}",
+    "Big Mom had arranged",
+    "a political {r:marriage}",
+    "between {o:Sanji}",
+    "and her daughter,",
+    "and Luffy came",
+    "to take him {o:back.}"
+   ]
+  },
+  {
+   "id": "N03d",
+   "who": "nar",
+   "say": "The wedding turned into chaos, and Big Mom's whole family hunted them down. For Katakuri, it was about family. As her strongest son, protecting them was his whole identity.",
+   "cap": [
+    "The wedding turned",
+    "into {r:chaos,}",
+    "and Big Mom's whole family",
+    "{r:hunted} them down.",
+    "For Katakuri,",
+    "it was about {o:family.}",
+    "As her strongest son,",
+    "protecting them",
+    "was his whole {o:identity.}"
+   ]
+  },
+  {
    "id": "N04",
    "who": "nar",
-   "say": "Then Luffy got trapped with him inside the Mirror World.",
+   "say": "So Luffy dragged him into the Mirror World, to keep him away from his crew.",
    "cap": [
-    "Then {o:Luffy} got trapped",
-    "with him inside",
-    "the {o:Mirror World.}"
+    "So {o:Luffy} dragged him",
+    "into the {o:Mirror World,}",
+    "to keep him away",
+    "from his {o:crew.}"
    ]
   },
   {
