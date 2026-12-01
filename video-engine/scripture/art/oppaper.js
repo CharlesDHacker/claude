@@ -1,0 +1,8 @@
+// One Piece recap cast in the paper-doll base style (fan-made stand-ins). Hats and weapons are 3D props added by the engine.
+Object.assign(PAPER, {
+  luffy: { skin: '#f4dcc4', hair: { col: '#1a141c', style: 'spiky' }, face: { iris: '#2a1a14', scar: 'stitch' }, top: { col: '#d8302a', sleeve: 'none', v: '#f4dcc4', chest: false }, sash: '#f2c84a', knot: true, bottom: { col: '#2a5ab8' }, legLow: '#f4dcc4', cuffs: '#f2ecde', shoes: '#c8a868', hat: 'strawHat' },
+  zoro: { skin: '#ecc8a4', hair: { col: '#3aa84a', style: 'buzz', jag: 10 }, face: { iris: '#1a1410', scar: 'eye' }, top: { col: '#f2f2ee', collar: '#e2e2dc' }, sash: '#2a7a3a', bottom: { col: '#1e1e26' }, shoes: '#1a1416', earrings: '#e8c050' },
+  nami: { skin: '#f6dcc6', hair: { col: '#f08a2a', style: 'long', len: 1.7, fringe: .3 }, face: { iris: '#7a4a1a', lashes: true, blush: true }, top: { col: '#3a6ad8', v: '#f6dcc6' }, bottom: { col: '#2a3a7a' }, shoes: '#c8a868', build: .9 },
+  sanji: { skin: '#f6dcc6', hair: { col: '#f2d24a', style: 'swept' }, face: { iris: '#2a3a6a', eyes: 'dot' }, top: { col: '#1e1e28', inner: '#3a6ad8', tie: '#1a1416' }, bottom: { col: '#1e1e28' }, shoes: '#1a1416' },
+  ace: { skin: '#f0d0b0', hair: { col: '#1a141c', style: 'wild', fringe: .3 }, face: { iris: '#2a1a14', freckles: true }, top: { col: '#f0d0b0', sleeve: 'none', chest: true }, belt: '#3a2a1a', bottom: { col: '#2a2a2a' }, legLow: '#2a2018', shoes: '#2a2018', hat: 'cowboyHat' },
+});
