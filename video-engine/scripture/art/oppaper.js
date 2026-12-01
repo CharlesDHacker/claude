@@ -6,3 +6,5 @@ Object.assign(PAPER, {
   sanji: { skin: '#f6dcc6', hair: { col: '#f2d24a', style: 'swept' }, face: { iris: '#2a3a6a', eyes: 'dot' }, top: { col: '#1e1e28', inner: '#3a6ad8', tie: '#1a1416' }, bottom: { col: '#1e1e28' }, shoes: '#1a1416' },
   ace: { skin: '#f0d0b0', hair: { col: '#1a141c', style: 'wild', fringe: .3 }, face: { iris: '#2a1a14', freckles: true }, top: { col: '#f0d0b0', sleeve: 'none', chest: true }, belt: '#3a2a1a', bottom: { col: '#2a2a2a' }, legLow: '#2a2018', shoes: '#2a2018', hat: 'cowboyHat' },
 });
+// calibration only: a stand-in matching the reference video's demon-slayer boy, to compare shapes side by side
+PAPER.calib = { skin: '#f2e2cc', hair: { col: '#7a2a22', style: 'spiky' }, face: { iris: '#a8201a' }, top: { col: '#1e6a4a', pat: 'checker', pat2: '#14141a', inner: '#1a1a26' }, coat: true, bottom: { col: '#1a1a26' }, wraps: '#ececec', shoes: '#d8d4cc', earrings: '#f2f2f2' };
