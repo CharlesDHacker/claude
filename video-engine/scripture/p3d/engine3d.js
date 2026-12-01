@@ -70,7 +70,11 @@ function stickProps(c, A, scene, h) { const S = (window.PAPER || {})[A.c] || (wi
   ['hat', 'held', 'mask', 'hip'].forEach(slot => { const nm = want[slot], cur = c.props[slot]; if (cur && cur.name !== nm) { cur.g.parent && cur.g.parent.remove(cur.g); c.props[slot] = null; }
     const mk = nm && (PROPS3D[nm] || PROPS[nm]); if (mk && !c.props[slot]) { const host = new THREE.Group(); mk(host, (slot === 'hat' ? S.hatOpt : slot === 'held' ? A.holdOpt : slot === 'mask' ? A.maskOpt : S.hipOpt) || {}); c.props[slot] = { name: nm, g: host }; } });
   const vis = c.m.visible, put = (g, p, k) => { g.position.copy(p); g.scale.setScalar(k); g.visible = vis; scene.add(g); };
-  if (c.props.hat) { const g = c.props.hat.g, Rw = an.headR * unit; if (S.hatBack) { g.rotation.set(-1.25, yaw, -an.tilt * .5, 'YXZ'); put(g, w(an.head).add(new THREE.Vector3(0, -Rw * 1.15, 0)).add(fwd.clone().multiplyScalar(-Rw * 1.1)), Rw * 1.25 / .34); } else { g.rotation.set(-.2, yaw, -an.tilt, 'YXZ'); put(g, w(an.head), Rw * 1.3 / .34); } }
+  if (c.props.hat) { const g = c.props.hat.g, Rw = an.headR * unit, k = Rw * 1.3 / .34;
+    if (S.hatBack && an.back) { if (an.side) { const face = an.flip ? -1 : 1, right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));   // in profile: hanging on the back, crown pointing backward, seen edge-on
+        g.rotation.set(0, yaw, face * (Math.PI / 2 - .25), 'YXZ'); put(g, w(an.back).add(right.multiplyScalar(-face * Rw * .15)).add(fwd.clone().multiplyScalar(-.02)), k); }
+      else { g.rotation.set(-Math.PI / 2 + .25, yaw, -an.tilt * .4, 'YXZ'); put(g, w(an.back).add(fwd.clone().multiplyScalar(-Rw * .55)), k); } }   // front: on the back behind the head, the brim peeking around head and shoulders
+    else { g.rotation.set(-.2, yaw, -an.tilt, 'YXZ'); put(g, w(an.head), k); } }
   if (c.props.mask) { const g = c.props.mask.g, R = an.headR * unit, side = A.maskSide; if (side) { g.rotation.set(-.1, yaw + side * .9, -an.tilt + side * .35, 'YXZ'); put(g, w(an.head).add(new THREE.Vector3(side * R * .55, -R * .15, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw)), R * .85 / .16); }
     else { g.rotation.set(0, yaw, -an.tilt, 'YXZ'); put(g, w(an.face).add(fwd.clone().multiplyScalar(R * .35)), R * .95 / .16); } }
   if (c.front) { c.front.m.visible = !!(c.props.held && vis); if (c.front.m.visible) { c.front.m.position.copy(c.m.position).add(fwd.clone().multiplyScalar(.07)); c.front.m.quaternion.copy(c.m.quaternion); c.front.m.scale.copy(c.m.scale); c.front.m.material.color.copy(c.mat.color); scene.add(c.front.m); } }
