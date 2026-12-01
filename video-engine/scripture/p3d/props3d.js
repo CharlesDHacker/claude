@@ -9,7 +9,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const MATS = []; let ENV = null;
 export function setPropEnv(t) { ENV = t; MATS.forEach(m => { m.envMap = t; m.needsUpdate = true; }); }
-const PM = (o) => { const m = new THREE.MeshPhysicalMaterial(Object.assign({ envMapIntensity: .9 }, o)); if (ENV) m.envMap = ENV; MATS.push(m); return m; };
+const PM = (o) => new THREE.MeshToonMaterial({ color: o.color ?? 0xffffff, map: o.map || null, side: o.side ?? THREE.FrontSide, emissive: o.emissive ?? 0x000000, emissiveMap: o.emissiveMap || null, transparent: !!o.transparent, gradientMap: GRAD2 });
+const GRAD2 = (() => { const d = new Uint8Array([120, 120, 120, 255, 215, 215, 215, 255, 255, 255, 255, 255]); const t = new THREE.DataTexture(d, 3, 1); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
 const GRAD = (() => { const d = new Uint8Array([95, 95, 95, 255, 190, 190, 190, 255, 255, 255, 255, 255]); const t = new THREE.DataTexture(d, 3, 1); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
 const TM = (col, o = {}) => new THREE.MeshToonMaterial(Object.assign({ color: col, gradientMap: GRAD }, o));
 const inkM = {}; const ink = k => inkM[k] || (inkM[k] = (() => { const m = new THREE.MeshBasicMaterial({ color: 0x15101a, side: THREE.BackSide }); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normalize(normal) * ${k.toFixed(4)};`); }; m.customProgramCacheKey = () => 'pink' + k; return m; })());
@@ -31,6 +32,7 @@ const steelTex = () => once('steel', () => tex(64, 256, (g, w, h) => { const gr 
 const rayskin = () => once('ray', () => tex(128, 128, (g, w, h) => { g.fillStyle = '#efe8da'; g.fillRect(0, 0, w, h); const r = rnd(11); for (let i = 0; i < 260; i++) { const x = r() * w, y = r() * h, s = 2 + r() * 3; g.fillStyle = `rgba(255,255,250,${.6 + r() * .4})`; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); g.strokeStyle = 'rgba(150,140,120,.4)'; g.lineWidth = 1; g.stroke(); } }, { rep: [2, 4] }));
 const lacq = (col, fleck) => once('lq' + col, () => tex(128, 512, (g, w, h) => { g.fillStyle = col; g.fillRect(0, 0, w, h); const r = rnd(3); g.fillStyle = fleck || 'rgba(255,230,180,.08)'; for (let i = 0; i < 300; i++) g.fillRect(r() * w, r() * h, 1.5, 1.5); }));
 
+const diamondWrap = () => once('dw', () => tex(128, 256, (g, w, h) => { g.fillStyle = '#16141c'; g.fillRect(0, 0, w, h); g.fillStyle = '#f2ece0'; for (let y = 0; y < h; y += 64) { g.beginPath(); g.moveTo(w / 2, y + 8); g.lineTo(w - 10, y + 32); g.lineTo(w / 2, y + 56); g.lineTo(10, y + 32); g.closePath(); g.fill(); } }, { rep: [2, 2] }));
 // blade: a sectioned sweep. Each facet strip gets its own vertices so ridges stay crisp; groups: 0 = ha/hira with temper line, 1 = shinogi-ji, 2 = mune
 function bladeGeo(L, o = {}) { const N = 72, pos = [], uv = [], idx = [[], [], []], sori = o.sori ?? .028, W0 = o.w ?? .031, T0 = o.t ?? .0075;
   const at = u => { let w = W0 * (1 - .28 * u), t = T0 * (1 - .4 * u), cx = -sori * Math.pow(u, 1.5), shift = 0; const ky = .9; if (u > ky) { const k = (u - ky) / (1 - ky); const f = Math.sqrt(Math.max(0, 1 - k * k)); w *= Math.max(.02, f); t *= Math.max(.05, f); shift = W0 * .3 * k * k; } return { w, t, cx: cx - shift, y: u * L }; };
@@ -55,8 +57,7 @@ function katana(par, o = {}) { const g = new THREE.Group(); par.add(g); const L 
   const steelEdge = PM({ map: hamonTex(), metalness: .7, roughness: .3, clearcoat: .4, clearcoatRoughness: .15, envMapIntensity: 1.3 }), steelJi = PM({ map: steelTex(), color: 0xc8d0dc, metalness: .85, roughness: .3, envMapIntensity: 1.4 }), steelMune = PM({ color: 0xd0d6e0, metalness: .85, roughness: .32, envMapIntensity: 1.4 });
   const copper = PM({ color: 0xd89a58, metalness: 1, roughness: .32 }), brass = PM({ color: 0xc8a050, metalness: 1, roughness: .38 }), iron = PM({ color: 0x3a3230, metalness: .7, roughness: .6 }), silk = PM({ color: new THREE.Color(o.cord || '#1c1a26'), roughness: .7, sheen: 1, sheenColor: new THREE.Color('#5a5a7a') });
   // grip (tsuka): oval core of rayskin, crossing cord, menuki, fuchi and kashira
-  const gl = .25, rx = .0165, rz = .012, core = new THREE.CylinderGeometry(1, 1, gl, 28); core.scale(rx, 1, rz); add(g, core, PM({ map: rayskin(), roughness: .55 }), 0, .045 - gl / 2, 0, { ink: .0018 });
-  const wg = wrapGeo(gl - .02, rx, rz, 6.5); add(g, wg, silk, 0, .035, 0);
+  const gl = .25, rx = .0165, rz = .012, core = new THREE.CylinderGeometry(1, 1, gl, 28); core.scale(rx, 1, rz); add(g, core, PM({ map: diamondWrap() }), 0, .045 - gl / 2, 0, { ink: .003 });
   [-1, 1].forEach(s => add(g, new THREE.SphereGeometry(.009, 14, 10), PM({ color: 0xe0b44a, metalness: 1, roughness: .3 }), 0, -.07, s * rz * 1.05, { s: [1.4, 2.2, .45] }));
   add(g, lathe([[rx * 1.1, 0], [rx * 1.15, .014], [rx * 1.05, .018]], 28), brass, 0, .03, 0, { s: [1, 1, rz / rx] });
   add(g, lathe([[0, -.012], [rx * .7, -.011], [rx * 1.08, -.004], [rx * 1.12, .006], [rx * 1.06, .01]], 28), brass, 0, .045 - gl, 0, { s: [1, 1, rz / rx], ink: .0015 });
@@ -72,7 +73,7 @@ function katana(par, o = {}) { const g = new THREE.Group(); par.add(g); const L 
     add(g, new THREE.TorusGeometry(.009, .004, 8, 16), PM({ color: 0x1a1414, roughness: .3 }), .0, .14, .012, { r: [0, Math.PI / 2, 0] });
     const cord = []; for (let i = 0; i <= 20; i++) { const u = i / 20; cord.push(new THREE.Vector3(Math.sin(u * 3) * .03, .14 - u * .18, .016 + Math.sin(u * 6) * .01)); } add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cord), 60, .0035, 6), PM({ color: new THREE.Color(o.sageo || '#2a4aa8'), roughness: .6, sheen: 1 }), 0, 0, 0);
     return g; }
-  const bg = bladeGeo(L, o); const blade = new THREE.Mesh(bg, [steelEdge, steelJi, steelMune]); blade.position.y = .062; blade.castShadow = true; g.add(blade); blade.add(new THREE.Mesh(bg, ink(.0012)));
+  const bg = bladeGeo(L, o); const blade = new THREE.Mesh(bg, [steelEdge, steelJi, steelMune]); blade.position.y = .062; blade.castShadow = true; g.add(blade); blade.add(new THREE.Mesh(bg, ink(.0025)));
   return g; }
 
 // ================= POLEARMS / AXE / PISTOL (same PBR treatment) =================
@@ -87,63 +88,47 @@ function axe(par, o = {}) { const g = new THREE.Group(); par.add(g); add(g, new 
   const sh = new THREE.Shape(); sh.moveTo(0, -.05); sh.lineTo(.06, -.07); sh.quadraticCurveTo(.2, -.12, .22, .0); sh.quadraticCurveTo(.24, .14, .2, .2); sh.quadraticCurveTo(.16, .1, .06, .08); sh.lineTo(0, .06); sh.lineTo(-.08, .02); sh.lineTo(-.08, -.01); sh.closePath();
   const hg = new THREE.ExtrudeGeometry(sh, { depth: .012, bevelEnabled: true, bevelThickness: .008, bevelSize: .01, bevelSegments: 4, curveSegments: 20 }); hg.translate(0, 0, -.006); add(g, hg, PM({ color: 0xb8c0cc, metalness: 1, roughness: .25 }), 0, .58, 0, { ink: .0015 }); return g; }
 
-// ================= MASKS =================
-// a sculpted shell: a square grid mapped to an oval, domed, then shaped by gaussian features; vertex colours darken the hollows
-function shellGeo(a, b, depth, feats, taper = () => 1, res = 96) { const g = new THREE.PlaneGeometry(2, 2, res, res), p = g.attributes.position, col = [];
-  const F = (x, y) => feats.reduce((s, [cx, cy, sx, sy, amp]) => s + amp * Math.exp(-((x - cx) ** 2) / (2 * sx * sx) - ((y - cy) ** 2) / (2 * sy * sy)), 0);
-  for (let i = 0; i < p.count; i++) { const u = p.getX(i), v = p.getY(i), x0 = u * Math.sqrt(1 - v * v / 2), y0 = v * Math.sqrt(1 - u * u / 2), r2 = Math.min(1, x0 * x0 + y0 * y0), f = F(x0, y0) * Math.pow(1 - r2, .35);
-    p.setXYZ(i, x0 * a * taper(y0), y0 * b, depth * Math.pow(1 - r2, .55) + f * depth); const shade = .78 + .22 * Math.min(1, Math.max(0, .5 + F(x0, y0) * .9)); col.push(shade, shade, shade); }
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g; }
-function maskBuild(par, a, b, depth, feats, taper, paint, o = {}) { const g = new THREE.Group(); par.add(g); const geo = shellGeo(a, b, depth, feats, taper);
-  add(g, geo, PM({ map: paint, color: 0xc8c2b8, vertexColors: true, roughness: o.rough ?? .45, clearcoat: o.coat ?? .35, clearcoatRoughness: .3, envMapIntensity: .45, side: THREE.FrontSide }), 0, 0, 0, { ink: .0025 });
-  add(g, geo, PM({ color: 0x2a2018, roughness: .8, side: THREE.BackSide }), 0, 0, -.004);
-  // the rim: the shell's edge thickened into a rolled lip
-  const pts = []; for (let i = 0; i <= 96; i++) { const t = i / 96 * Math.PI * 2, x = Math.cos(t), y = Math.sin(t); pts.push(new THREE.Vector3(x * a * taper(y), y * b, 0)); }
-  add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 160, .0045, 8, true), PM({ color: new THREE.Color(o.rim || '#f2ece0'), roughness: .4, clearcoat: .6 }), 0, 0, 0); return g; }
-// kitsune: white lacquer, pointed chin, raised muzzle and nose, red flame markings and gold lines, slit eyes, upright ears with red inner
-function foxMask(par, o = {}) { const a = .13, b = .16, d = .06, R = (x, y) => [x, y];
-  const paint = tex(1024, 1024, (c, w, h) => { const X = u => (u * .5 + .5) * w, Y = v => (.5 - v * .5) * h; const gr = c.createRadialGradient(w / 2, h * .4, 50, w / 2, h / 2, w * .6); gr.addColorStop(0, '#fffdf8'); gr.addColorStop(1, '#efe6d6'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
-    c.strokeStyle = '#d42a22'; c.fillStyle = '#d42a22'; c.lineCap = 'round';
-    [-1, 1].forEach(s => { c.lineWidth = 26; c.beginPath(); c.moveTo(X(s * .14), Y(.06)); c.bezierCurveTo(X(s * .3), Y(.3), X(s * .58), Y(.28), X(s * .72), Y(.05)); c.stroke(); c.lineWidth = 12; c.beginPath(); c.moveTo(X(s * .2), Y(-.04)); c.bezierCurveTo(X(s * .4), Y(.12), X(s * .6), Y(.1), X(s * .66), Y(-.08)); c.stroke();
-      c.strokeStyle = '#c8a040'; c.lineWidth = 5; c.beginPath(); c.moveTo(X(s * .16), Y(.12)); c.bezierCurveTo(X(s * .32), Y(.36), X(s * .58), Y(.36), X(s * .76), Y(.1)); c.stroke(); c.strokeStyle = '#d42a22';
-      c.fillStyle = '#1a1214'; c.beginPath(); c.ellipse(X(s * .36), Y(.02), 46, 11, s * .28, 0, 7); c.fill(); c.fillStyle = '#d42a22';
-      for (let k = 0; k < 3; k++) { c.beginPath(); c.arc(X(s * (.22 + k * .07)), Y(-.42 - k * .03), 7, 0, 7); c.fill(); } c.lineWidth = 9; for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(X(s * .3), Y(-.25 - k * .07)); c.lineTo(X(s * .62), Y(-.2 - k * .1)); c.stroke(); } });
-    c.beginPath(); c.moveTo(X(0), Y(.36)); c.bezierCurveTo(X(-.12), Y(.5), X(-.04), Y(.66), X(0), Y(.74)); c.bezierCurveTo(X(.04), Y(.66), X(.12), Y(.5), X(0), Y(.36)); c.fill();
-    c.fillStyle = '#1a1214'; c.beginPath(); c.ellipse(X(0), Y(-.58), 26, 18, 0, 0, 7); c.fill(); c.strokeStyle = '#1a1214'; c.lineWidth = 6; c.beginPath(); c.moveTo(X(0), Y(-.62)); c.lineTo(X(0), Y(-.72)); c.moveTo(X(-.1), Y(-.78)); c.quadraticCurveTo(X(0), Y(-.72), X(.1), Y(-.78)); c.stroke(); });
-  const g = maskBuild(par, a, b, d, [[0, -.38, .24, .42, .95], [0, -.62, .1, .1, .35], [-.36, .02, .14, .1, -.35], [.36, .02, .14, .1, -.35], [-.32, .2, .2, .08, .28], [.32, .2, .2, .08, .28], [-.5, -.32, .18, .16, .18], [.5, -.32, .18, .16, .18], [0, .5, .3, .2, .12]],
-    y => y < 0 ? 1 - .48 * y * y : 1, paint);
-  [-1, 1].forEach(s => { const e = new THREE.Group(); e.position.set(s * a * .62, b * .78, .01); e.rotation.set(-.15, 0, -s * .38); g.add(e); const cg = new THREE.ConeGeometry(.048, .12, 40, 6, true); cg.scale(1, 1, .5); cg.translate(0, .06, 0);
-    const pp = cg.attributes.position; for (let i = 0; i < pp.count; i++) { const y = pp.getY(i); pp.setZ(i, pp.getZ(i) + Math.pow(y / .12, 2) * .02); } cg.computeVertexNormals();
-    add(e, cg, PM({ color: 0xd2ccc2, roughness: .45, clearcoat: .35, envMapIntensity: .45, side: THREE.DoubleSide }), 0, 0, 0, { ink: .0018 }); const ci = cg.clone(); ci.scale(.62, .78, .7); add(e, ci, PM({ color: 0xd42a22, roughness: .4, clearcoat: .6, side: THREE.DoubleSide }), 0, .006, .012); });
-  // the cords that tie it on
-  [-1, 1].forEach(s => { const c = []; for (let i = 0; i <= 10; i++) c.push(new THREE.Vector3(s * (a + i * .006), -.01 - i * .004, -i * .01)); add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(c), 20, .003, 6), PM({ color: 0xd42a22, roughness: .7 }), 0, 0, 0); }); return g; }
-// tengu: deep red lacquer with carved brow ridges, sunken eyes, high cheekbones, a long curving nose, and real white hair brows and beard
-function tenguMask(par, o = {}) { const a = .145, b = .18, d = .075;
-  const paint = tex(1024, 1024, (c, w, h) => { const X = u => (u * .5 + .5) * w, Y = v => (.5 - v * .5) * h; c.fillStyle = '#c4241c'; c.fillRect(0, 0, w, h); const gr = c.createRadialGradient(X(-.2), Y(.3), 40, w / 2, h / 2, w * .6); gr.addColorStop(0, 'rgba(255,140,110,.35)'); gr.addColorStop(1, 'rgba(60,0,0,.35)'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
-    c.strokeStyle = 'rgba(90,10,8,.6)'; c.lineWidth = 8; [[-.6, .45, -.15, .62], [.15, .62, .6, .45], [-.5, -.2, -.3, -.55], [.5, -.2, .3, -.55]].forEach(([x0, y0, x1, y1]) => { c.beginPath(); c.moveTo(X(x0), Y(y0)); c.quadraticCurveTo(X((x0 + x1) / 2), Y((y0 + y1) / 2 + .06), X(x1), Y(y1)); c.stroke(); });
-    [-1, 1].forEach(s => { c.fillStyle = '#e8b830'; c.beginPath(); c.ellipse(X(s * .36), Y(.1), 64, 40, s * -.15, 0, 7); c.fill(); c.strokeStyle = '#1a0a08'; c.lineWidth = 10; c.stroke(); c.fillStyle = '#1a0a08'; c.beginPath(); c.arc(X(s * .34), Y(.1), 22, 0, 7); c.fill(); c.fillStyle = '#fff6e0'; c.beginPath(); c.arc(X(s * .34) - 7, Y(.1) - 8, 6, 0, 7); c.fill(); });
-    c.strokeStyle = '#1a0a08'; c.lineWidth = 12; c.beginPath(); c.moveTo(X(-.3), Y(-.62)); c.quadraticCurveTo(X(0), Y(-.72), X(.3), Y(-.62)); c.stroke(); });
-  const g = maskBuild(par, a, b, d, [[-.36, .32, .3, .1, .7], [.36, .32, .3, .1, .7], [-.36, .1, .16, .12, -.55], [.36, .1, .16, .12, -.55], [-.52, -.16, .16, .18, .45], [.52, -.16, .16, .18, .45], [0, -.6, .3, .14, .25], [0, .62, .4, .14, .2]], y => y < -.3 ? 1 - .25 * (y + .3) ** 2 : 1, paint);
-  // the nose: a tapering tube that rises as it reaches forward
-  const ng = new THREE.CylinderGeometry(.012, .036, .26, 36, 40); ng.translate(0, .13, 0); const pp = ng.attributes.position; for (let i = 0; i < pp.count; i++) { const y = pp.getY(i), k = y / .26; pp.setZ(i, pp.getZ(i) - k * k * .05); } ng.computeVertexNormals();
-  add(g, ng, PM({ color: 0xc4241c, roughness: .3, clearcoat: 1, clearcoatRoughness: .1 }), 0, -.02, d * .9, { r: [Math.PI / 2 - .2, 0, 0], ink: .0018 }); add(g, new THREE.SphereGeometry(.0125, 20, 14), PM({ color: 0xc4241c, roughness: .3, clearcoat: 1 }), 0, .03, d * .9 + .255);
-  // hair: brows sweeping up and out, a moustache and a long beard, each a few dozen fine curved strands
-  const strands = (n, f, seed) => { const r = rnd(seed), geos = []; for (let i = 0; i < n; i++) { const pts = f(r(), r(), r()); geos.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), 12, .0022 + r() * .0012, 4)); } return mergeGeometries(geos); };
-  const hairM = PM({ color: 0xd8d2c4, roughness: .8, envMapIntensity: .4 });
-  [-1, 1].forEach(s => add(g, strands(46, (u, v, w2) => { const x0 = s * (.02 + u * .1), y0 = .065 + v * .012, L = .06 + w2 * .05; return [[x0, y0, d * .95], [x0 + s * L * .5, y0 + L * .35, d * .9], [x0 + s * L, y0 + L * .5 - w2 * .02, d * .75]]; }, s > 0 ? 3 : 5), hairM));
-  add(g, strands(90, (u, v, w2) => { const x0 = (u - .5) * .2, y0 = -.1 - v * .03, L = .1 + w2 * .12; return [[x0, y0, d * .7 - v * .02], [x0 * 1.15, y0 - L * .4, d * .55], [x0 * 1.25 + (w2 - .5) * .02, y0 - L, d * .35]]; }, 9), hairM);
+// ================= MASKS (reference style: chunky toon shapes, bold outline, simple painted features) =================
+// a soft pillow-like plate: a 2D outline extruded with a deep rounded bevel, then cupped so it hugs a face
+function plate(shape, depth = .012, bevel = .022, cup = 2.2, seg = 8) { const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel * .9, bevelSegments: seg, curveSegments: 32 }); const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, p.getZ(i) - (x * x + y * y * .4) * cup); } g.computeVertexNormals(); return g; }
+const capTex = (w, h, bx, by, draw) => { const t = tex(512, 512, (c, W, H) => draw(c, W, H)); t.repeat.set(1 / bx, 1 / by); t.offset.set(.5, .5); return t; };
+// kitsune: a white shield-shaped face with two pointed ears, red eye wedges, black slit eyes, whisker marks, a red forehead flame
+function foxMask(par, o = {}) { const g = new THREE.Group(); par.add(g); const S = new THREE.Shape(), W = .11, H = .14;
+  S.moveTo(0, -H); S.quadraticCurveTo(W * .55, -H * .75, W * .85, -H * .1); S.quadraticCurveTo(W, H * .3, W * .95, H * .55); S.lineTo(W * 1.02, H * 1.05); S.lineTo(W * .55, H * .72); S.quadraticCurveTo(0, H * .82, -W * .55, H * .72); S.lineTo(-W * 1.02, H * 1.05); S.lineTo(-W * .95, H * .55); S.quadraticCurveTo(-W, H * .3, -W * .85, -H * .1); S.quadraticCurveTo(-W * .55, -H * .75, 0, -H);
+  const paint = capTex(512, 512, 2 * W * 1.1, 2 * H * 1.1, (c, w, h) => { const X = x => w / 2 + x / (W * 1.1) * w / 2, Y = y => h / 2 - y / (H * 1.1) * h / 2; c.fillStyle = o.col || '#fbf7f0'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#d42a22'; [-1, 1].forEach(s => { c.beginPath(); c.moveTo(X(s * W * .2), Y(H * .2)); c.lineTo(X(s * W * .78), Y(H * .42)); c.lineTo(X(s * W * .62), Y(H * .1)); c.closePath(); c.fill(); c.beginPath(); c.moveTo(X(s * W * .85), Y(H * .95)); c.lineTo(X(s * W * .62), Y(H * .7)); c.lineTo(X(s * W * .8), Y(H * .62)); c.closePath(); c.fill(); });
+    c.strokeStyle = '#1a1214'; c.lineWidth = 12; [-1, 1].forEach(s => { c.beginPath(); c.moveTo(X(s * W * .2), Y(H * .14)); c.quadraticCurveTo(X(s * W * .45), Y(H * .24), X(s * W * .66), Y(H * .16)); c.stroke(); });
+    c.strokeStyle = '#d42a22'; c.lineWidth = 7; [-1, 1].forEach(s => [0, 1, 2].forEach(k => { c.beginPath(); c.moveTo(X(s * W * .3), Y(-H * (.32 + k * .1))); c.lineTo(X(s * W * .7), Y(-H * (.26 + k * .12))); c.stroke(); }));
+    c.fillStyle = '#d42a22'; c.beginPath(); c.moveTo(X(0), Y(H * .62)); c.quadraticCurveTo(X(-W * .12), Y(H * .45), X(0), Y(H * .32)); c.quadraticCurveTo(X(W * .12), Y(H * .45), X(0), Y(H * .62)); c.fill();
+    c.fillStyle = '#1a1214'; c.beginPath(); c.ellipse(X(0), Y(-H * .62), 16, 11, 0, 0, 7); c.fill(); });
+  const geo = plate(S, .01, .02, 2.4); add(g, geo, PM({ map: paint }), 0, 0, 0, { ink: .004 });
+  [-1, 1].forEach(s => { const c = []; for (let i = 0; i <= 8; i++) c.push(new THREE.Vector3(s * (W * .9 + i * .008), -i * .004, -.02 - i * .012)); add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(c), 16, .004, 6), PM({ color: 0xd42a22 }), 0, 0, 0, { ink: .002 }); });
   return g; }
-// hannya-style oni: pale gold-lacquered face, glaring gold eyes, open snarl with fangs, ringed curving horns
-function oniMask(par, o = {}) { const a = .14, b = .18, d = .07;
-  const paint = tex(1024, 1024, (c, w, h) => { const X = u => (u * .5 + .5) * w, Y = v => (.5 - v * .5) * h; c.fillStyle = o.col || '#ece0c4'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(120,80,40,.45)'; c.lineWidth = 7; [[-.5, .5, -.12, .3], [.12, .3, .5, .5]].forEach(([x0, y0, x1, y1]) => { c.beginPath(); c.moveTo(X(x0), Y(y0)); c.quadraticCurveTo(X((x0 + x1) / 2), Y(y0 + .1), X(x1), Y(y1)); c.stroke(); });
-    [-1, 1].forEach(s => { c.fillStyle = '#d8a830'; c.beginPath(); c.ellipse(X(s * .34), Y(.12), 66, 34, s * .35, 0, 7); c.fill(); c.strokeStyle = '#2a140a'; c.lineWidth = 10; c.stroke(); c.fillStyle = '#1a0a08'; c.beginPath(); c.arc(X(s * .32), Y(.12), 18, 0, 7); c.fill(); });
-    c.fillStyle = '#6a0e0c'; c.beginPath(); c.moveTo(X(-.48), Y(-.46)); c.quadraticCurveTo(X(0), Y(-.98), X(.48), Y(-.46)); c.quadraticCurveTo(X(0), Y(-.6), X(-.48), Y(-.46)); c.fill();
-    c.fillStyle = '#fffaf0'; for (let i = 0; i < 7; i++) { const x = -.36 + i * .12; c.beginPath(); c.moveTo(X(x - .05), Y(-.52)); c.lineTo(X(x), Y(-.6)); c.lineTo(X(x + .05), Y(-.52)); c.fill(); } [-1, 1].forEach(s => { c.beginPath(); c.moveTo(X(s * .3), Y(-.5)); c.lineTo(X(s * .26), Y(-.72)); c.lineTo(X(s * .22), Y(-.52)); c.fill(); }); });
-  const g = maskBuild(par, a, b, d, [[-.34, .3, .28, .1, .6], [.34, .3, .28, .1, .6], [-.34, .1, .15, .1, -.45], [.34, .1, .15, .1, -.45], [-.5, -.15, .15, .2, .4], [.5, -.15, .15, .2, .4], [0, -.05, .1, .16, .35], [0, -.62, .34, .14, -.25]], y => y < -.4 ? 1 - .3 * (y + .4) ** 2 : 1, paint, { coat: .9 });
-  [-1, 1].forEach(s => { const pts = []; for (let i = 0; i <= 30; i++) { const u = i / 30; pts.push(new THREE.Vector3(s * (.08 + u * .07 - u * u * .02), .13 + u * .17, .02 - u * u * .1)); } const c = new THREE.CatmullRomCurve3(pts), tg = new THREE.TubeGeometry(c, 60, 1, 18);
-    const p = tg.attributes.position, sp = c.getSpacedPoints(60); for (let i = 0; i < p.count; i++) { const k = Math.floor(i / 19), cpt = sp[Math.min(60, k)], r = (.018 * (1 - k / 66)) * (1 + .12 * Math.max(0, Math.sin(k * 1.6))); const v = new THREE.Vector3(p.getX(i), p.getY(i), p.getZ(i)); }
-    const hg = new THREE.TubeGeometry(c, 60, .016, 18); const hp = hg.attributes.position; for (let i = 0; i < hp.count; i++) { const k = Math.floor(i / 19) / 60, q = c.getPointAt(Math.min(1, k)), v = new THREE.Vector3(hp.getX(i), hp.getY(i), hp.getZ(i)).sub(q), sc = (1 - k * .85) * (1 + .1 * Math.max(0, Math.sin(k * 40))); hp.setXYZ(i, q.x + v.x * sc, q.y + v.y * sc, q.z + v.z * sc); } hg.computeVertexNormals();
-    add(g, hg, PM({ color: 0xc8b890, roughness: .45, clearcoat: .4, envMapIntensity: .5 }), 0, 0, 0, { ink: .0015 }); }); return g; }
+// tengu: a round red dome, thick angular dark-red brows in a V, a blocky faceted nose, glowing eye hollows, a raised frown
+function tenguMask(par, o = {}) { const g = new THREE.Group(); par.add(g); const red = PM({ color: 0xd8281e }), dark = PM({ color: 0x8a1610 });
+  const dome = new THREE.SphereGeometry(1, 32, 20, 0, Math.PI * 2, 0, Math.PI / 2); dome.rotateX(Math.PI / 2); dome.scale(.15, .17, .06); add(g, dome, red, 0, 0, 0, { ink: .005 });
+  // glowing eyes: soft pink-violet discs sunk under the brows
+  const glowT = tex(128, 128, (c, w, h) => { const gr = c.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w / 2); gr.addColorStop(0, '#ffd0f0'); gr.addColorStop(.45, '#d070c8'); gr.addColorStop(1, 'rgba(120,30,90,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
+  [-1, 1].forEach(s => { const e = new THREE.Mesh(new THREE.CircleGeometry(.042, 24), new THREE.MeshBasicMaterial({ map: glowT, transparent: true, depthWrite: false })); e.position.set(s * .058, .012, .059); e.rotation.y = s * .35; g.add(e); });
+  // brows: angular slabs forming a V
+  [-1, 1].forEach(s => { const b = new THREE.Shape(); b.moveTo(0, 0); b.lineTo(s * .1, .05); b.lineTo(s * .11, .025); b.lineTo(s * .01, -.025); b.closePath(); const bg = new THREE.ExtrudeGeometry(b, { depth: .018, bevelEnabled: true, bevelThickness: .006, bevelSize: .005, bevelSegments: 2 }); add(g, bg, dark, s * .012, .05, .046, { r: [-.15, s * .3, 0], s: [1, .85, 1], ink: .003 }); });
+  // nose: a faceted wedge pointing forward and down
+  const ng = new THREE.CylinderGeometry(.02, .05, .15, 4, 1); ng.rotateY(Math.PI / 4); ng.scale(1, 1, .7); ng.translate(0, .075, 0); const nm = new THREE.MeshToonMaterial({ color: 0xe0301f, gradientMap: GRAD2, flatShading: true });
+  add(g, ng, nm, 0, .03, .052, { r: [Math.PI - .62, 0, 0], ink: .004 });
+  // mouth: a raised frowning arch
+  const ma = new THREE.TorusGeometry(.05, .009, 8, 24, Math.PI * .8); add(g, ma, dark, 0, -.125, .044, { r: [-.5, 0, Math.PI * .1], ink: .003 });
+  [[-.07, .1], [.05, -.05]].forEach(([x, y]) => { const h = new THREE.Mesh(new THREE.CircleGeometry(.012, 12), new THREE.MeshBasicMaterial({ color: 0xffe0d8, transparent: true, opacity: .7 })); h.position.set(x, y, .06); g.add(h); });
+  return g; }
+// oni: the same pillow plate in pale gold with horns, glaring gold eyes and a fanged snarl
+function oniMask(par, o = {}) { const g = new THREE.Group(); par.add(g); const S = new THREE.Shape(), W = .12, H = .15; S.moveTo(0, -H); S.quadraticCurveTo(W, -H * .9, W, 0); S.quadraticCurveTo(W, H, 0, H); S.quadraticCurveTo(-W, H, -W, 0); S.quadraticCurveTo(-W, -H * .9, 0, -H);
+  const paint = capTex(512, 512, 2 * W * 1.1, 2 * H * 1.1, (c, w, h) => { const X = x => w / 2 + x / (W * 1.1) * w / 2, Y = y => h / 2 - y / (H * 1.1) * h / 2; c.fillStyle = o.col || '#efe2c2'; c.fillRect(0, 0, w, h);
+    [-1, 1].forEach(s => { c.fillStyle = '#e0a830'; c.beginPath(); c.ellipse(X(s * W * .42), Y(H * .18), 52, 26, s * .4, 0, 7); c.fill(); c.strokeStyle = '#1a1214'; c.lineWidth = 10; c.stroke(); c.fillStyle = '#1a1214'; c.beginPath(); c.arc(X(s * W * .4), Y(H * .18), 13, 0, 7); c.fill();
+      c.strokeStyle = '#8a1a14'; c.lineWidth = 16; c.beginPath(); c.moveTo(X(s * W * .1), Y(H * .38)); c.lineTo(X(s * W * .7), Y(H * .55)); c.stroke(); });
+    c.fillStyle = '#7a1210'; c.beginPath(); c.moveTo(X(-W * .55), Y(-H * .45)); c.quadraticCurveTo(X(0), Y(-H * .95), X(W * .55), Y(-H * .45)); c.quadraticCurveTo(X(0), Y(-H * .58), X(-W * .55), Y(-H * .45)); c.fill();
+    c.fillStyle = '#ffffff'; [-1, 1].forEach(s => { c.beginPath(); c.moveTo(X(s * W * .38), Y(-H * .5)); c.lineTo(X(s * W * .3), Y(-H * .75)); c.lineTo(X(s * W * .22), Y(-H * .52)); c.fill(); }); });
+  add(g, plate(S, .01, .02, 2.0), PM({ map: paint }), 0, 0, 0, { ink: .004 });
+  [-1, 1].forEach(s => add(g, new THREE.ConeGeometry(.022, .12, 16), PM({ color: 0xe8d8b0 }), s * .08, .17, .0, { r: [-.2, 0, -s * .35], ink: .003 })); return g; }
 
 // ================= HATS (drawn-world toon finish) =================
 const strawTex = (base = '#f2c84a') => once('st' + base, () => tex(256, 128, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(140,90,20,.6)'; g.lineWidth = 2; for (let y = 3; y < h; y += 7) { g.beginPath(); for (let x = 0; x <= w; x += 7) g.lineTo(x, y + ((x / 7) % 2) * 3); g.stroke(); } }, { rep: [4, 1] }));

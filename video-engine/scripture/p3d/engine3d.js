@@ -76,7 +76,7 @@ function stickProps(c, A, scene, h) { const S = (window.PAPER || {})[A.c] || (wi
   if (c.front) { c.front.m.visible = !!(c.props.held && vis); if (c.front.m.visible) { c.front.m.position.copy(c.m.position).add(fwd.clone().multiplyScalar(.07)); c.front.m.quaternion.copy(c.m.quaternion); c.front.m.scale.copy(c.m.scale); c.front.m.material.color.copy(c.mat.color); scene.add(c.front.m); } }
   if (c.props.held) { const g = c.props.held.g, side = an.hand[0] < c.K.cw / 2 ? -1 : 1, swing = ['sword', 'slash', 'punch', 'point', 'reach', 'thrust'].includes(A.arms), th = A.holdAng != null ? A.holdAng : swing ? an.handAng + side * -Math.PI / 2 + (A.holdRot || 0) * -side : -Math.PI / 2 + side * (.3 + (A.holdRot || 0)), z = Math.atan2(-Math.cos(th), -Math.sin(th));
     g.rotation.set(0, yaw + (A.propYaw ?? .55) * -side, z, 'YXZ'); put(g, w(an.hand).add(fwd.clone().multiplyScalar(.035)), h / 1.4); }
-  if (c.props.hip) { const g = c.props.hip.g, side = an.hip[0] < c.K.cw / 2 ? -1 : 1; g.rotation.set(0, yaw + side * .9, Math.PI - side * 1.15, 'YXZ'); put(g, w(an.hip).add(fwd.clone().multiplyScalar(-.03)), h / 1.4); } }
+  if (c.props.hip) { const g = c.props.hip.g, side = an.hip[0] < c.K.cw / 2 ? -1 : 1; g.rotation.set(0, yaw + side * .9, Math.PI + side * 1.15, 'YXZ'); put(g, w(an.hip).add(fwd.clone().multiplyScalar(-.03)), h / 1.4); } }
 function finish(c, set, A) { const K = c.K, cv = c.cv, g = c.g, W = K.cw, H = K.ch, d = set.rimDir || 1, u = K.fu || 1;   // d > 0: light from the viewer's right
   const sh = fcv('sh', W, H), rm = fcv('rm', W, H), ol = fcv('ol', W, H);
   // cel shadow: silhouette minus itself shifted toward the light leaves a hard crescent on the shadow side
