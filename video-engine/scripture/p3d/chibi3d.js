@@ -58,6 +58,7 @@ function drawFace(g, F, st) { const W = 512, H = 512; g.clearRect(0, 0, W, H); c
   if (ex === 'sad' && st.tears !== 0 || st.tears) [-1, 1].forEach(s => { g.fillStyle = 'rgba(140,210,255,.9)'; g.fillRect(cx + s * dx - 10, ey + eh - 4, 20, 90); });
 }
 
+window.drawAnimeFace = (g, F, st) => drawFace(g, F, st);
 // ---------- outfits are printed on a decal over the torso front ----------
 function outfitTex(O) { return tex(256, 320, (g, w, h) => { g.clearRect(0, 0, w, h);
   if (O.top === 'vest') { g.fillStyle = O.skin; g.beginPath(); g.moveTo(w * .36, 0); g.lineTo(w * .5, h * .62); g.lineTo(w * .64, 0); g.fill(); g.strokeStyle = '#2a1416'; g.lineWidth = 6; g.stroke();
