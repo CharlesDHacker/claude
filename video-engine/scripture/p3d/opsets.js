@@ -20,7 +20,16 @@ function mirroSet() { occReset(); const scene = new THREE.Scene(); scene.fog = n
   lights(scene, { sky: 0xf8d8ff, ground: 0x6a4a98, hemi: 1.05, sunCol: 0xffe8f4, sun: 1.7, sunP: [-10, 20, 12], box: 24, fill: [0xf8b8e0, .6, [8, 6, 10]] });
   mesh(scene, new THREE.PlaneGeometry(80, 80), M(0xffffff, { map: (() => { const t = checker('#e070b0', '#f8d0e8'); t.repeat.set(16, 16); return t; })() }), 0, 0, 0, { rx: -Math.PI / 2, cast: false });
   const r = rnd(41), floaters = [];
+  // fuller world (the reference frames are never empty): a ring of tall standing mirrors, ornate corner curls, mirror shards on the floor, more floaters at every depth
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + (r() - .5) * .2, d = 15 + r() * 4, x = Math.cos(a) * d, z = Math.sin(a) * d - 4, h = 4.5 + r() * 4.5, w = 2.2 + r() * 1.4;
+    const m = mirror(scene, x, h / 2 + .1, z, w, h, { ry: -a - Math.PI / 2, crest: true, c1: r() < .5 ? '#d8c0ff' : '#ffc8ec', c2: r() < .5 ? '#f090d0' : '#a0a8f8' }); [-1, 1].forEach(sx => [-1, 1].forEach(sy => mesh(m, new THREE.TorusGeometry(.22, .06, 8, 18, Math.PI * 1.4), M(0xe8c058), sx * (w / 2 + .12), sy * (h / 2 + .12), .04, { rz: Math.atan2(sy, sx) + 2.4, ink: true }))); }
+  for (let i = 0; i < 46; i++) { const x = (r() - .5) * 26, z = (r() - .5) * 22 - 3, s2 = .15 + r() * .35; if (Math.abs(x) < 1.6 && Math.abs(z) < 1.6) continue; const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(s2, s2 * .2); sh.lineTo(s2 * .4, s2 * .9); sh.closePath();
+    mesh(scene, new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ color: r() < .5 ? 0xf4e8ff : 0xffd8f0, side: THREE.DoubleSide }), x, .012, z, { rx: -Math.PI / 2, rz: r() * 6, cast: false }); }
+  for (let i = 0; i < 34; i++) { const a = r() * Math.PI * 2, d = 4 + r() * 12, x = Math.cos(a) * d, z = Math.sin(a) * d - 6, y = 3 + r() * 6, w = .5 + r() * 1.1;
+    if (z > -3 && Math.abs(x) < 7) continue;
+    floaters.push([mirror(scene, x, y, z, w, w * 1.5, { ry: r() * 6, rz: (r() - .5) * .8, rx: (r() - .5) * .5, c1: r() < .5 ? '#e0d0ff' : '#ffd0f0', c2: r() < .5 ? '#ff90d0' : '#90a8ff' }), y, r() * 6]); }
   for (let i = 0; i < 26; i++) { const a = r() * Math.PI * 2, d = 7 + r() * 22, x = Math.cos(a) * d, z = Math.sin(a) * d - 4, y = 1.4 + r() * 9, w = 1.2 + r() * 2.2;
+    if (z > -2 && Math.abs(x) < 8) continue;
     floaters.push([mirror(scene, x, y, z, w, w * 1.6, { ry: -a + Math.PI / 2 + (r() - .5) * .6, rz: (r() - .5) * .5, rx: (r() - .5) * .3, c1: r() < .5 ? '#b898f0' : '#f0a8e0', c2: r() < .5 ? '#e870b8' : '#8aa0f0' }), y, r() * 6]); }
   mirror(scene, 0, 4.2, -22, 6, 8.4, { crest: true, c1: '#fff0ff', c2: '#e8a8ff' }); const glow = new THREE.PointLight(0xffc8f0, 18, 30, 1.4); glow.position.set(0, 4, -20); scene.add(glow);
   [[-4, -8], [4.5, -9], [-6, 2], [6.5, 1]].forEach(([x, z], i) => mirror(scene, x, 1.6, z, 1.6, 3.0, { ry: x > 0 ? -.5 : .5, c1: '#efe0ff', c2: '#ffc0e0' }));

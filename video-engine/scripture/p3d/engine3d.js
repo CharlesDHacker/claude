@@ -4,6 +4,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { SETS, makeSerpent } from './sets3d.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { makeDrawn } from './drawn.js';
@@ -22,7 +23,17 @@ const cam = new THREE.PerspectiveCamera(45, W / H, .05, 600);
 const comp = new EffectComposer(R); comp.setSize(W, H); const rp = new RenderPass(new THREE.Scene(), cam); comp.addPass(rp);
 const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), .5, .55, .8); comp.addPass(bloom); comp.addPass(new OutputPass());
 { const pm = new THREE.PMREMGenerator(R); setPropEnv(pm.fromScene(new RoomEnvironment(), .04).texture); }
-const DR = makeDrawn(R, W, H); comp.insertPass(DR.pass, 1); R.shadowMap.autoUpdate = false;   // painted-world pass sits between the 3D render and the bloom
+const DR = makeDrawn(R, W, H); comp.insertPass(DR.pass, 1);
+// depth of field for close-ups (the reference blurs the set behind a close face): the depth pre-pass respects card alpha, so only the drawn figure is in focus, not its rectangle
+const BOK = new BokehPass(new THREE.Scene(), cam, { focus: 5, aperture: .004, maxblur: .01 }); BOK.enabled = false; comp.insertPass(BOK, 2);
+{ const dm = new Map(), base = BOK.materialDepth; BOK.render = function (renderer, writeBuffer, readBuffer) { const sc = this.scene, swaps = [];
+    sc.traverse(ob => { if (ob.isPoints || ob.isSprite || ob.isLine) { if (ob.visible) { swaps.push([ob, null]); ob.visible = false; } return; } if (!ob.isMesh || !ob.visible) return; const m = ob.material; if (!m || Array.isArray(m)) return;
+      if (m.transparent && !m.map) { swaps.push([ob, null]); ob.visible = false; return; }
+      let d = base; if (m.map && (m.transparent || m.alphaTest)) { d = dm.get(m.map); if (!d) { d = base.clone(); d.map = m.map; d.alphaTest = .5; d.side = THREE.DoubleSide; dm.set(m.map, d); } } swaps.push([ob, m]); ob.material = d; });
+    const oc = new THREE.Color(); renderer.getClearColor(oc); const oa = renderer.getClearAlpha(), au = renderer.autoClear; renderer.autoClear = false; renderer.setClearColor(0xffffff); renderer.setClearAlpha(1); renderer.setRenderTarget(this.renderTargetDepth); renderer.clear(); renderer.render(sc, this.camera);
+    swaps.forEach(([ob, m]) => { if (m) ob.material = m; else ob.visible = true; });
+    this.uniforms.tColor.value = readBuffer.texture; this.uniforms.nearClip.value = this.camera.near; this.uniforms.farClip.value = this.camera.far; renderer.setRenderTarget(this.renderToScreen ? null : writeBuffer); renderer.clear(); this.fsQuad.render(renderer);
+    renderer.setClearColor(oc); renderer.setClearAlpha(oa); renderer.autoClear = au; }; } R.shadowMap.autoUpdate = false;   // painted-world pass sits between the 3D render and the bloom
 let EP = null; const built = {}; let envTex = null;
 // bronze needs something to reflect: a soft studio environment, warmed, only on the bell
 const getSet = n => { if (built[n]) return built[n]; const st = built[n] = SETS[n](); if (st.bell) { st.heatLight = new THREE.PointLight(0xff3a10, 0, 9, 1.4); st.heatLight.position.set(0, 1.8, 1.3); st.scene.add(st.heatLight); st.bell.traverse(x => { if (x.isMesh) x.receiveShadow = false; }); } return st; };
@@ -37,7 +48,7 @@ const avAll = (o, lt) => { const r = {}; for (const k in o) { const v = o[k]; r[
 function voice(who, T) { for (const l of EP.lines) if (l.who === who && T >= l.t0 && T < l.t1) { const f = (T - l.t0) * 30, i = Math.floor(f); return lerp(l.env[i] || 0, l.env[i + 1] || 0, f - i); } return 0; }
 
 // ---------- character cards: the toon rig draws each frame; the card casts a real shadow and takes the set's light ----------
-const KIND = { draw: { cw: 900, ch: 640, px: 330, y: 560, s: 1, fu: 1.5 }, toon: { cw: 860, ch: 1560, px: 860, y: 1500, s: .98 }, toonW: { cw: 1720, ch: 1900, px: 860, y: 1640, s: .98 }, stick: { cw: 1100, ch: 1500, px: 1000, y: 1380, s: 1 }, paper: { cw: 1300, ch: 1500, px: 1000, y: 1380, s: 1 }, mio: { cw: 820, ch: 1120, px: 690, y: 1090, s: 1.15 }, kon: { cw: 860, ch: 700, px: 430, y: 670, s: 1.3, fu: 1.17 } };
+const KIND = { draw: { cw: 900, ch: 640, px: 330, y: 560, s: 1, fu: 1.5 }, toon: { cw: 860, ch: 1560, px: 860, y: 1500, s: .98 }, toonW: { cw: 1720, ch: 1900, px: 860, y: 1640, s: .98 }, stick: { cw: 1100, ch: 1500, px: 1000, y: 1380, s: 1 }, paper: { cw: 1300, ch: 1500, px: 1000, y: 1380, s: 1 }, paperW: { cw: 3400, ch: 2300, px: 1000, y: 1900, s: 1 }, mio: { cw: 820, ch: 1120, px: 690, y: 1090, s: 1.15 }, kon: { cw: 860, ch: 700, px: 430, y: 670, s: 1.3, fu: 1.17 } };
 const cards = {};
 function card(key, kind) { if (cards[key]) return cards[key]; const K = KIND[kind], cv = document.createElement('canvas'); cv.width = K.cw; cv.height = K.ch; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
   const mat = new THREE.MeshBasicMaterial({ map: tx, transparent: true, alphaTest: .06, side: THREE.DoubleSide }); const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); m.castShadow = true;
@@ -46,10 +57,10 @@ function card(key, kind) { if (cards[key]) return cards[key]; const K = KIND[kin
   return (cards[key] = { K, cv, g: cv.getContext('2d'), tx, m, mat, blob }); }
 function drawCard(c, A, kind, T, set) { const g = c.g, K = c.K; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, K.cw, K.ch); const t = T + (A.ph || 0);
   const talk = A.mute ? 0 : A.chatter ? A.chatter * Math.max(0, Math.sin(T * 8.3 + (A.ph || 0) * 3)) * (Math.sin(T * 1.7 + (A.ph || 0)) > -.1 ? 1 : 0) : voice(A.who || (kind === 'mio' ? 'mio' : kind === 'kon' ? 'kon' : A.c), T);
-  if (kind === 'stick' || kind === 'paper') { const oo = Object.assign({}, A, { x: K.cw / 2, y: K.y, s: K.s, t, talk });
+  if (kind === 'stick' || kind.startsWith('paper')) { const oo = Object.assign({}, A, { x: K.cw / 2, y: K.y, s: K.s, t, talk });
     if (A.hold) { if (!c.front) { const cv = document.createElement('canvas'); cv.width = K.cw; cv.height = K.ch; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; c.front = { g: cv.getContext('2d'), tx, m: new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tx, transparent: true, alphaTest: .06, side: THREE.DoubleSide })) }; }
       c.front.g.setTransform(1, 0, 0, 1, 0, 0); c.front.g.clearRect(0, 0, K.cw, K.ch); oo.__front = c.front.g; }
-    (kind === 'paper' ? window.paper2D : window.stick2D)(g, oo); c.anch = oo.__anch; c.post = oo.__post; if (c.front) c.front.tx.needsUpdate = true; }
+    (kind.startsWith('paper') ? window.paper2D : window.stick2D)(g, oo); c.anch = oo.__anch; c.post = oo.__post; if (c.front) c.front.tx.needsUpdate = true; }
   else if (kind === 'draw') window[A.fn](g, Object.assign({}, A, { x: K.cw / 2, y: K.y, s: K.s * (A.ds || .62), t, talk }));
   else if (kind === 'kon') kitsune(g, Object.assign({}, A, { x: K.cw / 2, y: K.y, s: K.s, t, talk }));
   else { const L = typeof TOON !== 'undefined' && TOON[A.c], chunky = kind === 'toon' && (A.chunky ?? EP.chunky) && L && L.kind !== 'kid';
@@ -79,7 +90,7 @@ function stickProps(c, A, scene, h) { const S = (window.PAPER || {})[A.c] || (wi
   if (c.props.mask) { const g = c.props.mask.g, R = an.headR * unit, side = A.maskSide; if (side) { g.rotation.set(-.1, yaw + side * .9, -an.tilt + side * .35, 'YXZ'); put(g, w(an.head).add(new THREE.Vector3(side * R * .55, -R * .15, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw)), R * .85 / .16); }
     else { g.rotation.set(0, yaw, -an.tilt, 'YXZ'); put(g, w(an.face).add(fwd.clone().multiplyScalar(R * .35)), R * .95 / .16); } }
   if (c.front) { c.front.m.visible = !!(c.props.held && vis); if (c.front.m.visible) { c.front.m.position.copy(c.m.position).add(fwd.clone().multiplyScalar(.07)); c.front.m.quaternion.copy(c.m.quaternion); c.front.m.scale.copy(c.m.scale); c.front.m.material.color.copy(c.mat.color); scene.add(c.front.m); } }
-  if (c.props.held) { const g = c.props.held.g, side = an.hand[0] < c.K.cw / 2 ? -1 : 1, swing = ['sword', 'slash', 'punch', 'point', 'reach', 'thrust'].includes(A.arms), th = A.holdAng != null ? A.holdAng : swing ? an.handAng + side * -Math.PI / 2 + (A.holdRot || 0) * -side : -Math.PI / 2 + side * (.3 + (A.holdRot || 0)), z = Math.atan2(-Math.cos(th), -Math.sin(th));
+  if (c.props.held) { const g = c.props.held.g, side = an.hand[0] < c.K.cw / 2 ? -1 : 1, swing = ['sword', 'slash', 'punch', 'point', 'reach', 'thrust'].includes(A.arms), th = A.holdAlong ? an.handAng + (A.holdRot || 0) : A.holdAng != null ? A.holdAng : swing ? an.handAng + side * -Math.PI / 2 + (A.holdRot || 0) * -side : -Math.PI / 2 + side * (.3 + (A.holdRot || 0)), z = Math.atan2(-Math.cos(th), -Math.sin(th));
     g.rotation.set(0, yaw + (A.propYaw ?? .55) * -side, z, 'YXZ'); put(g, w(an.hand).add(fwd.clone().multiplyScalar(.035)), h / 1.4); }
   if (c.props.hip) { const g = c.props.hip.g, side = an.hip[0] < c.K.cw / 2 ? -1 : 1; g.rotation.set(0, yaw + side * .9, Math.PI + side * 1.15, 'YXZ'); put(g, w(an.hip).add(fwd.clone().multiplyScalar(-.03)), h / 1.4); } }
 function finish(c, set, A) { const K = c.K, cv = c.cv, g = c.g, W = K.cw, H = K.ch, d = set.rimDir || 1, u = K.fu || 1;   // d > 0: light from the viewer's right
@@ -129,6 +140,26 @@ function slashes(sh, lt) { (sh.o.slashes || []).forEach(([t0, cx, cy, r, a0, a1,
   for (let i = 0; i <= n; i++) { const a = aT + (aH - aT) * i / n; O.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); }
   for (let i = n; i >= 0; i--) { const u = i / n, a = aT + (aH - aT) * u; const rr = r - w * Math.pow(u, .7) * (1 - .3 * u); O.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
   O.closePath(); O.fillStyle = col || '#bfe8ff'; O.fill(); O.shadowBlur = 0; O.globalAlpha = fade * .95; O.lineWidth = 5; O.strokeStyle = '#ffffff'; O.beginPath(); for (let i = 0; i <= n; i++) { const a = aT + (aH - aT) * i / n; O.lineTo(cx + Math.cos(a) * (r - 4), cy + Math.sin(a) * (r - 4)); } O.stroke(); O.restore(); }); }
+
+// fight hits (from the reference at 20 fps): o.hits = [[t, pos, scale, col], ...]; pos = [px, py] on screen or [x, y, z] in the world.
+// 0-.07 s impact frame (inverted colours, done in frame()), then a jagged starburst, two expanding rings, radial lines and debris flying out
+const HITPOS = (p) => { if (p.length === 2) return p; const v = new THREE.Vector3(p[0], p[1], p[2]).project(cam); return [(v.x + 1) * W / 2, (1 - v.y) * H / 2]; };
+function hitFx(sh, lt) { (sh.o.hits || []).forEach(([t0, pos, sc = 1, col = '#ffe14a']) => { const a = lt - t0; if (a < 0 || a > .7) return; const [cx, cy] = HITPOS(pos), r = (n => () => (n = (n * 16807) % 2147483647) / 2147483647)(Math.round(t0 * 1000) + 11);
+  O.save(); O.translate(cx, cy); O.scale(sc, sc);
+  // rings
+  [0, .07].forEach((d, i) => { const k = cl((a - d) / .45); if (k <= 0 || k >= 1) return; O.globalAlpha = 1 - k; O.lineWidth = 14 * (1 - k) + 2; O.strokeStyle = i ? col : '#ffffff'; O.beginPath(); O.ellipse(0, 0, 60 + 360 * E.o(k), (60 + 360 * E.o(k)) * .62, -.2, 0, 7); O.stroke(); });
+  // radial lines
+  if (a < .28) { O.globalAlpha = 1 - a / .28; O.strokeStyle = '#ffffff'; O.lineCap = 'round'; for (let i = 0; i < 16; i++) { const an = r() * 6.283, d0 = 90 + a * 600 + r() * 60, d1 = d0 + 120 + r() * 220; O.lineWidth = 3 + r() * 7; O.beginPath(); O.moveTo(Math.cos(an) * d0, Math.sin(an) * d0); O.lineTo(Math.cos(an) * d1, Math.sin(an) * d1); O.stroke(); } }
+  // starburst
+  if (a < .34) { const k = a < .05 ? a / .05 : 1 - (a - .05) / .29, R0 = 150 * (.6 + .6 * Math.min(1, a / .05)) ; O.globalAlpha = Math.min(1, k * 1.4); O.rotate(t0 * 3); O.beginPath(); for (let i = 0; i < 24; i++) { const rr = i % 2 ? R0 * (.34 + r() * .12) : R0 * (.8 + r() * .5), an = i / 24 * 6.283; O.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } O.closePath();
+    O.fillStyle = col; O.fill(); O.lineWidth = 8; O.strokeStyle = '#ffffff'; O.stroke(); O.beginPath(); O.arc(0, 0, R0 * .3, 0, 7); O.fillStyle = '#ffffff'; O.fill(); O.rotate(-t0 * 3); }
+  // debris
+  O.globalAlpha = 1 - cl((a - .35) / .35); for (let i = 0; i < 10; i++) { const an = r() * 6.283, sp = 500 + r() * 700, x = Math.cos(an) * sp * a, y = Math.sin(an) * sp * a + 900 * a * a, s2 = 8 + r() * 14; O.save(); O.translate(x, y); O.rotate(a * 12 + i); O.fillStyle = i % 3 ? '#f4efe6' : col; O.strokeStyle = '#1a1010'; O.lineWidth = 3; O.beginPath(); O.moveTo(-s2, -s2 * .6); O.lineTo(s2, -s2 * .3); O.lineTo(s2 * .4, s2); O.closePath(); O.fill(); O.stroke(); O.restore(); }
+  O.restore(); }); }
+
+// streaks: o.streaks = [[t0, x0, y0, x1, y1, width, col], ...] screen px; a tapered stroke whose head races x0 -> x1 in .08 s, then fades (a fist or needle passing)
+function streakFx(sh, lt) { (sh.o.streaks || []).forEach(([t0, x0, y0, x1, y1, w = 30, col = '#ffffff']) => { const a = lt - t0; if (a < 0 || a > .45) return; const k = E.o(cl(a / .08)), fade = 1 - cl((a - .08) / .37), hx = x0 + (x1 - x0) * k, hy = y0 + (y1 - y0) * k, tx = x0 + (x1 - x0) * Math.max(0, k - .9 + (1 - fade)), ty = y0 + (y1 - y0) * Math.max(0, k - .9 + (1 - fade));
+  const dx = hx - tx, dy = hy - ty, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L; O.save(); O.globalAlpha = fade; O.beginPath(); O.moveTo(tx, ty); O.lineTo(hx + nx * w / 2, hy + ny * w / 2); O.lineTo(hx + dx / L * w * .6, hy + dy / L * w * .6); O.lineTo(hx - nx * w / 2, hy - ny * w / 2); O.closePath(); O.fillStyle = col; O.fill(); O.lineWidth = 3; O.strokeStyle = 'rgba(20,10,10,.6)'; O.stroke(); O.restore(); }); }
 // speed lines toward a point (flight, impacts): o.speed = {k, cx, cy}
 function speedLines(sp, T) { if (!sp || !(sp.k > .01)) return; O.save(); O.globalAlpha = sp.k; O.strokeStyle = 'rgba(255,255,255,.55)'; const r = (n => () => (n = (n * 16807) % 2147483647) / 2147483647)(Math.floor(T * 24) + 7);
   for (let i = 0; i < 46; i++) { const a = r() * 6.283, d0 = 520 + r() * 300, d1 = d0 + 300 + r() * 500; O.lineWidth = 2 + r() * 5; O.beginPath(); O.moveTo((sp.cx ?? 540) + Math.cos(a) * d0, (sp.cy ?? 960) + Math.sin(a) * d0); O.lineTo((sp.cx ?? 540) + Math.cos(a) * d1, (sp.cy ?? 960) + Math.sin(a) * d1); O.stroke(); } O.restore(); }
@@ -198,18 +229,18 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
   // camera
   const C = sh.cam3 || { p: [[0, 1.6, 8], [0, 1.6, 7]], l: [[0, 1, 0], [0, 1, 0]] }, dur = sh.t1 - sh.t0, kk = (E[C.e || 'io'])(cl(lt / dur)); const pts = (arr0) => { const arr = arr0.map(q => q.map(x => av(x, lt))); if (arr.length === 2) return v3(arr[0]).lerp(v3(arr[1]), kk); const f = kk * (arr.length - 1), i = Math.min(Math.floor(f), arr.length - 2); return v3(arr[i]).lerp(v3(arr[i + 1]), f - i); };
   const p = pts(C.p), l = pts(C.l); const hand = C.hand ?? .03; p.x += Math.sin(T * 1.7) * hand; p.y += Math.sin(T * 2.3 + 1) * hand * .7;
-  let shake = 0; (sh.kicks || []).forEach(k => { const a = lt - k; if (a >= 0 && a < .4) shake = Math.max(shake, (1 - a / .4) * .12); }); p.x += (Math.random() - .5) * shake; p.y += (Math.random() - .5) * shake;
+  let shake = 0; [...(sh.kicks || []), ...(o.hits || []).map(h => h[0])].forEach(k => { const a = lt - k; if (a >= 0 && a < .4) shake = Math.max(shake, (1 - a / .4) * .12); }); p.x += (Math.random() - .5) * shake; p.y += (Math.random() - .5) * shake;
   let whip = 0; if (sh.tr === 'whip' && lt < .22) whip = 1 - lt / .22; cam.position.copy(p); cam.lookAt(l); if (whip) cam.rotateY(whip * .35);
   cam.fov = av(C.fov ?? 42, lt); cam.updateProjectionMatrix();
   // characters
   const live = new Set(), live3 = new Set(); (o.actors || []).forEach((a0, ai) => { const A = avAll(a0, lt); if (A.poses) { const P = A.poses; let i = 0; while (i < P.length - 1 && lt >= P[i + 1][0]) i++; const nx = P[i + 1]; A.arms = P[i][1]; A.hands = null; if (nx && lt > nx[0] - .35) { A.arms2 = nx[1]; A.mix = (lt - (nx[0] - .35)) / .35; } else { A.arms2 = null; A.mix = null; } } A.__lt = lt; if (A.lean == null) A.lean = .014 * Math.sin(T * .9 + ai * 1.7); if (A.tilt == null) A.tilt = .025 * Math.sin(T * .6 + ai * 2.1); if (A.type === 'c3d') { const ch = chibiActor(A.k || A.c, A.c); live3.add(ch); ch.root.scale.setScalar((A.h || 1.3) / 1.3); ch.root.position.set(A.p[0], A.p[1], A.p[2]);
       ch.root.rotation.y = A.ry != null ? A.ry : Math.atan2(cam.position.x - A.p[0], cam.position.z - A.p[2]) + (A.turn || 0);
       const talk = A.mute ? 0 : A.chatter ? A.chatter * Math.max(0, Math.sin(T * 8.3 + (A.ph || 0) * 3)) : voice(A.who || A.c, T); ch.update(A, T, talk); ch.root.visible = A.alpha == null || A.alpha > .02; scene.add(ch.root); return; }
-    const A_ = A, kind = A.type === 'paper' ? 'paper' : A.type === 'stick' ? 'stick' : A.type === 'mio' ? 'mio' : A.type === 'kon' ? 'kon' : A.type === 'draw' ? 'draw' : A.wide ? 'toonW' : 'toon', c = card(A.k || (kind + (A.c || '')), kind); live.add(c);
+    const A_ = A, kind = A.type === 'paper' ? (A.wide ? 'paperW' : 'paper') : A.type === 'stick' ? 'stick' : A.type === 'mio' ? 'mio' : A.type === 'kon' ? 'kon' : A.type === 'draw' ? 'draw' : A.wide ? 'toonW' : 'toon', c = card(A.k || (kind + (A.c || '')), kind); live.add(c);
     drawCard(c, A, kind, T, set); const h = A.h || (kind === 'mio' ? 1.15 : kind === 'kon' ? .75 : 1.65), ph = h * c.K.ch / c.K.px, pw = ph * c.K.cw / c.K.ch;
     c.m.scale.set(pw, ph, 1); c.m.position.set(A.p[0], A.p[1] + ph / 2 - h * (c.K.ch - c.K.y) / c.K.px, A.p[2]); c.m.rotation.order = 'YXZ'; c.m.rotation.set(0, Math.atan2(cam.position.x - A.p[0], cam.position.z - A.p[2]), A.roll || 0);
     c.mat.color.set(set.tint || 0xffffff); if (A.alpha != null) { c.mat.opacity = A.alpha; c.m.visible = A.alpha > .02; } else { c.mat.opacity = 1; c.m.visible = true; }
-    if (kind === 'stick' || kind === 'paper') stickProps(c, A, scene, h);
+    if (kind === 'stick' || kind.startsWith('paper')) stickProps(c, A, scene, h);
     c.blob.scale.set(pw * .5, pw * .32, 1); c.blob.position.set(A.p[0], A.p[1] + .015, A.p[2]); c.blob.visible = c.m.visible; scene.add(c.m); scene.add(c.blob); });
   Object.values(cards).forEach(c => { if (!live.has(c)) { c.m.visible = false; c.blob.visible = false; if (c.props) Object.values(c.props).forEach(p => p && (p.g.visible = false)); if (c.front) c.front.m.visible = false; } });
   chibiAll().forEach(c => { if (!live3.has(c)) c.root.visible = false; });
@@ -248,6 +279,7 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
     FG.m.rotateZ((sx * sy > 0 ? -.35 : .35) + Math.sin(T * 1.3) * .04); FG.m.scale.set(ww * 1.5 * k * -sx, ww * 1.5 * k * sy, 1); FG.m.visible = true; scene.add(FG.m); } else if (FG.m) FG.m.visible = false;
   if (set.bell) { const h = av(o.bellHeat ?? 0, lt), m = set.bell.userData.mat; m.emissive.setRGB(h * 1.0, h * .2, h * .04); m.emissiveIntensity = 1 + h * 1.5; if (set.heatLight) { set.heatLight.intensity = h * 40; set.heatLight.position.y = av(o.bellY ?? 2.45, lt) + 1.2; } }
   bloom.strength = av(o.bloom ?? .5, lt);
+  { const dof = o.dof != null ? av(o.dof, lt) : 0; BOK.enabled = dof > .0001; if (BOK.enabled) { BOK.scene = scene; BOK.uniforms.focus.value = o.focus != null ? av(o.focus, lt) : cam.position.distanceTo(l); BOK.uniforms.aperture.value = dof; BOK.uniforms.maxblur.value = .012; } }
   DR.pass.uniforms.amt.value = av(o.drawn ?? EP.drawn ?? 1, lt);
   if (DR.pass.uniforms.amt.value > .01) { DR.pass.enabled = true; DR.prepass(scene, cam, [...Object.values(cards).map(c => c.m), ...Object.values(SC).map(c => c.m), ...(FG.m ? [FG.m] : []), ...SMK.list, ...BL.list], EP.shots.indexOf(sh)); } else DR.pass.enabled = false;
   R.shadowMap.needsUpdate = true; rp.scene = scene; comp.render();
@@ -255,9 +287,10 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
   O.setTransform(1, 0, 0, 1, 0, 0); O.clearRect(0, 0, W, H); vignette();
   if (BL.flash > 0) { O.fillStyle = `rgba(255,230,180,${BL.flash * .75})`; O.fillRect(0, 0, W, H); } if (BL.light > 0) { O.fillStyle = `rgba(230,240,255,${BL.light * .7})`; O.fillRect(0, 0, W, H); }
   if (o.ov) { const ov = avAll(o.ov, lt); if (ov.type === 'map') mapOverlay(ov.k, T); if (ov.type === 'scales') scalesOverlay(ov.k, T); if (ov.type === 'years') yearsOverlay(ov.k, T, ov.mode); if (ov.type === 'scroll') scrollOverlay(ov.k, T); }
-  if (o.label && lt >= (o.labelAt || 0)) label(o.label, lt - (o.labelAt || 0)); impact(sh, lt); slashes(sh, lt); if (o.speed) speedLines(avAll(o.speed, lt), T);
+  if (o.label && lt >= (o.labelAt || 0)) label(o.label, lt - (o.labelAt || 0)); impact(sh, lt); slashes(sh, lt); streakFx(sh, lt); hitFx(sh, lt); if (o.speed) speedLines(avAll(o.speed, lt), T);
   if (sh.tr === 'flash' && lt < .3) { O.fillStyle = `rgba(255,250,240,${(1 - lt / .3) * .9})`; O.fillRect(0, 0, W, H); }
-  if (whip) { glc.style.filter = `blur(${(whip * 10).toFixed(1)}px)`; } else glc.style.filter = 'none';
+  { const f = []; if (whip) f.push(`blur(${(whip * 10).toFixed(1)}px)`); const gr = o.gray != null ? av(o.gray, lt) : 0; if (gr > .01) f.push(`grayscale(${gr.toFixed(2)}) contrast(${(1 + gr * .12).toFixed(2)})`);
+    if ((o.hits || []).some(h => lt >= h[0] && lt < h[0] + .07)) f.push('invert(1) hue-rotate(180deg) contrast(1.4)'); glc.style.filter = f.length ? f.join(' ') : 'none'; }
   titleCard(T); caption(T); endCard(T); }
 window.__load = async ep => { EP = ep; Object.keys(SETS).forEach(getSet); await Promise.all(["900 76px Nunito", "800 38px Nunito", "900 84px 'Inter Display'", "900 84px Inter", "500 50px Garamond"].map(f => document.fonts.load(f))); };
 window.__frame = T => { frame(T); R.getContext().finish(); return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); };

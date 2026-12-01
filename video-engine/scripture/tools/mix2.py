@@ -147,6 +147,16 @@ for s in shots:
         for _ in range(int(d * 18)): k = int(R.uniform(0, len(t) - 600)); c[k:k + 400] += bp(noise(400), 1200, 6000) * np.exp(-np.arange(400) / 50) * R.uniform(.2, 1)
         place(amb, a - .3, (c + lp(noise(len(t)), 200) * .4) * env * .5)
 # ---------------- sfx ----------------
+
+# future sight: a reversed shimmer swelling into a glassy ping over a low thrum (plays as the frame drains to gray)
+def foresight(d=1.3):
+    t = tt(d); sw = bp(noise(len(t)), 2500, 9000) * (t / d) ** 3 * (t < d * .55); sw = sw / (np.abs(sw).max() + 1e-9)
+    p0 = int(d * .55 * SR); ping = np.zeros(len(t)); tp = t[p0:] - t[p0]; ping[p0:] = sum(np.sin(TAU * f * tp) * np.exp(-tp * k) for f, k in [(1760, 3.5), (2637, 5), (3520, 7)]) * .5
+    thr = np.sin(TAU * 55 * t) * np.sin(np.pi * t / d) * .5; return norm(sw * .8 + ping + thr)
+# rubber stretch: a falling twang (Luffy's arm firing out)
+def rubber(): t = tt(.45); f = 520 * np.exp(-t * 4) + 90; return norm(np.sin(TAU * np.cumsum(f) / SR) * (1 + .6 * np.sin(TAU * 28 * t)) * np.exp(-t * 6) + bp(noise(len(t)), 800, 4000) * np.exp(-t * 30) * .3)
+# a heavy body punch: low thump + slap
+def punch(): t = tt(.45); return norm(np.sin(TAU * np.cumsum(70 + 160 * np.exp(-t * 30)) / SR) * np.exp(-t * 14) * 1.4 + bp(noise(len(t)), 1200, 7000) * np.exp(-t * 45))
 def whoosh(d=.45, big=False):
     t = tt(d); n = bp(noise(len(t)), 300, 6000 if big else 3500); return norm(n * np.sin(np.pi * t / d) ** 3)
 def boom(): t = tt(2.6); f = 30 + 45 * np.exp(-t * 5); return norm(np.sin(TAU * np.cumsum(f) / SR) * np.exp(-t * 1.5) + lp(noise(len(t)), 180) * np.exp(-t * 2.5) * .5)
@@ -202,7 +212,7 @@ def stone_roll(d=1.8): t = tt(d); return norm(lp(noise(len(t)), 300) * (1 + np.s
 LIB = dict(splash=(splash, .7), gulp=(gulp, .9), spit=(spit, .7), thump=(thump, .7), moo=(moo, .55), snore=(snore, .3), underwater=(underwater, .6), stone=(stone_roll, .7),
            boom=(boom, 1.0), braam=(braam, .8), crack=(crack, .8), hit=(hit, .8), clash=(clash, .6), crowd=(crowd, .35), horn=(horn, .45), roar=(roar, .65), stomp=(stomp, .75),
            heartbeat=(heartbeat, .8), riser=(riser, .4), thunder=(thunder, .7), clank=(clank, .5), tick6=(tickn, .35), sparkle=(sparkle, .3), sling=(sling, .4), march=(march, .45),
-           whoosh=(whoosh, .5), choir=(lambda: choir([62, 66, 69, 74], 4.0) * np.minimum(tt(4.0) / .8, 1) * np.clip((4.0 - tt(4.0)) / 1.5, 0, 1), .35))
+           whoosh=(whoosh, .5), foresight=(foresight, .55), rubber=(rubber, .45), punch=(punch, .85), choir=(lambda: choir([62, 66, 69, 74], 4.0) * np.minimum(tt(4.0) / .8, 1) * np.clip((4.0 - tt(4.0)) / 1.5, 0, 1), .35))
 def oink(): t = tt(.5); f = 300 + 80 * np.sin(TAU * 18 * t); ph = TAU * np.cumsum(f) / SR; return norm(bp(sum(np.sin(k * ph) / k for k in range(1, 10)) + noise(len(t)) * .4, 300, 2500) * np.exp(-t * 6) * np.minimum(t / .02, 1))
 def stomach(d=1.4): t = tt(d); f = 70 + 40 * np.sin(TAU * 1.5 * t); return norm(lp(np.sin(TAU * np.cumsum(f) / SR) + noise(len(t)) * .3, 300) * np.sin(np.pi * t / d) ** 2)
 def wind(d=4.0): t = tt(d); return norm(bp(noise(len(t)), 200, 1200) * (0.6 + .4 * np.sin(TAU * .4 * t)) * np.minimum(t / .6, 1) * np.clip((d - t) / .8, 0, 1))
