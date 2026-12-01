@@ -5,6 +5,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { SETS, makeSerpent } from './sets3d.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { makeDrawn } from './drawn.js';
@@ -17,11 +18,21 @@ import { PROPS3D, setPropEnv } from './props3d.js';
 Object.assign(SETS, KITSETS);
 
 const W = 1080, H = 1920, glc = document.getElementById('gl'), oc = document.getElementById('ov'), O = oc.getContext('2d');
-const R = new THREE.WebGLRenderer({ canvas: glc, antialias: true, preserveDrawingBuffer: true }); R.setSize(W, H, false); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;   // hard, drawn-looking cast shadows
-R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.08; R.outputColorSpace = THREE.SRGBColorSpace;
+const R = new THREE.WebGLRenderer({ canvas: glc, antialias: true, preserveDrawingBuffer: true }); R.setSize(W, H, false); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;   // hard, drawn-looking cast shadows
+R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = .98; R.outputColorSpace = THREE.SRGBColorSpace;
 const cam = new THREE.PerspectiveCamera(45, W / H, .05, 600);
 const comp = new EffectComposer(R); comp.setSize(W, H); const rp = new RenderPass(new THREE.Scene(), cam); comp.addPass(rp);
-const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), .5, .55, .8); comp.addPass(bloom); comp.addPass(new OutputPass());
+const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), .32, .5, .86); comp.addPass(bloom); comp.addPass(new OutputPass());
+// colour grade (display space): split-tone (cool shadows, warm highlights), a gentle S-curve, a little extra saturation, soft vignette and fine grain
+const GRADE = new ShaderPass({ uniforms: { tDiffuse: { value: null }, amt: { value: 1 }, warm: { value: new THREE.Vector3(1.04, 1.0, .94) }, cool: { value: new THREE.Vector3(.94, .98, 1.06) }, sat: { value: 1.14 }, con: { value: .2 }, grain: { value: .018 }, seed: { value: 0 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float amt, sat, con, grain, seed; uniform vec3 warm, cool; varying vec2 vUv;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + seed) * 43758.5453); }
+    void main(){ vec4 c = texture2D(tDiffuse, vUv); vec3 x = c.rgb; float l = dot(x, vec3(.2126, .7152, .0722));
+      vec3 g = x * mix(cool, warm, smoothstep(.15, .85, l)); g = mix(vec3(dot(g, vec3(.2126, .7152, .0722))), g, sat);
+      g = mix(g, g * g * (3.0 - 2.0 * g), con); vec2 d = vUv - .5; g *= 1.0 - .22 * dot(d, d) * 2.0; g += (h(vUv * 1080.0) - .5) * grain;
+      gl_FragColor = vec4(mix(x, g, amt), c.a); }` });
+comp.addPass(GRADE);
 { const pm = new THREE.PMREMGenerator(R); setPropEnv(pm.fromScene(new RoomEnvironment(), .04).texture); }
 const DR = makeDrawn(R, W, H); comp.insertPass(DR.pass, 1);
 // depth of field for close-ups (the reference blurs the set behind a close face): the depth pre-pass respects card alpha, so only the drawn figure is in focus, not its rectangle
@@ -67,6 +78,7 @@ function drawCard(c, A, kind, T, set) { const g = c.g, K = c.K; g.setTransform(1
     if (!chunky) toon(g, Object.assign({}, A, { c: kind === 'mio' ? 'mio' : A.c, x: K.cw / 2, y: K.y, s: K.s, t, talk }));
     else { const tg = fcv('chunk', K.cw, K.ch); tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, K.cw, K.ch); toon(tg, Object.assign({}, A, { x: K.cw / 2, y: K.y, s: K.s, t, talk })); chunkyWarp(g, tg.canvas, K, L.h || 1); } }
   if (A.hearts) for (let i = 0; i < 5; i++) { const q = ((T * .45 + i / 5) % 1), x = K.cw / 2 + K.px * K.s * (.14 + Math.sin(i * 2.3 + T) * .08), y = K.y - K.px * K.s * (.78 + q * .3), s2 = 18 + i % 2 * 8; g.save(); g.globalAlpha = Math.sin(q * Math.PI); g.translate(x, y); g.scale(s2 / 20, s2 / 20); g.fillStyle = '#ff4a6a'; g.beginPath(); g.moveTo(0, 6); g.bezierCurveTo(-20, -8, -10, -24, 0, -12); g.bezierCurveTo(10, -24, 20, -8, 0, 6); g.fill(); g.restore(); }
+  if (A.headOnly && c.anch && c.anch.head) { const cut = c.anch.head[1] + c.anch.headR * 1.95; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, cut, c.K.cw, c.K.ch - cut); }
   if (A.finish !== false) finish(c, set, A);
   if (c.post) { c.post(g); c.post = null; }
   if (A.aura > .01) { g.save(); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = Math.min(1, A.aura) * .75; g.fillStyle = A.auraCol || '#ff5a3a'; g.fillRect(0, 0, c.K.cw, c.K.ch); g.restore(); }
@@ -92,7 +104,7 @@ function stickProps(c, A, scene, h) { const S = (window.PAPER || {})[A.c] || (wi
     else { g.rotation.set(0, yaw, -an.tilt, 'YXZ'); put(g, w(an.face).add(fwd.clone().multiplyScalar(R * .35)), R * .95 / .16); } }
   if (c.front) { c.front.m.visible = !!(c.props.held && vis); if (c.front.m.visible) { c.front.m.position.copy(c.m.position).add(fwd.clone().multiplyScalar(.07)); c.front.m.quaternion.copy(c.m.quaternion); c.front.m.scale.copy(c.m.scale); c.front.m.material.color.copy(c.mat.color); scene.add(c.front.m); } }
   if (c.props.held) { const g = c.props.held.g, side = an.hand[0] < c.K.cw / 2 ? -1 : 1, swing = ['sword', 'slash', 'punch', 'point', 'reach', 'thrust'].includes(A.arms), th = A.holdAlong ? an.handAng + (A.holdRot || 0) : A.holdAng != null ? A.holdAng : swing ? an.handAng + side * -Math.PI / 2 + (A.holdRot || 0) * -side : -Math.PI / 2 + side * (.3 + (A.holdRot || 0)), z = Math.atan2(-Math.cos(th), -Math.sin(th));
-    g.rotation.set(0, yaw + (A.propYaw ?? .55) * -side, z, 'YXZ'); put(g, w(an.hand).add(fwd.clone().multiplyScalar(.035)), h / 1.4); }
+    g.rotation.set(0, yaw + (A.propYaw ?? .55) * -side, z, 'YXZ'); put(g, w(an.hand).add(fwd.clone().multiplyScalar(.035)), h / 1.4 * (A.propS || 1)); }
   if (c.props.hip) { const g = c.props.hip.g, side = an.hip[0] < c.K.cw / 2 ? -1 : 1; g.rotation.set(0, yaw + side * .9, Math.PI + side * 1.15, 'YXZ'); put(g, w(an.hip).add(fwd.clone().multiplyScalar(-.03)), h / 1.4); } }
 function finish(c, set, A) { const K = c.K, cv = c.cv, g = c.g, W = K.cw, H = K.ch, d = set.rimDir || 1, u = K.fu || 1;   // d > 0: light from the viewer's right
   const sh = fcv('sh', W, H), rm = fcv('rm', W, H), ol = fcv('ol', W, H);
@@ -292,7 +304,7 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
     FG.m.position.copy(cam.position).addScaledVector(fw, d).addScaledVector(rt, sx * ww * .62).addScaledVector(u2, sy * hh * .78); FG.m.quaternion.copy(cam.quaternion);
     FG.m.rotateZ((sx * sy > 0 ? -.35 : .35) + Math.sin(T * 1.3) * .04); FG.m.scale.set(ww * 1.5 * k * -sx, ww * 1.5 * k * sy, 1); FG.m.visible = true; scene.add(FG.m); } else if (FG.m) FG.m.visible = false;
   if (set.bell) { const h = av(o.bellHeat ?? 0, lt), m = set.bell.userData.mat; m.emissive.setRGB(h * 1.0, h * .2, h * .04); m.emissiveIntensity = 1 + h * 1.5; if (set.heatLight) { set.heatLight.intensity = h * 40; set.heatLight.position.y = av(o.bellY ?? 2.45, lt) + 1.2; } }
-  bloom.strength = av(o.bloom ?? .5, lt);
+  bloom.strength = av(o.bloom ?? .32, lt); GRADE.uniforms.seed.value = T * 13.1 % 100; GRADE.uniforms.amt.value = av(o.grade ?? EP.grade ?? 1, lt);
   { const dof = o.dof != null ? av(o.dof, lt) : 0; BOK.enabled = dof > .0001; if (BOK.enabled) { BOK.scene = scene; BOK.uniforms.focus.value = o.focus != null ? av(o.focus, lt) : cam.position.distanceTo(l); BOK.uniforms.aperture.value = dof; BOK.uniforms.maxblur.value = .012; } }
   DR.pass.uniforms.amt.value = av(o.drawn ?? EP.drawn ?? 1, lt);
   if (DR.pass.uniforms.amt.value > .01) { DR.pass.enabled = true; DR.prepass(scene, cam, [...Object.values(cards).map(c => c.m), ...Object.values(SC).map(c => c.m), ...(FG.m ? [FG.m] : []), ...SMK.list, ...BL.list], EP.shots.indexOf(sh)); } else DR.pass.enabled = false;

@@ -1,7 +1,8 @@
 // One Piece prototype sets (Whole Cake Island). Built to the scenery playbook: colour key, landmark, overhead dressing, foot props, air.
 import * as THREE from 'three';
 import { M, mesh, rnd, occReset, occAdd, lights, skyDome, godRays, particles, mist, clouds, ctex } from './sets3d.js';
-import { ground, stones, planks, woodGrain } from './drawtex.js';
+import { ground, stones, planks, woodGrain, roofTiles } from './drawtex.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { bunting, lanternString, lightPool, crate, barrel } from './kit.js';
 import { PROPS3D } from './props3d.js';
 
@@ -148,16 +149,25 @@ function weddingSet() { const base = chateauSet({ noBunting: true }), scene = ba
 
 // ===== Dressrosa (OP02): a sunny Mediterranean plaza; Sugar's toy room; the old King's Plateau above the city at sunset
 function terraHouse(par, x, z, w, h, d, col, ry, r, i) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; par.add(g); occAdd({ obj: g, c: [x, h / 2, z], r: Math.max(w, d) * .6 });
-  mesh(g, new THREE.BoxGeometry(w, h, d), M(col), 0, h / 2, 0, { ink: true }); const style = i % 3;
-  if (style === 0) { const roof = new THREE.Mesh(new THREE.CylinderGeometry(0, Math.max(w, d) * .78, 1.2, 4, 1), M(0xc8603a)); roof.position.set(0, h + .6, 0); roof.rotation.y = Math.PI / 4; roof.scale.set(w / Math.max(w, d), 1, d / Math.max(w, d)); roof.castShadow = true; g.add(roof); }
-  else { const chk = style === 1 ? M(0xffffff, { map: checker('#4a7ad8', '#f4f8ff', 6) }) : M(0xf2a8b8); const ro = new THREE.Mesh(new THREE.CylinderGeometry(d / 2 + .1, d / 2 + .1, w + .1, 20, 1, false, 0, Math.PI), chk); ro.rotation.z = Math.PI / 2; ro.position.set(0, h, 0); ro.castShadow = true; g.add(ro); }
-  // frosting wave along the eaves (the Dressrosa rooflines)
-  { const ic = M(0xfcfaf6); for (let k = 0; k <= Math.round(w / .32); k++) { const x = -w / 2 + k * .32, y = h + .05 + Math.sin(k * 1.1 + i) * .12; mesh(g, new THREE.SphereGeometry(.2, 10, 8), ic, x, y, d / 2 + .05, { cast: false }); if (k % 2 === 0) mesh(g, new THREE.CapsuleGeometry(.07, .2 + (k * 7 % 5) * .08, 4, 8), ic, x, y - .25, d / 2 + .1, { cast: false }); } }
-  if (i % 4 === 1) for (let k = 0; k < 2; k++) { const rw = new THREE.Mesh(new THREE.TorusGeometry(.32, .07, 8, 20), M(0xfbf6f0)); rw.position.set(-w * .25 + k * w * .5, h - .7, d / 2 + .04); g.add(rw); mesh(g, new THREE.CircleGeometry(.28, 20), bkit().mGlass, -w * .25 + k * w * .5, h - .7, d / 2 + .035, { cast: false }); }
+  const hex = '#' + new THREE.Color(col).getHexString(), wallM = M(0xffffff, { map: stucco(hex, 200 + i, [w / 3, h / 3]) }), trim = M(0xf6f2ea), stoneM = M(0xffffff, { map: stones('#c8bca8', 3, [w / 2, .5], 300 + i) });
+  // plastered walls with softened edges, a stone base course, corner quoins, cornice and string courses
+  mesh(g, new RoundedBoxGeometry(w, h, d, 4, .12), wallM, 0, h / 2, 0, { ink: true }); mesh(g, new RoundedBoxGeometry(w + .12, .55, d + .12, 3, .05), stoneM, 0, .275, 0);
+  [-1, 1].forEach(sx => [-1, 1].forEach(sz => { for (let k = 0; k < Math.floor(h / .5); k++) mesh(g, new THREE.BoxGeometry(k % 2 ? .3 : .42, .22, k % 2 ? .42 : .3), trim, sx * (w / 2 - .1), .7 + k * .5, sz * (d / 2 - .1), { cast: false }); }));
+  const cor = (y, s2) => { mesh(g, new RoundedBoxGeometry(w + .3 * s2, .16 * s2, d + .3 * s2, 2, .04), trim, 0, y, 0, { ink: true }); mesh(g, new RoundedBoxGeometry(w + .18 * s2, .1 * s2, d + .18 * s2, 2, .03), trim, 0, y - .13 * s2, 0); };
+  cor(h, 1.4); for (let f = 1; f * 1.3 < h - .6; f++) cor(.35 + f * 1.3, .7);
+  const style = i % 3;
+  if (style === 0) { const gs = new THREE.Shape(); gs.moveTo(-w / 2 - .25, 0); gs.lineTo(0, 1.4); gs.lineTo(w / 2 + .25, 0); gs.closePath(); const rg = new THREE.ExtrudeGeometry(gs, { depth: d + .5, bevelEnabled: false }); rg.translate(0, 0, -(d + .5) / 2);
+    const tm = M(0xffffff, { map: roofTiles('#c8603a', [w / 1.4, 2], 400 + i) }); mesh(g, rg, tm, 0, h + .2, 0, { ink: true }); }
+  else { const chk = style === 1 ? M(0xffffff, { map: checker('#4a7ad8', '#f4f8ff', 6) }) : M(0xffffff, { map: roofTiles('#e88aa0', [w / 1.4, 2], 500 + i) }); const ro = new THREE.Mesh(new THREE.CylinderGeometry(d / 2 + .15, d / 2 + .15, w + .2, 48, 1, false, 0, Math.PI), chk); ro.rotation.z = Math.PI / 2; ro.position.set(0, h + .2, 0); ro.castShadow = true; g.add(ro); }
+  // a smooth flowing frosting roll along the eave with drips (the Dressrosa roofline)
+  { const ic = M(0xfcfaf6), pts = []; for (let k = 0; k <= 40; k++) { const u = k / 40; pts.push(new THREE.Vector3(-w / 2 - .1 + u * (w + .2), h + .25 + Math.sin(u * Math.PI * (2 + i % 3) + i) * .14, d / 2 + .1)); } mesh(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, .17, 16), ic, 0, 0, 0, { ink: true, cast: false });
+    for (let k = 0; k < Math.round(w / .45); k++) { const u = (k + .5) / Math.round(w / .45), x = -w / 2 + u * w, dl = .2 + (k * 7 % 5) * .1; mesh(g, new THREE.CapsuleGeometry(.075, dl, 8, 12), ic, x, h + .18 - dl / 2 + Math.sin(u * Math.PI * (2 + i % 3) + i) * .14, d / 2 + .14, { cast: false }); } }
   const K = bkit(), fl = Math.max(1, Math.floor((h - .3) / 1.3));
-  for (let f = 0; f < fl; f++) { const y = 1.0 + f * 1.3; if (y > h - .5) break; for (let k = 0; k < Math.max(1, Math.floor(w / 1.3)); k++) { const xx = -w / 2 + (k + .5) * w / Math.max(1, Math.floor(w / 1.3)); if (f === 0 && k === 0) continue; windowAt(g, xx, y, d / 2 + .03, 0, r, { shutters: (i + k + f) % 3 ? 1 + ((i + k) % 4) : 0, flowers: f > 0 && (i + k) % 2 ? 1 + (k % 4) : 0 }); } }
-  const dr = new THREE.Group(); dr.position.set(-w / 2 + w / Math.max(1, Math.floor(w / 1.3)) / 2, 0, d / 2 + .03); g.add(dr); mesh(dr, K.door, K.mDoor, 0, .7, 0, { ink: true }); mesh(dr, K.arch, K.mDoor, 0, 1.35, 0, { rx: Math.PI / 2, rz: Math.PI, ink: true }); mesh(dr, K.step, K.mWhite, 0, .06, .2); mesh(dr, K.awn, K.awns[i % 3], 0, 2.0, .28, { rx: -.5, cast: false });
-  if (h > 3.5) { const b = new THREE.Group(); b.position.set(w * .15, 2.3, d / 2 + .25); g.add(b); mesh(b, new THREE.BoxGeometry(1.3, .1, .5), K.mWhite, 0, 0, 0); for (let k = 0; k < 7; k++) mesh(b, new THREE.CylinderGeometry(.025, .025, .5, 6), K.mGold, -.6 + k * .2, .25, .22, { cast: false }); mesh(b, new THREE.BoxGeometry(1.3, .05, .05), K.mGold, 0, .5, .22); for (let k = 0; k < 6; k++) mesh(b, K.flower, K.flCols[(k + i) % 4], -.5 + k * .2, .12, .1, { cast: false }); }
+  for (let f = 0; f < fl; f++) { const y = 1.0 + f * 1.3; if (y > h - .5) break; const n = Math.max(1, Math.floor(w / 1.3)); for (let k = 0; k < n; k++) { const xx = -w / 2 + (k + .5) * w / n; if (f === 0 && k === 0) continue;
+    mesh(g, new RoundedBoxGeometry(.9, 1.1, .08, 2, .03), trim, xx, y, d / 2 + .02, { cast: false }); mesh(g, new RoundedBoxGeometry(.9, .12, .14, 2, .03), trim, xx, y + .6, d / 2 + .06, { cast: false }); windowAt(g, xx, y, d / 2 + .07, 0, r, { shutters: (i + k + f) % 3 ? 1 + ((i + k) % 4) : 0, flowers: f > 0 && (i + k) % 2 ? 1 + (k % 4) : 0 }); } }
+  if (i % 4 === 1) for (let k = 0; k < 2; k++) { const rw = new THREE.Mesh(new THREE.TorusGeometry(.32, .07, 12, 32), trim); rw.position.set(-w * .25 + k * w * .5, h - .45, d / 2 + .04); g.add(rw); mesh(g, new THREE.CircleGeometry(.28, 32), bkit().mGlass, -w * .25 + k * w * .5, h - .45, d / 2 + .035, { cast: false }); }
+  const n0 = Math.max(1, Math.floor(w / 1.3)), dr = new THREE.Group(); dr.position.set(-w / 2 + w / n0 / 2, 0, d / 2 + .03); g.add(dr); mesh(dr, new RoundedBoxGeometry(1.1, 1.75, .12, 2, .04), trim, 0, .9, -.02); mesh(dr, K.door, K.mDoor, 0, .7, .03, { ink: true }); mesh(dr, K.arch, K.mDoor, 0, 1.35, .03, { rx: Math.PI / 2, rz: Math.PI, ink: true }); mesh(dr, K.step, stoneM, 0, .06, .2); mesh(dr, K.awn, K.awns[i % 3], 0, 2.05, .28, { rx: -.5, cast: false });
+  if (h > 3.5) { const b = new THREE.Group(); b.position.set(w * .15, 2.3, d / 2 + .25); g.add(b); mesh(b, new RoundedBoxGeometry(1.4, .12, .55, 2, .03), trim, 0, 0, 0); for (let k = 0; k < 9; k++) mesh(b, new THREE.LatheGeometry([new THREE.Vector2(.02, 0), new THREE.Vector2(.035, .1), new THREE.Vector2(.022, .25), new THREE.Vector2(.035, .4), new THREE.Vector2(.02, .48)], 10), trim, -.64 + k * .16, .05, .22, { cast: false }); mesh(b, new RoundedBoxGeometry(1.4, .06, .08, 2, .02), trim, 0, .55, .22); for (let k = 0; k < 6; k++) mesh(b, K.flower, K.flCols[(k + i) % 4], -.5 + k * .2, .12, .1, { cast: false }); }
   return g; }
 function dressrosaSet() { occReset(); const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xf8e8d0, 40, 160);
   skyDome(scene, [[0, '#3a8ad8'], [.55, '#8ac8f0'], [.85, '#f8e8c8'], [1, '#fff4e0']], { p: [30, 40, -100], s: 60, col: 'rgba(255,240,210,1)', disc: 4, discCol: 0xfff4d0 });
@@ -312,4 +322,47 @@ function toyHouseSet() { occReset(); const scene = new THREE.Scene(); scene.fog 
   scene.userData.occ = occReset(); return { scene, tint: 0xfff6fa, rim: 'rgba(255,225,240,.7)', rimDir: -1 };
 }
 
-export const OPSETS = { mirro: mirroSet, snackroom: snackSet, chateau: chateauSet, wedding: weddingSet, dressrosa: dressrosaSet, toyroom: toyroomSet, plateau: plateauSet, palaceroom: palaceRoomSet, void: voidSet, palacegarden: palaceGardenSet, toyhouse: toyHouseSet };
+// ===== the Officer's Tower (underground, under the Toy House): a crimson drum with gold stars and crescent moons, arched windows, red pipes rising into the cavern roof
+function starMoonTex(base) { return tex(1024, 512, (x, w, h) => { x.fillStyle = base; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(0,0,0,.08)'; for (let i = 0; i < 300; i++) { x.beginPath(); x.arc((i * 97) % w, (i * 53) % h, 4 + i % 9, 0, 7); x.fill(); } x.fillStyle = '#e8b83a';
+  for (let k = 0; k < 8; k++) { const cx = (k + .5) * w / 8, cy = h * (k % 2 ? .35 : .6); if (k % 2) { x.beginPath(); x.arc(cx, cy, 34, 0, 7); x.fill(); x.fillStyle = base; x.beginPath(); x.arc(cx + 14, cy - 8, 30, 0, 7); x.fill(); x.fillStyle = '#e8b83a'; } else { x.beginPath(); for (let j = 0; j < 10; j++) { const a = j / 10 * Math.PI * 2 - Math.PI / 2, rr = j % 2 ? 14 : 36; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.fill(); } } }, [3, 1]); }
+function officerRoomSet() { occReset(); const scene = new THREE.Scene(); scene.background = new THREE.Color(0x1a0e12);
+  lights(scene, { sky: 0xffe0d0, ground: 0x4a2a2a, hemi: .6, sunCol: 0xffe6c8, sun: 1.0, sunP: [5, 9, 7], box: 12 });
+  mesh(scene, new THREE.CylinderGeometry(9, 9, .1, 64), M(0xffffff, { map: planks('#6a3a22', 8, [5, 5], 151) }), 0, 0, 0, { cast: false });
+  mesh(scene, new THREE.CylinderGeometry(8, 8, 9, 64, 1, true), M(0xffffff, { map: starMoonTex('#a8202c'), side: THREE.BackSide }), 0, 4.5, 0, { cast: false });
+  mesh(scene, new THREE.CylinderGeometry(8.05, 8.05, 1.1, 64, 1, true), M(0xffffff, { map: woodGrain('#4a2618', [8, 1], 152), side: THREE.BackSide }), 0, .55, 0, { cast: false });
+  for (let k = 0; k < 7; k++) { const a = Math.PI * (1.15 + k * .1); const aw = new THREE.Shape(); aw.moveTo(-.4, 0); aw.lineTo(-.4, 1.1); aw.absarc(0, 1.1, .4, Math.PI, 0, true); aw.lineTo(.4, 0); aw.closePath(); mesh(scene, new THREE.ShapeGeometry(aw, 16), new THREE.MeshBasicMaterial({ color: 0x3a3a5a }), Math.cos(a) * 7.95, 3.4, Math.sin(a) * 7.95, { ry: -a - Math.PI / 2, cast: false }); }
+  for (let k = 0; k < 6; k++) { const a = Math.PI * (1.2 + k * .12); mesh(scene, new THREE.CylinderGeometry(.16, .16, 6, 12), M(0xb82a2a), Math.cos(a) * 7.3, 6, Math.sin(a) * 7.3, { ink: true }); mesh(scene, new THREE.TorusGeometry(.2, .05, 8, 16), M(0x6a1a1a), Math.cos(a) * 7.3, 3.2, Math.sin(a) * 7.3, { rx: Math.PI / 2 }); }
+  const r = rnd(153); rug(scene, 0, -1, 5, 3.6, '#6a1a2a', '#e8c070'); armchair(scene, -.4, -2.3, 0, 0xc8364a); clothTable(scene, 1.1, -1.7, .5); grapeBowl(scene, 1.1, .8, -1.7);
+  const dd = new THREE.Group(); dd.position.set(-2.2, 0, -2.4); scene.add(dd); clothTable(dd, 0, 0, .45, 0xe8d8c8); mesh(dd, new THREE.SphereGeometry(.2, 16, 12), M(0xf2d8a8), 0, .95, 0, { s: [1.2, .7, 1], ink: true }); mesh(dd, new THREE.SphereGeometry(.16, 16, 12), M(0x8a3a6a), -.05, 1.08, 0, { ink: true }); mesh(dd, new THREE.TorusGeometry(.12, .025, 8, 16), M(0x2a2a2a), .18, 1.0, 0);
+  bookshelf(scene, 3.8, -5.6, -.5, 2.4, 3.2, r); chandelier(scene, 0, 6.2, -1.5);
+  scene.userData.occ = occReset(); return { scene, tint: 0xfff0f0, rim: 'rgba(255,200,170,.6)', rimDir: -1 };
+}
+function underportSet() { occReset(); const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0e0a14); scene.fog = new THREE.Fog(0x1a1424, 20, 80);
+  lights(scene, { sky: 0xe0d4ff, ground: 0x4a3a3a, hemi: 1.0, sunCol: 0xffd8a8, sun: 1.5, sunP: [10, 18, 14], box: 30 });
+  mesh(scene, new THREE.PlaneGeometry(120, 120), M(0xffffff, { map: stones('#5a5060', 10, [12, 12], 161) }), 0, 0, 0, { rx: -Math.PI / 2, cast: false });
+  const t = new THREE.Group(); t.position.set(0, 0, -10); scene.add(t); occAdd({ obj: t, c: [0, 5, -10], r: 8 }); mesh(t, new THREE.CylinderGeometry(7, 7.6, 10, 64), M(0xffffff, { map: starMoonTex('#b0202c') }), 0, 5, 0, { ink: true });
+  mesh(t, new THREE.CylinderGeometry(7.3, 7.3, .4, 64), M(0x8a1a22), 0, 10.1, 0); for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; mesh(t, new THREE.CylinderGeometry(.2, .2, 18, 12), M(0xb82a2a), Math.cos(a) * 4.5, 19, Math.sin(a) * 4.5, { rz: Math.cos(a) * .25, rx: -Math.sin(a) * .25, ink: true }); }
+  for (let k = 0; k < 9; k++) { const a = Math.PI * (.25 + k * .06) ; const aw = new THREE.Shape(); aw.moveTo(-.35, 0); aw.lineTo(-.35, .8); aw.absarc(0, .8, .35, Math.PI, 0, true); aw.lineTo(.35, 0); aw.closePath(); mesh(t, new THREE.ShapeGeometry(aw, 16), new THREE.MeshBasicMaterial({ color: 0xffd890 }), Math.cos(a) * 7.42, 2.2, Math.sin(a) * 7.42, { ry: Math.PI / 2 - a, cast: false }); }
+  const r = rnd(163); for (let i = 0; i < 16; i++) crate(scene, (r() - .5) * 18, 2 + r() * 6, .7 + r() * .5, r());
+  [-1, 1].forEach(sd => { mesh(scene, new THREE.BoxGeometry(.12, .1, 40), M(0x6a6a70), sd * .7 - 6, .05, 0); }); for (let k = 0; k < 30; k++) mesh(scene, new THREE.BoxGeometry(1.8, .08, .25), M(0x5a3a22), -6, .03, -18 + k * 1.3);
+  for (let k = 0; k < 6; k++) { const sh = new THREE.Group(); sh.position.set(-18 + k * 7, 14 + (k % 2) * 2, -20); scene.add(sh); mesh(sh, new THREE.CylinderGeometry(1.2, .6, 5, 12, 1, false, 0, Math.PI), M(0x5a3a2a, { side: THREE.DoubleSide }), 0, 0, 0, { rz: Math.PI / 2 }); mesh(sh, new THREE.PlaneGeometry(2.4, 3), M(0xe8e0d0, { side: THREE.DoubleSide }), 0, 2.2, 0, { cast: false }); }
+  lanternString(scene, [-12, 6, 4], [12, 6, 2], 14, 0xffc070); [[-4, 4, 4], [4, 4, 3], [0, 5, 6]].forEach(([x, y, z]) => { const L = new THREE.PointLight(0xffc890, 14, 16, 1.4); L.position.set(x, y, z); scene.add(L); }); const dust = particles(scene, 160, [-15, 15, .5, 12, -20, 8], 0xffd8a0, .06, 165, { hover: true, add: true });
+  scene.userData.occ = occReset(); return { scene, tint: 0xfff0e8, rim: 'rgba(255,190,140,.6)', rimDir: 1, update(tt) { dust(tt); } };
+}
+// ===== the old King's Plateau by day: yellow boulders, the Birdcage strings overhead, the town and the colosseum below, the new palace on Flower Hill far off
+function oldPlateauSet() { occReset(); const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xd8e8f4, 60, 260);
+  skyDome(scene, [[0, '#3a82d0'], [.55, '#8ac4ee'], [.85, '#dcecf6'], [1, '#ffffff']], { p: [30, 40, -100], s: 60, col: 'rgba(255,250,235,1)', disc: 4, discCol: 0xfffaf0 });
+  lights(scene, { sky: 0xf0f6ff, ground: 0x8a7a5a, hemi: .9, sunCol: 0xfff2dc, sun: 1.8, sunP: [16, 26, 12], box: 30 });
+  const rk = [M(0xd8b860), M(0xc8a450), M(0xe0c878)], r = rnd(171); mesh(scene, new THREE.CylinderGeometry(8, 14, 40, 24), M(0xffffff, { map: stones('#c8a860', 5, [6, 3], 172) }), 0, -20, 0, { ink: true });
+  for (let i = 0; i < 12; i++) { const a = Math.PI * (.15 + 1.7 * r()), d = 5 + r() * 2.5, sz = .8 + r() * 1.6; if (Math.sin(a) < -.5) continue; mesh(scene, new THREE.DodecahedronGeometry(sz, 1), rk[i % 3], Math.cos(a) * d, sz * .4, Math.sin(a) * d, { ink: true, s: [1.3, .9, 1.1], rx: r(), ry: r() }); }
+  const city = new THREE.Group(); city.position.set(0, -30, -90); scene.add(city); const hc = [0xf6efe2, 0xf2dcc0, 0xf8e8d4, 0xe8d0b0];
+  mesh(city, new THREE.PlaneGeometry(300, 200), M(0xb8ac8a), 0, 0, 0, { rx: -Math.PI / 2, cast: false }); for (let i = 0; i < 200; i++) { const x = (r() - .5) * 160, z = (r() - .5) * 90, hh = 1.5 + r() * 4; mesh(city, new THREE.BoxGeometry(2.2, hh, 2.2), M(hc[i % 4]), x, hh / 2, z, { cast: false }); mesh(city, new THREE.ConeGeometry(1.8, 1.2, 4), M(0xc8603a), x, hh + .6, z, { ry: Math.PI / 4, cast: false }); }
+  mesh(city, new THREE.CylinderGeometry(16, 17, 10, 48, 1, true), M(0xe8dcc8, { side: THREE.DoubleSide }), 25, 5, 20, { cast: false });
+  const kp = new THREE.Group(); kp.position.set(-35, 0, -30); city.add(kp); mesh(kp, new THREE.CylinderGeometry(15, 13, 34, 40), M(0xffffff, { map: stones('#b8b0c8', 10, [6, 3], 173) }), 0, 17, 0); mesh(kp, new THREE.CylinderGeometry(14.5, 14.5, .8, 40), M(0x6ab85a), 0, 34.2, 0); mesh(kp, new THREE.BoxGeometry(10, 4, 8), M(0xf2e8d4), 0, 36.6, 0);
+  // the Birdcage: strings fanning down over the island from a point high above
+  const bc = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .55 }); for (let k = 0; k < 28; k++) { const a = k / 28 * Math.PI * 2, top = new THREE.Vector3(-30, 160, -140), bot = new THREE.Vector3(-30 + Math.cos(a) * 220, -30, -140 + Math.sin(a) * 160); scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([top, bot]), bc)); }
+  clouds(scene, [[-60, 40, -170, 60], [60, 50, -190, 70]], '#ffffff', '#d8e4f0'); godRays(scene, [16, 26, 12], [0, 0, -10], 8, 0xfff4e0, .05, 174);
+  scene.userData.occ = occReset(); return { scene, tint: 0xfffaf6, rim: 'rgba(255,240,220,.7)', rimDir: 1 };
+}
+
+export const OPSETS = { mirro: mirroSet, snackroom: snackSet, chateau: chateauSet, wedding: weddingSet, dressrosa: dressrosaSet, toyroom: toyroomSet, plateau: plateauSet, palaceroom: palaceRoomSet, void: voidSet, palacegarden: palaceGardenSet, toyhouse: toyHouseSet, officerroom: officerRoomSet, underport: underportSet, oldplateau: oldPlateauSet };
