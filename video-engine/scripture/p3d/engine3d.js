@@ -49,7 +49,7 @@ function drawCard(c, A, kind, T, set) { const g = c.g, K = c.K; g.setTransform(1
   if (kind === 'stick' || kind === 'paper') { const oo = Object.assign({}, A, { x: K.cw / 2, y: K.y, s: K.s, t, talk });
     if (A.hold) { if (!c.front) { const cv = document.createElement('canvas'); cv.width = K.cw; cv.height = K.ch; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; c.front = { g: cv.getContext('2d'), tx, m: new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tx, transparent: true, alphaTest: .06, side: THREE.DoubleSide })) }; }
       c.front.g.setTransform(1, 0, 0, 1, 0, 0); c.front.g.clearRect(0, 0, K.cw, K.ch); oo.__front = c.front.g; }
-    (kind === 'paper' ? window.paper2D : window.stick2D)(g, oo); c.anch = oo.__anch; if (c.front) c.front.tx.needsUpdate = true; }
+    (kind === 'paper' ? window.paper2D : window.stick2D)(g, oo); c.anch = oo.__anch; c.post = oo.__post; if (c.front) c.front.tx.needsUpdate = true; }
   else if (kind === 'draw') window[A.fn](g, Object.assign({}, A, { x: K.cw / 2, y: K.y, s: K.s * (A.ds || .62), t, talk }));
   else if (kind === 'kon') kitsune(g, Object.assign({}, A, { x: K.cw / 2, y: K.y, s: K.s, t, talk }));
   else { const L = typeof TOON !== 'undefined' && TOON[A.c], chunky = kind === 'toon' && (A.chunky ?? EP.chunky) && L && L.kind !== 'kid';
@@ -57,6 +57,7 @@ function drawCard(c, A, kind, T, set) { const g = c.g, K = c.K; g.setTransform(1
     else { const tg = fcv('chunk', K.cw, K.ch); tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, K.cw, K.ch); toon(tg, Object.assign({}, A, { x: K.cw / 2, y: K.y, s: K.s, t, talk })); chunkyWarp(g, tg.canvas, K, L.h || 1); } }
   if (A.hearts) for (let i = 0; i < 5; i++) { const q = ((T * .45 + i / 5) % 1), x = K.cw / 2 + K.px * K.s * (.14 + Math.sin(i * 2.3 + T) * .08), y = K.y - K.px * K.s * (.78 + q * .3), s2 = 18 + i % 2 * 8; g.save(); g.globalAlpha = Math.sin(q * Math.PI); g.translate(x, y); g.scale(s2 / 20, s2 / 20); g.fillStyle = '#ff4a6a'; g.beginPath(); g.moveTo(0, 6); g.bezierCurveTo(-20, -8, -10, -24, 0, -12); g.bezierCurveTo(10, -24, 20, -8, 0, 6); g.fill(); g.restore(); }
   if (A.finish !== false) finish(c, set, A);
+  if (c.post) { c.post(g); c.post = null; }
   c.tx.needsUpdate = true; }
 
 // drawn finish on every character card (playbook: characters read as 2.5D like the references):

@@ -37,10 +37,10 @@ J("@N03b.4", "mirro", [KA(x=0, z=0, arms="fists", expr="angry")], [[0, 2.2, 4.0]
 J("N04", "mirro", [LU(x=A(-1.5, -.6, 0, .6, "o"), z=.5, legPoses=[[0, "jump"], [.5, "crouch"], [1.0, "ready"]], jump=K([0, .6], [.45, 0]), poses=[[0, "up"], [.5, "knees"], [1.0, "fists"]], exprs=[[0, "surprised"], [1.0, "determined"]]), KA(arms="cross", expr="serious")],
   WIDE[0], WIDE[1], fov=48, tr="whip", music="battle", o={"label": "MIRRO-WORLD", "labelAt": .3}, sfx=[["whoosh", 0], ["hit", .5]])
 # ===== N05 future sight
-J("N05", "mirro", [LU(x=-.5, z=.3, legPoses=[[0, "ready"]], poses=[[0, "fists"], [.3, "punch"], [1.0, "fists"]], stretch=K([0, 1], [.35, 1], [.5, 2.4], [.9, 1]), hakiR=0, expr="shout"),
-  KA(x=A(.2, 1.0, .25, .5, "o"), z=-.4, arms="cross", expr="smug"), KA(x=1.2, z=-.45, k="ghost", arms="cross", expr="smug", alpha=K([0, 0], [.1, .4], [.4, .4], [.55, 0]))], [[0, 1.6, 6.4], [0, 1.6, 6.0]], [[.3, 1.5, 0], [.3, 1.5, 0]], fov=46,
+J("N05", "mirro", [LU(x=-.5, z=.3, legPoses=[[0, "ready"]], poses=[[0, "fists"], [.3, "punch"], [1.0, "fists"]], stretch=K([0, 1], [.35, 1], [.5, 2.4], [.9, 1]), haki="arms", expr="shout"),
+  KA(x=A(.2, 1.0, .25, .5, "o"), z=-.4, arms="cross", expr="smug", observe=1), KA(x=1.2, z=-.45, k="ghost", arms="cross", expr="smug", observe=1, alpha=K([0, 0], [.1, .4], [.4, .4], [.55, 0]))], [[0, 1.6, 6.4], [0, 1.6, 6.0]], [[.3, 1.5, 0], [.3, 1.5, 0]], fov=46,
   o={"impact": {"text": "FUTURE SIGHT", "at": .5, "y": 700, "col": "#d880ff"}}, sfx=[["whoosh", .4], ["sparkle", .5]])
-J("@N05.3", "mirro", [LU(x=0, z=0, legPoses=[[0, "ready"]], poses=[[0, "punch"], [.35, "fists"], [.7, "punch"], [1.05, "strain"]], stretch=K([0, 1], [.15, 2.2], [.35, 1], [.75, 2.2], [1.0, 1]), exprs=[[0, "shout"], [1.05, "strain"]])], [[-.4, 1.0, 3.0], [-.3, 1.0, 2.7]], [[.3, .95, 0], [.3, .95, 0]], fov=44, tr="whip", sfx=[["whoosh", .1], ["whoosh", .7]])
+J("@N05.3", "mirro", [LU(x=0, z=0, legPoses=[[0, "ready"]], poses=[[0, "punch"], [.35, "fists"], [.7, "punch"], [1.05, "strain"]], stretch=K([0, 1], [.15, 2.2], [.35, 1], [.75, 2.2], [1.0, 1]), haki="arms", exprs=[[0, "shout"], [1.05, "strain"]])], [[-.4, 1.0, 3.0], [-.3, 1.0, 2.7]], [[.3, .95, 0], [.3, .95, 0]], fov=44, tr="whip", sfx=[["whoosh", .1], ["whoosh", .7]])
 
 # ===== N06 hiding; the secret
 J("N06", "mirro", [LU(x=A(-2.2, -.2, 0, 2.6, "lin"), z=-4.0, view="side", walk=1, walkRate=6, lean=.18, arms="hold", expr="worry")], [[1.2, 1.2, 0], [.8, 1.1, -.6]], [[-1, .8, -4], [0, .8, -4.5]], fov=46, sfx=[["whoosh", .2]])
@@ -70,10 +70,10 @@ J("N11", "mirro", [KA(x=0, z=0, hold="mogura", holdAng=1.2, poses=[[0, "hold"], 
 J("@N11.2", "mirro", [KA(x=0, z=0, hold="mogura", holdAng=1.2, arms="stab", expr="serious")], [[.5, 2.6, 3.4], [.4, 2.6, 3.1]], [[0, 2.5, 0], [0, 2.5, 0]], fov=42, o={"impact": {"text": "FAIR AGAIN", "at": .3, "y": 760}}, sfx=[["boom", .3]])
 
 # ===== N12 Luffy learns future sight
-J("N12", "mirro", [LU(x=0, z=0, legPoses=[[0, "crouch"], [1.0, "ready"]], poses=[[0, "strain"], [1.0, "fists"]], exprs=[[0, "strain"], [1.0, "determined"]]), LU(x=.25, z=-.05, k="lghost", legs="ready", arms="fists", expr="determined", alpha=K([0, 0], [1.4, 0], [1.8, .4], [2.6, .4], [3.0, 0]))], [[0, 1.1, 3.0], [0, 1.1, 2.6]], [[0, 1.0, 0], [0, 1.0, 0]], fov=44, o={"bloom": .6}, sfx=[["riser", .2], ["sparkle", 1.6]])
+J("N12", "mirro", [LU(x=0, z=0, legPoses=[[0, "crouch"], [1.0, "ready"]], poses=[[0, "strain"], [1.0, "fists"]], exprs=[[0, "strain"], [1.0, "determined"]], observe=K([0, 0], [1.3, 0], [1.4, 1])), LU(x=.25, z=-.05, k="lghost", legs="ready", arms="fists", expr="determined", observe=1, alpha=K([0, 0], [1.4, 0], [1.8, .4], [2.6, .4], [3.0, 0]))], [[0, 1.1, 3.0], [0, 1.1, 2.6]], [[0, 1.0, 0], [0, 1.0, 0]], fov=44, o={"bloom": .6}, sfx=[["riser", .2], ["sparkle", 1.6]])
 
 # ===== N13 Gear Fourth, Snakeman, King Cobra
-J("N13", "mirro", [LU(x=-.4, z=0, legPoses=[[0, "ready"], [1.6, "wide"]], hakiR=1, poses=[[0, "fists"], [1.2, "windup"], [1.8, "punch"]], stretch=K([0, 1], [1.8, 1], [2.05, 5.0]), exprs=[[0, "fierce"], [1.8, "shout"]])],
+J("N13", "mirro", [LU(x=-.4, z=0, legPoses=[[0, "ready"], [1.6, "wide"]], gear="snakeman", poses=[[0, "fists"], [1.2, "windup"], [1.8, "punch"]], stretch=K([0, 1], [1.8, 1], [2.05, 5.0]), exprs=[[0, "fierce"], [1.8, "shout"]])],
   [[0, 1.1, 3.8], [.3, 1.1, 3.4]], [[-.3, 1.0, 0], [.2, 1.0, 0]], fov=48, kicks=[1.9, 2.0], tr="flash",
   o={"speed": {"k": K([0, 0], [1.8, 0], [1.9, 1], [2.6, 1]), "cx": 540, "cy": 900}, "impact": {"text": "KING COBRA!", "at": 1.9, "y": 640, "col": "#ff3a26", "s": 1.4, "d": 1.2}, "bloom": .7}, sfx=[["roar", 1.8], ["boom", 1.95], ["boom", 2.1]])
 # ===== N14 he finally lies on his back

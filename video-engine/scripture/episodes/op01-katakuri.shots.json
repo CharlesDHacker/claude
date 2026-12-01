@@ -919,7 +919,7 @@
        ],
        "e": "io"
       },
-      "hakiR": 0,
+      "haki": "arms",
       "expr": "shout"
      },
      {
@@ -939,7 +939,8 @@
       "h": 3.2,
       "k": "ka",
       "arms": "cross",
-      "expr": "smug"
+      "expr": "smug",
+      "observe": 1
      },
      {
       "type": "paper",
@@ -953,6 +954,7 @@
       "k": "ghost",
       "arms": "cross",
       "expr": "smug",
+      "observe": 1,
       "alpha": {
        "k": [
         [
@@ -1088,6 +1090,7 @@
        ],
        "e": "io"
       },
+      "haki": "arms",
       "exprs": [
        [
         0,
@@ -2231,7 +2234,24 @@
         1.0,
         "determined"
        ]
-      ]
+      ],
+      "observe": {
+       "k": [
+        [
+         0,
+         0
+        ],
+        [
+         1.3,
+         0
+        ],
+        [
+         1.4,
+         1
+        ]
+       ],
+       "e": "io"
+      }
      },
      {
       "type": "paper",
@@ -2246,6 +2266,7 @@
       "legs": "ready",
       "arms": "fists",
       "expr": "determined",
+      "observe": 1,
       "alpha": {
        "k": [
         [
@@ -2341,7 +2362,7 @@
         "wide"
        ]
       ],
-      "hakiR": 1,
+      "gear": "snakeman",
       "poses": [
        [
         0,
