@@ -12,6 +12,7 @@ import { fgLeafTex } from './kit.js';
 import { puff } from './drawtex.js';
 import { chibiActor, chibiAll, PROPS } from './chibi3d.js';
 import './opcast.js';
+import { PROPS3D, setPropEnv } from './props3d.js';
 Object.assign(SETS, KITSETS);
 
 const W = 1080, H = 1920, glc = document.getElementById('gl'), oc = document.getElementById('ov'), O = oc.getContext('2d');
@@ -20,6 +21,7 @@ R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.08; R.out
 const cam = new THREE.PerspectiveCamera(45, W / H, .05, 600);
 const comp = new EffectComposer(R); comp.setSize(W, H); const rp = new RenderPass(new THREE.Scene(), cam); comp.addPass(rp);
 const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), .5, .55, .8); comp.addPass(bloom); comp.addPass(new OutputPass());
+{ const pm = new THREE.PMREMGenerator(R); setPropEnv(pm.fromScene(new RoomEnvironment(), .04).texture); }
 const DR = makeDrawn(R, W, H); comp.insertPass(DR.pass, 1); R.shadowMap.autoUpdate = false;   // painted-world pass sits between the 3D render and the bloom
 let EP = null; const built = {}; let envTex = null;
 // bronze needs something to reflect: a soft studio environment, warmed, only on the bell
@@ -44,7 +46,10 @@ function card(key, kind) { if (cards[key]) return cards[key]; const K = KIND[kin
   return (cards[key] = { K, cv, g: cv.getContext('2d'), tx, m, mat, blob }); }
 function drawCard(c, A, kind, T, set) { const g = c.g, K = c.K; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, K.cw, K.ch); const t = T + (A.ph || 0);
   const talk = A.mute ? 0 : A.chatter ? A.chatter * Math.max(0, Math.sin(T * 8.3 + (A.ph || 0) * 3)) * (Math.sin(T * 1.7 + (A.ph || 0)) > -.1 ? 1 : 0) : voice(A.who || (kind === 'mio' ? 'mio' : kind === 'kon' ? 'kon' : A.c), T);
-  if (kind === 'stick' || kind === 'paper') { const oo = Object.assign({}, A, { x: K.cw / 2, y: K.y, s: K.s, t, talk }); (kind === 'paper' ? window.paper2D : window.stick2D)(g, oo); c.anch = oo.__anch; }
+  if (kind === 'stick' || kind === 'paper') { const oo = Object.assign({}, A, { x: K.cw / 2, y: K.y, s: K.s, t, talk });
+    if (A.hold) { if (!c.front) { const cv = document.createElement('canvas'); cv.width = K.cw; cv.height = K.ch; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; c.front = { g: cv.getContext('2d'), tx, m: new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tx, transparent: true, alphaTest: .06, side: THREE.DoubleSide })) }; }
+      c.front.g.setTransform(1, 0, 0, 1, 0, 0); c.front.g.clearRect(0, 0, K.cw, K.ch); oo.__front = c.front.g; }
+    (kind === 'paper' ? window.paper2D : window.stick2D)(g, oo); c.anch = oo.__anch; if (c.front) c.front.tx.needsUpdate = true; }
   else if (kind === 'draw') window[A.fn](g, Object.assign({}, A, { x: K.cw / 2, y: K.y, s: K.s * (A.ds || .62), t, talk }));
   else if (kind === 'kon') kitsune(g, Object.assign({}, A, { x: K.cw / 2, y: K.y, s: K.s, t, talk }));
   else { const L = typeof TOON !== 'undefined' && TOON[A.c], chunky = kind === 'toon' && (A.chunky ?? EP.chunky) && L && L.kind !== 'kid';
@@ -60,13 +65,18 @@ const FIN = {}; const fcv = (k, w, h) => { const c = FIN[k] || (FIN[k] = documen
 function silhouette(gx, src, col, dx = 0, dy = 0) { gx.globalCompositeOperation = 'source-over'; gx.clearRect(0, 0, gx.canvas.width, gx.canvas.height); gx.drawImage(src, dx, dy); gx.globalCompositeOperation = 'source-in'; gx.fillStyle = col; gx.fillRect(0, 0, gx.canvas.width, gx.canvas.height); gx.globalCompositeOperation = 'source-over'; }
 // 3D props on 2D stick characters: a hat on the head anchor, a weapon in the right hand, placed in world space each frame
 function stickProps(c, A, scene, h) { const S = (window.PAPER || {})[A.c] || (window.STICK || {})[A.c] || {}, an = c.anch; c.m.updateMatrixWorld(true); c.props = c.props || {};
-  const w = (p) => c.m.localToWorld(new THREE.Vector3(p[0] / c.K.cw - .5, .5 - p[1] / c.K.ch, 0)), yaw = c.m.rotation.y, unit = h / c.K.px * c.K.s;
-  const want = { hat: A.hat === undefined ? S.hat : A.hat, held: A.hold };
-  ['hat', 'held'].forEach(slot => { const nm = want[slot], cur = c.props[slot]; if (cur && cur.name !== nm) { cur.g.parent && cur.g.parent.remove(cur.g); c.props[slot] = null; }
-    if (nm && PROPS[nm] && !c.props[slot]) { const host = new THREE.Group(); PROPS[nm](host, (slot === 'hat' ? S.hatOpt : A.holdOpt) || {}); c.props[slot] = { name: nm, g: host }; } });
-  const vis = c.m.visible;
-  if (c.props.hat) { const g = c.props.hat.g, p = w(an.head), k = an.headR * unit * 1.32 / .34; g.position.copy(p); g.rotation.set(-.18, yaw, -an.tilt, 'YXZ'); g.scale.setScalar(k); g.visible = vis; scene.add(g); }
-  if (c.props.held) { const g = c.props.held.g, p = w(an.hand), k = h * .62; g.position.copy(p).add(new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)).multiplyScalar(.02)); g.rotation.set(0, yaw, (A.holdRot ?? -.5) * (an.flip ? -1 : 1), 'YXZ'); g.scale.setScalar(k); g.visible = vis; scene.add(g); } }
+  const w = (p) => c.m.localToWorld(new THREE.Vector3(p[0] / c.K.cw - .5, .5 - p[1] / c.K.ch, 0)), yaw = c.m.rotation.y, unit = h / c.K.px * c.K.s, fwd = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
+  const want = { hat: A.hat === undefined ? S.hat : A.hat, held: A.hold, mask: A.mask === undefined ? S.mask : A.mask, hip: A.hip === undefined ? S.hip : A.hip };
+  ['hat', 'held', 'mask', 'hip'].forEach(slot => { const nm = want[slot], cur = c.props[slot]; if (cur && cur.name !== nm) { cur.g.parent && cur.g.parent.remove(cur.g); c.props[slot] = null; }
+    const mk = nm && (PROPS3D[nm] || PROPS[nm]); if (mk && !c.props[slot]) { const host = new THREE.Group(); mk(host, (slot === 'hat' ? S.hatOpt : slot === 'held' ? A.holdOpt : slot === 'mask' ? A.maskOpt : S.hipOpt) || {}); c.props[slot] = { name: nm, g: host }; } });
+  const vis = c.m.visible, put = (g, p, k) => { g.position.copy(p); g.scale.setScalar(k); g.visible = vis; scene.add(g); };
+  if (c.props.hat) { const g = c.props.hat.g; g.rotation.set(-.2, yaw, -an.tilt, 'YXZ'); put(g, w(an.head), an.headR * unit * 1.3 / .34); }
+  if (c.props.mask) { const g = c.props.mask.g, R = an.headR * unit, side = A.maskSide; if (side) { g.rotation.set(-.1, yaw + side * .9, -an.tilt + side * .35, 'YXZ'); put(g, w(an.head).add(new THREE.Vector3(side * R * .55, -R * .15, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw)), R * .85 / .16); }
+    else { g.rotation.set(0, yaw, -an.tilt, 'YXZ'); put(g, w(an.face).add(fwd.clone().multiplyScalar(R * .35)), R * .95 / .16); } }
+  if (c.front) { c.front.m.visible = !!(c.props.held && vis); if (c.front.m.visible) { c.front.m.position.copy(c.m.position).add(fwd.clone().multiplyScalar(.07)); c.front.m.quaternion.copy(c.m.quaternion); c.front.m.scale.copy(c.m.scale); c.front.m.material.color.copy(c.mat.color); scene.add(c.front.m); } }
+  if (c.props.held) { const g = c.props.held.g, side = an.hand[0] < c.K.cw / 2 ? -1 : 1, swing = ['sword', 'slash', 'punch', 'point', 'reach', 'thrust'].includes(A.arms), th = A.holdAng != null ? A.holdAng : swing ? an.handAng + side * -Math.PI / 2 + (A.holdRot || 0) * -side : -Math.PI / 2 + side * (.3 + (A.holdRot || 0)), z = Math.atan2(-Math.cos(th), -Math.sin(th));
+    g.rotation.set(0, yaw + (A.propYaw ?? .55) * -side, z, 'YXZ'); put(g, w(an.hand).add(fwd.clone().multiplyScalar(.035)), h / 1.4); }
+  if (c.props.hip) { const g = c.props.hip.g, side = an.hip[0] < c.K.cw / 2 ? -1 : 1; g.rotation.set(0, yaw + side * .9, Math.PI - side * 1.15, 'YXZ'); put(g, w(an.hip).add(fwd.clone().multiplyScalar(-.03)), h / 1.4); } }
 function finish(c, set, A) { const K = c.K, cv = c.cv, g = c.g, W = K.cw, H = K.ch, d = set.rimDir || 1, u = K.fu || 1;   // d > 0: light from the viewer's right
   const sh = fcv('sh', W, H), rm = fcv('rm', W, H), ol = fcv('ol', W, H);
   // cel shadow: silhouette minus itself shifted toward the light leaves a hard crescent on the shadow side
@@ -187,7 +197,7 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
   let whip = 0; if (sh.tr === 'whip' && lt < .22) whip = 1 - lt / .22; cam.position.copy(p); cam.lookAt(l); if (whip) cam.rotateY(whip * .35);
   cam.fov = av(C.fov ?? 42, lt); cam.updateProjectionMatrix();
   // characters
-  const live = new Set(), live3 = new Set(); (o.actors || []).forEach((a0, ai) => { const A = avAll(a0, lt); if (A.poses) { const P = A.poses; let i = 0; while (i < P.length - 1 && lt >= P[i + 1][0]) i++; const nx = P[i + 1]; A.arms = P[i][1]; A.hands = null; if (nx && lt > nx[0] - .35) { A.arms2 = nx[1]; A.mix = (lt - (nx[0] - .35)) / .35; } else { A.arms2 = null; A.mix = null; } } if (A.lean == null) A.lean = .014 * Math.sin(T * .9 + ai * 1.7); if (A.tilt == null) A.tilt = .025 * Math.sin(T * .6 + ai * 2.1); if (A.type === 'c3d') { const ch = chibiActor(A.k || A.c, A.c); live3.add(ch); ch.root.scale.setScalar((A.h || 1.3) / 1.3); ch.root.position.set(A.p[0], A.p[1], A.p[2]);
+  const live = new Set(), live3 = new Set(); (o.actors || []).forEach((a0, ai) => { const A = avAll(a0, lt); if (A.poses) { const P = A.poses; let i = 0; while (i < P.length - 1 && lt >= P[i + 1][0]) i++; const nx = P[i + 1]; A.arms = P[i][1]; A.hands = null; if (nx && lt > nx[0] - .35) { A.arms2 = nx[1]; A.mix = (lt - (nx[0] - .35)) / .35; } else { A.arms2 = null; A.mix = null; } } A.__lt = lt; if (A.lean == null) A.lean = .014 * Math.sin(T * .9 + ai * 1.7); if (A.tilt == null) A.tilt = .025 * Math.sin(T * .6 + ai * 2.1); if (A.type === 'c3d') { const ch = chibiActor(A.k || A.c, A.c); live3.add(ch); ch.root.scale.setScalar((A.h || 1.3) / 1.3); ch.root.position.set(A.p[0], A.p[1], A.p[2]);
       ch.root.rotation.y = A.ry != null ? A.ry : Math.atan2(cam.position.x - A.p[0], cam.position.z - A.p[2]) + (A.turn || 0);
       const talk = A.mute ? 0 : A.chatter ? A.chatter * Math.max(0, Math.sin(T * 8.3 + (A.ph || 0) * 3)) : voice(A.who || A.c, T); ch.update(A, T, talk); ch.root.visible = A.alpha == null || A.alpha > .02; scene.add(ch.root); return; }
     const A_ = A, kind = A.type === 'paper' ? 'paper' : A.type === 'stick' ? 'stick' : A.type === 'mio' ? 'mio' : A.type === 'kon' ? 'kon' : A.type === 'draw' ? 'draw' : A.wide ? 'toonW' : 'toon', c = card(A.k || (kind + (A.c || '')), kind); live.add(c);
@@ -196,7 +206,7 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
     c.mat.color.set(set.tint || 0xffffff); if (A.alpha != null) { c.mat.opacity = A.alpha; c.m.visible = A.alpha > .02; } else { c.mat.opacity = 1; c.m.visible = true; }
     if (kind === 'stick' || kind === 'paper') stickProps(c, A, scene, h);
     c.blob.scale.set(pw * .5, pw * .32, 1); c.blob.position.set(A.p[0], A.p[1] + .015, A.p[2]); c.blob.visible = c.m.visible; scene.add(c.m); scene.add(c.blob); });
-  Object.values(cards).forEach(c => { if (!live.has(c)) { c.m.visible = false; c.blob.visible = false; if (c.props) Object.values(c.props).forEach(p => p && (p.g.visible = false)); } });
+  Object.values(cards).forEach(c => { if (!live.has(c)) { c.m.visible = false; c.blob.visible = false; if (c.props) Object.values(c.props).forEach(p => p && (p.g.visible = false)); if (c.front) c.front.m.visible = false; } });
   chibiAll().forEach(c => { if (!live3.has(c)) c.root.visible = false; });
   // the serpent
   Object.values(serp).forEach(s => s.grp.visible = false);
