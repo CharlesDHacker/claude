@@ -67,6 +67,33 @@ function snackSet() { occReset(); const scene = new THREE.Scene(); scene.backgro
 // ===== Whole Cake Chateau: the cake castle above a pastel candy town. Key: pink, mint, cream, cherry red; landmark: the castle.
 function cakeTier(par, x, y, z, r, h, col, icing) { mesh(par, new THREE.CylinderGeometry(r, r, h, 40), M(col), x, y + h / 2, z, { ink: true }); mesh(par, new THREE.TorusGeometry(r, h * .12, 10, 40), M(icing), x, y + h, z, { rx: Math.PI / 2 });
   for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, dl = h * (.2 + ((i * 7) % 5) * .08); mesh(par, new THREE.CapsuleGeometry(h * .07, dl, 4, 8), M(icing), x + Math.cos(a) * r, y + h - dl / 2, z + Math.sin(a) * r); } }
+
+// ---- building detail kit (shared geometry, so a street of houses stays cheap): framed glass windows with mullions, sills, shutters and flower boxes,
+//      arched doors with steps, knobs and lamps, striped awnings, frosting drips, chimneys
+let BK = null;
+function bkit() { if (BK) return BK; const glass = tex(64, 96, (x, w, h) => { const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#d8f0ff'); g.addColorStop(.45, '#8ab8e0'); g.addColorStop(1, '#5a7ab0'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.moveTo(w * .1, h * .55); x.lineTo(w * .55, h * .05); x.lineTo(w * .75, h * .05); x.lineTo(w * .3, h * .55); x.fill(); });
+  const stripes = (a, b) => tex(128, 32, (x, w, h) => { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? a : b; x.fillRect(i * w / 8, 0, w / 8, h); } x.fillStyle = a; for (let i = 0; i < 8; i++) { x.beginPath(); x.arc((i + .5) * w / 8, h - 2, w / 16, 0, Math.PI); x.fill(); } });
+  BK = { frame: new THREE.BoxGeometry(.66, .86, .06), glassG: new THREE.PlaneGeometry(.56, .76), mv: new THREE.BoxGeometry(.04, .76, .03), mh: new THREE.BoxGeometry(.56, .04, .03), sill: new THREE.BoxGeometry(.84, .07, .18), shut: new THREE.BoxGeometry(.24, .86, .04),
+    fbox: new THREE.BoxGeometry(.72, .16, .18), flower: new THREE.SphereGeometry(.07, 8, 6), door: new THREE.BoxGeometry(.84, 1.3, .08), arch: new THREE.CylinderGeometry(.42, .42, .08, 18, 1, false, 0, Math.PI), step: new THREE.BoxGeometry(1.2, .12, .45), knob: new THREE.SphereGeometry(.05, 8, 6),
+    lamp: new THREE.SphereGeometry(.11, 10, 8), brk: new THREE.BoxGeometry(.04, .04, .22), awn: new THREE.PlaneGeometry(1.3, .6), drip: new THREE.CapsuleGeometry(.07, .3, 4, 8), chim: new THREE.BoxGeometry(.38, .9, .38), chimTop: new THREE.BoxGeometry(.48, .1, .48),
+    mGlass: new THREE.MeshBasicMaterial({ map: glass }), mWhite: M(0xfbf6f0), mDoor: M(0x8a5a3a), mGold: M(0xe8c058), mGreen: M(0x4a8a4a), mLamp: new THREE.MeshBasicMaterial({ color: 0xfff0b0 }), mIcing: M(0xfffaf6), mChim: M(0xc86a5a),
+    awns: [stripes('#f27aa8', '#ffffff'), stripes('#7ac8f0', '#ffffff'), stripes('#f2d24a', '#ffffff')].map(t => new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide })), shutCols: [0x7ac8f0, 0xf27aa8, 0x8ac87a, 0xc8a8f0].map(c => M(c)), flCols: [0xf27aa8, 0xffffff, 0xf2d24a, 0xc84a6a].map(c => M(c)) }; return BK; }
+function windowAt(par, x, y, z, ry, r, opt = {}) { const K = bkit(), g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; par.add(g);
+  mesh(g, K.frame, K.mWhite, 0, 0, 0, { cast: false }); mesh(g, K.glassG, K.mGlass, 0, 0, .032, { cast: false }); mesh(g, K.mv, K.mWhite, 0, 0, .04, { cast: false }); mesh(g, K.mh, K.mWhite, 0, .05, .04, { cast: false }); mesh(g, K.sill, K.mWhite, 0, -.46, .06, { cast: false });
+  if (opt.shutters) [-1, 1].forEach(sd => mesh(g, K.shut, K.shutCols[opt.shutters - 1], sd * .47, 0, .02, { cast: false }));
+  if (opt.flowers) { mesh(g, K.fbox, K.mGreen, 0, -.58, .1, { cast: false }); for (let k = 0; k < 5; k++) mesh(g, K.flower, K.flCols[(k + opt.flowers) % 4], -.28 + k * .14, -.46 + r() * .05, .12, { cast: false }); }
+  return g; }
+function houseDetail(g, h, sd, r, i) { const K = bkit(), fl = Math.max(1, Math.floor((h - .3) / 1.25)), sx = -sd * 1.53, sh = 1 + (i % 4), fw = 1 + (i % 4);
+  for (let f = 0; f < fl; f++) { const y = .95 + f * 1.25; if (y > h - .45) break;
+    [-.7, .7].forEach(x => windowAt(g, x, y, 1.43, 0, r, { shutters: (i + f) % 2 ? sh : 0, flowers: f === 0 ? 0 : ((i + f) % 3 === 0 ? fw : 0) }));
+    (f === 0 ? [-.85] : [-.7, .7]).forEach(z => windowAt(g, sx, y, z, -sd * Math.PI / 2, r, { shutters: (i + f + 1) % 2 ? sh : 0, flowers: (i + f) % 2 ? fw : 0 })); }
+  // street door with an arch, step, knob and a lamp; a striped awning above
+  const d = new THREE.Group(); d.position.set(sx, 0, .45); d.rotation.y = -sd * Math.PI / 2; g.add(d);
+  mesh(d, K.door, K.mDoor, 0, .7, .02, { ink: true }); mesh(d, K.arch, K.mDoor, 0, 1.35, .02, { rx: Math.PI / 2, rz: Math.PI, ink: true }); mesh(d, K.step, K.mWhite, 0, .06, .22); mesh(d, K.knob, K.mGold, .28, .7, .08, { cast: false });
+  mesh(d, K.brk, K.mGold, .62, 1.55, .1, { cast: false }); mesh(d, K.lamp, K.mLamp, .62, 1.48, .22, { cast: false }); mesh(d, K.awn, K.awns[i % 3], 0, 2.0, .28, { rx: -.5, cast: false });
+  // frosting drips along the front eave, a chimney on the roof
+  for (let k = 0; k < 8; k++) { const dl = .5 + r() * .7; mesh(g, K.drip, K.mIcing, -1.35 + k * .39, h - .18 * dl, 1.43, { s: [1, dl, 1], cast: false }); }
+  if (i % 2 === 0) { mesh(g, K.chim, K.mChim, .7 * sd, h + .9, -.6, { ink: true }); mesh(g, K.chimTop, K.mChim, .7 * sd, h + 1.38, -.6); } }
 function chateauSet(opt = {}) { occReset(); const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xf8d0e0, 50, 200);
   skyDome(scene, [[0, '#5aa8e8'], [.5, '#a8d8f8'], [.82, '#f8d0e8'], [1, '#fff0f4']], { p: [-40, 30, -100], s: 60, col: 'rgba(255,240,220,1)', disc: 4, discCol: 0xfff8e0 });
   lights(scene, { sky: 0xfff0f8, ground: 0x7a6a98, hemi: .95, sunCol: 0xfff0d8, sun: 1.6, sunP: [-20, 30, 10], box: 40 });
@@ -74,13 +101,21 @@ function chateauSet(opt = {}) { occReset(); const scene = new THREE.Scene(); sce
   const c = new THREE.Group(); c.position.set(0, 0, -40); scene.add(c);
   [[14, 6, '#f8d8e8', '#ffffff'], [10.5, 6, '#f6b0c8', '#fff4f0'], [7, 6, '#fff0e0', '#f27aa8'], [4, 5, '#c8f0e0', '#ffffff']].reduce((y, [r, h, col, ic]) => { cakeTier(c, 0, y, 0, r, h, col, ic); return y + h; }, 0);
   for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; mesh(c, new THREE.CylinderGeometry(.25, .25, 2.4, 10), M([0xf27aa8, 0x7ac8f0, 0xf2d24a][i % 3]), Math.cos(a) * 3, 24.2, Math.sin(a) * 3, { ink: true }); mesh(c, new THREE.SphereGeometry(.3, 10, 8), M(0xffb040, { emissive: 0xff8020 }), Math.cos(a) * 3, 25.6, Math.sin(a) * 3); }
+  { const K = bkit(), rr = rnd(91); [[14, 0, 6], [10.5, 6, 6], [7, 12, 6], [4, 18, 5]].forEach(([R0, y0, h0], ti) => { const n = Math.round(R0 * 1.5); for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + ti * .2; if (ti === 0 && Math.abs(Math.atan2(Math.sin(a), Math.cos(a)) - Math.PI / 2) < .25) continue;
+      [h0 * .32, h0 * .68].forEach((yy, row) => { if (ti === 3 && row) return; const w = windowAt(c, Math.cos(a) * (R0 + .02), y0 + yy, Math.sin(a) * (R0 + .02), Math.PI / 2 - a, rr, { shutters: row ? 0 : 1 + (k % 4) }); w.scale.setScalar(1.6); }); } });
+    const dr = new THREE.Group(); dr.position.set(0, 0, 14.05); c.add(dr); dr.scale.setScalar(2.6); mesh(dr, K.door, K.mDoor, 0, .7, 0, { ink: true }); mesh(dr, K.arch, K.mDoor, 0, 1.35, 0, { rx: Math.PI / 2, rz: Math.PI, ink: true }); mesh(dr, K.step, K.mWhite, 0, .06, .2);
+    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; mesh(c, new THREE.CylinderGeometry(.08, .08, 4, 8), K.mGold, Math.cos(a) * 3.4, 25, Math.sin(a) * 3.4); const fs = new THREE.Shape(); fs.moveTo(0, 0); fs.lineTo(1.6, -.4); fs.lineTo(0, -.8); fs.closePath(); mesh(c, new THREE.ShapeGeometry(fs), new THREE.MeshLambertMaterial({ color: [0xf27aa8, 0x7ac8f0, 0xf2d24a][k % 3], side: THREE.DoubleSide }), Math.cos(a) * 3.4, 27, Math.sin(a) * 3.4, { ry: -a, cast: false }); } }
   mesh(c, new THREE.SphereGeometry(2, 20, 16), M(0xd8202a), 0, 25, 0, { ink: true }); mesh(c, new THREE.CylinderGeometry(.08, .08, 2, 6), M(0x3a8a2a), .4, 27.4, 0, { rz: -.4 });
-  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; mesh(c, new THREE.BoxGeometry(1.2, 1.8, .2), M(0x6a4a8a), Math.cos(a) * 14.05, 3, Math.sin(a) * 14.05, { ry: -a + Math.PI / 2 }); }
   // the candy town in front: pastel houses with frosting roofs, lollipops, a donut sculpture
   const r = rnd(61), cols = [0xf8c8d8, 0xc8e8f0, 0xfff0c8, 0xd8c8f0, 0xc8f0d0];
   for (let i = 0; i < 14; i++) { [-1, 1].forEach(sd => { const x = sd * (6 + r() * 3), z = 10 - i * 3.2, h = 3 + r() * 2.5, g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g); occAdd({ obj: g, c: [x, h / 2, z], r: 2 });
     mesh(g, new THREE.BoxGeometry(3, h, 2.8), M(cols[(i * 2 + (sd > 0)) % 5]), 0, h / 2, 0, { ink: true }); mesh(g, new THREE.ConeGeometry(2.3, 2, 4), M([0xf27aa8, 0xffffff, 0x7ac8f0][i % 3]), 0, h + 1, 0, { ry: Math.PI / 4, ink: true });
-    [[-.7, h * .6], [.7, h * .6]].forEach(([wx, wy]) => mesh(g, new THREE.PlaneGeometry(.6, .8), M(0x6a4a8a), wx, wy, 1.41 * (sd < 0 ? 1 : 1))); }); }
+    houseDetail(g, h, sd, r, i);
+    // street life by the doors: crates and barrels, potted flowers, a hanging shop sign
+    if (i % 3 === 0) { crate(g, -sd * 1.9, 1.2, .5, r()); barrel(g, -sd * 1.95, 1.75, .55); }
+    if (i % 3 === 1) { const K = bkit(); mesh(g, new THREE.CylinderGeometry(.22, .16, .4, 12), K.mChim, -sd * 1.85, .2, -.2); for (let k = 0; k < 6; k++) mesh(g, K.flower, K.flCols[k % 4], -sd * 1.85 + (r() - .5) * .3, .5 + r() * .2, -.2 + (r() - .5) * .3, { cast: false }); }
+    if (i % 4 === 2) { const K = bkit(), sg = new THREE.Group(); sg.position.set(-sd * 1.9, 2.6, .9); g.add(sg); mesh(sg, new THREE.BoxGeometry(.04, .04, .6), K.mGold, 0, .3, -.3, { cast: false }); mesh(sg, new THREE.CylinderGeometry(.32, .32, .06, 20), K.mWhite, 0, 0, 0, { rx: Math.PI / 2, ry: Math.PI / 2, ink: true }); mesh(sg, new THREE.SphereGeometry(.14, 12, 8), K.flCols[i % 4], 0, .02, 0, { cast: false }); }
+  }); }
   for (let i = 0; i < 8; i++) { const x = (i % 2 ? 1 : -1) * 3.6, z = 6 - i * 5; mesh(scene, new THREE.CylinderGeometry(.06, .06, 3, 8), M(0xffffff), x, 1.5, z, { ink: true }); const lp = new THREE.CylinderGeometry(.7, .7, .15, 24); mesh(scene, lp, M([0xf27aa8, 0x7ac8f0, 0xf2d24a][i % 3]), x, 3.3, z, { rx: Math.PI / 2, ink: true }); }
   if (!opt.noBunting) for (let i = 0; i < 6; i++) bunting(scene, [-7, 5.5, 8 - i * 7], [7, 5.5, 8 - i * 7 - 1], { droop: .8, cols: ['#f27aa8', '#7ac8f0', '#f2d24a', '#ffffff'] });
   clouds(scene, [[-50, 50, -150, 50], [40, 60, -170, 60], [90, 40, -140, 44]], '#ffffff', '#f8c8e0'); godRays(scene, [-20, 30, 10], [0, 0, -20], 10, 0xfff0d8, .07, 62);
