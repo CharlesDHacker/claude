@@ -15,9 +15,9 @@ PAPER.baseHaori = Object.assign({}, PAPER.base, { hair: { col: '#6a2a22', style:
 // ---------- One Piece cast, one outfit per arc (key: name@arc) ----------
 // Luffy, Whole Cake Island: open red cardigan (short rolled sleeves, buttons on both edges) over the bare chest and X scar, yellow sash with hanging ends,
 // blue shorts with fluffy white rolled cuffs, straw sandals, straw hat, the stitched scar under his left eye
-PAPER['luffy@wci'] = { skin: '#f4d8bc', hair: { col: '#16121a', style: 'spiky' }, face: { iris: '#2a1a14', scar: 'stitch' },
-  layers: [{ type: 'bare', col: '#f4d8bc', scarX: true, sleeve: 'none' }, { type: 'coat', col: '#d22a24', open: .42, len: .92, sleeve: 'short', cuffRoll: '#a81e1a', band: '#b8221e', buttons: true, buttonCol: '#f2d24a' }],
-  sash: '#f2c84a', knot: true, bottom: { col: '#3060c0' }, legLow: '#f4d8bc', cuffs: '#f6f0e4', shoes: '#c89a58', sandals: '#8a5a2a', hat: 'strawHat' };
+PAPER['luffy@wci'] = { skin: '#f2cfa8', hair: { col: '#16121a', style: 'spiky' }, face: { iris: '#2a1a14', scar: 'stitch' }, necklace: '#e8e4d8',
+  layers: [{ type: 'bare', col: '#f2cfa8', scarX: true, sleeve: 'none' }, { type: 'coat', col: '#e8e2d6', open: .36, len: .93, sleeve: 'long', puff: true, cuffCol: '#e8e2d6', band: '#8a1e2a', buttons: true, buttonCol: '#e8c050' }],
+  sash: '#f2cc48', sashTail: true, bottom: { col: '#9a2026' }, legLow: '#f2cfa8', cuffs: '#ece6dc', cuffAt: .6, shoes: '#c89a58', sandals: '#5a3a24', hat: 'strawHat', hatBack: true };
 // Luffy, Wano (Luffytaro): dark blue kimono with a pale pattern, worn over a white undershirt, sash, straw hat
 PAPER['luffy@wano'] = { skin: '#f4d8bc', hair: { col: '#16121a', style: 'spiky' }, face: { iris: '#2a1a14', scar: 'stitch' },
   layers: [{ type: 'shirt', col: '#f2ece0', collar: false }, { type: 'jacket', col: '#243c78', pat: 'dots', pat2: 'rgba(220,230,255,.5)', open: .14, sleeve: 'short', cuffRoll: '#1a2c5a' }], sash: '#e8c040', knot: true, bottom: { col: '#243c78' }, legLow: '#f4d8bc', shoes: '#c89a58', sandals: '#8a5a2a', hat: 'strawHat' };
