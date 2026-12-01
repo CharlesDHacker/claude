@@ -91,32 +91,48 @@ const PAPER = window.PAPER = window.PAPER || {};
     [-1, 1].forEach((sd, i) => { const s2 = wk != null ? (i ? sw : -sw) : 0, lift = wk != null ? Math.max(0, -Math.cos(wk + i * Math.PI)) * 24 : 0; g.save(); g.translate(sd * 56, -legH); g.rotate(s2 * .3);
       const lw = 50, L = legH - lift; P(g, [[-lw, 0], [lw, 0], [lw * .9, L - 20], [-lw * .9, L - 20]]); ink(g, legC); if (S.legPat) pattern(g, S.legPat, legC, S.legPat2 || '#ffffff', [-lw, 0, lw, L]);
       if (S.legLow) { P(g, [[-lw * .9, L * .48], [lw * .9, L * .48], [lw * .86, L - 20], [-lw * .86, L - 20]]); ink(g, S.legLow); P(g, [[-lw, 0], [lw, 0], [lw * .95, L * .5], [-lw * .95, L * .5]]); ink(g, legC); }
-      if (S.wraps) { P(g, [[-lw * .92, L * .45], [lw * .92, L * .45], [lw * .9, L - 20], [-lw * .9, L - 20]]); ink(g, S.wraps); g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 4; for (let y = L * .5; y < L - 24; y += 22) { g.beginPath(); g.moveTo(-lw * .9, y); g.lineTo(lw * .9, y + 10); g.stroke(); } }
+      if (S.wraps) { P(g, [[-lw * .92, L * .45], [lw * .92, L * .45], [lw * .9, L - 20], [-lw * .9, L - 20]]); ink(g, S.wraps); g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 4; [.62, .8].forEach(u => { g.beginPath(); g.moveTo(-lw * .9, L * u); g.lineTo(lw * .9, L * u + 12); g.stroke(); }); }
       if (S.cuffs) for (let c = 0; c < 2; c++) { g.beginPath(); g.roundRect(-lw * 1.08, L * (.44 + c * .08), lw * 2.16, L * .08, 10); ink(g, S.cuffs, 6); }
       ell(g, sd * 10, L - 14, lw * 1.1, 22); ink(g, S.shoes || '#3a2a22'); g.restore(); });
-    // a long coat (haori) behind the arms; the torso rectangle
-    const bodyP = () => P(g, [[-torW, torTop + 30], [-torW + 26, torTop], [torW - 26, torTop], [torW, torTop + 30], [torW * 1.04, coatHem], [-torW * 1.04, coatHem]]);
-    bodyP(); ink(g, tc); pattern(g, top.pat, tc, top.pat2 || '#ffffff', [-torW * 1.1, torTop, torW * 1.1, coatHem]);
-    bodyP(); g.save(); g.clip(); const H = coatHem - torTop;
-    if (top.inner) { P(g, [[-torW * .38, torTop - 4], [torW * .38, torTop - 4], [torW * .32, coatHem + 10], [-torW * .32, coatHem + 10]]); ink(g, top.inner, 6); if (top.buttons) [.25, .42, .59].forEach(u => { circ(g, 0, torTop + H * u, 8); ink(g, '#e8c050', 4); }); }
-    if (top.v) { P(g, [[-torW * .34, torTop - 4], [0, torTop + H * .5], [torW * .34, torTop - 4]]); ink(g, top.v, 6); }
-    if (top.collar) { P(g, [[-torW * .4, torTop - 4], [-torW * .06, torTop + H * .32], [-torW * .2, torTop - 4]]); ink(g, top.collar, 5); P(g, [[torW * .4, torTop - 4], [torW * .06, torTop + H * .32], [torW * .2, torTop - 4]]); ink(g, top.collar, 5); }
-    if (top.tie) { P(g, [[-12, torTop + 6], [12, torTop + 6], [18, torTop + H * .5], [0, torTop + H * .58], [-18, torTop + H * .5]]); ink(g, top.tie, 5); }
-    if (top.chest) { g.strokeStyle = 'rgba(80,40,30,.55)'; g.lineWidth = 5; g.beginPath(); g.moveTo(0, torTop + H * .18); g.lineTo(0, torTop + H * .55); g.moveTo(-torW * .6, torTop + H * .2); g.quadraticCurveTo(-torW * .3, torTop + H * .32, 0, torTop + H * .22); g.quadraticCurveTo(torW * .3, torTop + H * .32, torW * .6, torTop + H * .2); g.stroke(); }
-    if (S.sash) { const y = S.sashY ?? torTop + H * .72; g.fillStyle = S.sash; g.fillRect(-torW * 1.1, y, torW * 2.2, 46); g.lineWidth = 6; g.strokeStyle = K; g.strokeRect(-torW * 1.2, y, torW * 2.4, 46); if (S.knot) { g.beginPath(); g.moveTo(0, y + 22); g.lineTo(-16, y + 80); g.moveTo(0, y + 22); g.lineTo(16, y + 80); g.lineWidth = 8; g.strokeStyle = shade(S.sash, .7); g.stroke(); } }
-    if (S.belt) { const y = torTop + H * .8; g.fillStyle = S.belt; g.fillRect(-torW * 1.1, y, torW * 2.2, 30); g.fillStyle = '#e8c050'; g.fillRect(-22, y - 2, 44, 34); }
-    if (S.coat) { g.strokeStyle = K; g.lineWidth = 6; g.beginPath(); g.moveTo(-torW * .42, torTop); g.lineTo(-torW * .42, coatHem); g.moveTo(torW * .42, torTop); g.lineTo(torW * .42, coatHem); g.stroke(); }
-    g.fillStyle = 'rgba(30,10,40,.12)'; g.fillRect(torW * .45, torTop, torW, H); g.restore(); bodyP(); g.lineWidth = LW; g.strokeStyle = K; g.stroke();
-    // arms: thick sleeve tubes with a square cuff and a round mitten hand
-    const shY = torTop + 40, sleeveW = 44 * (S.armS || 1), arm = i => { const sd = i ? 1 : -1, [a, b] = Q[i], swing = wk != null ? (i ? -sw : sw) * .35 : 0, aa = a + swing, s0 = [sd * (torW - 34), shY];
-      const L1 = 168, L2 = 150, el = [s0[0] + Math.sin(aa) * sd * L1, s0[1] + Math.cos(aa) * L1], fa = aa + b, h = [el[0] + Math.sin(fa) * sd * L2, el[1] + Math.cos(fa) * L2];
-      const seg = (p0, p1, w0, w1, col) => { const dx = p1[0] - p0[0], dy = p1[1] - p0[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L; P(g, [[p0[0] + nx * w0, p0[1] + ny * w0], [p1[0] + nx * w1, p1[1] + ny * w1], [p1[0] - nx * w1, p1[1] - ny * w1], [p0[0] - nx * w0, p0[1] - ny * w0]]); ink(g, col); pattern(g, top.pat, col, top.pat2 || '#ffffff', [Math.min(p0[0], p1[0]) - 60, Math.min(p0[1], p1[1]) - 60, Math.max(p0[0], p1[0]) + 60, Math.max(p0[1], p1[1]) + 60]); };
-      const ac = top.sleeve === 'none' ? skin : tc; circ(g, s0[0], s0[1], sleeveW); ink(g, ac); circ(g, el[0], el[1], sleeveW * .95); ink(g, ac);
-      seg(s0, el, sleeveW, sleeveW * .95, ac); seg(el, h, sleeveW * .95, sleeveW * (top.sleeve === 'none' ? .7 : 1.02), ac);
-      circ(g, h[0] + (h[0] - el[0]) * .18, h[1] + (h[1] - el[1]) * .18, 40); ink(g, S.hands || skin); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 4; g.beginPath(); g.arc(h[0] + (h[0] - el[0]) * .18, h[1] + (h[1] - el[1]) * .18, 22, -.3, 1.2); g.stroke();
-      return [h[0] + (h[0] - el[0]) * .18, h[1] + (h[1] - el[1]) * .18]; };
-    const behind = i => Q[i][1] > -1.2;   // arms that cross the body are drawn over it, others first
-    let hR, hL; if (behind(0)) hR = arm(0); if (behind(1)) hL = arm(1);
+    // ---- clothes in layers (inner to outer). Each garment has its own outline, collar and edges, and casts a soft shadow on the one beneath ----
+    const hip = -legH + 14, T0 = torTop, top0 = S.top || {};
+    const LAY = S.layers || (top0.inner ? [{ type: 'shirt', col: top0.inner, buttons: top0.buttons }, { type: S.coat ? 'coat' : 'jacket', open: .3, col: top0.col, pat: top0.pat, pat2: top0.pat2 }]
+      : [{ type: 'jacket', col: top0.col, pat: top0.pat, pat2: top0.pat2, v: top0.v, collar: top0.collar, tie: top0.tie, chest: top0.chest, sleeve: top0.sleeve }]);
+    const shapeOf = L => { const w = torW * ({ shirt: .97, jacket: 1, vest: 1.01, coat: 1.07 }[L.type] || 1), hem = L.type === 'coat' ? Math.max(coatHem, -legH * (L.len ?? .32)) : L.type === 'jacket' ? hip + (L.long ? 90 : 26) : hip, sh = L.type === 'coat' ? 14 : 0;
+      return { w, hem, path: () => P(g, [[-w, T0 + 30 - sh], [-w + 30, T0 - sh], [w - 30, T0 - sh], [w, T0 + 30 - sh], [w * 1.03, hem], [-w * 1.03, hem]]) }; };
+    let prev = null;
+    const drawLayer = (L) => { const sp = shapeOf(L), H = sp.hem - T0, op = (L.open ?? (L.type === 'coat' ? .3 : 0)) * torW;
+      // the garment: closed garments are one panel, open ones are two front panels that leave the inner layer showing
+      const panels = op > 0 ? [-1, 1].map(sd => () => P(g, [[sd * op, T0 - 2], [sd * (sp.w - 30), T0 - (L.type === 'coat' ? 14 : 0)], [sd * sp.w, T0 + 30], [sd * sp.w * 1.03, sp.hem], [sd * op * (L.flare ? 1.4 : 1), sp.hem]])) : [sp.path];
+      if (prev) panels.forEach(pp => { g.save(); prev(); g.clip(); g.translate(10, 14); pp(); g.fillStyle = 'rgba(24,12,34,.28)'; g.fill(); g.restore(); });
+      panels.forEach(pp => { pp(); ink(g, L.col); pp(); pattern(g, L.pat, L.col, L.pat2 || '#ffffff', [-sp.w * 1.1, T0 - 20, sp.w * 1.1, sp.hem]); pp(); g.lineWidth = LW; g.strokeStyle = K; g.stroke(); });
+      g.save(); sp.path(); g.clip();
+      if (L.type === 'shirt' || (L.type === 'jacket' && !op)) { if (L.buttons !== false && L.type !== 'shirt' || L.buttons) { g.beginPath(); g.moveTo(0, T0 + 40); g.lineTo(0, sp.hem); g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.45)'; g.stroke(); [.22, .4, .58, .76].forEach(u => { if (T0 + H * u < sp.hem - 20) { circ(g, 0, T0 + H * u, 7); ink(g, '#e8c050', 3); } }); } }
+      if (L.v) { P(g, [[-torW * .34, T0 - 4], [0, T0 + H * .5], [torW * .34, T0 - 4]]); ink(g, L.v, 6); }
+      if (L.tie) { P(g, [[-12, T0 + 6], [12, T0 + 6], [18, T0 + H * .5], [0, T0 + H * .58], [-18, T0 + H * .5]]); ink(g, L.tie, 5); }
+      if (L.chest) { g.strokeStyle = 'rgba(80,40,30,.5)'; g.lineWidth = 5; g.beginPath(); g.moveTo(0, T0 + H * .2); g.lineTo(0, T0 + H * .55); g.stroke(); }
+      g.restore();
+      // collars: a stand collar on shirts and jackets, a contrast front band down the opening of a coat
+      if (L.type === 'shirt' || L.type === 'jacket') { g.beginPath(); g.roundRect(-torW * .34, T0 - 12, torW * .68, 30, 10); ink(g, L.collarCol || L.col, 6); }
+      if (op > 0) [-1, 1].forEach(sd => { P(g, [[sd * op, T0 - 4], [sd * (op + 22), T0 - 4], [sd * (op + 22), sp.hem], [sd * op, sp.hem]]); ink(g, L.band || shade(L.col, .7), 5); });
+      prev = sp.path; };
+    LAY.filter(L => L.type !== 'coat').forEach(drawLayer);
+    if (S.sash) { const y = S.sashY ?? hip - 70; P(g, [[-torW * 1.0, y], [torW * 1.0, y], [torW * 1.0, y + 46], [-torW * 1.0, y + 46]]); ink(g, S.sash, 6); if (S.knot) { g.beginPath(); g.moveTo(0, y + 22); g.lineTo(-16, y + 80); g.moveTo(0, y + 22); g.lineTo(16, y + 80); g.lineWidth = 8; g.strokeStyle = shade(S.sash, .7); g.stroke(); } }
+    if (S.belt) { const y = hip - 36; P(g, [[-torW * .98, y], [torW * .98, y], [torW * .98, y + 30], [-torW * .98, y + 30]]); ink(g, S.belt, 5); g.beginPath(); g.rect(-22, y - 2, 44, 34); ink(g, '#e8c050', 4); }
+    LAY.filter(L => L.type === 'coat').forEach(drawLayer);
+    // arms: one smooth sleeve from shoulder to wrist (no joints showing), the inner layer's cuff peeking out, a round mitten hand
+    const sleeveL = [...LAY].reverse().find(L => L.sleeve !== 'none') , innerL = LAY.filter(L => L.sleeve !== 'none' && L !== sleeveL).pop();
+    const shY = torTop + 46, arm = i => { const sd = i ? 1 : -1, [a, b] = Q[i], swing = wk != null ? (i ? -sw : sw) * .35 : 0, aa = a + swing, s0 = [sd * (torW - 40), shY];
+      const L1 = 168, L2 = 150, el = [s0[0] + Math.sin(aa) * sd * L1, s0[1] + Math.cos(aa) * L1], fa = aa + b, w2 = [el[0] + Math.sin(fa) * sd * L2, el[1] + Math.cos(fa) * L2];
+      const bare = !sleeveL, wide = sleeveL && sleeveL.type === 'coat' ? 1.3 : 1, W0 = (bare ? 34 : 44) * wide * (S.armS || 1), W1 = (bare ? 28 : 42) * wide * (S.armS || 1), col = bare ? skin : sleeveL.col;
+      const n1 = (p, q) => { const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy) || 1; return [-dy / L, dx / L]; }, na = n1(s0, el), nb = n1(el, w2), nm = [(na[0] + nb[0]) / 2, (na[1] + nb[1]) / 2], mk = 1 / Math.max(.45, Math.hypot(nm[0], nm[1]));
+      const We = (W0 + W1) / 2 * mk, path = () => { g.beginPath(); g.moveTo(s0[0] + na[0] * W0, s0[1] + na[1] * W0); g.lineTo(el[0] + nm[0] * We, el[1] + nm[1] * We); g.lineTo(w2[0] + nb[0] * W1, w2[1] + nb[1] * W1);
+        g.lineTo(w2[0] - nb[0] * W1, w2[1] - nb[1] * W1); g.lineTo(el[0] - nm[0] * We, el[1] - nm[1] * We); g.lineTo(s0[0] - na[0] * W0, s0[1] - na[1] * W0); g.arc(s0[0], s0[1], W0, Math.atan2(-na[1], -na[0]), Math.atan2(na[1], na[0]), sd > 0); g.closePath(); };
+      path(); ink(g, col); if (sleeveL && sleeveL.pat) { path(); pattern(g, sleeveL.pat, col, sleeveL.pat2 || '#ffffff', [Math.min(s0[0], w2[0]) - 80, Math.min(s0[1], w2[1]) - 80, Math.max(s0[0], w2[0]) + 80, Math.max(s0[1], w2[1]) + 80]); path(); g.lineWidth = LW; g.strokeStyle = K; g.stroke(); }
+      const d = [(w2[0] - el[0]) / L2, (w2[1] - el[1]) / L2], hc = [w2[0] + d[0] * 34, w2[1] + d[1] * 34];
+      if (innerL) { const c0 = [w2[0] - d[0] * 6, w2[1] - d[1] * 6], c1 = [w2[0] + d[0] * 16, w2[1] + d[1] * 16], cw = W1 * .72; P(g, [[c0[0] + nb[0] * cw, c0[1] + nb[1] * cw], [c1[0] + nb[0] * cw, c1[1] + nb[1] * cw], [c1[0] - nb[0] * cw, c1[1] - nb[1] * cw], [c0[0] - nb[0] * cw, c0[1] - nb[1] * cw]]); ink(g, innerL.col, 6); }
+      circ(g, hc[0], hc[1], 38); ink(g, S.hands || skin); g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 4; g.beginPath(); g.arc(hc[0], hc[1], 20, -.3, 1.2); g.stroke(); return hc; };
+    let hR, hL;
     // head: hair behind, round head, ears, face, hair cap
     const hx = 0, hy = torTop - R * .92, tilt = (o.tilt || 0) + (o.look ? o.look[0] * .05 : 0);
     g.save(); g.translate(hx, hy + R); g.rotate(tilt); g.translate(-hx, -hy - R);
@@ -127,7 +143,7 @@ const PAPER = window.PAPER = window.PAPER || {};
     hair(g, S, hx, hy, R, false);
     if (S.mark) { g.save(); circ(g, hx, hy, R - 4); g.clip(); g.fillStyle = S.mark; g.beginPath(); g.moveTo(hx - R * .5, hy - R * .55); g.quadraticCurveTo(hx - R * .2, hy - R * .7, hx - R * .1, hy - R * .3); g.quadraticCurveTo(hx - R * .35, hy - R * .35, hx - R * .5, hy - R * .55); g.fill(); g.restore(); }
     g.restore();
-    if (!behind(0)) hR = arm(0); if (!behind(1)) hL = arm(1);
+    hR = arm(0); hL = arm(1);
     const M = g.getTransform(), tp = p => { const q = M.transformPoint({ x: p[0], y: p[1] }); return [q.x, q.y]; }, Mh = new DOMMatrix([M.a, M.b, M.c, M.d, M.e, M.f]).translate(hx, hy + R).rotate(tilt * 180 / Math.PI).translate(-hx, -hy - R);
     const hp = Mh.transformPoint({ x: hx, y: hy - R * .74 }), fp = Mh.transformPoint({ x: hx, y: hy + R * .08 });
     o.__anch = { head: [hp.x, hp.y], face: [fp.x, fp.y], headR: R * Math.abs(M.a), hand: tp(hR), handL: tp(hL), tilt: tilt * (o.flip ? -1 : 1), flip: !!o.flip };
