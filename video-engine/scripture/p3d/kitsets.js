@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { M, mesh, rnd, occReset, lights, skyDome, godRays, particles, mist, clouds, pine, sakuraTree, bushes, stoneLantern, grass, rocks, roof, leafTex } from './sets3d.js';
 import { ground, stones, sand, foam, water as waterTex, fishTex, gullTex, foliage, woodGrain, roofTiles } from './drawtex.js';
 import { SETS18 } from './kitsets18.js';
+import { OPSETS } from './opsets.js';
 import { street, torii, pagoda, nobori, crate, barrel, sack, rubble, lightPool, shimenawa, machiya, hut, funaya, fishingBoat, netRack, dryingLine, stall, tamatebako, coral, kelpForest, palaceGate, archBridge, lanternString, bunting, lattice, plaster, junk, fleet, stoneWall, lampPost, bench, vending, parasol, skyline, bigWave, throne } from './kit.js';
 
 
@@ -156,7 +157,7 @@ function shrineSet() { occReset(); const scene = new THREE.Scene(); scene.fog = 
 }
 
 export const KITSETS = {
-  ...SETS18,
+  ...SETS18, ...OPSETS,
   hakata: hakataSet, yuan: yuanSet, bay1274: () => bay1274Set(false), bay1281: () => bay1274Set(true), night1281: night1281Set, typhoon: typhoonSet, shrine: shrineSet,
   beach: () => beachSet(false), beachLater: () => beachSet(true), ryugu: ryuguSet,
   // festival street at dusk: machiya both sides in one-point perspective, bunting and lantern strings overhead,

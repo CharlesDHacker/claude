@@ -64,7 +64,7 @@ total = L[-1]["t1"] + S.get("tail", 2.5)
 byid = {l["id"]: l for l in L}
 def at(v, base):
     if not isinstance(v, str) or not v.startswith("@"): return v
-    m = re.match(r"@([A-Za-z]+\d+)\.(\d+)([+-][\d.]+)?$", v); l = byid[m.group(1)]
+    m = re.match(r"@([A-Za-z]+\d+[a-z]?)\.(\d+)([+-][\d.]+)?$", v); l = byid[m.group(1)]
     return round(l["caps"][int(m.group(2))]["t0"] + float(m.group(3) or 0) - base, 3)
 def res(x, base):
     if isinstance(x, dict): return {k: res(v, base) for k, v in x.items()}

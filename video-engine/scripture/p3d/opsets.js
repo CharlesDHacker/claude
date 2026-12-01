@@ -1,0 +1,82 @@
+// One Piece prototype sets (Whole Cake Island). Built to the scenery playbook: colour key, landmark, overhead dressing, foot props, air.
+import * as THREE from 'three';
+import { M, mesh, rnd, occReset, occAdd, lights, skyDome, godRays, particles, mist, clouds, ctex } from './sets3d.js';
+import { ground, stones, planks } from './drawtex.js';
+import { bunting, lanternString, lightPool, crate, barrel } from './kit.js';
+import { PROPS3D } from './props3d.js';
+
+const tex = (w, h, draw, rep) => { const t = ctex(w, h, draw, null); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (rep) t.repeat.set(...rep); return t; };
+const checker = (a, b, n = 8) => tex(512, 512, (x, w, h) => { for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { x.fillStyle = (i + j) % 2 ? a : b; x.fillRect(i * w / n, j * h / n, w / n, h / n); } x.strokeStyle = 'rgba(80,40,80,.35)'; x.lineWidth = 3; for (let i = 0; i <= n; i++) { x.beginPath(); x.moveTo(i * w / n, 0); x.lineTo(i * w / n, h); x.moveTo(0, i * h / n); x.lineTo(w, i * h / n); x.stroke(); } });
+const glassTex = (c1, c2) => tex(256, 512, (x, w, h) => { const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, c1); g.addColorStop(1, c2); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.moveTo(w * .15, 0); x.lineTo(w * .4, 0); x.lineTo(w * .1, h * .5); x.lineTo(0, h * .5); x.closePath(); x.fill(); x.fillStyle = 'rgba(255,255,255,.3)'; x.beginPath(); x.moveTo(w * .55, 0); x.lineTo(w * .65, 0); x.lineTo(w * .3, h * .7); x.lineTo(w * .22, h * .7); x.closePath(); x.fill(); });
+// a standing or floating mirror: gold toon frame with a glassy face
+function mirror(par, x, y, z, w, h, o = {}) { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(o.rx || 0, o.ry || 0, o.rz || 0); par.add(g); const gold = M(0xe8c058);
+  mesh(g, new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: glassTex(o.c1 || '#c8a8f8', o.c2 || '#f088c8'), color: 0xd8d0e0, side: THREE.DoubleSide }), 0, 0, 0, { cast: false });
+  [[0, h / 2, w + .2, .14], [0, -h / 2, w + .2, .14], [-w / 2, 0, .14, h], [w / 2, 0, .14, h]].forEach(([fx, fy, fw, fh]) => mesh(g, new THREE.BoxGeometry(fw, fh, .1), gold, fx, fy, 0, { ink: true }));
+  if (o.crest) mesh(g, new THREE.SphereGeometry(.22, 14, 10), gold, 0, h / 2 + .2, 0, { ink: true }); return g; }
+
+// ===== Mirro-World: a pink-lilac void of mirrors over a checkerboard floor. Key: pink, lilac, cream, gold; landmark: the great mirror gate.
+function mirroSet() { occReset(); const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xc890d8, 30, 110);
+  skyDome(scene, [[0, '#4a2a9a'], [.45, '#9a5ad0'], [.8, '#e890d0'], [1, '#f8c8e8']], { p: [0, 30, -80], s: 50, col: 'rgba(255,200,240,1)' });
+  lights(scene, { sky: 0xf8d8ff, ground: 0x6a4a98, hemi: 1.05, sunCol: 0xffe8f4, sun: 1.7, sunP: [-10, 20, 12], box: 24, fill: [0xf8b8e0, .6, [8, 6, 10]] });
+  mesh(scene, new THREE.PlaneGeometry(80, 80), M(0xffffff, { map: (() => { const t = checker('#e070b0', '#f8d0e8'); t.repeat.set(16, 16); return t; })() }), 0, 0, 0, { rx: -Math.PI / 2, cast: false });
+  const r = rnd(41), floaters = [];
+  for (let i = 0; i < 26; i++) { const a = r() * Math.PI * 2, d = 7 + r() * 22, x = Math.cos(a) * d, z = Math.sin(a) * d - 4, y = 1.4 + r() * 9, w = 1.2 + r() * 2.2;
+    floaters.push([mirror(scene, x, y, z, w, w * 1.6, { ry: -a + Math.PI / 2 + (r() - .5) * .6, rz: (r() - .5) * .5, rx: (r() - .5) * .3, c1: r() < .5 ? '#b898f0' : '#f0a8e0', c2: r() < .5 ? '#e870b8' : '#8aa0f0' }), y, r() * 6]); }
+  mirror(scene, 0, 4.2, -22, 6, 8.4, { crest: true, c1: '#fff0ff', c2: '#e8a8ff' }); const glow = new THREE.PointLight(0xffc8f0, 18, 30, 1.4); glow.position.set(0, 4, -20); scene.add(glow);
+  [[-4, -8], [4.5, -9], [-6, 2], [6.5, 1]].forEach(([x, z], i) => mirror(scene, x, 1.6, z, 1.6, 3.0, { ry: x > 0 ? -.5 : .5, c1: '#efe0ff', c2: '#ffc0e0' }));
+  const spark = particles(scene, 220, [-12, 12, .2, 10, -24, 10], 0xffffff, .14, 42, { hover: true, add: true, twinkle: true, dx: .6 });
+  clouds(scene, [[-40, 30, -90, 50], [30, 40, -100, 60], [80, 30, -70, 40]], '#ffffff', '#e8b8e8');
+  const ms = mist(scene, [[-10, 1, -14, 12], [10, 1, -16, 12]], 'rgba(240,180,230,1)', .14);
+  scene.userData.occ = occReset();
+  return { scene, tint: 0xfff0f8, rim: 'rgba(255,200,240,.6)', rimDir: -1, update(t) { floaters.forEach(([g, y0, ph]) => { g.position.y = y0 + Math.sin(t * .6 + ph) * .25; g.rotation.y += .0008; }); spark(t); ms(t); } };
+}
+
+// ===== Katakuri's secret room: a pink mochi-walled hideaway; a tufted chaise longue, a table heaped with donuts, warm lamplight.
+function chaise(par, x, z, ry = 0) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; par.add(g); occAdd({ obj: g, c: [x, .6, z], r: 1.6 });
+  const wood = M(0xffffff, { map: planks('#7a4a2e', 2, [1, 1], 501) }), vel = M(0xc8487a), but = M(0xf2c84a);
+  [[-1.3, -.35], [1.3, -.35], [-1.3, .35], [1.3, .35]].forEach(([lx, lz]) => { mesh(g, new THREE.CylinderGeometry(.05, .035, .36, 10), wood, lx, .18, lz, { ink: true }); mesh(g, new THREE.SphereGeometry(.06, 10, 8), but, lx, .02, lz); });
+  mesh(g, new THREE.BoxGeometry(2.8, .14, .9), wood, 0, .4, 0, { ink: true }); mesh(g, new THREE.BoxGeometry(2.7, .2, .86), vel, 0, .57, 0, { ink: true });
+  for (let i = 0; i < 6; i++) mesh(g, new THREE.SphereGeometry(.025, 8, 6), but, -1.1 + i * .44, .68, 0);
+  const back = new THREE.Shape(); back.moveTo(-1.4, 0); back.lineTo(-1.4, .5); back.quadraticCurveTo(-1.0, 1.0, -.2, .75); back.quadraticCurveTo(.6, .5, 1.0, .25); back.lineTo(1.4, 0); back.closePath();
+  const bg = new THREE.ExtrudeGeometry(back, { depth: .16, bevelEnabled: true, bevelThickness: .05, bevelSize: .05, bevelSegments: 3 }); mesh(g, bg, vel, 0, .62, -.45, { ink: true });
+  mesh(g, new THREE.CylinderGeometry(.18, .18, .9, 16), vel, -1.38, .82, 0, { rx: Math.PI / 2, ink: true }); return g; }
+function snackSet() { occReset(); const scene = new THREE.Scene(); scene.background = new THREE.Color(0x3a1a30); scene.fog = new THREE.Fog(0x4a2038, 10, 30);
+  lights(scene, { sky: 0xffd8e8, ground: 0x4a2a4a, hemi: 1.0, sunCol: 0xffd0a0, sun: 1.4, sunP: [4, 8, 6], box: 10, fill: [0xff8ac0, .5, [-4, 3, 4]] });
+  mesh(scene, new THREE.PlaneGeometry(20, 20), M(0xffffff, { map: (() => { const t = checker('#e8a0c0', '#f8e0ea', 8); t.repeat.set(4, 4); return t; })() }), 0, 0, 0, { rx: -Math.PI / 2, cast: false });
+  // mochi walls: soft white blobs
+  const r = rnd(51); for (let i = 0; i < 40; i++) { const a = -Math.PI * .1 - r() * Math.PI * .8, d = 5 + r() * 1.2; mesh(scene, new THREE.SphereGeometry(.8 + r() * .7, 14, 10), M(0xfff4f2), Math.cos(a) * d, r() * 4, Math.sin(a) * d, { s: [1, .8, 1], ink: 1.02 }); }
+  chaise(scene, 0, -1.2, 0);
+  const table = new THREE.Group(); table.position.set(2.1, 0, -.4); scene.add(table); const wood = M(0xffffff, { map: planks('#8a5a34', 2, [1, 1], 502) });
+  mesh(table, new THREE.CylinderGeometry(.75, .75, .08, 28), wood, 0, .72, 0, { ink: true }); mesh(table, new THREE.CylinderGeometry(.08, .12, .7, 12), wood, 0, .36, 0, { ink: true }); mesh(table, new THREE.CylinderGeometry(.4, .45, .05, 20), wood, 0, .03, 0, { ink: true });
+  const icings = ['#f27aa8', '#8a5a3a', '#f6f0e8', '#7ac8f0', '#f2d24a']; for (let i = 0; i < 18; i++) { const h = new THREE.Group(); const a = i * 2.4, rr = (i < 10 ? .45 : .22) * (i % 3 ? 1 : .6); h.position.set(Math.cos(a) * rr, .8 + Math.floor(i / 6) * .06, Math.sin(a) * rr); h.rotation.set((i % 2) * .2, i, 0); h.scale.setScalar(2.2); table.add(h); PROPS3D.donut(h, { icing: icings[i % 5], seed: i + 3 }); }
+  const L = new THREE.PointLight(0xffc890, 10, 12, 1.5); L.position.set(1, 3, 1); scene.add(L); lightPool(scene, .5, -.6, 2.4, 'rgba(255,200,150,1)', .35);
+  lanternString(scene, [-3, 3.4, -2.6], [3, 3.4, -2.6], { n: 7, droop: .35, col: '#f8a8c8' });
+  const crumbs = particles(scene, 60, [-3, 3, .3, 3, -3, 2], 0xffe0b0, .06, 53, { hover: true, add: true, twinkle: true });
+  scene.userData.occ = occReset(); return { scene, tint: 0xfff0f4, rim: 'rgba(255,190,220,.6)', rimDir: 1, update(t) { crumbs(t); } };
+}
+
+// ===== Whole Cake Chateau: the cake castle above a pastel candy town. Key: pink, mint, cream, cherry red; landmark: the castle.
+function cakeTier(par, x, y, z, r, h, col, icing) { mesh(par, new THREE.CylinderGeometry(r, r, h, 40), M(col), x, y + h / 2, z, { ink: true }); mesh(par, new THREE.TorusGeometry(r, h * .12, 10, 40), M(icing), x, y + h, z, { rx: Math.PI / 2 });
+  for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, dl = h * (.2 + ((i * 7) % 5) * .08); mesh(par, new THREE.CapsuleGeometry(h * .07, dl, 4, 8), M(icing), x + Math.cos(a) * r, y + h - dl / 2, z + Math.sin(a) * r); } }
+function chateauSet() { occReset(); const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xf8d0e0, 50, 200);
+  skyDome(scene, [[0, '#5aa8e8'], [.5, '#a8d8f8'], [.82, '#f8d0e8'], [1, '#fff0f4']], { p: [-40, 30, -100], s: 60, col: 'rgba(255,240,220,1)', disc: 4, discCol: 0xfff8e0 });
+  lights(scene, { sky: 0xfff0f8, ground: 0x8a7aa8, hemi: 1.3, sunCol: 0xfff0d8, sun: 2.2, sunP: [-20, 30, 10], box: 40 });
+  mesh(scene, new THREE.PlaneGeometry(200, 200), M(0xffffff, { map: (() => { const t = checker('#f6c0d8', '#fff4f8', 8); t.repeat.set(30, 30); return t; })() }), 0, 0, 0, { rx: -Math.PI / 2, cast: false });
+  const c = new THREE.Group(); c.position.set(0, 0, -40); scene.add(c);
+  [[14, 6, '#f8d8e8', '#ffffff'], [10.5, 6, '#f6b0c8', '#fff4f0'], [7, 6, '#fff0e0', '#f27aa8'], [4, 5, '#c8f0e0', '#ffffff']].reduce((y, [r, h, col, ic]) => { cakeTier(c, 0, y, 0, r, h, col, ic); return y + h; }, 0);
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; mesh(c, new THREE.CylinderGeometry(.25, .25, 2.4, 10), M([0xf27aa8, 0x7ac8f0, 0xf2d24a][i % 3]), Math.cos(a) * 3, 24.2, Math.sin(a) * 3, { ink: true }); mesh(c, new THREE.SphereGeometry(.3, 10, 8), M(0xffb040, { emissive: 0xff8020 }), Math.cos(a) * 3, 25.6, Math.sin(a) * 3); }
+  mesh(c, new THREE.SphereGeometry(2, 20, 16), M(0xd8202a), 0, 25, 0, { ink: true }); mesh(c, new THREE.CylinderGeometry(.08, .08, 2, 6), M(0x3a8a2a), .4, 27.4, 0, { rz: -.4 });
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; mesh(c, new THREE.BoxGeometry(1.2, 1.8, .2), M(0x6a4a8a), Math.cos(a) * 14.05, 3, Math.sin(a) * 14.05, { ry: -a + Math.PI / 2 }); }
+  // the candy town in front: pastel houses with frosting roofs, lollipops, a donut sculpture
+  const r = rnd(61), cols = [0xf8c8d8, 0xc8e8f0, 0xfff0c8, 0xd8c8f0, 0xc8f0d0];
+  for (let i = 0; i < 14; i++) { [-1, 1].forEach(sd => { const x = sd * (6 + r() * 3), z = 10 - i * 3.2, h = 3 + r() * 2.5, g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g); occAdd({ obj: g, c: [x, h / 2, z], r: 2 });
+    mesh(g, new THREE.BoxGeometry(3, h, 2.8), M(cols[(i * 2 + (sd > 0)) % 5]), 0, h / 2, 0, { ink: true }); mesh(g, new THREE.ConeGeometry(2.3, 2, 4), M([0xf27aa8, 0xffffff, 0x7ac8f0][i % 3]), 0, h + 1, 0, { ry: Math.PI / 4, ink: true });
+    [[-.7, h * .6], [.7, h * .6]].forEach(([wx, wy]) => mesh(g, new THREE.PlaneGeometry(.6, .8), M(0x6a4a8a), wx, wy, 1.41 * (sd < 0 ? 1 : 1))); }); }
+  for (let i = 0; i < 8; i++) { const x = (i % 2 ? 1 : -1) * 3.6, z = 6 - i * 5; mesh(scene, new THREE.CylinderGeometry(.06, .06, 3, 8), M(0xffffff), x, 1.5, z, { ink: true }); const lp = new THREE.CylinderGeometry(.7, .7, .15, 24); mesh(scene, lp, M([0xf27aa8, 0x7ac8f0, 0xf2d24a][i % 3]), x, 3.3, z, { rx: Math.PI / 2, ink: true }); }
+  for (let i = 0; i < 6; i++) bunting(scene, [-7, 5.5, 8 - i * 7], [7, 5.5, 8 - i * 7 - 1], { droop: .8, cols: ['#f27aa8', '#7ac8f0', '#f2d24a', '#ffffff'] });
+  clouds(scene, [[-50, 50, -150, 50], [40, 60, -170, 60], [90, 40, -140, 44]], '#ffffff', '#f8c8e0'); godRays(scene, [-20, 30, 10], [0, 0, -20], 10, 0xfff0d8, .07, 62);
+  const conf = particles(scene, 200, [-8, 8, 0, 10, -30, 10], 0xffffff, .12, 63, { fall: .5, dx: .5, wind: .2, add: false });
+  scene.userData.occ = occReset(); return { scene, tint: 0xfff6fa, rim: 'rgba(255,210,230,.6)', rimDir: -1, update(t) { conf(t); } };
+}
+
+export const OPSETS = { mirro: mirroSet, snackroom: snackSet, chateau: chateauSet };

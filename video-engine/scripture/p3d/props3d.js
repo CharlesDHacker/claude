@@ -140,3 +140,15 @@ function cowboyHat(par, o = {}) { const g = new THREE.Group(); par.add(g); const
   add(g, lathe([[.17, 0], [.165, .09], [.14, .17], [.07, .18], [0, .16]], 40), m, 0, 0, 0, { s: [1, 1, .82], ink: .004 }); add(g, new THREE.CylinderGeometry(.168, .17, .035, 40, 1, true), TM(0x2a1a14, { side: THREE.DoubleSide }), 0, .02, 0, { s: [1, 1, .82] }); return g; }
 
 export const PROPS3D = { katana, sword: katana, sheathed: (p, o) => katana(p, Object.assign({}, o, { sheathed: true })), spear, axe, foxMask, tenguMask, oniMask, strawHat, cowboyHat };
+
+// ================= ONE PIECE props (toon) =================
+// Mogura: Katakuri's trident, a long black shaft with a gold collar and three thick prongs
+function mogura(par, o = {}) { const g = new THREE.Group(); par.add(g); const blk = PM({ color: 0x1e1a22 }), gold = PM({ color: 0xd8a838 }), steel = PM({ color: 0xc8ccd8 });
+  add(g, new THREE.CylinderGeometry(.028, .03, 2.2, 16), blk, 0, .4, 0, { ink: .004 }); [1.5, 1.46].forEach(y => add(g, new THREE.CylinderGeometry(.04, .04, .03, 16), gold, 0, y, 0, { ink: .003 }));
+  add(g, new THREE.BoxGeometry(.3, .05, .05), steel, 0, 1.55, 0, { ink: .004 }); [-1, 0, 1].forEach(k => { add(g, new THREE.CylinderGeometry(.018, .026, .32, 10), steel, k * .13, 1.72 + (k ? 0 : .06), 0, { ink: .004 }); add(g, new THREE.ConeGeometry(.032, .1, 10), steel, k * .13, 1.92 + (k ? 0 : .06), 0, { ink: .004 }); });
+  return g; }
+// a glazed donut with sprinkles
+function donut(par, o = {}) { const g = new THREE.Group(); par.add(g); add(g, new THREE.TorusGeometry(.06, .032, 16, 28), PM({ color: 0xd8a060 }), 0, 0, 0, { r: [Math.PI / 2, 0, 0], ink: .003 });
+  const ic = new THREE.TorusGeometry(.06, .033, 12, 28, Math.PI * 2); ic.scale(1, 1, .7); add(g, ic, PM({ color: new THREE.Color(o.icing || '#f27aa8') }), 0, .012, 0, { r: [Math.PI / 2, 0, 0] });
+  const r = (n => () => (n = (n * 16807) % 2147483647) / 2147483647)(o.seed || 3); for (let i = 0; i < 16; i++) { const a = r() * 6.28, rr = .045 + r() * .03; add(g, new THREE.BoxGeometry(.012, .004, .004), PM({ color: [0xffffff, 0x5ac8f0, 0xf2d24a, 0x7ad86a][i % 4] }), Math.cos(a) * rr, .036, Math.sin(a) * rr, { r: [0, r() * 3, 0] }); } return g; }
+Object.assign(PROPS3D, { mogura, donut });
