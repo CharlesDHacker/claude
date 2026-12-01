@@ -69,6 +69,7 @@ function drawCard(c, A, kind, T, set) { const g = c.g, K = c.K; g.setTransform(1
   if (A.hearts) for (let i = 0; i < 5; i++) { const q = ((T * .45 + i / 5) % 1), x = K.cw / 2 + K.px * K.s * (.14 + Math.sin(i * 2.3 + T) * .08), y = K.y - K.px * K.s * (.78 + q * .3), s2 = 18 + i % 2 * 8; g.save(); g.globalAlpha = Math.sin(q * Math.PI); g.translate(x, y); g.scale(s2 / 20, s2 / 20); g.fillStyle = '#ff4a6a'; g.beginPath(); g.moveTo(0, 6); g.bezierCurveTo(-20, -8, -10, -24, 0, -12); g.bezierCurveTo(10, -24, 20, -8, 0, 6); g.fill(); g.restore(); }
   if (A.finish !== false) finish(c, set, A);
   if (c.post) { c.post(g); c.post = null; }
+  if (A.aura > .01) { g.save(); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = Math.min(1, A.aura) * .75; g.fillStyle = A.auraCol || '#ff5a3a'; g.fillRect(0, 0, c.K.cw, c.K.ch); g.restore(); }
   c.tx.needsUpdate = true; }
 
 // drawn finish on every character card (playbook: characters read as 2.5D like the references):
@@ -160,6 +161,19 @@ function hitFx(sh, lt) { (sh.o.hits || []).forEach(([t0, pos, sc = 1, col = '#ff
 // streaks: o.streaks = [[t0, x0, y0, x1, y1, width, col], ...] screen px; a tapered stroke whose head races x0 -> x1 in .08 s, then fades (a fist or needle passing)
 function streakFx(sh, lt) { (sh.o.streaks || []).forEach(([t0, x0, y0, x1, y1, w = 30, col = '#ffffff']) => { const a = lt - t0; if (a < 0 || a > .45) return; const k = E.o(cl(a / .08)), fade = 1 - cl((a - .08) / .37), hx = x0 + (x1 - x0) * k, hy = y0 + (y1 - y0) * k, tx = x0 + (x1 - x0) * Math.max(0, k - .9 + (1 - fade)), ty = y0 + (y1 - y0) * Math.max(0, k - .9 + (1 - fade));
   const dx = hx - tx, dy = hy - ty, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L; O.save(); O.globalAlpha = fade; O.beginPath(); O.moveTo(tx, ty); O.lineTo(hx + nx * w / 2, hy + ny * w / 2); O.lineTo(hx + dx / L * w * .6, hy + dy / L * w * .6); O.lineTo(hx - nx * w / 2, hy - ny * w / 2); O.closePath(); O.fillStyle = col; O.fill(); O.lineWidth = 3; O.strokeStyle = 'rgba(20,10,10,.6)'; O.stroke(); O.restore(); }); }
+
+// a beam of light from above (God Usopp): o.beam = {k, x}
+function beamFx(b) { if (!b || !(b.k > .01)) return; const x = b.x ?? 540, w = b.w ?? 420; O.save(); O.globalCompositeOperation = 'lighter'; const g = O.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `rgba(255,248,210,${.55 * b.k})`); g.addColorStop(.8, `rgba(255,240,190,${.22 * b.k})`); g.addColorStop(1, 'rgba(255,240,190,0)');
+  O.fillStyle = g; O.beginPath(); O.moveTo(x - w * .35, 0); O.lineTo(x + w * .35, 0); O.lineTo(x + w, H); O.lineTo(x - w, H); O.fill(); for (let i = 0; i < 30; i++) { const yy = (i * 97 + performance.now() * 0) % H, xx = x + Math.sin(i * 7.3) * w * .6 * (yy / H); O.fillStyle = `rgba(255,255,230,${.6 * b.k})`; O.beginPath(); O.arc(xx, (yy + (b.t || 0) * 60 * (1 + i % 3)) % H, 3 + i % 3, 0, 7); O.fill(); } O.restore(); }
+// a wanted poster framed around the shot: o.poster = {k, name, from, to, flip}; the 3D scene shows through the photo window
+function posterFx(p) { if (!p || !(p.k > .01)) return; const k = E.o(Math.min(1, p.k)), pw = 860, ph = 1250, px = 540 - pw / 2, py = 960 - ph / 2 + (1 - k) * 600; O.save(); O.globalAlpha = Math.min(1, p.k * 1.5);
+  O.fillStyle = '#f2e2b8'; O.beginPath(); O.rect(0, 0, W, H); O.rect(px + 90, py + 250, pw - 180, 640); O.fill('evenodd');
+  O.strokeStyle = '#5a3a1a'; O.lineWidth = 8; O.strokeRect(px + 90, py + 250, pw - 180, 640); O.fillStyle = 'rgba(120,80,30,.18)'; for (let i = 0; i < 40; i++) { O.beginPath(); O.arc((i * 211) % W, (i * 389) % H, 30 + (i % 5) * 20, 0, 7); O.fill(); }
+  O.textAlign = 'center'; O.fillStyle = '#3a2410'; O.font = "900 190px 'Inter Display', Inter"; O.fillText('WANTED', 540, py + 210); O.font = "800 44px 'Inter Display', Inter"; O.fillText('DEAD OR ALIVE', 540, py + 950);
+  O.font = "900 96px 'Inter Display', Inter"; O.fillText(p.name || '', 540, py + 1060); const sw = p.flip ?? 0; O.font = "900 84px 'Inter Display', Inter";
+  if (sw < 1) { O.globalAlpha = Math.min(1, p.k * 1.5) * (1 - sw); O.fillText('฿ ' + (p.from || ''), 540, py + 1160); }
+  if (sw > 0) { O.globalAlpha = Math.min(1, p.k * 1.5) * sw; O.save(); O.translate(540, py + 1160); O.scale(1 + (1 - sw) * .6, 1 + (1 - sw) * .6); O.fillStyle = '#b81a1a'; O.fillText('฿ ' + (p.to || ''), 0, 0); O.restore(); }
+  O.restore(); }
 // speed lines toward a point (flight, impacts): o.speed = {k, cx, cy}
 function speedLines(sp, T) { if (!sp || !(sp.k > .01)) return; O.save(); O.globalAlpha = sp.k; O.strokeStyle = 'rgba(255,255,255,.55)'; const r = (n => () => (n = (n * 16807) % 2147483647) / 2147483647)(Math.floor(T * 24) + 7);
   for (let i = 0; i < 46; i++) { const a = r() * 6.283, d0 = 520 + r() * 300, d1 = d0 + 300 + r() * 500; O.lineWidth = 2 + r() * 5; O.beginPath(); O.moveTo((sp.cx ?? 540) + Math.cos(a) * d0, (sp.cy ?? 960) + Math.sin(a) * d0); O.lineTo((sp.cx ?? 540) + Math.cos(a) * d1, (sp.cy ?? 960) + Math.sin(a) * d1); O.stroke(); } O.restore(); }
@@ -287,7 +301,7 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
   O.setTransform(1, 0, 0, 1, 0, 0); O.clearRect(0, 0, W, H); vignette();
   if (BL.flash > 0) { O.fillStyle = `rgba(255,230,180,${BL.flash * .75})`; O.fillRect(0, 0, W, H); } if (BL.light > 0) { O.fillStyle = `rgba(230,240,255,${BL.light * .7})`; O.fillRect(0, 0, W, H); }
   if (o.ov) { const ov = avAll(o.ov, lt); if (ov.type === 'map') mapOverlay(ov.k, T); if (ov.type === 'scales') scalesOverlay(ov.k, T); if (ov.type === 'years') yearsOverlay(ov.k, T, ov.mode); if (ov.type === 'scroll') scrollOverlay(ov.k, T); }
-  if (o.label && lt >= (o.labelAt || 0)) label(o.label, lt - (o.labelAt || 0)); impact(sh, lt); slashes(sh, lt); streakFx(sh, lt); hitFx(sh, lt); if (o.speed) speedLines(avAll(o.speed, lt), T);
+  if (o.label && lt >= (o.labelAt || 0)) label(o.label, lt - (o.labelAt || 0)); impact(sh, lt); slashes(sh, lt); streakFx(sh, lt); hitFx(sh, lt); if (o.beam) beamFx(Object.assign(avAll(o.beam, lt), { t: lt })); if (o.poster) posterFx(avAll(o.poster, lt)); if (o.speed) speedLines(avAll(o.speed, lt), T);
   if (sh.tr === 'flash' && lt < .3) { O.fillStyle = `rgba(255,250,240,${(1 - lt / .3) * .9})`; O.fillRect(0, 0, W, H); }
   { const f = []; if (whip) f.push(`blur(${(whip * 10).toFixed(1)}px)`); const gr = o.gray != null ? av(o.gray, lt) : 0; if (gr > .01) f.push(`grayscale(${gr.toFixed(2)}) contrast(${(1 + gr * .12).toFixed(2)})`);
     if ((o.hits || []).some(h => lt >= h[0] && lt < h[0] + .07)) f.push('invert(1) hue-rotate(180deg) contrast(1.4)'); glc.style.filter = f.length ? f.join(' ') : 'none'; }

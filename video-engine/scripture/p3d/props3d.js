@@ -151,4 +151,16 @@ function mogura(par, o = {}) { const g = new THREE.Group(); par.add(g); const bl
 function donut(par, o = {}) { const g = new THREE.Group(); par.add(g); add(g, new THREE.TorusGeometry(.06, .032, 16, 28), PM({ color: 0xd8a060 }), 0, 0, 0, { r: [Math.PI / 2, 0, 0], ink: .003 });
   const ic = new THREE.TorusGeometry(.06, .033, 12, 28, Math.PI * 2); ic.scale(1, 1, .7); add(g, ic, PM({ color: new THREE.Color(o.icing || '#f27aa8') }), 0, .012, 0, { r: [Math.PI / 2, 0, 0] });
   const r = (n => () => (n = (n * 16807) % 2147483647) / 2147483647)(o.seed || 3); for (let i = 0; i < 16; i++) { const a = r() * 6.28, rr = .045 + r() * .03; add(g, new THREE.BoxGeometry(.012, .004, .004), PM({ color: [0xffffff, 0x5ac8f0, 0xf2d24a, 0x7ad86a][i % 4] }), Math.cos(a) * rr, .036, Math.sin(a) * rr, { r: [0, r() * 3, 0] }); } return g; }
-Object.assign(PROPS3D, { mogura, donut });
+// Usopp's Kabuto: a big dark-green beetle-horn slingshot with gold fittings and a pale band
+function kabuto(par, o = {}) { const g = new THREE.Group(); par.add(g); const blk = PM({ color: 0x1c1a1e }), gold = PM({ color: 0xd8a838 }), band = PM({ color: 0xe8e0d0 }), pouch = PM({ color: 0x8a6a3a });
+  add(g, new THREE.CylinderGeometry(.022, .026, 1.25, 16), blk, 0, -.25, 0, { ink: .004 }); [-.8, -.2, .3].forEach(y => add(g, new THREE.CylinderGeometry(.03, .03, .03, 14), gold, 0, y, 0, { ink: .003 }));
+  const horn = new THREE.TorusGeometry(.26, .03, 12, 32, Math.PI * .9); [-1, 1].forEach(sd => { add(g, horn, blk, sd * .02, .58, 0, { r: [0, sd > 0 ? 0 : Math.PI, sd > 0 ? -.05 : .05], ink: .004 }); add(g, new THREE.ConeGeometry(.034, .14, 12), blk, sd * .27, .72, 0, { r: [0, 0, -sd * 2.6], ink: .004 }); });
+  add(g, new THREE.TorusGeometry(.26, .018, 8, 28, Math.PI), blk, 0, .5, 0, { r: [Math.PI, 0, 0], ink: .003 });
+  for (let k = 0; k < 4; k++) add(g, new THREE.CylinderGeometry(.004, .004, .55, 6), band, -.24 + k * .16, .4, .02, { r: [0, 0, (k - 1.5) * .12] }); add(g, new THREE.SphereGeometry(.05, 12, 10), pouch, 0, .14, .03, { ink: .003 }); return g; }
+// the Tatababasco: a glossy, angry-red round chili with a curled green stem
+function tatab(par, o = {}) { const g = new THREE.Group(); par.add(g); add(g, new THREE.SphereGeometry(.05, 18, 14), PM({ color: 0xd8202a }), 0, .05, 0, { ink: .003 }); add(g, new THREE.TorusGeometry(.02, .007, 8, 14, Math.PI), PM({ color: 0x3a8a2a }), 0, .1, 0, { r: [0, 0, .5] }); return g; }
+// Law's Kikoku: a long nodachi in a black sheath dotted with white crosses, a red-wrapped hilt and a fluffy white guard
+function kikoku(par, o = {}) { const g = new THREE.Group(); par.add(g); const blk = PM({ color: 0x1c1e22 }), wht = PM({ color: 0xf2f0ea }), red = PM({ color: 0xc8282c });
+  add(g, new THREE.CylinderGeometry(.022, .026, 1.7, 14), blk, 0, -.55, 0, { ink: .004 }); for (let k = 0; k < 9; k++) { const y = -1.3 + k * .16; add(g, new THREE.BoxGeometry(.05, .012, .05), wht, 0, y, 0); add(g, new THREE.BoxGeometry(.012, .05, .05), wht, 0, y, 0); }
+  add(g, new THREE.TorusGeometry(.05, .03, 10, 18), wht, 0, .33, 0, { r: [Math.PI / 2, 0, 0], ink: .003 }); add(g, new THREE.CylinderGeometry(.024, .024, .42, 12), red, 0, .55, 0, { ink: .003 }); for (let k = 0; k < 8; k++) add(g, new THREE.TorusGeometry(.026, .006, 6, 12), PM({ color: 0x8a1a1a }), 0, .37 + k * .05, 0, { r: [Math.PI / 2, 0, k * .4] }); add(g, new THREE.SphereGeometry(.028, 10, 8), wht, 0, .78, 0); return g; }
+Object.assign(PROPS3D, { mogura, donut, kabuto, tatab, kikoku });

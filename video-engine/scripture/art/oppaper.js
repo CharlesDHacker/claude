@@ -58,3 +58,25 @@ PAPER.guest3 = Object.assign({}, GB, { hair: { col: '#f2d24a', style: 'bun' }, f
 PAPER.guest4 = Object.assign({}, GB, { hair: { col: '#c8c8d0', style: 'buzz' }, build: 1.25, layers: [{ type: 'shirt', col: '#f4f0e8' }, { type: 'jacket', col: '#6a8a3a', open: .2 }], bottom: { col: '#2a2a2a' } });
 PAPER.guest5 = Object.assign({}, GB, { hair: { col: '#8a2a5a', style: 'swept' }, layers: [{ type: 'shirt', col: '#fff4d8' }, { type: 'jacket', col: '#e8a020', open: .2 }], bottom: { col: '#4a3a2a' } });
 PAPER.guest6 = Object.assign({}, GB, { hair: { col: '#3a6ad8', style: 'long', len: 1.3 }, face: { iris: '#2a3a6a', lashes: true }, layers: [{ type: 'coat', col: '#c8a8f0', open: 0, len: .1 }], bottom: { col: '#c8a8f0' } });
+
+// ---- Dressrosa cast (OP02 God Usopp). First pass from descriptions; refine from references.
+PAPER['usopp@dr'] = { skin: '#a8724c', build: .95, legH: 470, hair: { col: '#16121a', style: 'afro' }, hat2d: 'usoppHelm', face: { iris: '#2a1a12', nose: 'usopp', skinC: '#a8724c', brow: '#16121a', goatee: '#16121a' },
+  layers: [{ type: 'bare', col: '#a8724c', muscles: true, sleeve: 'none' }, { type: 'coat', col: '#e8642a', open: .42, len: 1.1, sleeve: 'long', band: '#fbf6ee', pat: null }],
+  studSash: '#6a4426', bandolier: '#e8dcc0', satchel: '#d8642a', bottom: { col: '#e8cc6a' }, thighW: 72, shinW: 22, cuffAt: .78, balloon: 1.5, legLow: '#8a7a3a', shoes: '#7a6a2e' };
+PAPER.usopp = PAPER['usopp@dr'];
+PAPER.sugar = { skin: '#f6dcc8', build: .68, headS: 1.12, legH: 300, hair: { col: '#4ac8b8', style: 'bob', fringe: .3 }, hat2d: 'sugarHood', face: { iris: '#1a2a6a', lashes: true, monocle: true },
+  layers: [{ type: 'coat', col: '#efeae2', open: 0, len: .1, pat: 'dots', pat2: '#4ab8b0' }], cape: { col: '#c8283a', len: .25 }, necklace: '#f6a6c4', bottom: { col: '#fbf8f4' }, shoes: '#8a2a2a', sandals: '#6a1a1a' };
+PAPER.tontatta = { skin: '#f2d6b8', build: .9, headS: 1.25, legH: 280, hair: { col: '#3a5ad8', style: 'spiky' }, face: { iris: '#2a1a12', blush: true }, tail: '#a87a4a',
+  layers: [{ type: 'shirt', col: '#f2e8d8' }, { type: 'jacket', col: '#3a8a4a', open: .3 }], bottom: { col: '#6a4a2a' }, shoes: '#4a2e1e' };
+PAPER.tontatta2 = Object.assign({}, PAPER.tontatta, { hair: { col: '#e87a2a', style: 'wild' }, tail: '#c89a62', layers: [{ type: 'shirt', col: '#fbeef0' }, { type: 'jacket', col: '#c83a4a', open: .3 }] });
+PAPER.tontatta3 = Object.assign({}, PAPER.tontatta, { hair: { col: '#f2d24a', style: 'bun' }, face: { iris: '#2a1a12', blush: true, lashes: true }, tail: '#8a6a4a', layers: [{ type: 'coat', col: '#7a5ac8', open: 0, len: .1 }] });
+PAPER.toysoldier = { skin: '#f4e0c8', build: .9, legH: 430, hair: { col: '#2a2a2a', style: 'buzz' }, hat2d: 'shako', hatCol: '#1a1a2a', face: { iris: '#1a1a1a', blush: true },
+  layers: [{ type: 'jacket', col: '#c8282c', open: 0, buttons: true, buttonCol: '#e8c058' }], belt: '#f4f0e8', bottom: { col: '#2a3a7a' }, shoes: '#141414' };
+PAPER.doflamingo = { skin: '#f0cca8', build: 1.05, legH: 560, hair: { col: '#e8d860', style: 'buzz' }, face: { iris: '#1a1a1a', shades: '#d8283a' }, feathers: '#f6a8c0',
+  layers: [{ type: 'bare', col: '#f0cca8', muscles: true, sleeve: 'none' }, { type: 'coat', col: '#eef0ee', open: .55, len: 1.08, sleeve: 'long', buttons: true, buttonCol: '#1a1a1a', band: '#e2e6e2' }],
+  belt: '#e8902a', bottom: { col: '#a82a5a', pat: 'tiger' }, thighW: 58, shinW: 18, cuffAt: .82, legLow: '#f0cca8', shoes: '#1a1424' };
+PAPER.law = { skin: '#d8b088', build: .9, legH: 560, hair: { col: '#16121a', style: 'short' }, hat2d: 'lawHat', face: { iris: '#3a3020', goatee: '#16121a', earrings: '#e8c058' }, heartTattoo: true,
+  layers: [{ type: 'bare', col: '#d8b088', muscles: true, sleeve: 'none' }, { type: 'coat', col: '#4a3226', open: .5, len: .12, sleeve: 'long', band: '#3a261c' }], bottom: { col: '#8aa8d0', pat: 'spots' }, shoes: '#16141a' };
+PAPER['luffy@dr'] = { build: .7, thighW: 62, shinW: 17, armS: .86, skin: '#f2cfa8', hair: { col: '#16121a', style: 'spiky' }, face: { iris: '#2a1a14', scar: 'stitch' },
+  layers: [{ type: 'bare', col: '#f2cfa8', scarX: true, sleeve: 'none' }, { type: 'coat', col: '#1c2040', open: .4, len: 1.06, sleeve: 'short', pat: 'sunflower', pat2: '#f2c63a', band: '#1c2040' }],
+  sash: '#f2cc48', sashTail: true, bottom: { col: '#3a62c8' }, legLow: '#f2cfa8', cuffs: '#ece6dc', cuffAt: .5, shoes: '#c89a58', sandals: '#5a3a24', hat: 'strawHat' };
