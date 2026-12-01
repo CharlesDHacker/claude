@@ -8,3 +8,6 @@ Object.assign(PAPER, {
 });
 // calibration only: a stand-in matching the reference video's demon-slayer boy, to compare shapes side by side
 PAPER.calib = { skin: '#f2e2cc', hair: { col: '#7a2a22', style: 'spiky' }, face: { iris: '#a8201a' }, top: { col: '#1e6a4a', pat: 'checker', pat2: '#14141a', inner: '#1a1a26' }, coat: true, bottom: { col: '#1a1a26' }, wraps: '#ececec', shoes: '#d8d4cc', earrings: '#f2f2f2' };
+// the base design: the reference creator's body with a plain outfit, to build every character from
+PAPER.base = { skin: '#f2e6d6', hair: { col: '#1c1820', style: 'spiky' }, face: { iris: '#3a2a22' }, top: { col: '#3a4a6a', inner: '#22222e', buttons: true }, belt: '#e8e4dc', bottom: { col: '#22222e' }, wraps: '#ececea', shoes: '#d8d4cc' };
+PAPER.baseCoat = Object.assign({}, PAPER.base, { top: { col: '#5a7aa8', pat: 'clouds', pat2: '#eef2f8', inner: '#22222e' }, coat: true, hair: { col: '#e8e4ec', style: 'wild' } });
