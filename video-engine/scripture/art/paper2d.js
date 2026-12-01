@@ -204,11 +204,11 @@ const PAPER = window.PAPER = window.PAPER || {};
     if ((S.face || {}).scar === 'stitch' && o.flip) { g.strokeStyle = '#a8302a'; g.lineWidth = 5; g.beginPath(); g.moveTo(ex - 14, ey + 36); g.lineTo(ex + 18, ey + 32); g.moveTo(ex - 4, ey + 26); g.lineTo(ex, ey + 44); g.moveTo(ex + 8, ey + 25); g.lineTo(ex + 11, ey + 42); g.stroke(); }
     if (S.scarf && !o.unmask) { P(g, [[hx - R * 1.1, hy + R * .55], [hx + R * .4, hy + R * .38], [hx + R * 1.12, hy + R * .45], [hx + R * 1.05, hy + R * 1.2], [hx - R * 1.1, hy + R * 1.25]], .3); ink(g, S.scarf); }
     // hair: a cap over the top and back with a jagged edge and the fringe at the front
-    const st = H.style || 'spiky', spk = st === 'spiky' || st === 'wild', pts = [], n = spk ? 11 : 0;
-    pts.push([hx + R * .52, hy - R * .3]);
-    if (spk) for (let k = 0; k <= n * 2; k++) { const th = -.95 - k * (2.85 / (n * 2)), r = k % 2 ? R * 1.02 : R * (1.2 + ((k * 7) % 3) * .05); pts.push([hx + Math.cos(th) * r, hy + Math.sin(th) * r]); }
+    const st = H.style || 'spiky', spk = st === 'spiky' || st === 'wild', pts = [], n = spk ? 13 : 0;
+    pts.push([hx + R * .5, hy - R * .12], [hx + R * .82, hy - R * .2], [hx + R * 1.06, hy - R * .3]);
+    if (spk) for (let k = 0; k <= n * 2; k++) { const th = -.42 - k * (3.4 / (n * 2)), r = k % 2 ? R * 1.02 : R * (1.2 + ((k * 7) % 3) * .05); pts.push([hx + Math.cos(th) * r, hy + Math.sin(th) * r]); }
     else [[hx + R * .4, hy - R * .92], [hx - R * .3, hy - R * 1.06], [hx - R * .95, hy - R * .5], [hx - R * 1.04, hy + R * .2], [hx - R * .82, hy + R * .62]].forEach(q => pts.push(q));
-    pts.push([hx - R * .55, hy + R * .58], [hx - R * .38, hy + R * .2], [hx - R * .08, hy - R * .12], [hx + R * .06, hy - R * .38], [hx + R * .2, hy - R * .14], [hx + R * .3, hy - R * .42], [hx + R * .44, hy - R * .18]);
+    pts.push([hx - R * .6, hy + R * .62], [hx - R * .42, hy + R * .25], [hx - R * .15, hy - R * .02], [hx + R * .05, hy - R * .3], [hx + R * .18, hy - R * .06], [hx + R * .3, hy - R * .34], [hx + R * .4, hy - R * .02]);
     P(g, pts, .08); ink(g, hcol); g.save(); P(g, pts, .08); g.clip(); g.strokeStyle = shade(hcol, 1.6); g.lineWidth = 5; for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(hx - R * .1, hy - R * .1, R * (.55 + k * .12), -2.6, -1.4); g.stroke(); } g.restore();
     g.restore(); g.restore();
     const near = arm(0, false);
