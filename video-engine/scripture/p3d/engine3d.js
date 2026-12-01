@@ -10,6 +10,8 @@ import { makeDrawn } from './drawn.js';
 import { KITSETS } from './kitsets.js';
 import { fgLeafTex } from './kit.js';
 import { puff } from './drawtex.js';
+import { chibiActor, chibiAll } from './chibi3d.js';
+import './opcast.js';
 Object.assign(SETS, KITSETS);
 
 const W = 1080, H = 1920, glc = document.getElementById('gl'), oc = document.getElementById('ov'), O = oc.getContext('2d');
@@ -175,12 +177,16 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
   let whip = 0; if (sh.tr === 'whip' && lt < .22) whip = 1 - lt / .22; cam.position.copy(p); cam.lookAt(l); if (whip) cam.rotateY(whip * .35);
   cam.fov = av(C.fov ?? 42, lt); cam.updateProjectionMatrix();
   // characters
-  const live = new Set(); (o.actors || []).forEach((a0, ai) => { const A = avAll(a0, lt); if (A.poses) { const P = A.poses; let i = 0; while (i < P.length - 1 && lt >= P[i + 1][0]) i++; const nx = P[i + 1]; A.arms = P[i][1]; A.hands = null; if (nx && lt > nx[0] - .35) { A.arms2 = nx[1]; A.mix = (lt - (nx[0] - .35)) / .35; } else { A.arms2 = null; A.mix = null; } } if (A.lean == null) A.lean = .014 * Math.sin(T * .9 + ai * 1.7); if (A.tilt == null) A.tilt = .025 * Math.sin(T * .6 + ai * 2.1); const A_ = A, kind = A.type === 'mio' ? 'mio' : A.type === 'kon' ? 'kon' : A.type === 'draw' ? 'draw' : A.wide ? 'toonW' : 'toon', c = card(A.k || (kind + (A.c || '')), kind); live.add(c);
+  const live = new Set(), live3 = new Set(); (o.actors || []).forEach((a0, ai) => { const A = avAll(a0, lt); if (A.poses) { const P = A.poses; let i = 0; while (i < P.length - 1 && lt >= P[i + 1][0]) i++; const nx = P[i + 1]; A.arms = P[i][1]; A.hands = null; if (nx && lt > nx[0] - .35) { A.arms2 = nx[1]; A.mix = (lt - (nx[0] - .35)) / .35; } else { A.arms2 = null; A.mix = null; } } if (A.lean == null) A.lean = .014 * Math.sin(T * .9 + ai * 1.7); if (A.tilt == null) A.tilt = .025 * Math.sin(T * .6 + ai * 2.1); if (A.type === 'c3d') { const ch = chibiActor(A.k || A.c, A.c); live3.add(ch); ch.root.scale.setScalar((A.h || 1.3) / 1.3); ch.root.position.set(A.p[0], A.p[1], A.p[2]);
+      ch.root.rotation.y = A.ry != null ? A.ry : Math.atan2(cam.position.x - A.p[0], cam.position.z - A.p[2]) + (A.turn || 0);
+      const talk = A.mute ? 0 : A.chatter ? A.chatter * Math.max(0, Math.sin(T * 8.3 + (A.ph || 0) * 3)) : voice(A.who || A.c, T); ch.update(A, T, talk); ch.root.visible = A.alpha == null || A.alpha > .02; scene.add(ch.root); return; }
+    const A_ = A, kind = A.type === 'mio' ? 'mio' : A.type === 'kon' ? 'kon' : A.type === 'draw' ? 'draw' : A.wide ? 'toonW' : 'toon', c = card(A.k || (kind + (A.c || '')), kind); live.add(c);
     drawCard(c, A, kind, T, set); const h = A.h || (kind === 'mio' ? 1.15 : kind === 'kon' ? .75 : 1.65), ph = h * c.K.ch / c.K.px, pw = ph * c.K.cw / c.K.ch;
     c.m.scale.set(pw, ph, 1); c.m.position.set(A.p[0], A.p[1] + ph / 2 - h * (c.K.ch - c.K.y) / c.K.px, A.p[2]); c.m.rotation.set(0, Math.atan2(cam.position.x - A.p[0], cam.position.z - A.p[2]), 0);
     c.mat.color.set(set.tint || 0xffffff); if (A.alpha != null) { c.mat.opacity = A.alpha; c.m.visible = A.alpha > .02; } else { c.mat.opacity = 1; c.m.visible = true; }
     c.blob.scale.set(pw * .5, pw * .32, 1); c.blob.position.set(A.p[0], A.p[1] + .015, A.p[2]); c.blob.visible = c.m.visible; scene.add(c.m); scene.add(c.blob); });
   Object.values(cards).forEach(c => { if (!live.has(c)) { c.m.visible = false; c.blob.visible = false; } });
+  chibiAll().forEach(c => { if (!live3.has(c)) c.root.visible = false; });
   // the serpent
   Object.values(serp).forEach(s => s.grp.visible = false);
   if (o.serpent) { const s = serp[o.set] || (serp[o.set] = makeSerpent(scene)); s.grp.visible = true; const S = avAll(o.serpent, lt), pts2 = [];
