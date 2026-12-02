@@ -40,8 +40,8 @@
     "set": "kyoto",
     "actors": [
      {
-      "type": "toon",
-      "c": "akM4",
+      "type": "paper",
+      "c": "citizen5",
       "p": [
        4.652316513774913,
        0,
@@ -57,13 +57,12 @@
       "k": "c11_1",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
-      "expr": "calm",
+      "expr": "smile",
       "ph": 3.683753004356185
      },
      {
-      "type": "toon",
-      "c": "akM1",
+      "type": "paper",
+      "c": "citizen1",
       "p": [
        -3.8035358018521404,
        0,
@@ -79,13 +78,12 @@
       "k": "c11_2",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
       "expr": "happy",
       "ph": 3.923535201203043
      },
      {
-      "type": "toon",
-      "c": "akM4",
+      "type": "paper",
+      "c": "citizen5",
       "p": [
        -4.385441296670592,
        0,
@@ -101,13 +99,12 @@
       "k": "c11_3",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
       "expr": "happy",
       "ph": 1.9577601152895885
      },
      {
-      "type": "toon",
-      "c": "akM2",
+      "type": "paper",
+      "c": "citizen3",
       "p": [
        -4.271036526240485,
        0,
@@ -123,13 +120,12 @@
       "k": "c11_4",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
-      "expr": "calm",
+      "expr": "smile",
       "ph": 5.974149849937195
      },
      {
-      "type": "toon",
-      "c": "akM1",
+      "type": "paper",
+      "c": "citizen1",
       "p": [
        -4.478590583647744,
        0,
@@ -145,13 +141,12 @@
       "k": "c11_5",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
       "expr": "happy",
       "ph": 0.6468186309896538
      },
      {
-      "type": "toon",
-      "c": "akM1",
+      "type": "paper",
+      "c": "citizen1",
       "p": [
        4.125164884876528,
        0,
@@ -167,13 +162,12 @@
       "k": "c11_6",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
       "expr": "happy",
       "ph": 2.5187484058605882
      },
      {
-      "type": "toon",
-      "c": "akM2",
+      "type": "paper",
+      "c": "citizen3",
       "p": [
        -3.2671065152059904,
        0,
@@ -181,18 +175,14 @@
       ],
       "h": 1.7542521946550023,
       "k": "c11_7",
-      "look": [
-       0,
-       -1
-      ],
-      "chatter": 1,
+      "look": 0,
       "ph": 1.9955137527800875,
-      "arms": "relaxed",
+      "arms": "idle",
       "expr": "smile"
      },
      {
-      "type": "toon",
-      "c": "akF1",
+      "type": "paper",
+      "c": "citizen9",
       "p": [
        -3.2671065152059904,
        0,
@@ -200,36 +190,14 @@
       ],
       "h": 1.7212864827190015,
       "k": "c11_8",
-      "look": [
-       0,
-       1
-      ],
-      "chatter": 1,
+      "look": 0,
       "ph": 3.5955137527800876,
-      "arms": "pocket",
+      "arms": "idle",
       "expr": "happy"
      },
      {
-      "type": "toon",
-      "c": "akF2",
-      "p": [
-       -3.6,
-       0,
-       -6.5
-      ],
-      "h": 1.68,
-      "k": "c11_9",
-      "hold": "phone",
-      "arms": "raise",
-      "look": [
-       1,
-       1
-      ],
-      "expr": "smile"
-     },
-     {
-      "type": "toon",
-      "c": "akK1",
+      "type": "paper",
+      "c": "kid1",
       "p": [
        3.9,
        0,
@@ -242,13 +210,14 @@
        }
       ],
       "h": 1.12,
-      "k": "c11_10",
+      "k": "c11_9",
       "walk": 1,
       "walkRate": 9,
       "expr": "happy"
      },
      {
-      "type": "mio",
+      "type": "paper",
+      "c": "mioP",
       "p": [
        {
         "a": -1.8,
@@ -269,12 +238,10 @@
        "e": "io"
       },
       "walkRate": 8,
-      "expr": "wide",
-      "hands": "point",
-      "look": [
-       0,
-       -1
-      ]
+      "expr": "surprised",
+      "look": 0,
+      "arms": "point",
+      "k": "mio"
      },
      {
       "type": "kon",
@@ -338,8 +305,8 @@
     "set": "kyoto",
     "actors": [
      {
-      "type": "toon",
-      "c": "akM4",
+      "type": "paper",
+      "c": "citizen5",
       "p": [
        4.652316513774913,
        0,
@@ -355,13 +322,12 @@
       "k": "c11_1",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
-      "expr": "calm",
+      "expr": "smile",
       "ph": 3.683753004356185
      },
      {
-      "type": "toon",
-      "c": "akM1",
+      "type": "paper",
+      "c": "citizen1",
       "p": [
        -3.8035358018521404,
        0,
@@ -377,13 +343,12 @@
       "k": "c11_2",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
       "expr": "happy",
       "ph": 3.923535201203043
      },
      {
-      "type": "toon",
-      "c": "akM4",
+      "type": "paper",
+      "c": "citizen5",
       "p": [
        -4.385441296670592,
        0,
@@ -399,13 +364,12 @@
       "k": "c11_3",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
       "expr": "happy",
       "ph": 1.9577601152895885
      },
      {
-      "type": "toon",
-      "c": "akM2",
+      "type": "paper",
+      "c": "citizen3",
       "p": [
        -4.271036526240485,
        0,
@@ -421,13 +385,12 @@
       "k": "c11_4",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
-      "expr": "calm",
+      "expr": "smile",
       "ph": 5.974149849937195
      },
      {
-      "type": "toon",
-      "c": "akM1",
+      "type": "paper",
+      "c": "citizen1",
       "p": [
        -4.478590583647744,
        0,
@@ -443,13 +406,12 @@
       "k": "c11_5",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
       "expr": "happy",
       "ph": 0.6468186309896538
      },
      {
-      "type": "toon",
-      "c": "akM1",
+      "type": "paper",
+      "c": "citizen1",
       "p": [
        4.125164884876528,
        0,
@@ -465,13 +427,12 @@
       "k": "c11_6",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
       "expr": "happy",
       "ph": 2.5187484058605882
      },
      {
-      "type": "toon",
-      "c": "akM2",
+      "type": "paper",
+      "c": "citizen3",
       "p": [
        -3.2671065152059904,
        0,
@@ -479,18 +440,14 @@
       ],
       "h": 1.7542521946550023,
       "k": "c11_7",
-      "look": [
-       0,
-       -1
-      ],
-      "chatter": 1,
+      "look": 0,
       "ph": 1.9955137527800875,
-      "arms": "relaxed",
+      "arms": "idle",
       "expr": "smile"
      },
      {
-      "type": "toon",
-      "c": "akF1",
+      "type": "paper",
+      "c": "citizen9",
       "p": [
        -3.2671065152059904,
        0,
@@ -498,36 +455,14 @@
       ],
       "h": 1.7212864827190015,
       "k": "c11_8",
-      "look": [
-       0,
-       1
-      ],
-      "chatter": 1,
+      "look": 0,
       "ph": 3.5955137527800876,
-      "arms": "pocket",
+      "arms": "idle",
       "expr": "happy"
      },
      {
-      "type": "toon",
-      "c": "akF2",
-      "p": [
-       -3.6,
-       0,
-       -6.5
-      ],
-      "h": 1.68,
-      "k": "c11_9",
-      "hold": "phone",
-      "arms": "raise",
-      "look": [
-       1,
-       1
-      ],
-      "expr": "smile"
-     },
-     {
-      "type": "toon",
-      "c": "akK1",
+      "type": "paper",
+      "c": "kid1",
       "p": [
        3.9,
        0,
@@ -540,25 +475,24 @@
        }
       ],
       "h": 1.12,
-      "k": "c11_10",
+      "k": "c11_9",
       "walk": 1,
       "walkRate": 9,
       "expr": "happy"
      },
      {
-      "type": "mio",
+      "type": "paper",
+      "c": "mioP",
       "p": [
        0,
        0,
        0.75
       ],
       "h": 1.1,
-      "expr": "wide",
-      "hands": "point",
-      "look": [
-       1,
-       -0.5
-      ]
+      "expr": "surprised",
+      "look": 1,
+      "arms": "point",
+      "k": "mio"
      }
     ],
     "dof": 0.007,
@@ -602,8 +536,8 @@
     "set": "kyoto",
     "actors": [
      {
-      "type": "toon",
-      "c": "akM4",
+      "type": "paper",
+      "c": "citizen5",
       "p": [
        4.652316513774913,
        0,
@@ -619,13 +553,12 @@
       "k": "c11_1",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
-      "expr": "calm",
+      "expr": "smile",
       "ph": 3.683753004356185
      },
      {
-      "type": "toon",
-      "c": "akM1",
+      "type": "paper",
+      "c": "citizen1",
       "p": [
        -3.8035358018521404,
        0,
@@ -641,13 +574,12 @@
       "k": "c11_2",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
       "expr": "happy",
       "ph": 3.923535201203043
      },
      {
-      "type": "toon",
-      "c": "akM4",
+      "type": "paper",
+      "c": "citizen5",
       "p": [
        -4.385441296670592,
        0,
@@ -663,13 +595,12 @@
       "k": "c11_3",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
       "expr": "happy",
       "ph": 1.9577601152895885
      },
      {
-      "type": "toon",
-      "c": "akM2",
+      "type": "paper",
+      "c": "citizen3",
       "p": [
        -4.271036526240485,
        0,
@@ -685,13 +616,12 @@
       "k": "c11_4",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
-      "expr": "calm",
+      "expr": "smile",
       "ph": 5.974149849937195
      },
      {
-      "type": "toon",
-      "c": "akM1",
+      "type": "paper",
+      "c": "citizen1",
       "p": [
        -4.478590583647744,
        0,
@@ -707,13 +637,12 @@
       "k": "c11_5",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
       "expr": "happy",
       "ph": 0.6468186309896538
      },
      {
-      "type": "toon",
-      "c": "akM1",
+      "type": "paper",
+      "c": "citizen1",
       "p": [
        4.125164884876528,
        0,
@@ -729,13 +658,12 @@
       "k": "c11_6",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
       "expr": "happy",
       "ph": 2.5187484058605882
      },
      {
-      "type": "toon",
-      "c": "akM2",
+      "type": "paper",
+      "c": "citizen3",
       "p": [
        -3.2671065152059904,
        0,
@@ -743,18 +671,14 @@
       ],
       "h": 1.7542521946550023,
       "k": "c11_7",
-      "look": [
-       0,
-       -1
-      ],
-      "chatter": 1,
+      "look": 0,
       "ph": 1.9955137527800875,
-      "arms": "relaxed",
+      "arms": "idle",
       "expr": "smile"
      },
      {
-      "type": "toon",
-      "c": "akF1",
+      "type": "paper",
+      "c": "citizen9",
       "p": [
        -3.2671065152059904,
        0,
@@ -762,36 +686,14 @@
       ],
       "h": 1.7212864827190015,
       "k": "c11_8",
-      "look": [
-       0,
-       1
-      ],
-      "chatter": 1,
+      "look": 0,
       "ph": 3.5955137527800876,
-      "arms": "pocket",
+      "arms": "idle",
       "expr": "happy"
      },
      {
-      "type": "toon",
-      "c": "akF2",
-      "p": [
-       -3.6,
-       0,
-       -6.5
-      ],
-      "h": 1.68,
-      "k": "c11_9",
-      "hold": "phone",
-      "arms": "raise",
-      "look": [
-       1,
-       1
-      ],
-      "expr": "smile"
-     },
-     {
-      "type": "toon",
-      "c": "akK1",
+      "type": "paper",
+      "c": "kid1",
       "p": [
        3.9,
        0,
@@ -804,7 +706,7 @@
        }
       ],
       "h": 1.12,
-      "k": "c11_10",
+      "k": "c11_9",
       "walk": 1,
       "walkRate": 9,
       "expr": "happy"
@@ -825,7 +727,8 @@
       ]
      },
      {
-      "type": "mio",
+      "type": "paper",
+      "c": "mioP",
       "p": [
        0,
        0,
@@ -833,11 +736,9 @@
       ],
       "h": 1.1,
       "expr": "worry",
-      "hands": "chest",
-      "look": [
-       1,
-       -0.2
-      ]
+      "look": 1,
+      "arms": "pray",
+      "k": "mio"
      }
     ],
     "dof": 0.008,
@@ -881,8 +782,8 @@
     "set": "kyoto",
     "actors": [
      {
-      "type": "toon",
-      "c": "akM4",
+      "type": "paper",
+      "c": "citizen5",
       "p": [
        4.652316513774913,
        0,
@@ -898,13 +799,12 @@
       "k": "c11_1",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
-      "expr": "calm",
+      "expr": "smile",
       "ph": 3.683753004356185
      },
      {
-      "type": "toon",
-      "c": "akM1",
+      "type": "paper",
+      "c": "citizen1",
       "p": [
        -3.8035358018521404,
        0,
@@ -920,13 +820,12 @@
       "k": "c11_2",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
       "expr": "happy",
       "ph": 3.923535201203043
      },
      {
-      "type": "toon",
-      "c": "akM4",
+      "type": "paper",
+      "c": "citizen5",
       "p": [
        -4.385441296670592,
        0,
@@ -942,13 +841,12 @@
       "k": "c11_3",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
       "expr": "happy",
       "ph": 1.9577601152895885
      },
      {
-      "type": "toon",
-      "c": "akM2",
+      "type": "paper",
+      "c": "citizen3",
       "p": [
        -4.271036526240485,
        0,
@@ -964,13 +862,12 @@
       "k": "c11_4",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
-      "expr": "calm",
+      "expr": "smile",
       "ph": 5.974149849937195
      },
      {
-      "type": "toon",
-      "c": "akM1",
+      "type": "paper",
+      "c": "citizen1",
       "p": [
        -4.478590583647744,
        0,
@@ -986,13 +883,12 @@
       "k": "c11_5",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
       "expr": "happy",
       "ph": 0.6468186309896538
      },
      {
-      "type": "toon",
-      "c": "akM1",
+      "type": "paper",
+      "c": "citizen1",
       "p": [
        4.125164884876528,
        0,
@@ -1008,13 +904,12 @@
       "k": "c11_6",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
       "expr": "happy",
       "ph": 2.5187484058605882
      },
      {
-      "type": "toon",
-      "c": "akM2",
+      "type": "paper",
+      "c": "citizen3",
       "p": [
        -3.2671065152059904,
        0,
@@ -1022,18 +917,14 @@
       ],
       "h": 1.7542521946550023,
       "k": "c11_7",
-      "look": [
-       0,
-       -1
-      ],
-      "chatter": 1,
+      "look": 0,
       "ph": 1.9955137527800875,
-      "arms": "relaxed",
+      "arms": "idle",
       "expr": "smile"
      },
      {
-      "type": "toon",
-      "c": "akF1",
+      "type": "paper",
+      "c": "citizen9",
       "p": [
        -3.2671065152059904,
        0,
@@ -1041,36 +932,14 @@
       ],
       "h": 1.7212864827190015,
       "k": "c11_8",
-      "look": [
-       0,
-       1
-      ],
-      "chatter": 1,
+      "look": 0,
       "ph": 3.5955137527800876,
-      "arms": "pocket",
+      "arms": "idle",
       "expr": "happy"
      },
      {
-      "type": "toon",
-      "c": "akF2",
-      "p": [
-       -3.6,
-       0,
-       -6.5
-      ],
-      "h": 1.68,
-      "k": "c11_9",
-      "hold": "phone",
-      "arms": "raise",
-      "look": [
-       1,
-       1
-      ],
-      "expr": "smile"
-     },
-     {
-      "type": "toon",
-      "c": "akK1",
+      "type": "paper",
+      "c": "kid1",
       "p": [
        3.9,
        0,
@@ -1083,13 +952,14 @@
        }
       ],
       "h": 1.12,
-      "k": "c11_10",
+      "k": "c11_9",
       "walk": 1,
       "walkRate": 9,
       "expr": "happy"
      },
      {
-      "type": "mio",
+      "type": "paper",
+      "c": "mioP",
       "p": [
        0,
        0,
@@ -1097,11 +967,9 @@
       ],
       "h": 1.1,
       "expr": "shock",
-      "hands": "mouth",
-      "look": [
-       1,
-       0
-      ]
+      "look": 1,
+      "arms": "face",
+      "k": "mio"
      },
      {
       "type": "kon",
@@ -1215,8 +1083,8 @@
     "set": "heianRain",
     "actors": [
      {
-      "type": "toon",
-      "c": "tsuna",
+      "type": "paper",
+      "c": "tsunaP",
       "p": [
        0,
        0,
@@ -1233,7 +1101,7 @@
       "walk": 1,
       "walkRate": 5,
       "expr": "serious",
-      "arms": "relaxed"
+      "arms": "idle"
      }
     ],
     "label": "WATANABE NO TSUNA",
@@ -1277,8 +1145,8 @@
     "set": "heianRain",
     "actors": [
      {
-      "type": "toon",
-      "c": "tsuna",
+      "type": "paper",
+      "c": "tsunaP",
       "p": [
        0,
        0,
@@ -1303,28 +1171,28 @@
     "p": [
      [
       0.4,
-      1.2,
-      6.4
+      1.3,
+      7.4
      ],
      [
       0.3,
-      1.2,
-      5.2
+      1.3,
+      6.4
      ]
     ],
     "l": [
      [
       0,
-      1.4,
+      1.3,
       2.4
      ],
      [
       0,
-      1.4,
+      1.3,
       2.0
      ]
     ],
-    "fov": 42,
+    "fov": 44,
     "e": "io",
     "hand": 0.03
    },
@@ -1337,8 +1205,8 @@
     "set": "heianRain",
     "actors": [
      {
-      "type": "toon",
-      "c": "tsuna",
+      "type": "paper",
+      "c": "tsunaP",
       "p": [
        0,
        0,
@@ -1347,14 +1215,11 @@
       "h": 1.76,
       "k": "ts",
       "expr": "serious",
-      "look": [
-       0,
-       -1
-      ]
+      "look": 0
      },
      {
-      "type": "toon",
-      "c": "nightLady",
+      "type": "paper",
+      "c": "ladyP",
       "p": [
        0,
        0,
@@ -1370,7 +1235,7 @@
        "e": "io"
       },
       "expr": "sad",
-      "arms": "clasp"
+      "arms": "pray"
      }
     ]
    },
@@ -1417,8 +1282,8 @@
     "set": "heianRain",
     "actors": [
      {
-      "type": "toon",
-      "c": "nightLady",
+      "type": "paper",
+      "c": "ladyP",
       "p": [
        0,
        0,
@@ -1427,11 +1292,8 @@
       "h": 1.6,
       "k": "lady",
       "expr": "sad",
-      "arms": "clasp",
-      "look": [
-       0,
-       1
-      ]
+      "arms": "pray",
+      "look": 0
      }
     ],
     "dof": 0.008
@@ -1440,28 +1302,28 @@
     "p": [
      [
       0.2,
-      1.45,
-      -1.6
+      1.4,
+      -1.0
      ],
      [
       0.2,
-      1.45,
-      -1.9
+      1.4,
+      -1.3
      ]
     ],
     "l": [
      [
       0,
-      1.4,
+      1.3,
       -3.5
      ],
      [
       0,
-      1.4,
+      1.3,
       -3.5
      ]
     ],
-    "fov": 38,
+    "fov": 40,
     "e": "io",
     "hand": 0.03
    },
@@ -1474,8 +1336,8 @@
     "set": "heianRain",
     "actors": [
      {
-      "type": "toon",
-      "c": "nightLady",
+      "type": "paper",
+      "c": "ladyP",
       "p": [
        0,
        0,
@@ -1484,11 +1346,8 @@
       "h": 1.6,
       "k": "lady",
       "expr": "sad",
-      "arms": "offer",
-      "look": [
-       0,
-       1
-      ]
+      "arms": "show",
+      "look": 0
      }
     ],
     "dof": 0.009,
@@ -1498,28 +1357,28 @@
     "p": [
      [
       -0.3,
-      1.45,
-      -2.0
+      1.4,
+      -1.1
      ],
      [
       -0.3,
-      1.45,
-      -2.2
+      1.4,
+      -1.3
      ]
     ],
     "l": [
      [
       0,
-      1.42,
+      1.3,
       -3.5
      ],
      [
       0,
-      1.42,
+      1.3,
       -3.5
      ]
     ],
-    "fov": 36,
+    "fov": 38,
     "e": "io",
     "hand": 0.03
    }
@@ -1531,8 +1390,8 @@
     "set": "heianRain",
     "actors": [
      {
-      "type": "toon",
-      "c": "tsuna",
+      "type": "paper",
+      "c": "tsunaP",
       "p": [
        0,
        0,
@@ -1541,14 +1400,11 @@
       "h": 1.76,
       "k": "ts",
       "expr": "smile",
-      "look": [
-       0,
-       -1
-      ]
+      "look": 0
      },
      {
-      "type": "toon",
-      "c": "nightLady",
+      "type": "paper",
+      "c": "ladyP",
       "p": [
        0,
        0,
@@ -1557,10 +1413,7 @@
       "h": 1.6,
       "k": "lady",
       "expr": "sad",
-      "look": [
-       0,
-       1
-      ]
+      "look": 0
      }
     ]
    },
@@ -1602,8 +1455,8 @@
     "set": "heianRain",
     "actors": [
      {
-      "type": "toon",
-      "c": "tsuna",
+      "type": "paper",
+      "c": "tsunaP",
       "p": [
        -0.35,
        0,
@@ -1621,11 +1474,11 @@
       "walkRate": 5,
       "view": "side",
       "flip": true,
-      "expr": "calm"
+      "expr": "smile"
      },
      {
-      "type": "toon",
-      "c": "nightLady",
+      "type": "paper",
+      "c": "ladyP",
       "p": [
        0.35,
        0,
@@ -1684,8 +1537,8 @@
     "set": "heianRain",
     "actors": [
      {
-      "type": "toon",
-      "c": "nightLady",
+      "type": "paper",
+      "c": "ladyP",
       "p": [
        0,
        0,
@@ -1694,10 +1547,7 @@
       "h": 1.6,
       "k": "lady",
       "expr": "smug",
-      "look": [
-       1,
-       0
-      ]
+      "look": 1
      }
     ],
     "gray": {
@@ -1713,28 +1563,28 @@
     "p": [
      [
       0.2,
-      1.45,
-      -0.4
+      1.4,
+      0.4
      ],
      [
       0.2,
-      1.45,
-      -0.6
+      1.4,
+      0.2
      ]
     ],
     "l": [
      [
       0,
-      1.42,
+      1.3,
       -2.0
      ],
      [
       0,
-      1.42,
+      1.3,
       -2.0
      ]
     ],
-    "fov": 36,
+    "fov": 38,
     "e": "io",
     "hand": 0.03
    },
@@ -1754,8 +1604,8 @@
     "set": "heianRain",
     "actors": [
      {
-      "type": "toon",
-      "c": "nightLady",
+      "type": "paper",
+      "c": "ladyP",
       "p": [
        0,
        0,
@@ -1783,8 +1633,8 @@
       }
      },
      {
-      "type": "toon",
-      "c": "ibaraki",
+      "type": "paper",
+      "c": "ibarakiP",
       "p": [
        0.5,
        0,
@@ -1809,12 +1659,12 @@
        ],
        "e": "io"
       },
-      "expr": "roar",
+      "expr": "furious",
       "arms": "up"
      },
      {
-      "type": "toon",
-      "c": "tsuna",
+      "type": "paper",
+      "c": "tsunaP",
       "p": [
        -0.7,
        0,
@@ -1893,8 +1743,8 @@
     "set": "heianRain",
     "actors": [
      {
-      "type": "toon",
-      "c": "ibaraki",
+      "type": "paper",
+      "c": "ibarakiP",
       "p": [
        0,
        0,
@@ -1902,7 +1752,7 @@
       ],
       "h": 2.5,
       "k": "oni",
-      "expr": "roar",
+      "expr": "furious",
       "arms": "grab",
       "shake": 0.15
      }
@@ -1955,8 +1805,8 @@
     "set": "heianRain",
     "actors": [
      {
-      "type": "toon",
-      "c": "ibaraki",
+      "type": "paper",
+      "c": "ibarakiP",
       "p": [
        0,
        0,
@@ -1964,13 +1814,13 @@
       ],
       "h": 2.5,
       "k": "oni",
-      "expr": "roar",
+      "expr": "furious",
       "arms": "grab",
       "shake": 0.15
      },
      {
-      "type": "toon",
-      "c": "tsuna",
+      "type": "paper",
+      "c": "tsunaP",
       "p": [
        -0.7,
        0,
@@ -2031,8 +1881,8 @@
     "set": "heianRain",
     "actors": [
      {
-      "type": "toon",
-      "c": "ibaraki",
+      "type": "paper",
+      "c": "ibarakiP",
       "p": [
        0,
        {
@@ -2046,12 +1896,12 @@
       ],
       "h": 2.5,
       "k": "oni",
-      "expr": "roar",
+      "expr": "furious",
       "arms": "up"
      },
      {
-      "type": "toon",
-      "c": "tsuna",
+      "type": "paper",
+      "c": "tsunaP",
       "p": [
        0,
        {
@@ -2118,8 +1968,8 @@
     "set": "kyoto",
     "actors": [
      {
-      "type": "toon",
-      "c": "akM4",
+      "type": "paper",
+      "c": "citizen5",
       "p": [
        4.652316513774913,
        0,
@@ -2135,13 +1985,12 @@
       "k": "c11_1",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
-      "expr": "calm",
+      "expr": "smile",
       "ph": 3.683753004356185
      },
      {
-      "type": "toon",
-      "c": "akM1",
+      "type": "paper",
+      "c": "citizen1",
       "p": [
        -3.8035358018521404,
        0,
@@ -2157,13 +2006,12 @@
       "k": "c11_2",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
       "expr": "happy",
       "ph": 3.923535201203043
      },
      {
-      "type": "toon",
-      "c": "akM4",
+      "type": "paper",
+      "c": "citizen5",
       "p": [
        -4.385441296670592,
        0,
@@ -2179,13 +2027,12 @@
       "k": "c11_3",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
       "expr": "happy",
       "ph": 1.9577601152895885
      },
      {
-      "type": "toon",
-      "c": "akM2",
+      "type": "paper",
+      "c": "citizen3",
       "p": [
        -4.271036526240485,
        0,
@@ -2201,13 +2048,12 @@
       "k": "c11_4",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
-      "expr": "calm",
+      "expr": "smile",
       "ph": 5.974149849937195
      },
      {
-      "type": "toon",
-      "c": "akM1",
+      "type": "paper",
+      "c": "citizen1",
       "p": [
        -4.478590583647744,
        0,
@@ -2223,13 +2069,12 @@
       "k": "c11_5",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
       "expr": "happy",
       "ph": 0.6468186309896538
      },
      {
-      "type": "toon",
-      "c": "akM1",
+      "type": "paper",
+      "c": "citizen1",
       "p": [
        4.125164884876528,
        0,
@@ -2245,13 +2090,12 @@
       "k": "c11_6",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
       "expr": "happy",
       "ph": 2.5187484058605882
      },
      {
-      "type": "toon",
-      "c": "akM2",
+      "type": "paper",
+      "c": "citizen3",
       "p": [
        -3.2671065152059904,
        0,
@@ -2259,18 +2103,14 @@
       ],
       "h": 1.7542521946550023,
       "k": "c11_7",
-      "look": [
-       0,
-       -1
-      ],
-      "chatter": 1,
+      "look": 0,
       "ph": 1.9955137527800875,
-      "arms": "relaxed",
+      "arms": "idle",
       "expr": "smile"
      },
      {
-      "type": "toon",
-      "c": "akF1",
+      "type": "paper",
+      "c": "citizen9",
       "p": [
        -3.2671065152059904,
        0,
@@ -2278,36 +2118,14 @@
       ],
       "h": 1.7212864827190015,
       "k": "c11_8",
-      "look": [
-       0,
-       1
-      ],
-      "chatter": 1,
+      "look": 0,
       "ph": 3.5955137527800876,
-      "arms": "pocket",
+      "arms": "idle",
       "expr": "happy"
      },
      {
-      "type": "toon",
-      "c": "akF2",
-      "p": [
-       -3.6,
-       0,
-       -6.5
-      ],
-      "h": 1.68,
-      "k": "c11_9",
-      "hold": "phone",
-      "arms": "raise",
-      "look": [
-       1,
-       1
-      ],
-      "expr": "smile"
-     },
-     {
-      "type": "toon",
-      "c": "akK1",
+      "type": "paper",
+      "c": "kid1",
       "p": [
        3.9,
        0,
@@ -2320,13 +2138,14 @@
        }
       ],
       "h": 1.12,
-      "k": "c11_10",
+      "k": "c11_9",
       "walk": 1,
       "walkRate": 9,
       "expr": "happy"
      },
      {
-      "type": "mio",
+      "type": "paper",
+      "c": "mioP",
       "p": [
        0,
        0,
@@ -2334,11 +2153,9 @@
       ],
       "h": 1.1,
       "expr": "shock",
-      "hands": "cheeks",
-      "look": [
-       1,
-       0
-      ]
+      "look": 1,
+      "arms": "cheeks",
+      "k": "mio"
      },
      {
       "type": "kon",
@@ -2405,8 +2222,8 @@
     "set": "heianRain",
     "actors": [
      {
-      "type": "toon",
-      "c": "ibaraki",
+      "type": "paper",
+      "c": "ibarakiP",
       "p": [
        0,
        8,
@@ -2414,12 +2231,12 @@
       ],
       "h": 2.5,
       "k": "oni",
-      "expr": "roar",
+      "expr": "furious",
       "arms": "up"
      },
      {
-      "type": "toon",
-      "c": "tsuna",
+      "type": "paper",
+      "c": "tsunaP",
       "p": [
        0,
        7.2,
@@ -2428,8 +2245,8 @@
       "h": 1.76,
       "k": "ts",
       "expr": "fierce",
-      "arms": "draw",
-      "hold": "tachi"
+      "arms": "sword",
+      "hold": "katana"
      }
     ],
     "label": "HIGEKIRI",
@@ -2479,8 +2296,8 @@
     "set": "heianRain",
     "actors": [
      {
-      "type": "toon",
-      "c": "ibaraki",
+      "type": "paper",
+      "c": "ibarakiP",
       "p": [
        0,
        8,
@@ -2488,7 +2305,7 @@
       ],
       "h": 2.5,
       "k": "oni",
-      "expr": "roar",
+      "expr": "furious",
       "arms": "up",
       "noArmR": {
        "k": [
@@ -2509,8 +2326,8 @@
       }
      },
      {
-      "type": "toon",
-      "c": "tsuna",
+      "type": "paper",
+      "c": "tsunaP",
       "p": [
        0,
        7.2,
@@ -2519,8 +2336,8 @@
       "h": 1.76,
       "k": "ts",
       "expr": "shout",
-      "arms": "cutdown",
-      "hold": "tachi"
+      "arms": "chop",
+      "hold": "katana"
      },
      {
       "type": "draw",
@@ -2636,8 +2453,8 @@
     "set": "heianRain",
     "actors": [
      {
-      "type": "toon",
-      "c": "tsuna",
+      "type": "paper",
+      "c": "tsunaP",
       "p": [
        0,
        7.2,
@@ -2647,8 +2464,8 @@
       "k": "ts",
       "expr": "shout",
       "arms": "slash",
-      "hold": "tachi",
-      "shake": 0.2
+      "shake": 0.2,
+      "hold": "katana"
      }
     ],
     "slashes": [
@@ -2714,8 +2531,8 @@
     "set": "kitanoNight",
     "actors": [
      {
-      "type": "toon",
-      "c": "tsuna",
+      "type": "paper",
+      "c": "tsunaP",
       "p": [
        0,
        {
@@ -2731,12 +2548,12 @@
       "k": "ts",
       "expr": "fierce",
       "arms": "guard",
-      "hold": "tachi",
-      "legs": "crouch"
+      "legs": "crouch",
+      "hold": "katana"
      },
      {
-      "type": "toon",
-      "c": "ibaraki",
+      "type": "paper",
+      "c": "ibarakiP",
       "p": [
        {
         "a": 0,
@@ -2825,8 +2642,8 @@
     "set": "tsunaHouse",
     "actors": [
      {
-      "type": "toon",
-      "c": "tsuna",
+      "type": "paper",
+      "c": "tsunaP",
       "p": [
        -0.8,
        0,
@@ -2836,10 +2653,7 @@
       "k": "ts",
       "expr": "serious",
       "arms": "hold",
-      "look": [
-       1,
-       -1
-      ]
+      "look": 1
      },
      {
       "type": "draw",
@@ -2898,8 +2712,8 @@
     "set": "heianDusk",
     "actors": [
      {
-      "type": "toon",
-      "c": "mashiba",
+      "type": "paper",
+      "c": "auntP",
       "p": [
        0,
        0,
@@ -2916,7 +2730,7 @@
       "walk": 1,
       "walkRate": 3.5,
       "expr": "smile",
-      "arms": "clasp"
+      "arms": "pray"
      }
     ]
    },
@@ -2964,8 +2778,8 @@
     "set": "tsunaHouse",
     "actors": [
      {
-      "type": "toon",
-      "c": "mashiba",
+      "type": "paper",
+      "c": "auntP",
       "p": [
        0,
        0,
@@ -2974,11 +2788,8 @@
       "h": 1.42,
       "k": "aunt",
       "expr": "smile",
-      "arms": "clasp",
-      "look": [
-       -1,
-       0
-      ]
+      "arms": "pray",
+      "look": -1
      }
     ],
     "dof": 0.008
@@ -3020,8 +2831,8 @@
     "set": "tsunaHouse",
     "actors": [
      {
-      "type": "toon",
-      "c": "tsuna",
+      "type": "paper",
+      "c": "tsunaP",
       "p": [
        -0.9,
        0,
@@ -3030,15 +2841,12 @@
       "h": 1.76,
       "k": "ts",
       "expr": "worry",
-      "arms": "relaxed",
-      "look": [
-       1,
-       0
-      ]
+      "arms": "idle",
+      "look": 1
      },
      {
-      "type": "toon",
-      "c": "mashiba",
+      "type": "paper",
+      "c": "auntP",
       "p": [
        0.9,
        0,
@@ -3047,11 +2855,8 @@
       "h": 1.42,
       "k": "aunt",
       "expr": "smile",
-      "arms": "offer",
-      "look": [
-       -1,
-       0
-      ]
+      "arms": "show",
+      "look": -1
      }
     ]
    },
@@ -3093,8 +2898,8 @@
     "set": "tsunaHouse",
     "actors": [
      {
-      "type": "toon",
-      "c": "tsuna",
+      "type": "paper",
+      "c": "tsunaP",
       "p": [
        -0.9,
        0,
@@ -3103,11 +2908,11 @@
       "h": 1.76,
       "k": "ts",
       "expr": "serious",
-      "arms": "relaxed"
+      "arms": "idle"
      },
      {
-      "type": "toon",
-      "c": "mashiba",
+      "type": "paper",
+      "c": "auntP",
       "p": [
        0.9,
        0,
@@ -3117,10 +2922,7 @@
       "k": "aunt",
       "expr": "smile",
       "arms": "reach",
-      "look": [
-       -1,
-       -1
-      ]
+      "look": -1
      },
      {
       "type": "draw",
@@ -3184,8 +2986,8 @@
     "set": "tsunaHouse",
     "actors": [
      {
-      "type": "toon",
-      "c": "mashiba",
+      "type": "paper",
+      "c": "auntP",
       "p": [
        0.9,
        0,
@@ -3195,10 +2997,7 @@
       "k": "aunt",
       "expr": "smug",
       "arms": "grab",
-      "look": [
-       -1,
-       -1
-      ],
+      "look": -1,
       "alpha": {
        "k": [
         [
@@ -3218,8 +3017,8 @@
       }
      },
      {
-      "type": "toon",
-      "c": "ibaraki",
+      "type": "paper",
+      "c": "ibarakiP",
       "p": [
        0.9,
        0,
@@ -3227,7 +3026,7 @@
       ],
       "h": 2.5,
       "k": "oni",
-      "expr": "roar",
+      "expr": "furious",
       "arms": "grab",
       "noArmR": 1,
       "alpha": {
@@ -3316,8 +3115,8 @@
     "set": "tsunaHouse",
     "actors": [
      {
-      "type": "toon",
-      "c": "ibaraki",
+      "type": "paper",
+      "c": "ibarakiP",
       "p": [
        0.4,
        0,
@@ -3325,7 +3124,7 @@
       ],
       "h": 2.5,
       "k": "oni",
-      "expr": "roar",
+      "expr": "furious",
       "arms": "up",
       "noArmR": 1,
       "shake": 0.2
@@ -3380,8 +3179,8 @@
     "set": "tsunaHouse",
     "actors": [
      {
-      "type": "toon",
-      "c": "ibaraki",
+      "type": "paper",
+      "c": "ibarakiP",
       "p": [
        0.4,
        {
@@ -3395,13 +3194,28 @@
       ],
       "h": 2.5,
       "k": "oni",
-      "expr": "roar",
-      "hold": "oniArm",
+      "expr": "furious",
       "arms": "up"
      },
      {
-      "type": "toon",
-      "c": "tsuna",
+      "type": "draw",
+      "fn": "oniArm2D",
+      "p": [
+       1.1,
+       {
+        "a": 2.4,
+        "b": 7.0,
+        "t0": 0.3,
+        "t1": 1.0,
+        "e": "i"
+       },
+       -0.5
+      ],
+      "h": 0.6
+     },
+     {
+      "type": "paper",
+      "c": "tsunaP",
       "p": [
        -1.4,
        0,
@@ -3411,7 +3225,7 @@
       "k": "ts",
       "expr": "shock",
       "arms": "guard",
-      "hold": "tachi"
+      "hold": "katana"
      }
     ],
     "hits": [
@@ -3478,8 +3292,8 @@
     "set": "heianDusk",
     "actors": [
      {
-      "type": "toon",
-      "c": "ibaraki",
+      "type": "paper",
+      "c": "ibarakiP",
       "p": [
        {
         "a": 0,
@@ -3499,9 +3313,30 @@
       ],
       "h": 2.5,
       "k": "oni",
-      "expr": "roar",
-      "hold": "oniArm",
+      "expr": "furious",
       "arms": "up"
+     },
+     {
+      "type": "draw",
+      "fn": "oniArm2D",
+      "p": [
+       {
+        "a": 0.8,
+        "b": 6.8,
+        "t0": 0,
+        "t1": 1.6,
+        "e": "io"
+       },
+       {
+        "a": 8.4,
+        "b": 16.4,
+        "t0": 0,
+        "t1": 1.6,
+        "e": "io"
+       },
+       -19.9
+      ],
+      "h": 0.6
      }
     ]
    },
@@ -3549,8 +3384,8 @@
     "set": "kyoto",
     "actors": [
      {
-      "type": "toon",
-      "c": "akF2",
+      "type": "paper",
+      "c": "citizen10",
       "p": [
        -4.080415005671861,
        0,
@@ -3571,8 +3406,8 @@
       "ph": 0.6223961344698214
      },
      {
-      "type": "toon",
-      "c": "akF2",
+      "type": "paper",
+      "c": "citizen10",
       "p": [
        4.417416730130377,
        0,
@@ -3588,13 +3423,12 @@
       "k": "c29_2",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
-      "expr": "calm",
+      "expr": "smile",
       "ph": 1.1960503062847634
      },
      {
-      "type": "toon",
-      "c": "akF3",
+      "type": "paper",
+      "c": "citizen11",
       "p": [
        -3.941392279247224,
        0,
@@ -3610,13 +3444,12 @@
       "k": "c29_3",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
       "expr": "smile",
       "ph": 4.912501904849163
      },
      {
-      "type": "toon",
-      "c": "akF4",
+      "type": "paper",
+      "c": "citizen12",
       "p": [
        4.267274211034534,
        0,
@@ -3632,13 +3465,12 @@
       "k": "c29_4",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
       "expr": "smile",
       "ph": 4.386367988778496
      },
      {
-      "type": "toon",
-      "c": "akF5",
+      "type": "paper",
+      "c": "citizen9",
       "p": [
        4.643205082811587,
        0,
@@ -3654,13 +3486,12 @@
       "k": "c29_5",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
-      "expr": "calm",
+      "expr": "smile",
       "ph": 2.556013381477645
      },
      {
-      "type": "toon",
-      "c": "akM4",
+      "type": "paper",
+      "c": "citizen5",
       "p": [
        4.728814507121023,
        0,
@@ -3681,8 +3512,8 @@
       "ph": 2.391150039006273
      },
      {
-      "type": "toon",
-      "c": "akM1",
+      "type": "paper",
+      "c": "citizen1",
       "p": [
        4.701439491684733,
        0,
@@ -3698,13 +3529,12 @@
       "k": "c29_7",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
-      "expr": "calm",
+      "expr": "smile",
       "ph": 0.2367591601513377
      },
      {
-      "type": "toon",
-      "c": "akF5",
+      "type": "paper",
+      "c": "citizen9",
       "p": [
        2.8723102003666616,
        0,
@@ -3712,18 +3542,14 @@
       ],
       "h": 1.6823706075726472,
       "k": "c29_8",
-      "look": [
-       0,
-       -1
-      ],
-      "chatter": 1,
+      "look": 0,
       "ph": 5.693662809069037,
-      "arms": "relaxed",
+      "arms": "idle",
       "expr": "smile"
      },
      {
-      "type": "toon",
-      "c": "akM1",
+      "type": "paper",
+      "c": "citizen1",
       "p": [
        2.8723102003666616,
        0,
@@ -3731,36 +3557,34 @@
       ],
       "h": 1.6013377775565607,
       "k": "c29_9",
-      "look": [
-       0,
-       1
-      ],
-      "chatter": 1,
+      "look": 0,
       "ph": 7.293662809069037,
-      "arms": "pocket",
+      "arms": "idle",
       "expr": "happy"
      },
      {
-      "type": "toon",
-      "c": "akF2",
+      "type": "paper",
+      "c": "kid1",
       "p": [
-       -3.6,
+       3.9,
        0,
-       -6.5
+       {
+        "a": -9,
+        "b": -3,
+        "t0": 0,
+        "t1": 8,
+        "e": "lin"
+       }
       ],
-      "h": 1.68,
+      "h": 1.12,
       "k": "c29_10",
-      "hold": "phone",
-      "arms": "raise",
-      "look": [
-       1,
-       1
-      ],
-      "expr": "smile"
+      "walk": 1,
+      "walkRate": 9,
+      "expr": "happy"
      },
      {
-      "type": "toon",
-      "c": "akK1",
+      "type": "paper",
+      "c": "kid2",
       "p": [
        3.9,
        0,
@@ -3779,27 +3603,8 @@
       "expr": "happy"
      },
      {
-      "type": "toon",
-      "c": "akK2",
-      "p": [
-       3.9,
-       0,
-       {
-        "a": -9,
-        "b": -3,
-        "t0": 0,
-        "t1": 8,
-        "e": "lin"
-       }
-      ],
-      "h": 1.12,
-      "k": "c29_12",
-      "walk": 1,
-      "walkRate": 9,
-      "expr": "happy"
-     },
-     {
-      "type": "mio",
+      "type": "paper",
+      "c": "mioP",
       "p": [
        0,
        0,
@@ -3807,11 +3612,9 @@
       ],
       "h": 1.1,
       "expr": "worry",
-      "hands": "chest",
-      "look": [
-       1,
-       0
-      ]
+      "look": 1,
+      "arms": "pray",
+      "k": "mio"
      },
      {
       "type": "kon",
@@ -3877,8 +3680,8 @@
     "set": "kitano",
     "actors": [
      {
-      "type": "toon",
-      "c": "akF3",
+      "type": "paper",
+      "c": "citizen11",
       "p": [
        -1.2,
        0,
@@ -3898,8 +3701,8 @@
       "ph": 0
      },
      {
-      "type": "toon",
-      "c": "akM2",
+      "type": "paper",
+      "c": "citizen3",
       "p": [
        1.3,
        0,
@@ -3915,12 +3718,12 @@
       "k": "v1",
       "walk": 1,
       "walkRate": 5.5,
-      "expr": "calm",
+      "expr": "smile",
       "ph": 1
      },
      {
-      "type": "toon",
-      "c": "akF5",
+      "type": "paper",
+      "c": "citizen9",
       "p": [
        0.6,
        0,
@@ -3940,8 +3743,8 @@
       "ph": 2
      },
      {
-      "type": "toon",
-      "c": "akM4",
+      "type": "paper",
+      "c": "citizen5",
       "p": [
        -1.6,
        0,
@@ -3961,8 +3764,8 @@
       "ph": 3
      },
      {
-      "type": "toon",
-      "c": "akK2",
+      "type": "paper",
+      "c": "kid2",
       "p": [
        -0.7,
        0,
@@ -3982,8 +3785,8 @@
       "ph": 4
      },
      {
-      "type": "toon",
-      "c": "miko",
+      "type": "paper",
+      "c": "mikoP",
       "p": [
        3.0,
        0,
@@ -3991,24 +3794,22 @@
       ],
       "h": 1.58,
       "k": "miko",
-      "hold": "broom",
       "arms": "hold",
-      "expr": "calm"
+      "expr": "smile"
      },
      {
-      "type": "mio",
+      "type": "paper",
+      "c": "mioP",
       "p": [
        -0.5,
        0,
        3.5
       ],
       "h": 1.1,
-      "expr": "wide",
-      "hands": "chest",
-      "look": [
-       0,
-       -1
-      ]
+      "expr": "surprised",
+      "look": 0,
+      "arms": "pray",
+      "k": "mio"
      },
      {
       "type": "kon",
@@ -4075,8 +3876,8 @@
     "set": "kitano",
     "actors": [
      {
-      "type": "toon",
-      "c": "akF3",
+      "type": "paper",
+      "c": "citizen11",
       "p": [
        -1.2,
        0,
@@ -4096,8 +3897,8 @@
       "ph": 0
      },
      {
-      "type": "toon",
-      "c": "akM2",
+      "type": "paper",
+      "c": "citizen3",
       "p": [
        1.3,
        0,
@@ -4113,12 +3914,12 @@
       "k": "v1",
       "walk": 1,
       "walkRate": 5.5,
-      "expr": "calm",
+      "expr": "smile",
       "ph": 1
      },
      {
-      "type": "toon",
-      "c": "akF5",
+      "type": "paper",
+      "c": "citizen9",
       "p": [
        0.6,
        0,
@@ -4138,8 +3939,8 @@
       "ph": 2
      },
      {
-      "type": "toon",
-      "c": "akM4",
+      "type": "paper",
+      "c": "citizen5",
       "p": [
        -1.6,
        0,
@@ -4159,8 +3960,8 @@
       "ph": 3
      },
      {
-      "type": "toon",
-      "c": "akK2",
+      "type": "paper",
+      "c": "kid2",
       "p": [
        -0.7,
        0,
@@ -4180,8 +3981,8 @@
       "ph": 4
      },
      {
-      "type": "toon",
-      "c": "miko",
+      "type": "paper",
+      "c": "mikoP",
       "p": [
        3.0,
        0,
@@ -4189,12 +3990,12 @@
       ],
       "h": 1.58,
       "k": "miko",
-      "hold": "broom",
       "arms": "hold",
-      "expr": "calm"
+      "expr": "smile"
      },
      {
-      "type": "mio",
+      "type": "paper",
+      "c": "mioP",
       "p": [
        -0.5,
        0,
@@ -4202,11 +4003,9 @@
       ],
       "h": 1.1,
       "expr": "smile",
-      "hands": "chest",
-      "look": [
-       1,
-       0
-      ]
+      "look": 1,
+      "arms": "pray",
+      "k": "mio"
      },
      {
       "type": "kon",
@@ -4265,8 +4064,8 @@
     "set": "kyoto",
     "actors": [
      {
-      "type": "toon",
-      "c": "akF2",
+      "type": "paper",
+      "c": "citizen10",
       "p": [
        -4.080415005671861,
        0,
@@ -4287,8 +4086,8 @@
       "ph": 0.6223961344698214
      },
      {
-      "type": "toon",
-      "c": "akF2",
+      "type": "paper",
+      "c": "citizen10",
       "p": [
        4.417416730130377,
        0,
@@ -4304,13 +4103,12 @@
       "k": "c29_2",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
-      "expr": "calm",
+      "expr": "smile",
       "ph": 1.1960503062847634
      },
      {
-      "type": "toon",
-      "c": "akF3",
+      "type": "paper",
+      "c": "citizen11",
       "p": [
        -3.941392279247224,
        0,
@@ -4326,13 +4124,12 @@
       "k": "c29_3",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
       "expr": "smile",
       "ph": 4.912501904849163
      },
      {
-      "type": "toon",
-      "c": "akF4",
+      "type": "paper",
+      "c": "citizen12",
       "p": [
        4.267274211034534,
        0,
@@ -4348,13 +4145,12 @@
       "k": "c29_4",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
       "expr": "smile",
       "ph": 4.386367988778496
      },
      {
-      "type": "toon",
-      "c": "akF5",
+      "type": "paper",
+      "c": "citizen9",
       "p": [
        4.643205082811587,
        0,
@@ -4370,13 +4166,12 @@
       "k": "c29_5",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
-      "expr": "calm",
+      "expr": "smile",
       "ph": 2.556013381477645
      },
      {
-      "type": "toon",
-      "c": "akM4",
+      "type": "paper",
+      "c": "citizen5",
       "p": [
        4.728814507121023,
        0,
@@ -4397,8 +4192,8 @@
       "ph": 2.391150039006273
      },
      {
-      "type": "toon",
-      "c": "akM1",
+      "type": "paper",
+      "c": "citizen1",
       "p": [
        4.701439491684733,
        0,
@@ -4414,13 +4209,12 @@
       "k": "c29_7",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
-      "expr": "calm",
+      "expr": "smile",
       "ph": 0.2367591601513377
      },
      {
-      "type": "toon",
-      "c": "akF5",
+      "type": "paper",
+      "c": "citizen9",
       "p": [
        2.8723102003666616,
        0,
@@ -4428,18 +4222,14 @@
       ],
       "h": 1.6823706075726472,
       "k": "c29_8",
-      "look": [
-       0,
-       -1
-      ],
-      "chatter": 1,
+      "look": 0,
       "ph": 5.693662809069037,
-      "arms": "relaxed",
+      "arms": "idle",
       "expr": "smile"
      },
      {
-      "type": "toon",
-      "c": "akM1",
+      "type": "paper",
+      "c": "citizen1",
       "p": [
        2.8723102003666616,
        0,
@@ -4447,36 +4237,34 @@
       ],
       "h": 1.6013377775565607,
       "k": "c29_9",
-      "look": [
-       0,
-       1
-      ],
-      "chatter": 1,
+      "look": 0,
       "ph": 7.293662809069037,
-      "arms": "pocket",
+      "arms": "idle",
       "expr": "happy"
      },
      {
-      "type": "toon",
-      "c": "akF2",
+      "type": "paper",
+      "c": "kid1",
       "p": [
-       -3.6,
+       3.9,
        0,
-       -6.5
+       {
+        "a": -9,
+        "b": -3,
+        "t0": 0,
+        "t1": 8,
+        "e": "lin"
+       }
       ],
-      "h": 1.68,
+      "h": 1.12,
       "k": "c29_10",
-      "hold": "phone",
-      "arms": "raise",
-      "look": [
-       1,
-       1
-      ],
-      "expr": "smile"
+      "walk": 1,
+      "walkRate": 9,
+      "expr": "happy"
      },
      {
-      "type": "toon",
-      "c": "akK1",
+      "type": "paper",
+      "c": "kid2",
       "p": [
        3.9,
        0,
@@ -4495,27 +4283,8 @@
       "expr": "happy"
      },
      {
-      "type": "toon",
-      "c": "akK2",
-      "p": [
-       3.9,
-       0,
-       {
-        "a": -9,
-        "b": -3,
-        "t0": 0,
-        "t1": 8,
-        "e": "lin"
-       }
-      ],
-      "h": 1.12,
-      "k": "c29_12",
-      "walk": 1,
-      "walkRate": 9,
-      "expr": "happy"
-     },
-     {
-      "type": "mio",
+      "type": "paper",
+      "c": "mioP",
       "p": [
        0,
        0,
@@ -4523,11 +4292,9 @@
       ],
       "h": 1.1,
       "expr": "worry",
-      "hands": "chest",
-      "look": [
-       1,
-       0
-      ]
+      "look": 1,
+      "arms": "pray",
+      "k": "mio"
      },
      {
       "type": "kon",
@@ -4551,29 +4318,29 @@
    "cam3": {
     "p": [
      [
-      0.3,
-      0.62,
-      1.6
+      -1.1,
+      0.7,
+      1.9
      ],
      [
-      0.28,
-      0.62,
-      1.45
+      -1.0,
+      0.7,
+      1.75
      ]
     ],
     "l": [
      [
       0.05,
-      0.48,
+      0.5,
       -0.25
      ],
      [
       0.05,
-      0.48,
+      0.5,
       -0.25
      ]
     ],
-    "fov": 38,
+    "fov": 40,
     "e": "io",
     "hand": 0.03
    },
@@ -4593,8 +4360,8 @@
     "set": "kyoto",
     "actors": [
      {
-      "type": "toon",
-      "c": "akF2",
+      "type": "paper",
+      "c": "citizen10",
       "p": [
        -4.080415005671861,
        0,
@@ -4615,8 +4382,8 @@
       "ph": 0.6223961344698214
      },
      {
-      "type": "toon",
-      "c": "akF2",
+      "type": "paper",
+      "c": "citizen10",
       "p": [
        4.417416730130377,
        0,
@@ -4632,13 +4399,12 @@
       "k": "c29_2",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
-      "expr": "calm",
+      "expr": "smile",
       "ph": 1.1960503062847634
      },
      {
-      "type": "toon",
-      "c": "akF3",
+      "type": "paper",
+      "c": "citizen11",
       "p": [
        -3.941392279247224,
        0,
@@ -4654,13 +4420,12 @@
       "k": "c29_3",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
       "expr": "smile",
       "ph": 4.912501904849163
      },
      {
-      "type": "toon",
-      "c": "akF4",
+      "type": "paper",
+      "c": "citizen12",
       "p": [
        4.267274211034534,
        0,
@@ -4676,13 +4441,12 @@
       "k": "c29_4",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
       "expr": "smile",
       "ph": 4.386367988778496
      },
      {
-      "type": "toon",
-      "c": "akF5",
+      "type": "paper",
+      "c": "citizen9",
       "p": [
        4.643205082811587,
        0,
@@ -4698,13 +4462,12 @@
       "k": "c29_5",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
-      "expr": "calm",
+      "expr": "smile",
       "ph": 2.556013381477645
      },
      {
-      "type": "toon",
-      "c": "akM4",
+      "type": "paper",
+      "c": "citizen5",
       "p": [
        4.728814507121023,
        0,
@@ -4725,8 +4488,8 @@
       "ph": 2.391150039006273
      },
      {
-      "type": "toon",
-      "c": "akM1",
+      "type": "paper",
+      "c": "citizen1",
       "p": [
        4.701439491684733,
        0,
@@ -4742,13 +4505,12 @@
       "k": "c29_7",
       "walk": 1,
       "walkRate": 6,
-      "view": null,
-      "expr": "calm",
+      "expr": "smile",
       "ph": 0.2367591601513377
      },
      {
-      "type": "toon",
-      "c": "akF5",
+      "type": "paper",
+      "c": "citizen9",
       "p": [
        2.8723102003666616,
        0,
@@ -4756,18 +4518,14 @@
       ],
       "h": 1.6823706075726472,
       "k": "c29_8",
-      "look": [
-       0,
-       -1
-      ],
-      "chatter": 1,
+      "look": 0,
       "ph": 5.693662809069037,
-      "arms": "relaxed",
+      "arms": "idle",
       "expr": "smile"
      },
      {
-      "type": "toon",
-      "c": "akM1",
+      "type": "paper",
+      "c": "citizen1",
       "p": [
        2.8723102003666616,
        0,
@@ -4775,36 +4533,34 @@
       ],
       "h": 1.6013377775565607,
       "k": "c29_9",
-      "look": [
-       0,
-       1
-      ],
-      "chatter": 1,
+      "look": 0,
       "ph": 7.293662809069037,
-      "arms": "pocket",
+      "arms": "idle",
       "expr": "happy"
      },
      {
-      "type": "toon",
-      "c": "akF2",
+      "type": "paper",
+      "c": "kid1",
       "p": [
-       -3.6,
+       3.9,
        0,
-       -6.5
+       {
+        "a": -9,
+        "b": -3,
+        "t0": 0,
+        "t1": 8,
+        "e": "lin"
+       }
       ],
-      "h": 1.68,
+      "h": 1.12,
       "k": "c29_10",
-      "hold": "phone",
-      "arms": "raise",
-      "look": [
-       1,
-       1
-      ],
-      "expr": "smile"
+      "walk": 1,
+      "walkRate": 9,
+      "expr": "happy"
      },
      {
-      "type": "toon",
-      "c": "akK1",
+      "type": "paper",
+      "c": "kid2",
       "p": [
        3.9,
        0,
@@ -4823,27 +4579,8 @@
       "expr": "happy"
      },
      {
-      "type": "toon",
-      "c": "akK2",
-      "p": [
-       3.9,
-       0,
-       {
-        "a": -9,
-        "b": -3,
-        "t0": 0,
-        "t1": 8,
-        "e": "lin"
-       }
-      ],
-      "h": 1.12,
-      "k": "c29_12",
-      "walk": 1,
-      "walkRate": 9,
-      "expr": "happy"
-     },
-     {
-      "type": "mio",
+      "type": "paper",
+      "c": "mioP",
       "p": [
        0,
        0,
@@ -4851,12 +4588,10 @@
       ],
       "h": 1.1,
       "expr": "scared",
-      "hands": "chest",
       "shake": 0.15,
-      "look": [
-       1,
-       -0.3
-      ]
+      "look": 1,
+      "arms": "pray",
+      "k": "mio"
      },
      {
       "type": "kon",
