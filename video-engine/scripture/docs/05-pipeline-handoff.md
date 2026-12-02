@@ -412,8 +412,15 @@ node p3d/render3d.js build/X.timed.json OUT.mp4 [--audio mix.wav] [--workers 4] 
    - Set dressing makes sense, with no random rows of props.
    - The camera frames the action, and the subject isn't cut off by the caption area.
    - Designs, settings and story beats match the research.
-4. Fix, re-render the stills, then run the full render.
-5. Before the encode, spot-check 3 frames from the finished file with `ffmpeg -ss <t> -i video.mp4 -frames:v 1 out.jpg`.
+   - **The acting matches the narration** (from viewer feedback on MR01; `tools/stagecheck.py` flags most of these automatically):
+     - **Stung / stabbed / shot / dying:** the victim drops: knees, lying down (`roll`), or crouched and clutching the wound, with a pain face (`strain`, `cry`). Never left standing with a scared look. The `hurt` face (x-eyes, open mouth) reads as laughing when small, so don't use it alone.
+     - **Dragging / carrying / helping someone:** one character has the other's arm over their shoulder and holds them up; the injured one is limp, leaning on them, feet dragging. Never two people standing side by side.
+     - **Aftermath (survived, made it out, walk out alive):** they look spent. Slumped (`lean`), limping, holding each other up, tired or strained faces, dirt and wear turned up. No smiles, no upright posture, no cheering from the people who went through it.
+     - **Fights:** an actual exchange of blows, using a `poses` track with jabs, hooks and blocks, hit reactions (`hits`, knockback, a flinch face), and footwork. A single frozen punch pose isn't a fight.
+     - **Running only when the story moves:** run/walk cycles only when the line is about chasing, fleeing, racing or travelling, and the character has to cover real ground. Never run in place. If the line is a reaction or exposition, they stand, react, or turn.
+4. Run `python3 tools/framecheck.py build/X.timed.json` (framing, overlaps) and `python3 tools/stagecheck.py build/X.timed.json` (acting vs narration). Fix every flag or confirm by eye that it's deliberate.
+5. Fix, re-render the stills, then run the full render.
+6. Before the encode, spot-check 3 frames from the finished file with `ffmpeg -ss <t> -i video.mp4 -frames:v 1 out.jpg`.
 
 ---
 
