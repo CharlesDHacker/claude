@@ -71,7 +71,7 @@ function drawCard(c, A, kind, T, set) { const g = c.g, K = c.K; g.setTransform(1
   if (kind === 'stick' || kind.startsWith('paper')) { const oo = Object.assign({}, A, { x: K.cw / 2, y: K.y, s: K.s, t, talk });
     if (A.hold) { if (!c.front) { const cv = document.createElement('canvas'); cv.width = K.cw; cv.height = K.ch; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; c.front = { g: cv.getContext('2d'), tx, m: new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tx, transparent: true, alphaTest: .06, side: THREE.DoubleSide })) }; }
       c.front.g.setTransform(1, 0, 0, 1, 0, 0); c.front.g.clearRect(0, 0, K.cw, K.ch); oo.__front = c.front.g; }
-    (kind.startsWith('paper') ? window.paper2D : window.stick2D)(g, oo); c.anch = oo.__anch; c.post = oo.__post; if (c.front) c.front.tx.needsUpdate = true; }
+    (kind.startsWith('paper') ? window.paper2D : window.stick2D)(g, oo); c.anch = oo.__anch; c.post = oo.__post; { const PS = (window.PAPER || {})[A.c]; if (PS && PS.worn && window.wornFx) window.wornFx(g, oo.__anch, K, A.c, PS.skin, A.worn ?? PS.worn); } if (c.front) c.front.tx.needsUpdate = true; }
   else if (kind === 'draw') window[A.fn](g, Object.assign({}, A, { x: K.cw / 2, y: K.y, s: K.s * (A.ds || .62), t, talk }));
   else if (kind === 'kon') kitsune(g, Object.assign({}, A, { x: K.cw / 2, y: K.y, s: K.s, t, talk }));
   else { const L = typeof TOON !== 'undefined' && TOON[A.c], chunky = kind === 'toon' && (A.chunky ?? EP.chunky) && L && L.kind !== 'kid';
