@@ -1,0 +1,234 @@
+{
+ "title": "HE OPENED A BOX",
+ "subtitle": "Urashima Taro and the Dragon Palace",
+ "source": "Urashima Taro: Nihon Shoki (720) dates his voyage to 478 (22nd year of Emperor Yuryaku); Tango no Kuni Fudoki and Man'yoshu versions; Muromachi otogizoshi and the Meiji children's telling (turtle rescue, Otohime, the tamatebako, 300 years). Ura (Urashima) Shrine, Ine, Kyoto Prefecture: says he returned in 825, about 347 years later.",
+ "voices": {
+  "mio": {
+   "voice_id": "Nggzl2QAXh3OijoXD116"
+  },
+  "kon": {
+   "voice_id": "N2lVS1w4EtoT3dr4eOWO"
+  },
+  "otohime": {
+   "name": "Twinkle",
+   "voice_id": "Qz7YNvloEr5RXwYE3NCH"
+  },
+  "taro": {
+   "name": "Liam",
+   "voice_id": "TX3LPaxmHKxFdv7VOQHJ"
+  },
+  "villager": {
+   "name": "Alden",
+   "voice_id": "S9V0fuqWOqX0i8Kb8ctu"
+  }
+ },
+ "takes": {
+  "mio": "mio_a",
+  "kon": "kon_a",
+  "otohime": "otohime_a",
+  "taro": "taro_a",
+  "villager": "villager_a"
+ },
+ "lines": [
+  {
+   "id": "L01",
+   "who": "mio",
+   "say": "[excited] Kon! Look, a treasure box! I'm opening it!",
+   "cap": [
+    "Kon! Look, a {o:treasure box!}",
+    "I'm {o:opening it!}"
+   ]
+  },
+  {
+   "id": "L02",
+   "who": "kon",
+   "say": "[alarmed] Mio. Put. It. Down.",
+   "cap": [
+    "Mio.",
+    "{r:Put. It. Down.}"
+   ]
+  },
+  {
+   "id": "L03",
+   "who": "kon",
+   "say": "[storytelling] Long ago, a fisherman named Urashima Taro saved a sea turtle from some cruel kids.",
+   "cap": [
+    "Long ago, a fisherman",
+    "named {o:Urashima Taro}",
+    "saved a {o:sea turtle}",
+    "from some cruel kids."
+   ]
+  },
+  {
+   "id": "L04",
+   "who": "kon",
+   "say": "To thank him, the turtle carried him to the bottom of the sea.",
+   "cap": [
+    "To thank him, the turtle",
+    "carried him to",
+    "the {o:bottom of the sea.}"
+   ]
+  },
+  {
+   "id": "L05",
+   "who": "kon",
+   "say": "To the Dragon Palace, and its princess, Otohime.",
+   "cap": [
+    "To the {o:Dragon Palace},",
+    "and its princess,",
+    "{o:Otohime.}"
+   ]
+  },
+  {
+   "id": "L06",
+   "who": "otohime",
+   "say": "[warm, gentle] Stay with me, Taro. Here, no one ever grows old.",
+   "cap": [
+    "\"Stay with me, Taro.",
+    "Here, no one",
+    "{o:ever grows old.}\""
+   ]
+  },
+  {
+   "id": "L07",
+   "who": "kon",
+   "say": "Three wonderful days. Then he missed his mother.",
+   "cap": [
+    "{o:Three wonderful days.}",
+    "Then he",
+    "missed his {r:mother.}"
+   ]
+  },
+  {
+   "id": "L08",
+   "who": "taro",
+   "say": "[homesick] I have to go home. Just for a little while.",
+   "cap": [
+    "\"I have to go home.",
+    "Just for a {o:little while.}\""
+   ]
+  },
+  {
+   "id": "L09",
+   "who": "otohime",
+   "say": "[sad, serious] Then take this box. But never... ever... open it.",
+   "cap": [
+    "\"Then take this box.",
+    "But {r:never... ever...}",
+    "{r:open it.}\""
+   ]
+  },
+  {
+   "id": "L10",
+   "who": "mio",
+   "say": "[suspicious] Okay, that is SO suspicious.",
+   "cap": [
+    "Okay, that is",
+    "{r:SO suspicious.}"
+   ]
+  },
+  {
+   "id": "L11",
+   "who": "kon",
+   "say": "The turtle took him home. But his village was gone.",
+   "cap": [
+    "The turtle took him home.",
+    "But his village",
+    "was {r:gone.}"
+   ]
+  },
+  {
+   "id": "L12",
+   "who": "taro",
+   "say": "[confused, panicking] Where's my house? Where's my mother?!",
+   "cap": [
+    "\"Where's my house?",
+    "Where's my {r:mother?!}\""
+   ]
+  },
+  {
+   "id": "L13",
+   "who": "villager",
+   "say": "[old, puzzled] Urashima? That's an old story. He vanished three hundred years ago.",
+   "cap": [
+    "\"Urashima? That's an old story.",
+    "He vanished",
+    "{r:300 years ago.}\""
+   ]
+  },
+  {
+   "id": "L14",
+   "who": "kon",
+   "say": "[slow] Three days under the sea... was three hundred years up here.",
+   "cap": [
+    "{o:Three days} under the sea...",
+    "was {r:300 years} up here."
+   ]
+  },
+  {
+   "id": "L15",
+   "who": "kon",
+   "say": "[low] Alone, with nothing left... he opened the box.",
+   "cap": [
+    "Alone, with nothing left...",
+    "he {r:opened the box.}"
+   ]
+  },
+  {
+   "id": "L16",
+   "who": "kon",
+   "say": "White smoke poured out... and Taro became an old man.",
+   "cap": [
+    "{o:White smoke} poured out...",
+    "and Taro became",
+    "an {r:old man.}"
+   ]
+  },
+  {
+   "id": "L17",
+   "who": "mio",
+   "say": "[whisper] The box was holding his years.",
+   "cap": [
+    "The box was holding",
+    "{o:his years.}"
+   ]
+  },
+  {
+   "id": "L18",
+   "who": "kon",
+   "say": "[softly] A shrine in Ee-neh still says he came home in eight twenty-five. Three hundred forty-seven years after he left.",
+   "cap": [
+    "A shrine in {o:Ine, Japan}",
+    "still says he came home",
+    "in {o:825}.",
+    "{r:347 years} after he left."
+   ]
+  },
+  {
+   "id": "L19",
+   "who": "kon",
+   "say": "[sly] So. Still want to open the box?",
+   "cap": [
+    "So.",
+    "Still want to",
+    "{o:open the box?}"
+   ]
+  },
+  {
+   "id": "L20",
+   "who": "mio",
+   "say": "[nervous] ...You open it.",
+   "cap": [
+    "...{o:You} open it."
+   ]
+  },
+  {
+   "id": "L21",
+   "who": "kon",
+   "say": "[deadpan] Nice try.",
+   "cap": [
+    "Nice try."
+   ]
+  }
+ ]
+}
