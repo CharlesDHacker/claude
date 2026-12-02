@@ -97,16 +97,16 @@ JF("Q06", "store", DROP, focus=HS(SX, SZ), dirv=(0, 0, 1), fov=44, pad=1.45, pus
 J("@Q06.1", "farmNight", [ST(1.2, 12.6, pose="stalk", flare=.3)], [[4.4, 1.0, 19.6], [4.0, 1.1, 19.0]], [[1.0, 2.0, 12.6], [1.0, 2.0, 12.6]], fov=44, o={"dof": .003}, sfx=[["clicks", .3]])
 J("@Q06.3", "farmNight", [ST(1.2, 12.6, pose="listen", flare=.2)], [[4.2, 2.6, 18.4], [3.9, 2.6, 17.9]], [[1.4, 2.6, 12.6], [1.4, 2.6, 12.6]], fov=40, o={"dof": .003})
 J("@Q06.4", "farmNight", [ST(1.2, 12.6, pose="listen", flare=A(.2, 1, 0, .4))], [[3.6, 2.9, 16.9], [3.4, 2.9, 16.4]], [[1.5, 2.9, 12.6], [1.5, 2.9, 12.6]], fov=40, o={"dof": .004}, sfx=[["clicks", 0], ["braam", .3]])
-FST = [LE(-.9, 1.8, expr="serious", arms="idle"), EV(.15, 2.2, expr="worry"), RE(1.0, 2.5, expr="neutral"), MA(-1.6, 2.8, expr="worry"), BO(1.85, 3.1, expr="happy")]
-JF("Q07", "store", FST, dirv=(.15, 0, 1), fov=44, pad=1.15, elev=.3, o={"dof": .003, "label": "THE ABBOTTS", "labelAt": .2})
+FST = [LE(-.5, 1.4, expr="serious", arms="idle"), EV(.5, 1.5, expr="worry"), MA(-1.05, 2.8, expr="worry"), RE(.05, 2.9, expr="neutral"), BO(1.05, 3.1, expr="happy")]
+JF("Q07", "store", FST, dirv=(0, 0, 1), fov=44, pad=1.15, elev=.3, o={"dof": .003, "label": "THE ABBOTTS", "labelAt": .2})
 SIGN = [[0, "show"], [.5, "chin"], [1.0, "point"], [1.5, "show"]]
 JF("@Q07.1", "store", [LE(-.4, 2.0, expr="serious", poses=SIGN), MA(.45, 2.3, expr="worry", poses=[[0, "idle"], [.8, "show"], [1.3, "chin"]])], fov=38, pad=1.3, ylook=.68, o={"dof": .006})
 J("@Q07.2", "bridgeDay", [f(0, A(9.6 + dz, 6.8 + dz, 0, 3.2, "lin"), view="side", walk=1, walkRate=4.5, k=f"{f('x',0)['k']}w") for f, dz in FAM],
   [[4.2, .55, 11.0], [4.2, .55, 10.2]], [[0, .5, 10.6], [0, .5, 9.8]], fov=42, o={"dof": .004})
 J("@Q07.3", "bridgeDay", [EV(-.35, 6.0, expr="serious", arms="chin"), BO(.4, 6.2, expr="neutral")], [[.1, 1.2, 9.4], [.1, 1.2, 9.0]], [[0, 1.0, 6.0], [0, 1.0, 6.0]], fov=40, o={"dof": .006})
 
-JF("Q08", "store", [BO(-1.45, 0, expr="happy", arms="reach")], dirv=(.4, 0, 1), fov=40, pad=1.9, ylook=.6, o={"dof": .004})
-CU("@Q08.1", "store", [BO(-1.45, 0, expr="excited", arms="show", hold="toyRocket")], -1.45, .82, 0, d=1.5, dirv=(.3, 0, 1), fov=40, o={"dof": .008})
+JF("Q08", "store", [BO(-1.3, 0, expr="happy", arms="reach")], dirv=(.4, 0, 1), fov=40, pad=1.9, ylook=.6, o={"dof": .004})
+CU("@Q08.1", "store", [BO(-1.3, 0, expr="excited", arms="show", hold="toyRocket")], -1.3, .82, 0, d=1.5, dirv=(.3, 0, 1), fov=40, o={"dof": .008})
 T82 = [LE(-.9, .3, legs="crouch", expr="serious", arms="show", hold="toyRocket"), BO(-.05, .45, expr="sad", arms="idle")]
 JF("@Q08.2", "store", T82, dirv=(.2, 0, 1), fov=40, pad=1.3, ylook=.55, o={"dof": .005})
 J("@Q08.3", "store", [LE(-.9, .3, legs="crouch", expr="serious", arms="chin"), BO(-.05, .45, expr="sad", arms="idle")], [[-.75, 1.05, 2.0], [-.75, 1.05, 1.9]], [[-.9, 1.0, .3], [-.9, 1.0, .3]], fov=38, o={"dof": .008})
@@ -140,7 +140,7 @@ hosts("Q15", "farmDay", "serious", "chin", "shock", "up")
 
 # ===================== REGAN, MARCUS, THE WATERFALL =====================
 JF("Q16", "farmDusk", [RE(-13, -8.6, expr="sad", arms="hold", look=[0, -1])], dirv=(.3, 0, 1), fov=42, pad=1.8, ylook=.6, o={"dof": .004})
-CU("@Q16.1", "farmDusk", [RE(-13, -8.6, expr="cry", arms="hold", tears=1)], -13, 1.25, -8.6, d=1.4, dirv=(.3, 0, 1), fov=38, o={"dof": .009})
+CU("@Q16.1", "farmDusk", [RE(-13, -8.6, expr="cry", arms="hold", tears=1)], -13, 1.3, -8.6, d=1.3, dirv=(.3, 0, 1), fov=38, o={"dof": .009})
 JF("@Q16.2", "basement", [LE(.8, -2.5, expr="think", arms="hold")], dirv=(-.15, 0, 1), fov=42, pad=1.7, ylook=.6, o={"dof": .004}, sfx=[["clank", .4]])
 CU("@Q16.3", "basement", [LE(.8, -2.5, expr="determined", arms="show")], .8, 1.5, -2.5, d=1.3, dirv=(-.15, 0, 1), fov=38, o={"dof": .009})
 CU("@Q16.4", "farmDusk", [RE(-13, -8.6, expr="sad", arms="idle")], -13, 1.3, -8.6, d=1.2, dirv=(-.5, 0, 1), fov=36, o={"dof": .01})
@@ -157,8 +157,8 @@ JF("Q19", "bridgeDay", W19, dirv=(.3, 0, 1), fov=44, pad=1.3, elev=.4, music="dr
 JF("@Q19.1", "bridgeDay", W19 + [LE(-11.6, -11.4, expr="serious"), MA(-10.8, -11.1, expr="scared")], dirv=(1, 0, -.55), fov=46, pad=1.05, elev=.3, o={"dof": .002})
 CU("@Q19.2", "bridgeDay", [OM(-14.0, -14.0, expr="shock", arms="sad")], -14.0, 1.55, -14.0, d=1.5, dirv=(.6, 0, 1), fov=38, o={"dof": .009})
 
-CU("@Q19.3", "bridgeDay", [OM(-14.0, -14.0, expr="shout", arms="flail", shake=.4)], -14.0, 1.5, -14.0, d=1.9, dirv=(.6, 0, 1), fov=40, o={"dof": .007}, sfx=[["shriek", 0]])
-JF("@Q19.4", "bridgeDay", [OM(-14.0, -14.0, expr="shout", arms="flail", alpha=A(1, 0, .45, .5)), ST(A(-18, -14.8, 0, .45, "i"), -14.6, pose="lunge", flare=1), LE(-11.6, -11.4, expr="horror", arms="hug"), MA(-11.0, -11.1, expr="scared", arms="face")],
+CU("@Q19.3", "bridgeDay", [OM(-14.0, -14.0, expr="yell", arms="flail", shake=.4)], -14.0, 1.5, -14.0, d=1.9, dirv=(.6, 0, 1), fov=40, o={"dof": .007}, sfx=[["shriek", 0]])
+JF("@Q19.4", "bridgeDay", [OM(-14.0, -14.0, expr="yell", arms="flail", alpha=A(1, 0, .45, .5)), ST(A(-18, -14.8, 0, .45, "i"), -14.6, pose="lunge", flare=1), LE(-11.6, -11.4, expr="horror", arms="hug"), MA(-11.0, -11.1, expr="scared", arms="face")],
   focus=W19 + [LE(-11.6, -11.4), MA(-10.8, -11.1)], dirv=(1, 0, -.55), fov=48, pad=1.05, elev=.3, tr="flash", o={"hits": [[.46, [-14.0, 1.4, -14.2], 2.4, "#ffffff"]]}, sfx=[["roar", 0], ["smash", .46]], kicks=[.46])
 # ===================== LABOR, THE NAIL =====================
 JF("Q20", "farmDay", [EVP(1.5, -6.3, .62, expr="pain", arms="clutch", legs="crouch", shake=.15)], dirv=(.2, 0, 1), fov=40, pad=1.5, o={"dof": .004, "label": "LABOR", "labelAt": .3})
@@ -168,7 +168,7 @@ J("@Q20.2", "basement", [EVP(-4.15, A(z7, z3, 0, 1.0, "lin"), A(y7, y3, 0, 1.0, 
 CU("@Q20.3", "basement", [EVP(-4.15, z3, y3 - .35, legs="sit", expr="pain", arms="clutch", shake=.3)], -4.15, y3 + .45, z3, d=2.4, dirv=(.8, 0, 1), fov=42, o={"dof": .006, "hits": [[.1, [-4.0, y3 - .2, z3 + .25], .6, "#ffffff"]]}, sfx=[["crack", .1]], kicks=[.1])
 hosts("Q21", "basement", "worry", "face", "cry", "cheeks", ol={"shake": .1})
 CU("Q22", "basement", [EVP(-4.15, z3, y3 - .35, legs="sit", expr="scared", arms="reach")], -4.15, y3 + .4, z3, d=2.6, dirv=(.8, 0, 1), fov=44, o={"dof": .005, "hits": [[.6, [-3.4, .1, 1.7], .9, "#ffffff"]]}, sfx=[["smash", .6]], kicks=[.6])
-J("@Q22.1", "farmDusk", [ST(1.4, -5.8, .62, pose="listen")], [[5.2, 1.8, 3.6], [4.8, 1.9, 3.0]], [[1.4, 2.0, -5.8], [1.4, 2.0, -5.8]], fov=44, music="dread", o={"dof": .004}, sfx=[["clicks", .1]])
+J("@Q22.1", "farmDusk", [ST(.6, -3.6, pose="listen", flip=True)], [[-3.0, 1.3, 3.6], [-2.7, 1.35, 3.1]], [[.4, 1.6, -3.6], [.4, 1.6, -3.6]], fov=44, music="dread", o={"dof": .004}, sfx=[["clicks", .1]])
 CU("@Q22.2", "basement", [EVP(-4.15, z3, y3 - .35, legs="sit", expr="scared", arms="reach")], -4.15, y3 + .45, z3, d=1.4, dirv=(.8, 0, 1), fov=38, o={"dof": .009})
 J("@Q22.3", "farmDusk", [], [[6, 2.0, 10], [5, 2.2, 8]], [[0, 2.8, -2], [0, 2.9, -3]], fov=46, o={"red": A(0, 1, .1, .3)}, sfx=[["clank", .1]])
 
@@ -181,9 +181,9 @@ J("@Q23.3", "farmDusk", [MA(.2, 28.2, expr="surprised", arms="idle", look=[0, 1]
 
 # ===================== THE BATHTUB =====================
 TUB = lambda ex, ar, **k: EVP(.2, -1.3, .2, legs="sit", expr=ex, arms=ar, **k)
-JF("Q24", "bath", [TUB("strain", "clutch", shake=.15)], dirv=(.2, 0, 1), fov=42, pad=2.6, ylook=.4, o={"red": 1, "dof": .004})
-J("@Q24.1", "bath", [TUB("grit", "face"), ST(-1.8, -.2, pose="listen")], [[1.9, 1.6, 4.2], [1.8, 1.6, 4.0]], [[-.6, 1.3, -.6], [-.6, 1.3, -.6]], fov=50, o={"red": 1, "dof": .003}, sfx=[["clicks", .2]])
-CU("@Q24.2", "bath", [TUB("grit", "face", shake=.2, tears=1)], .2, 1.2, -1.3, d=1.2, fov=38, o={"red": 1, "dof": .01}, sfx=[["heartbeat", 0]])
+JF("Q24", "bath", [TUB("silent", "clutch", shake=.15)], dirv=(.2, 0, 1), fov=42, pad=1.9, ylook=.4, o={"red": 1, "dof": .004})
+J("@Q24.1", "bath", [TUB("silent", "clutch", shake=.15), ST(-2.05, -1.5, h=2.35, pose="listen")], [[.9, 1.5, 5.4], [.8, 1.5, 5.1]], [[-.85, 1.25, -1.3], [-.85, 1.25, -1.3]], fov=50, o={"red": 1, "dof": .003}, sfx=[["clicks", .2]])
+CU("@Q24.2", "bath", [TUB("silent", "clutch", shake=.2)], .2, 1.25, -1.3, d=1.35, fov=38, o={"red": 1, "dof": .01}, sfx=[["heartbeat", 0]])
 hosts("Q25", "farmNight", "serious", "idle", "cry", "hug", o={"red": 1})
 
 # ===================== THE SILO =====================
@@ -216,7 +216,7 @@ CU("Q30", "farmNight", [LE(3.4, 17.2, legs="squat", expr="sad", tears=1, poses=[
 JF("@Q30.2", "farmNight", KIDS("cry", "idle", "cry", "idle", tears=1), dirv=(.878, 0, .479), fov=40, pad=1.25, elev=.3, o={"red": 1, "dof": .007})
 CU("@Q30.3", "farmNight", [LE(3.4, 17.2, legs="squat", expr="sad", arms="hug", tears=1)], 3.4, 1.15, 17.2, d=1.8, dirv=(.25, 0, 1), fov=36, o={"red": 1, "dof": .009})
 CU("Q31", "farmNight", [LE(3.4, 17.2, legs="squat", expr="hurt", arms="flail", shake=.25)], 3.4, 1.1, 17.2, d=2.6, dirv=(.25, 0, 1), fov=42, o={"red": 1, "dof": .006}, sfx=[["shriek", 0]])
-J("@Q31.1", "farmNight", [HURT("shout", "up"), ST(A(6.8, 4.6, .2, .9, "i"), 15.8, pose="lunge", flip=True, flare=1)], [[3.6, 1.9, 23], [3.6, 1.9, 22.6]], [[4.6, 1.4, 16.6], [4.4, 1.4, 16.6]], fov=46,
+J("@Q31.1", "farmNight", [HURT("yell", "up"), ST(A(6.8, 4.6, .2, .9, "i"), 15.8, pose="lunge", flip=True, flare=1)], [[3.6, 1.9, 23], [3.6, 1.9, 22.6]], [[4.6, 1.4, 16.6], [4.4, 1.4, 16.6]], fov=46,
   tr="flash", o={"red": 1, "hits": [[.9, [3.6, 1.2, 17.1], 2.6, "#ffffff"]]}, sfx=[["roar", .2], ["smash", .9]], kicks=[.9])
 JF("@Q31.2", "farmNight", KIDS("horror", "face", "horror", "face"), dirv=(.878, 0, .479), fov=40, pad=1.25, elev=.3, o={"red": 1, "gray": .3, "dof": .007})
 hosts("Q32", "farmNight", "sad", "idle", "cry", "hug", o={"red": 1})

@@ -2,13 +2,14 @@
 // No actor likenesses, no film creature design: the creature here is an eyeless armored stalker with ribbed ear-fins that flare when it listens
 // and chest plates that split open (glowing) when the feedback screech hits it.
 (function () { const B = PAPER.base, P0 = (o) => Object.assign({}, B, { belt: '#3a2a1e', wraps: null }, o);
-  // everyone walks barefoot on the sand paths: shoes are the skin colour
-  const bare = (skin) => ({ skin, shoes: skin });
+  // everyone wears worn shoes (per-character colour)
+  const SH = { '#e6b894': '#4a3424', '#f2d0b4': '#5e4232', '#f4dcc4': '#7a5a44', '#f0c8a8': '#3e4448', '#f4d4b8': '#c0503c', '#e2b896': '#3a2a1e', '#eac6a8': '#4e3e34' };
+  const bare = (skin) => ({ skin, shoes: SH[skin] || '#3a2a22' });
   PAPER.leeP = P0(Object.assign(bare('#e6b894'), { worn: .45, build: 1.16, legH: 500, hair: { col: '#3a2a1e', style: 'short' }, face: { iris: '#3a2a1a', beard: '#3a2a1e' },
     layers: [{ type: 'shirt', col: '#6a7458', collar: false, cuffRoll: '#5a6448' }, { type: 'jacket', col: '#6a4e34', open: .55 }], bottom: { col: '#3e4a5e' }, belt: '#2a1e16' }));
   PAPER.evelynP = P0(Object.assign(bare('#f2d0b4'), { worn: 0, build: .88, legH: 470, hair: { col: '#6a4228', style: 'long', len: 1.5 }, face: { iris: '#4a5a3a', lashes: true },
     layers: [{ type: 'shirt', col: '#d8c4a4', sleeve: 'long' }, { type: 'jacket', col: '#8a5a4a', open: .7 }], bottom: { col: '#4a4a56' }, belt: null }));
-  PAPER.evelynPreg = Object.assign({}, PAPER.evelynP, { belly: 1, layers: [{ type: 'shirt', col: '#d8c4a4', sleeve: 'long' }] });
+  PAPER.evelynPreg = Object.assign({}, PAPER.evelynP, { belly: 1, layers: [{ type: 'shirt', col: '#7c8ea4', sleeve: 'long' }] });
   PAPER.reganP = P0(Object.assign(bare('#f4dcc4'), { worn: .4, build: .84, legH: 450, hair: { col: '#8a5a34', style: 'tied' }, face: { iris: '#4a6a8a', lashes: true, aid: '#d8b48a' },
     layers: [{ type: 'shirt', col: '#5a7a96', sleeve: 'long' }, { type: 'vest', col: '#c89a5a', open: .7, sleeve: 'none' }], bottom: { col: '#3a3a44' }, belt: null }));
   PAPER.marcusP = P0(Object.assign(bare('#f0c8a8'), { worn: .5, build: .9, headS: 1.06, legH: 390, hair: { col: '#4a3020', style: 'swept', fringe: .4 }, face: { iris: '#4a3a2a' },

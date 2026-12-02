@@ -201,7 +201,7 @@ function bathSet() { occReset(); const scene = new THREE.Scene(); scene.fog = ne
   mesh(scene, new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshBasicMaterial({ color: 0x1a2440 }), -1.6, 2.0, -1.99, { cast: false });
   const tub = new THREE.Group(); tub.position.set(.2, 0, -1.25); scene.add(tub); mesh(tub, new RoundedBoxGeometry(2.0, .7, .95, 4, .2), M(0xf4f2ec), 0, .35, 0, { ink: 1.02 }); mesh(tub, new RoundedBoxGeometry(1.8, .1, .75, 2, .05), M(0x8a9a9a), 0, .62, 0, { cast: false });
   mesh(scene, new THREE.CylinderGeometry(.02, .02, 2.2, 6), M(0xb8bcc0), .2, 2.6, -1.7, { rz: Math.PI / 2 });
-  const cur = mesh(scene, new THREE.PlaneGeometry(1.2, 1.8), M(0xd8e0e0, { transparent: true, opacity: .55, side: THREE.DoubleSide }), -.6, 1.65, -.75, { cast: false });
+  const cur = mesh(scene, new THREE.PlaneGeometry(.45, 1.8), M(0xd8e0e0, { transparent: true, opacity: .55, side: THREE.DoubleSide }), 1.15, 1.65, -.75, { cast: false });
   const redL = new THREE.PointLight(0xff2010, 0, 10); redL.position.set(0, 2.6, .5); scene.add(redL); const bulb = mesh(scene, new THREE.SphereGeometry(.08, 10, 8), new THREE.MeshBasicMaterial({ color: 0x8a2020 }), 0, 2.8, .5, { cast: false });
   scene.userData.occ = occReset();
   return { scene, tint: 0xffeeee, rim: 'rgba(255,120,110,.4)', rimDir: 1, update(t, sh, lt) { const red = V(opt(sh, 'red'), lt, 0); redL.intensity = red * 30; bulb.material.color.setRGB(.5 + .5 * red, .1, .1); } };
