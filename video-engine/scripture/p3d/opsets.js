@@ -172,18 +172,52 @@ function terraHouse(par, x, z, w, h, d, col, ry, r, i) { const g = new THREE.Gro
 function dressrosaSet() { occReset(); const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xf8e8d0, 40, 160);
   skyDome(scene, [[0, '#3a8ad8'], [.55, '#8ac8f0'], [.85, '#f8e8c8'], [1, '#fff4e0']], { p: [30, 40, -100], s: 60, col: 'rgba(255,240,210,1)', disc: 4, discCol: 0xfff4d0 });
   lights(scene, { sky: 0xfff4e8, ground: 0x8a7a6a, hemi: .95, sunCol: 0xfff0d0, sun: 1.8, sunP: [18, 30, 12], box: 40 });
-  mesh(scene, new THREE.PlaneGeometry(200, 200), M(0xffffff, { map: stones('#d8c4a0', 10, [24, 24], 81) }), 0, 0, 0, { rx: -Math.PI / 2, cast: false });
+  mesh(scene, new THREE.PlaneGeometry(200, 200), M(0xffffff, { map: stones('#d8c4a0', 10, [70, 70], 81) }), 0, 0, 0, { rx: -Math.PI / 2, cast: false });
   const r = rnd(83), cols = [0xf6efe2, 0xf2dcc0, 0xf8e8d4, 0xe8d0b0, 0xf4e4ea, 0xe6eef2];
   // a ring of houses around the plaza
   for (let i = 0; i < 14; i++) { const a = Math.PI * (.08 + .84 * i / 13) + Math.PI, R0 = 11 + r() * 1.5, x = Math.cos(a) * R0, z = Math.sin(a) * R0 + 1, w = 2.6 + r() * 1.4, h = 3 + r() * 3.5; terraHouse(scene, x, z, w, h, 2.6, cols[i % 6], -a - Math.PI / 2, r, i); }
   [[-7.5, 6], [7.5, 6], [-9, 2], [9, 2]].forEach(([x, z], i) => terraHouse(scene, x, z, 3, 3.5 + i * .5, 2.6, cols[(i + 2) % 6], x < 0 ? Math.PI / 2 : -Math.PI / 2, r, 20 + i));
-  // fountain
-  const f = new THREE.Group(); f.position.set(0, 0, -3); scene.add(f); occAdd({ obj: f, c: [0, .8, -3], r: 2 }); const stone = M(0xe8e0d0), water = new THREE.MeshBasicMaterial({ color: 0x8ad0f0 });
-  mesh(f, new THREE.CylinderGeometry(2.2, 2.3, .6, 32), stone, 0, .3, 0, { ink: true }); mesh(f, new THREE.CylinderGeometry(2.0, 2.0, .05, 32), water, 0, .58, 0, { cast: false }); mesh(f, new THREE.CylinderGeometry(.3, .4, 1.6, 16), stone, 0, 1.2, 0, { ink: true }); mesh(f, new THREE.CylinderGeometry(.9, .5, .3, 20), stone, 0, 2.0, 0, { ink: true }); mesh(f, new THREE.SphereGeometry(.25, 14, 10), stone, 0, 2.4, 0, { ink: true });
-  const spray = particles(scene, 120, [-1, 1, 1.9, 3.2, -4, -2], 0xd8f4ff, .08, 85, { fall: 1.2, add: true });
-  // flower planters and sunflowers, lamp posts, a distant colosseum and the palace on its plateau
-  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, x = Math.cos(a) * 5.5, z = Math.sin(a) * 4 - 1; if (z > 1.5) continue; mesh(scene, new THREE.CylinderGeometry(.45, .35, .6, 14), M(0xc8703a), x, .3, z, { ink: true }); mesh(scene, new THREE.SphereGeometry(.5, 12, 10), M(0x4a9a4a), x, .85, z, { ink: true }); for (let k = 0; k < 8; k++) mesh(scene, new THREE.SphereGeometry(.09, 8, 6), M([0xf27aa8, 0xffffff, 0xf2d24a, 0xd83a5a][k % 4]), x + Math.cos(k) * .4, .9 + Math.sin(k * 2) * .25, z + Math.sin(k) * .4, { cast: false }); }
-  [[-4, 3], [4, 3], [-6, -4], [6, -4]].forEach(([x, z]) => { mesh(scene, new THREE.CylinderGeometry(.06, .08, 3.2, 8), M(0x2a2a30), x, 1.6, z, { ink: true }); mesh(scene, new THREE.SphereGeometry(.22, 12, 10), new THREE.MeshBasicMaterial({ color: 0xfff0c0 }), x, 3.3, z); });
+  // finer paving: a ring of fan-laid setts around the fountain, kerb stones
+  { const ringT = tex(512, 512, (x, w, h) => { x.fillStyle = '#c8b494'; x.fillRect(0, 0, w, h); const cx = w / 2, cy = h / 2; for (let rr = 18; rr < w / 2; rr += 18) { const n = Math.round(rr * 2 * Math.PI / 22); for (let k = 0; k < n; k++) { const a0 = k / n * Math.PI * 2 + rr * .07, a1 = (k + 1) / n * Math.PI * 2 + rr * .07; x.beginPath(); x.arc(cx, cy, rr + 8, a0 + .01, a1 - .01); x.arc(cx, cy, rr - 8, a1 - .01, a0 + .01, true); x.closePath(); x.fillStyle = ['#d8c6a4', '#cfba96', '#e0cfae', '#c4ae8a'][(k * 7 + rr) % 4]; x.fill(); x.strokeStyle = 'rgba(90,70,50,.55)'; x.lineWidth = 2.5; x.stroke(); } } });
+    mesh(scene, new THREE.CircleGeometry(6.2, 96), M(0xffffff, { map: ringT }), 0, .006, -3, { rx: -Math.PI / 2, cast: false }); mesh(scene, new THREE.RingGeometry(6.2, 6.55, 96), M(0xb8a888), 0, .008, -3, { rx: -Math.PI / 2, cast: false }); }
+  // the fountain: octagonal stone basin with a moulded rim, a turned pedestal, two carved bowls, a finial, water curtains and spray
+  const f = new THREE.Group(); f.position.set(0, 0, -3); scene.add(f); occAdd({ obj: f, c: [0, 1.2, -3], r: 2.6 });
+  const fst = M(0xffffff, { map: stones('#e6dccb', 2, [3, .6], 88) }), carve = M(0xf0e8da), water = new THREE.MeshLambertMaterial({ color: 0x4aa8d8, emissive: 0x0a3050 }), sheet = new THREE.MeshBasicMaterial({ color: 0xe8f8ff, transparent: true, opacity: .18, side: THREE.DoubleSide, depthWrite: false });
+  const L = (pts, seg = 40) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg);
+  mesh(f, new THREE.CylinderGeometry(2.55, 2.7, .62, 8, 1, true), fst, 0, .31, 0, { ink: true, ry: Math.PI / 8 }); mesh(f, new THREE.CylinderGeometry(2.25, 2.25, .62, 8, 1, true), M(0xd8d0c0, { side: THREE.BackSide }), 0, .31, 0, { ry: Math.PI / 8, cast: false }); mesh(f, new THREE.RingGeometry(2.25, 2.74, 8, 1), carve, 0, .66, 0, { rx: -Math.PI / 2, rz: Math.PI / 8, ink: true, cast: false }); mesh(f, new THREE.CylinderGeometry(2.74, 2.74, .08, 8, 1, true), carve, 0, .64, 0, { ry: Math.PI / 8 }); mesh(f, new THREE.CylinderGeometry(2.78, 2.86, .12, 8), carve, 0, .06, 0, { ry: Math.PI / 8 });
+  for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; mesh(f, new RoundedBoxGeometry(.85, .32, .05, 2, .02), carve, Math.cos(a) * 2.46, .34, Math.sin(a) * 2.46, { ry: Math.PI / 2 - a, cast: false }); }
+  mesh(f, new THREE.CylinderGeometry(2.26, 2.26, .04, 8), water, 0, .5, 0, { ry: Math.PI / 8, cast: false });
+  mesh(f, L([[0, 0], [.62, 0], [.62, .12], [.46, .2], [.36, .45], [.3, .9], [.34, 1.0], [.26, 1.1], [0, 1.1]]), carve, 0, .5, 0, { ink: true });
+  mesh(f, L([[0, 0], [.22, 0], [.5, .1], [.95, .28], [1.18, .42], [1.22, .5], [1.1, .5], [.9, .4], [0, .36]]), carve, 0, 1.55, 0, { ink: true });
+  mesh(f, new THREE.CircleGeometry(1.08, 40), water, 0, 1.98, 0, { rx: -Math.PI / 2, cast: false });
+  mesh(f, L([[0, 0], [.14, 0], [.18, .2], [.12, .5], [.16, .58], [0, .58]]), carve, 0, 2.0, 0, { ink: true });
+  mesh(f, L([[0, 0], [.12, 0], [.3, .07], [.56, .2], [.6, .26], [.5, .26], [0, .22]]), carve, 0, 2.55, 0, { ink: true });
+  mesh(f, L([[0, 0], [.08, 0], [.12, .1], [.07, .22], [.1, .3], [0, .42]]), carve, 0, 2.8, 0, { ink: true });
+  mesh(f, new THREE.CylinderGeometry(.58, 1.12, .58, 40, 1, true), sheet, 0, 2.52, 0, { cast: false });
+  for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; mesh(f, new THREE.CylinderGeometry(.035, .05, 1.3, 6, 1, true), sheet, Math.cos(a) * 1.3, 1.25, Math.sin(a) * 1.3, { rz: Math.cos(a) * -.18, rx: Math.sin(a) * .18, cast: false }); }
+  const spray = particles(scene, 160, [-1.6, 1.6, .6, 3.3, -4.6, -1.4], 0xe8f8ff, .05, 85, { fall: 1.6, add: true });
+  // street furniture where it belongs: a cafe terrace by the shops, benches facing the fountain, planters flanking doorways, trees in iron grates, lamp posts
+  const iron = M(0x2a2a30), wood = M(0x8a5a32), terra = M(0xc0683a), leafC = [0x4a9a4a, 0x5aa85a, 0x3f8a46];
+  const cafe = (x, z, i) => { const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g); mesh(g, L([[0, 0], [.28, 0], [.05, .05], [.04, .72], [.38, .72], [.38, .76], [0, .76]], 24), iron, 0, 0, 0, { ink: true });
+    mesh(g, new THREE.CylinderGeometry(.4, .4, .04, 28), M(0xf4efe4), 0, .77, 0); mesh(g, new THREE.CylinderGeometry(.025, .025, 2.3, 8), M(0xe8e0d0), 0, 1.15, 0);
+    mesh(g, new THREE.ConeGeometry(1.25, .55, 8, 1, true), new THREE.MeshLambertMaterial({ map: bkit().awns[i % 3].map || null, color: [0xf2d24a, 0xe86a6a, 0x6aa8e8][i % 3], side: THREE.DoubleSide }), 0, 2.15, 0, { ink: true });
+    [0, 2.1, 4.2].forEach(a => { const c = new THREE.Group(); c.position.set(Math.cos(a) * .62, 0, Math.sin(a) * .62); c.rotation.y = -a - Math.PI / 2; g.add(c); mesh(c, new THREE.BoxGeometry(.38, .04, .38), wood, 0, .46, 0); mesh(c, new THREE.BoxGeometry(.38, .4, .04), wood, 0, .7, -.18); [[-.16, -.16], [.16, -.16], [-.16, .16], [.16, .16]].forEach(([lx, lz]) => mesh(c, new THREE.CylinderGeometry(.015, .015, .46, 6), iron, lx, .23, lz, { cast: false })); });
+    mesh(g, new THREE.CylinderGeometry(.05, .05, .1, 10), M(0xffffff), .1, .83, .05); mesh(g, new THREE.CylinderGeometry(.04, .03, .08, 10), M(0xd8e8f0), -.12, .82, -.04); return g; };
+  const bench = (x, z, ry) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); for (let k = 0; k < 4; k++) mesh(g, new RoundedBoxGeometry(1.7, .05, .1, 2, .02), wood, 0, .45, -.18 + k * .12, { cast: k === 0 }); for (let k = 0; k < 3; k++) mesh(g, new RoundedBoxGeometry(1.7, .08, .04, 2, .015), wood, 0, .62 + k * .12, -.28, { rx: -.12 });
+    [-.72, .72].forEach(lx => { mesh(g, new THREE.BoxGeometry(.06, .45, .5), iron, lx, .22, -.04, { ink: true }); mesh(g, new THREE.BoxGeometry(.05, .45, .05), iron, lx, .78, -.3, { rx: -.12 }); }); };
+  const planter = (x, z, ry, w2 = 1.0) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); mesh(g, new RoundedBoxGeometry(w2, .42, .4, 2, .04), terra, 0, .21, 0, { ink: true }); mesh(g, new THREE.BoxGeometry(w2 - .1, .04, .3), M(0x5a3a22), 0, .41, 0, { cast: false });
+    const rr = rnd(Math.round(x * 31 + z * 17)); for (let k = 0; k < 16; k++) { const px = (rr() - .5) * (w2 - .2), pz = (rr() - .5) * .22; mesh(g, new THREE.IcosahedronGeometry(.1 + rr() * .07, 0), M(leafC[k % 3]), px, .5 + rr() * .15, pz, { cast: false }); if (k % 2) mesh(g, new THREE.SphereGeometry(.045, 8, 6), M([0xf27aa8, 0xffffff, 0xf2d24a, 0xd83a5a][k % 4]), px + .04, .62 + rr() * .12, pz + .05, { cast: false }); } };
+  const tree = (x, z, hh) => { const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g); occAdd({ obj: g, c: [x, hh * .7, z], r: 1.4 }); mesh(g, new THREE.CylinderGeometry(.62, .62, .02, 24), iron, 0, .012, 0, { cast: false });
+    const tr = M(0x8a7458); mesh(g, new THREE.CylinderGeometry(.11, .16, hh * .62, 12), tr, 0, hh * .31, 0, { ink: true }); [[.5, .9], [-.6, .7], [.1, 1.0]].forEach(([dx, k2], j) => mesh(g, new THREE.CylinderGeometry(.04, .07, .9, 8), tr, dx * .35, hh * .62 + .2, (j - 1) * .15, { rz: -dx * 1.1 }));
+    const rr = rnd(Math.round(x * 13 + z * 7 + 5)); for (let k = 0; k < 11; k++) { const a = rr() * Math.PI * 2, d2 = rr() * .9; mesh(g, new THREE.IcosahedronGeometry(.55 + rr() * .3, 1), M(leafC[k % 3], { flatShading: false }), Math.cos(a) * d2, hh * .72 + rr() * .9, Math.sin(a) * d2 * .8, { ink: k < 4 }); } };
+  const lamp = (x, z) => { const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g); mesh(g, L([[0, 0], [.18, 0], [.16, .12], [.08, .2], [.06, .5], [.045, 2.9], [.07, 3.0], [0, 3.0]], 16), iron, 0, 0, 0, { ink: true });
+    mesh(g, L([[0, 0], [.06, 0], [.16, .08], [.14, .34], [.2, .4], [0, .52]], 8), iron, 0, 3.0, 0, { ink: true }); mesh(g, new THREE.CylinderGeometry(.11, .07, .26, 8), new THREE.MeshBasicMaterial({ color: 0xfff0c0 }), 0, 3.2, 0, { cast: false }); };
+  cafe(-5.6, -.4, 0); cafe(-4.2, 1.3, 1); cafe(-6.4, 1.8, 2);
+  bench(3.9, -1.4, -Math.PI / 2 - .5); bench(-3.6, -5.6, Math.PI / 2 + .9); bench(3.4, -6.0, -Math.PI / 2 - 1.1);
+  tree(7.2, -.6, 4.2); tree(-7.6, -6.5, 4.6); tree(6.6, -8.4, 4.0);
+  [[-4.4, 3.4], [4.6, 3.4], [-5.6, -8.2], [5.2, -8.6], [6.2, 2.0]].forEach(([x, z]) => lamp(x, z));
+  [[-2.3, -10.7, 0], [2.6, -10.9, 0], [-8.7, -2.6, Math.PI / 2], [8.9, -3.4, -Math.PI / 2]].forEach(([x, z, ry]) => planter(x, z, ry, 1.1));
+  scene.userData.block = [[0, -3, 3.0], [-5.6, -.4, .75], [-4.2, 1.3, .75], [-6.4, 1.8, .75], [7.2, -.6, .5], [-7.6, -6.5, .5], [6.6, -8.4, .5]];
   colosseum(scene, -30, -70, 14, 9); kingsPlateau(scene, 40, -110, 1.1);
   // a red-and-white checker spire with a frosted collar; the aqueduct arches behind the town; palm trees; flowering bushes
   const sp = new THREE.Group(); sp.position.set(-6.5, 0, -10); scene.add(sp); mesh(sp, new THREE.CylinderGeometry(1.4, 1.6, 9, 24), M(0xf4ece0), 0, 4.5, 0, { ink: true }); mesh(sp, new THREE.TorusGeometry(1.5, .35, 10, 28), M(0xfcfaf6), 0, 9.1, 0, { rx: Math.PI / 2 }); mesh(sp, new THREE.ConeGeometry(1.6, 4.5, 24), M(0xffffff, { map: checker('#d8283a', '#fbf6f0', 8) }), 0, 11.5, 0, { ink: true });
@@ -194,10 +228,9 @@ function dressrosaSet() { occReset(); const scene = new THREE.Scene(); scene.fog
   const palm = (x, z, hh) => { const g2 = new THREE.Group(); g2.position.set(x, 0, z); scene.add(g2); for (let k = 0; k < 8; k++) mesh(g2, new THREE.CylinderGeometry(.16 - k * .01, .2 - k * .01, hh / 8, 10), M(0x9a7a52), Math.sin(k * .25) * .4, hh / 16 + k * hh / 8, 0, { rz: -.06 });
     const lf = M(0x3a9a4a, { side: THREE.DoubleSide }); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, L = new THREE.Mesh(new THREE.PlaneGeometry(.5, 2.6, 1, 4), lf); L.position.set(Math.sin(2) * .4 + Math.cos(a) * 1.1, hh + .1, Math.sin(a) * 1.1); L.rotation.set(-.9, -a + Math.PI / 2, 0, 'YXZ'); L.rotation.y = -a; L.rotation.x = 1.1; L.castShadow = true; g2.add(L); } };
   [[-9, -6, 6], [9.5, -5, 5.5], [-4, -14, 7], [5, -15, 6.5]].forEach(([x, z, hh]) => palm(x, z, hh));
-  for (let k = 0; k < 14; k++) { const x = (k % 2 ? 1 : -1) * (6.5 + (k * 13 % 5) * .4), z = 4 - k * 1.2; mesh(scene, new THREE.SphereGeometry(.5 + (k % 3) * .15, 12, 10), M([0x4a9a4a, 0x5aa85a, 0xf27aa8][k % 3]), x, .45, z, { ink: true }); }
   clouds(scene, [[-50, 50, -150, 50], [40, 60, -170, 60], [90, 40, -140, 44]], '#ffffff', '#f8e0c8'); godRays(scene, [18, 30, 12], [0, 0, -10], 8, 0xfff0d0, .06, 86);
   const petals = particles(scene, 120, [-10, 10, .2, 8, -12, 8], 0xf8d070, .09, 87, { fall: .3, dx: .5, wind: .3, add: false });
-  scene.userData.occ = occReset(); return { scene, tint: 0xfff8f0, rim: 'rgba(255,230,200,.6)', rimDir: 1, update(t) { spray(t); petals(t); } };
+  const block = scene.userData.block; scene.userData.occ = occReset(); return { scene, block, tint: 0xfff8f0, rim: 'rgba(255,230,200,.6)', rimDir: 1, update(t) { spray(t); petals(t); } };
 }
 
 // ---- realistic furniture kit: turned wooden legs, upholstered seats with tufting, carved frames, cloth, rugs, curtains, chandeliers
