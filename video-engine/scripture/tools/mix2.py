@@ -307,6 +307,27 @@ def claps(d=3.0):
     return norm(out + wet)
 LIB.update(biwa=(biwa, .6), claps=(claps, .5))
 
+
+# ---- MR02 (A Quiet Place) ----
+def feedback(d=2.2):  # hearing-aid / speaker feedback: a piercing squeal that wavers and swells
+    t = tt(d); f = 2900 + 240 * np.sin(TAU * 5.5 * t) + 600 * (t / d); ph = TAU * np.cumsum(f) / SR
+    s = np.sin(ph) + .35 * np.sin(2 * ph) + .15 * np.sin(3.01 * ph); env = np.minimum(t / .25, 1) * np.clip((d - t) / .2, 0, 1) * (.75 + .25 * np.sin(TAU * 9 * t))
+    return norm(s * env + bp(noise(len(t)), 2000, 6000) * env * .08)
+def gunshot(): t = tt(1.6); return norm(bp(noise(len(t)), 300, 9000) * np.exp(-t * 28) * 1.6 + np.sin(TAU * np.cumsum(55 + 90 * np.exp(-t * 25)) / SR) * np.exp(-t * 5) + lp(noise(len(t)), 300) * np.exp(-t * 3) * .5)
+def pump(): s = np.zeros(int(.5 * SR)); c = clank()[:int(.15 * SR)] * .6; place(s, 0, bp(noise(int(.08 * SR)), 800, 5000) * .7); place(s, .02, c); place(s, .22, clank()[:int(.15 * SR)]); return norm(s)
+def beeps(d=1.4):  # a cheap toy: square-wave beeps and a whirr
+    t = tt(d); f = np.where((t * 6) % 1 < .5, 1400, 1800); sq = np.sign(np.sin(TAU * np.cumsum(f) / SR)); return norm(lp(sq, 4000) * ((t * 6) % 1 < .8) * np.clip((d - t) / .2, 0, 1))
+def firework(d=2.6):
+    t = tt(d); s = np.sin(TAU * np.cumsum(900 + 1400 * (t / .7)) / SR) * (t < .7) * .25 * np.minimum(t / .1, 1)
+    b = np.zeros(len(t)); place(b, .75, boom()[:int(1.6 * SR)] * .8); cr = bp(noise(len(t)), 2000, 9000) * np.clip(t - .8, 0, 1) * np.exp(-(t - .8) * 2) * (np.random.default_rng(3).random(len(t)) < .02) * 4
+    return norm(s + b + cr)
+def clicks(d=1.4):  # the creature's clicking: fast dry ticks
+    t = tt(d); s = np.zeros(len(t)); r = np.random.default_rng(5)
+    for k in np.cumsum(r.uniform(.035, .09, 40)):
+        if k < d: place(s, k, bp(noise(int(.012 * SR)), 1500, 7000) * np.exp(-np.arange(int(.012 * SR)) / SR * 400))
+    return norm(s)
+LIB.update(screech=(feedback, .5), gunshot=(gunshot, 1.0), pump=(pump, .7), beeps=(beeps, .4), firework=(firework, .7), clicks=(clicks, .5))
+
 LIB.update(sword=LIB["clash"], shimmer=LIB["sparkle"], crunch=LIB["hit"])  # names used by episode 1
 sfx = np.zeros(N)
 for i, s in enumerate(shots):

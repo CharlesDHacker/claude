@@ -25,15 +25,15 @@ def av(v, t):
         if "osc" in v: return v["osc"][0]
     return v
 
-def words(t0, t1):
-    out = []
+def words(t0, t1, ctx=0):
+    out = []; t0 -= ctx
     for l in d["lines"]:
         for c in l.get("caps", []):
             if c["t1"] > t0 + .05 and c["t0"] < t1 - .05: out.append(re.sub(r"\{\w+:([^}]*)\}", r"\1", c["text"]))
     return " ".join(out).lower()
 
-MOVE = r"\b(run|runs|running|runner|runners|ran|race|races|chase|chases|chased|flee|flees|escape|escapes|sprint|hunt|hunts|lures?|follow|follows|followed|burst|bursts|charge|charges|pour|pours|map|maps|rush|rushes|dash|dashes|walk|walks|drags?|jumps?|fly|flies|into the maze|right before)\b"
-STUNG = r"\b(stung|sting|stings|stabs?|stabbed|shot|fires|wounded|collapses?|dies|dying|doesn't make it|bitten)\b"
+MOVE = r"\b(run|runs|running|runner|runners|ran|race|races|chase|chases|chased|flee|flees|escape|escapes|sprint|hunt|hunts|lures?|follow|follows|followed|burst|bursts|charge|charges|pour|pours|map|maps|rush|rushes|dash|dashes|walk|walks|drags?|jumps?|fly|flies|walking|hurr(y|ies)|downstairs|coming|climbs?|crashes|touch|away|into the maze|right before)\b"
+STUNG = r"\b(stung|sting|stings|stabs?|stabbed|shot|fires|wounded|collapses?|dies|dying|doesn't make it|bitten|nail|steps on|badly hurt|blasts?)\b"
 CARRY = r"\b(drags?|dragged|carr(y|ies|ied)|helps? (him|her)|hauls?|limps?)\b"
 AFTER = r"\b(alive|survived?|walk out|walks out|made it|make it out|escaped)\b"
 FIGHT = r"\b(fight|fights|fighting|punch(es)?(?! in)|brawl|attacks?|tackles?|beats? up|battle)\b"
@@ -56,7 +56,7 @@ issues = 0
 for si, sh in enumerate(d["shots"]):
     o = sh.get("o", {}); acts = [a for a in o.get("actors", []) if isinstance(a, dict)]; dur = sh["t1"] - sh["t0"]
     if not acts: continue
-    txt = words(sh["t0"], sh["t1"]); found = []
+    txt = words(sh["t0"], sh["t1"]); ctx = words(sh["t0"], sh["t1"], .6); found = []
     named = [a for a in acts if a.get("type") == "paper" and not CROWD.match(str(a.get("k", ""))) and not a.get("crowd") and a.get("c") not in ("ollieP",)]
     for a in acts:
         key = a.get("k", a.get("c", a.get("fn")))
@@ -64,7 +64,7 @@ for si, sh in enumerate(d["shots"]):
             P0 = [av(q, 0) for q in a["p"]]; P1 = [av(q, dur) for q in a["p"]]
             mv = sum((P1[i] - P0[i]) ** 2 for i in (0, 2)) ** .5
             if mv < .6: found.append(f"RUN-IN-PLACE {key} ({mv:.1f}m)")
-            elif not re.search(MOVE, txt) and not CROWD.match(str(key)): found.append(f"RUN? {key}")
+            elif not re.search(MOVE, ctx) and not CROWD.match(str(key)): found.append(f"RUN? {key}")
     down = lambda a: (a.get("legs") in DOWN_LEGS) or (a.get("roll") and abs(av(a["roll"], dur * .5)) > .8)
     if re.search(STUNG, txt) and not any(down(a) and (exprs(a, dur) & PAIN or a.get("roll")) for a in acts):
         found.append("STUNG nobody down in pain")

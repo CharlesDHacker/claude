@@ -61,7 +61,7 @@ function bigWall(par, x, z, len, h, thick, ry, seed, ivy = true) { const g = new
 
 // ===================== LOBBY =====================
 // Hosts stand around x 0, z -1.5 facing +z. Back wall (posters) at z -5. Concessions on the right (x +8..+11), theater doors on the left.
-function lobbySet() { occReset(); const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x2a1018, 18, 60); skyDome(scene, [[0, '#1a0a10'], [1, '#2a1018']], null);
+function lobbySet(center = 'maze') { occReset(); const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x2a1018, 18, 60); skyDome(scene, [[0, '#1a0a10'], [1, '#2a1018']], null);
   lights(scene, { sky: 0xffd8c0, ground: 0x3a1420, hemi: 1.1, sunCol: 0xffe0b0, sun: 1.3, sunP: [3, 10, 8], box: 16, flat: true });
   mesh(scene, new THREE.PlaneGeometry(40, 30), M(0xffffff, { map: carpet() }), 0, 0, 5, { rx: -Math.PI / 2, cast: false });
   const wallM = M(0xffffff, { map: panelTex('#5a1622', '#3a0c16') }); wallM.map.wrapS = THREE.RepeatWrapping; wallM.map.repeat.set(14, 1);
@@ -70,7 +70,7 @@ function lobbySet() { occReset(); const scene = new THREE.Scene(); scene.fog = n
   mesh(scene, new THREE.PlaneGeometry(40, 30), M(0x1e0a10), 0, 5.2, 5, { rx: Math.PI / 2, cast: false });
   for (let x = -10; x <= 10; x += 4) for (let z = -2; z <= 12; z += 5) { mesh(scene, new THREE.CircleGeometry(.22, 20), basic(null, { color: 0xfff0d0 }), x, 5.18, z, { rx: Math.PI / 2, cast: false }); }
   // posters: the Maze Runner one dead centre, others along the wall, each with a pool of light on the carpet
-  const posters = {}; [[-8, 'karaoke'], [-4, 'space'], [0, 'maze'], [4, 'donut'], [8, 'cowboy']].forEach(([x, k]) => { posters[k] = posterBox(scene, x, -4.98, k); lightPool(scene, x, -3.8, 1.6, 'rgba(255,220,170,1)', .25);
+  const posters = {}; [[-8, 'karaoke'], [-4, 'space'], [0, center], [4, center === 'maze' ? 'donut' : 'maze'], [8, 'cowboy']].forEach(([x, k], i) => { posters[i === 2 ? 'center' : k] = posterBox(scene, x, -4.98, k); lightPool(scene, x, -3.8, 1.6, 'rgba(255,220,170,1)', .25);
     [-1, 1].forEach(s => { const sc = new THREE.PointLight(0xffd8a0, 1.2, 4); sc.position.set(x + s * 1.2, 3.6, -4.6); scene.add(sc); }); });
   // ropes in front of every poster but the middle one (the gap Kernel walks through)
   [[-9.4, -6.6], [-5.4, -2.6], [2.6, 5.4], [6.6, 9.4]].forEach(([a, b]) => { stanchion(scene, a, -3.4); stanchion(scene, b, -3.4); rope(scene, [a, 0, -3.4], [b, 0, -3.4]); });
@@ -92,7 +92,7 @@ function lobbySet() { occReset(); const scene = new THREE.Scene(); scene.fog = n
   const vl = new THREE.PointLight(0x9affb8, 0, 9); vl.position.set(0, 2, -3.6); scene.add(vl);
   scene.userData.occ = occReset();
   return { scene, tint: 0xfff4ee, rim: 'rgba(255,200,160,.5)', rimDir: 1, update(t, sh, lt) { const k = V(opt(sh, 'vortex'), lt, 0); vor.visible = k > .01; vor.scale.setScalar(.2 + k * 2.6); vor.rotation.z = -t * 3.2; vl.intensity = k * 14;
-    posters.maze.mat.color.setScalar(1 + k * .8); } };
+    posters.center.mat.color.setScalar(1 + k * .8); } };
 }
 
 // ===================== THE GLADE =====================
@@ -263,5 +263,5 @@ Object.assign(PROPS3D, {
   flashlight: (par) => { const g = new THREE.Group(); par.add(g); const b = new THREE.Mesh(new THREE.CylinderGeometry(.02, .026, .2, 12), PB(0x2a2a2e)); b.position.y = .1; g.add(b); const l = new THREE.Mesh(new THREE.CircleGeometry(.024, 12), new THREE.MeshBasicMaterial({ color: 0xffffe0 })); l.position.y = .201; l.rotation.x = -Math.PI / 2; g.add(l); return g; },
 });
 
-export const MRSETS = { lobby: lobbySet, gladeDay: () => gladeSet('day'), gladeDusk: () => gladeSet('dusk'), gladeNight: () => gladeSet('night'),
+export const MRSETS = { lobby: () => lobbySet('maze'), lobbyQ: () => lobbySet('quiet'), gladeDay: () => gladeSet('day'), gladeDusk: () => gladeSet('dusk'), gladeNight: () => gladeSet('night'),
   mazeDay: () => mazeSet('day'), mazeNight: () => mazeSet('night'), mazeDawn: () => mazeSet('dawn'), box: boxSet, lab: () => labSet('dead'), office: () => labSet('office'), scorch: scorchSet };
