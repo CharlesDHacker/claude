@@ -17,7 +17,7 @@
   // relatives (for the crowded house and the airport rush)
   PAPER.auntP = P0({ worn: 0, skin: '#e8c0a0', build: .92, legH: 460, shoes: '#4a2a2a', hair: { col: '#b88a4a', style: 'bun' }, face: { iris: '#3a4a2a', lashes: true },
     layers: [{ type: 'shirt', col: '#6a8a5a', sleeve: 'long' }], bottom: { col: '#4a3a4a' } });
-  PAPER.uncleP = P0({ worn: 0, skin: '#e2b896', build: 1.2, legH: 480, shoes: '#2a2a2a', hair: { col: '#6a5a4a', style: 'short' }, face: { iris: '#3a3a3a', beard: '#6a5a4a' },
+  PAPER.uncleP = P0({ worn: 0, skin: '#e2b896', build: 1.2, legH: 480, shoes: '#2a2a2a', hair: { col: '#8a8078', style: 'buzz' }, face: { iris: '#3a3a3a', beard: '#6a5a4a' },
     layers: [{ type: 'shirt', col: '#d8c098', sleeve: 'long' }, { type: 'vest', col: '#5a3a2a', open: .5, sleeve: 'none' }], bottom: { col: '#3a3a30' } });
   PAPER.cousinP = P0({ worn: 0, skin: '#f4d6be', build: .8, headS: 1.1, legH: 330, shoes: '#3a6a9a', hair: { col: '#d8a860', style: 'tied' }, face: { iris: '#4a6a8a', lashes: true, freckles: true },
     layers: [{ type: 'shirt', col: '#c86a9a', sleeve: 'long' }], bottom: { col: '#4a4a6a' } });
@@ -26,27 +26,27 @@
   // the neighbour's kid who gets counted by mistake: red beanie, puffy blue coat
   PAPER.neighborP = P0({ worn: 0, skin: '#f2d0b0', build: .8, headS: 1.12, legH: 300, shoes: '#2a2a2a', hat2d: 'beanie', hatCol: '#c83a3a', hair: { col: '#3a2a1e', style: 'short' }, face: { iris: '#3a2a1a', blush: true },
     layers: [{ type: 'shirt', col: '#e8e0d0', sleeve: 'long' }, { type: 'coat', col: '#2a6ab8', open: .1 }], bottom: { col: '#3a3a4a' } });
-  // the burglars: Harry short and stocky in a knit cap and stubble; Marv tall and lanky, curly hair, patchy jacket
-  PAPER.harryP = P0({ worn: .3, skin: '#e2b48e', build: 1.22, headS: 1.02, legH: 400, shoes: '#2a2018', hat2d: 'beanie', hatCol: '#5a4636', hair: { col: '#2a2018', style: 'short' }, face: { iris: '#2a1e14', goatee: '#3a2e24' },
-    layers: [{ type: 'shirt', col: '#4a4a3e', sleeve: 'long' }, { type: 'coat', col: '#2e3440', open: .4 }], bottom: { col: '#3a3630' } });
-  PAPER.marvP = P0({ worn: .4, skin: '#ecc4a0', build: .86, headS: .96, legH: 560, shoes: '#4a3424', hair: { col: '#5a3a20', style: 'curly' }, face: { iris: '#3a4a5a' },
-    layers: [{ type: 'shirt', col: '#7a8a5a', sleeve: 'long' }, { type: 'jacket', col: '#9a6a3a', open: .6 }], bottom: { col: '#4a4436' } });
+  // the burglars: Harry short and stocky in a knit cap and goatee; Marv tall and lanky, short messy hair, scruffy beard, patchy jacket (both clearly grown men: no blush)
+  PAPER.harryP = P0({ worn: .3, skin: '#e2b48e', build: 1.22, headS: 1.02, legH: 400, shoes: '#1a1a1e', hat2d: 'beanie', hatCol: '#1e1e24', hair: { col: '#2a2018', style: 'short' }, face: { iris: '#2a1e14', goatee: '#3a2e24', mask: '#16161a', noBlush: true },
+    hands: '#232328', layers: [{ type: 'shirt', col: '#1e1e24', sleeve: 'long', pat: 'stripes', pat2: '#e8e4dc' }], bottom: { col: '#1e1e24' } });
+  PAPER.marvP = P0({ worn: .4, skin: '#ecc4a0', build: .86, headS: .96, legH: 560, shoes: '#1a1a1e', hat2d: 'beanie', hatCol: '#5a2a2a', hair: { col: '#5a3a20', style: 'wild' }, face: { iris: '#3a4a5a', beard: '#6a4a2c', mask: '#16161a', noBlush: true },
+    hands: '#232328', layers: [{ type: 'shirt', col: '#e8e4dc', sleeve: 'long', pat: 'stripes', pat2: '#1e1e24' }, { type: 'vest', col: '#26262c', open: .7, sleeve: 'none' }], bottom: { col: '#26262c' } });
   PAPER.marvBare = Object.assign({}, PAPER.marvP, { shoes: '#ecc4a0' });   // lost his shoes in the tar: bare feet
   // the old neighbour: white beard, long dark coat (he carries the snow shovel)
   PAPER.marleyP = P0({ worn: .2, skin: '#e8c4a4', build: 1.04, legH: 500, shoes: '#1e1a18', hair: { col: '#e8e6e0', style: 'short' }, face: { iris: '#4a4a4a', beard: '#f2f0ea' },
     layers: [{ type: 'shirt', col: '#4a4a54', sleeve: 'long' }, { type: 'coat', col: '#2a2a30', open: .3 }], bottom: { col: '#2e2e34' } });
-  PAPER.sonP = P0({ worn: 0, skin: '#ecc8a8', build: 1.0, legH: 490, shoes: '#2a2a2a', hair: { col: '#6a5a4a', style: 'short' }, face: { iris: '#4a4a4a' },
+  PAPER.sonP = P0({ worn: 0, skin: '#ecc8a8', build: 1.0, legH: 490, shoes: '#2a2a2a', hair: { col: '#1e1a16', style: 'spiky' }, face: { iris: '#4a4a4a' },
     layers: [{ type: 'shirt', col: '#c8c0b0', sleeve: 'long' }, { type: 'coat', col: '#4a5a6a', open: .5 }], bottom: { col: '#3a3a40' } });
   PAPER.granddaughterP = P0({ worn: 0, skin: '#f6dcc8', build: .74, headS: 1.16, legH: 260, shoes: '#c83a5a', hair: { col: '#c89a5a', style: 'twintail' }, face: { iris: '#4a6a8a', blush: true },
     layers: [{ type: 'shirt', col: '#e85a6a', sleeve: 'long' }, { type: 'coat', col: '#f0e8dc', open: .2 }], bottom: { col: '#5a4a6a' } });
   // the polka-band leader: big, cheerful, mustard band jacket
-  PAPER.gusP = P0({ worn: 0, skin: '#ecc0a0', build: 1.5, belly: .7, legH: 460, shoes: '#2a1e18', hair: { col: '#3a2a1e', style: 'short' }, face: { iris: '#3a2a1a', beard: null },
+  PAPER.gusP = P0({ worn: 0, skin: '#ecc0a0', build: 1.5, belly: .7, legH: 460, shoes: '#2a1e18', hair: { col: '#3a2a1e', style: 'afro' }, face: { iris: '#3a2a1a', beard: null },
     layers: [{ type: 'shirt', col: '#f0e8dc', sleeve: 'long' }, { type: 'jacket', col: '#d8a83a', open: .5 }], bottom: { col: '#3a3230' } });
-  PAPER.bandP = P0({ worn: 0, skin: '#e8c4a4', build: 1.05, legH: 470, shoes: '#2a2a2a', hair: { col: '#8a7a6a', style: 'short' }, face: { iris: '#3a3a3a', goatee: '#8a7a6a' },
+  PAPER.bandP = P0({ worn: 0, skin: '#e8c4a4', build: 1.05, legH: 470, shoes: '#2a2a2a', hair: { col: '#9a9088', style: 'buzz' }, face: { iris: '#3a3a3a', goatee: '#8a7a6a' },
     layers: [{ type: 'shirt', col: '#f0e8dc', sleeve: 'long' }, { type: 'vest', col: '#d8a83a', open: .5, sleeve: 'none' }], bottom: { col: '#3a3230' } });
   PAPER.copP = P0({ worn: 0, skin: '#d8a882', build: 1.1, legH: 490, shoes: '#111111', hat2d: 'copCap', hatCol: '#1e2a4a', hair: { col: '#2a1e18', style: 'short' }, face: { iris: '#2a1e14' },
     layers: [{ type: 'shirt', col: '#3a4a7a', sleeve: 'long' }, { type: 'jacket', col: '#1e2a4a', open: .3 }], bottom: { col: '#1e2a4a' } });
-  PAPER.agentP = P0({ worn: 0, skin: '#f0d0b8', build: .9, legH: 470, shoes: '#2a2a3a', hair: { col: '#1e1a18', style: 'tied' }, face: { iris: '#3a3a4a', lashes: true },
+  PAPER.agentP = P0({ worn: 0, skin: '#f0d0b8', build: .9, legH: 470, shoes: '#2a2a3a', hair: { col: '#1e1a18', style: 'bob' }, face: { iris: '#3a3a4a', lashes: true },
     layers: [{ type: 'shirt', col: '#f4f4f0', sleeve: 'long' }, { type: 'jacket', col: '#2a3a6a', open: .7 }], bottom: { col: '#2a3a6a' } });
 })();
 
