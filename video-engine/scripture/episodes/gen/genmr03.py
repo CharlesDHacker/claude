@@ -99,11 +99,11 @@ HX, HZ, _ = SPOT["houseDay"]
 DROP = [OL(HX - .55, HZ, A(4, 0, 0, .32, "i"), roll=A(1.2, 0, 0, .32), expr="shock", arms="flail"), KN(HX + .5, HZ + .15, A(5, 0, 0, .4, "i"), roll=A(-2, 0, 0, .4), expr="panic", arms="up")]
 JF("H06", "houseNight", DROP, focus=HS(HX, HZ), dirv=(-.2, 0, 1), fov=44, pad=1.45, push=.05, ylook=.6, tr="flash", music="story", kicks=[.32, .4], sfx=[["thump", .32], ["thump", .4]],
    o={"dof": .004, "label": "CHICAGO", "labelAt": .1})
-CROWD = [PT(-4.6, -1.0, expr="smile", arms="point"), KT(-3.4, -.6, expr="worry", arms="hold"), UN(-1.8, -1.2, expr="laugh", arms="hips"), AU(-.6, -.8, expr="smile", arms="show"),
-         C1(.6, -.3, expr="excited", arms="wave"), C2(1.6, -.4, expr="happy", arms="up"), BZ(2.8, -.9, expr="smug", arms="cross")]
+CROWD = [PT(-1.5, -1.0, expr="smile", arms="point"), KT(-.6, -.8, expr="worry", arms="hold"), UN(.4, -1.1, expr="laugh", arms="hips"), AU(1.3, -.9, expr="smile", arms="show"),
+         C1(-1.1, .3, expr="excited", arms="wave"), C2(-.2, .4, expr="happy", arms="up"), BZ(.8, .2, expr="smug", arms="cross")]
 JF("@H06.1", "houseNight", CROWD, dirv=(0, 0, 1), fov=46, pad=1.08, elev=.4, o={"dof": .003, "label": "FLYING TO PARIS", "labelAt": .1})
 CU("@H06.2", "houseNight", [KV(1.0, 1.0, expr="confused", arms="idle")], 1.0, .95, 1.0, d=1.6, dirv=(.1, 0, 1), fov=40, o={"dof": .008, "label": "KEVIN", "labelAt": .05})
-JF("@H06.3", "houseNight", [BZ(-.4, .2, expr="laugh", arms="point"), UN(-1.5, -.1, expr="laugh", arms="hips"), KV(1.0, 1.0, expr="sad", arms="idle", look=[-1, 0])], dirv=(.1, 0, 1), fov=42, pad=1.15, o={"dof": .004})
+JF("@H06.3", "houseNight", [BZ(.1, .5, expr="laugh", arms="point"), UN(-.75, .2, expr="laugh", arms="hips"), KV(1.0, 1.0, expr="sad", arms="idle", look=[-1, 0])], dirv=(.1, 0, 1), fov=42, pad=1.15, o={"dof": .004})
 CU("@H06.4", "houseNight", [KV(1.0, 1.0, expr="sad", arms="sad")], 1.0, .9, 1.0, d=1.3, dirv=(-.1, 0, 1), fov=38, o={"dof": .01})
 
 # ===================== THE PIZZA, THE ATTIC, THE WISH =====================
@@ -113,15 +113,15 @@ JF("@H08.1", "houseNight", [BZ(TX + .2, TZ - .95, expr="happy", arms="eat", hold
 # the tackle: Kevin charges and swings at Buzz, Buzz stumbles back into the table, milk everywhere
 TACK = [KV(A(TX + 1.6, TX + .75, 0, .25, "i"), TZ - .9, view="side", flip=True, legs="lunge", expr="fierce", poses=[[0, "windup"], [.22, "punch"], [.42, "punchL"], [.6, "punch"], [.85, "punchL"]]),
         BZ(A(TX + .1, TX - .8, .25, .8, "o"), TZ - .95, view="side", legPoses=[[0, "stand"], [.25, "hit"], [.6, "fall"]], expr="shock", arms="recoil", roll=A(0, -.5, .3, .8), y=A(0, -.25, .5, .8))]
-J("@H08.2", "houseNight", TACK, [[TX + .3, 1.4, TZ + 3.4], [TX + .3, 1.35, TZ + 3.1]], [[TX + .3, .95, TZ - .9], [TX + .3, .95, TZ - .9]], fov=44, music="battle",
-  o={"pizza": 1, "things": [{"k": "milk", "p": [TX - .2, .03, TZ - .5], "s": A(.01, 1, .3, .7)}], "hits": [[.24, [TX + .25, 1.25, TZ - .9], 1.0, "#ffffff"], [.44, [TX + .1, 1.1, TZ - .9], .9, "#ffffff"], [.62, [TX - .1, 1.0, TZ - .9], 1.0, "#ffffff"]]},
+J("@H08.2", "houseNight", TACK, [[TX + .1, 1.4, TZ + 3.9], [TX + .1, 1.35, TZ + 3.6]], [[TX - .1, .95, TZ - .9], [TX - .1, .95, TZ - .9]], fov=44, music="battle",
+  o={"pizza": 1, "things": [{"k": "milk", "p": [TX - .2, .03, TZ - .5], "s": A(.01, 1, .3, .7)}], "hits": [[.24, [TX + .25, 1.25, TZ - .9], .55, "#ffffff"], [.44, [TX + .1, 1.1, TZ - .9], .5, "#ffffff"], [.62, [TX - .1, 1.0, TZ - .9], .6, "#ffffff"]]},
   sfx=[["punch", .24], ["punch", .44], ["smash", .62]], kicks=[.24, .62])
 # sent upstairs: Kevin trudges up the stairs while Mom points
 sx3, sy3 = STEP(1); sx8, sy8 = STEP(7)
 J("@H08.3", "houseNight", [KT(2.2, -3.2, expr="fierce", arms="point"), KV(A(sx3, sx8, 0, 1.4, "lin"), -4.35, A(sy3, sy8, 0, 1.4, "lin"), view="side", flip=True, walk=1, walkRate=3.5, expr="fierce")],
-  [[-.6, 2.4, 4.8], [-.8, 2.6, 4.4]], [[-.4, 1.6, -4.0], [-.8, 1.9, -4.0]], fov=50, music="sorrow", o={"dof": .002, "label": "TO THE ATTIC", "labelAt": .2})
-JF("@H08.4", "attic", [KVJ(0, -1.0, .12, legs="sit", expr="fierce", arms="cross")], dirv=(0, 0, 1), fov=42, pad=2.1, ylook=.6, o={"storm": 1, "dof": .004}, sfx=[["thunder", .2]])
-CU("@H08.5", "attic", [KVJ(0, -1.0, .12, legs="sit", exprs=[[0, "fierce"], [.6, "determined"]], arms="fists")], 0, 1.0, -1.0, d=1.2, fov=38, o={"storm": 1, "dof": .01, "label": "I WISH THEY'D ALL DISAPPEAR", "labelAt": .3}, sfx=[["thunder", .5]])
+  [[.6, 2.2, 1.4], [-.2, 2.5, 1.1]], [[-.2, 1.5, -4.0], [-1.2, 1.9, -4.0]], fov=50, music="sorrow", o={"dof": .002, "label": "TO THE ATTIC", "labelAt": .2})
+JF("@H08.4", "attic", [KVJ(0, -.72, .2, legs="seat", expr="fierce", arms="cross")], dirv=(0, 0, 1), fov=42, pad=2.1, ylook=.6, o={"storm": 1, "dof": .004}, sfx=[["thunder", .2]])
+CU("@H08.5", "attic", [KVJ(0, -.72, .2, legs="seat", exprs=[[0, "fierce"], [.6, "determined"]], arms="fists")], 0, 1.05, -.72, d=1.4, fov=38, o={"storm": 1, "dof": .01, "label": "I WISH THEY'D ALL DISAPPEAR", "labelAt": .3}, sfx=[["thunder", .5]])
 hosts("H10", "attic", "serious", "cross", "shock", "cheeks", o={"storm": 1})
 J("@H10.1", "attic", HS(SPOT["attic"][0], SPOT["attic"][1], 0, "tired", "idle", "panic", "up", kn={"shake": .25}), [[2.9, .9, 2.6], [2.9, .9, 2.4]], [[3.0, .5, .85], [3.0, .5, .85]], fov=40, o={"storm": 1, "dof": .008})
 
@@ -129,14 +129,14 @@ J("@H10.1", "attic", HS(SPOT["attic"][0], SPOT["attic"][1], 0, "tired", "idle", 
 J("H11", "streetNight", [], [[4, 3.0, 16], [3.4, 3.1, 15]], [[0, 3.8, -8], [0, 3.8, -8]], fov=46, music="tense", o={"dark": K((0, 0), (.55, 0), (.6, 1), e="lin")}, sfx=[["wind", 0], ["clank", .55]])
 J("@H11.1", "houseDay", [KT(-6.4, -3.2, 3.42, expr="yell", arms="flail"), PT(-7.4, -3.4, 3.42, expr="shock", arms="up")], [[-4.2, 3.6, 2.6], [-4.4, 3.7, 2.2]], [[-6.9, 4.3, -3.3], [-6.9, 4.3, -3.3]], fov=46,
   o={"dof": .004, "label": "THEY OVERSLEPT", "labelAt": .1}, sfx=[["bell", 0]])
-J("@H11.2", "streetDawn", RUSH, [[0, 4.4, 15.2], [0, 4.2, 14.6]], [[0, 1.0, 2.0], [0, 1.0, 3.2]], fov=46, o={"vans": 1})
-LINE = [NB(-3.3, 8.0, expr="happy", arms="wave"), C1(-2.3, 8.0, expr="smile"), C2(-1.3, 8.0, expr="neutral"), BZ(-.2, 7.9, expr="smug", arms="cross"), AU(1.0, 7.8, expr="worry"), KT(2.2, 7.8, expr="worry", arms="hold")]
+J("@H11.2", "streetDawn", RUSH, [[0, 3.3, 11.6], [0, 3.1, 11.2]], [[0, 1.0, 2.6], [0, 1.0, 3.6]], fov=46, o={"vans": 1})
+LINE = [NB(-1.4, 8.0, expr="happy", arms="wave"), C1(-.5, 8.0, expr="smile"), C2(.4, 8.0, expr="neutral"), BZ(1.4, 7.9, expr="smug", arms="cross")]
 CNT = [[0, "point"], [.25, "idle"], [.35, "point"], [.6, "idle"], [.7, "point"], [.95, "idle"], [1.05, "point"]]
-J("@H11.3", "streetDawn", LINE + [PT(-4.8, 7.4, expr="serious", poses=CNT)], [[-1.0, 1.6, 2.4], [-.9, 1.6, 2.8]], [[-1.0, 1.1, 8], [-1.0, 1.1, 8]], fov=48, o={"vans": 1, "dof": .003})
-CU("@H11.4", "streetDawn", LINE[:2] + [PT(-4.8, 7.4, expr="smile", arms="point")], -3.3, .95, 8.0, d=1.7, dirv=(-.15, 0, -1), fov=40, o={"vans": 1, "dof": .008, "label": "NOT KEVIN", "labelAt": .2})
+J("@H11.3", "streetDawn", LINE + [PT(-2.4, 7.2, expr="serious", poses=CNT)], [[-.4, 1.6, 2.6], [-.4, 1.6, 3.0]], [[-.4, 1.1, 8], [-.4, 1.1, 8]], fov=48, o={"vans": 1, "dof": .003})
+CU("@H11.4", "streetDawn", LINE[:2] + [PT(-2.4, 7.2, expr="smile", arms="point")], -1.4, .95, 8.0, d=2.3, dirv=(-.15, 0, -1), fov=40, o={"vans": 1, "dof": .008, "label": "NOT KEVIN", "labelAt": .2})
 
 # ===================== ALONE =====================
-JF("H13", "atticDay", [KVJ(0, -1.0, .12, legs="sit", exprs=[[0, "tired"], [.6, "confused"]], arms="idle")], dirv=(0, 0, 1), fov=42, pad=2.1, ylook=.6, music="hope", o={"dof": .004})
+JF("H13", "atticDay", [KVJ(0, -.72, .2, legs="seat", exprs=[[0, "tired"], [.6, "confused"]], arms="idle")], dirv=(0, 0, 1), fov=42, pad=2.1, ylook=.6, music="hope", o={"dof": .004})
 JF("@H13.1", "houseDay", [KVJ(.4, -.6, expr="confused", arms="cheeks")], dirv=(0, 0, 1), fov=46, pad=3.6, ylook=.8, o={"dof": .002, "label": "NOBODY HOME", "labelAt": .1})
 CU("@H13.2", "houseDay", [KVJ(.4, -.6, exprs=[[0, "surprised"], [.5, "happy"]], arms="up")], .4, .95, -.6, d=1.5, fov=40, o={"dof": .009}, sfx=[["sparkle", .4]])
 hosts("H14", "houseDay", "tired", "cross", "excited", "up")
@@ -148,33 +148,34 @@ J("@H15.2", "houseDay", [KV(6.0, 2.6, view="side", expr="excited", arms="idle")]
 CU("@H15.3", "houseDay", [KV(6.0, 2.8, expr="scared", arms="block", shake=.15)], 6.0, .95, 2.8, d=1.4, dirv=(-.6, 0, 1), fov=40, o={"tv": 1, "dof": .009}, sfx=[["shriek", .1]])
 
 # ===================== THE PLANE =====================
-PL = [KT(-1.55, 0, legs="seat", exprs=[[0, "closed"]], arms="idle"), PT(-1.0, 0, legs="seat", expr="closed", arms="idle"), BZ(1.0, -1, legs="seat", expr="closed"), AU(1.55, 1, legs="seat", expr="closed")]
-J("H16", "plane", PL, [[0, 1.6, 5.6], [0, 1.6, 5.2]], [[-.6, 1.0, -1], [-.6, 1.0, -1]], fov=46, music="tense", o={"dof": .003})
-CU("@H16.1", "plane", [KT(-1.55, 0, legs="seat", exprs=[[0, "closed"], [.35, "think"], [.75, "shock"]], arms="idle"), PT(-1.0, 0, legs="seat", expr="closed")], -1.3, .95, 0, d=1.6, dirv=(.4, 0, 1), fov=40, o={"dof": .008})
-CU("@H16.2", "plane", [KT(-1.55, 0, legs="seat", expr="yell", arms="flail", shake=.3), PT(-1.0, 0, legs="seat", exprs=[[0, "closed"], [.3, "shock"]])], -1.3, 1.0, 0, d=1.25, dirv=(.4, 0, 1), fov=40,
+SEAT = lambda f, x, z, **k: f(x, z, .12, legs="seat", **k)
+PL = [SEAT(KT, -1.75, 0, expr="closed", arms="idle"), SEAT(PT, -1.2, 0, expr="closed", arms="idle"), SEAT(BZ, 1.2, -1, expr="closed"), SEAT(AU, 1.75, -1, expr="closed")]
+J("H16", "plane", PL, [[0, 2.2, 4.6], [0, 2.2, 4.2]], [[-.5, 1.0, -.5], [-.5, 1.0, -.5]], fov=46, music="tense", o={"dof": .003})
+CU("@H16.1", "plane", [SEAT(KT, -1.75, 0, exprs=[[0, "closed"], [.35, "think"], [.75, "shock"]], arms="idle"), SEAT(PT, -1.2, 0, expr="closed")], -1.5, 1.0, 0, d=1.5, dirv=(.25, 0, 1), fov=40, o={"dof": .008})
+CU("@H16.2", "plane", [SEAT(KT, -1.75, 0, expr="yell", arms="flail", shake=.3), SEAT(PT, -1.2, 0, exprs=[[0, "closed"], [.3, "shock"]])], -1.6, 1.05, 0, d=1.25, dirv=(.25, 0, 1), fov=40,
    o={"dof": .009, "label": "KEVIN!", "labelAt": .0}, sfx=[["braam", 0]], kicks=[0])
 
 # ===================== THE BURGLARS =====================
 BV = {"bvan": 1}
-J("H17", "streetNight", [HA(-9.2, 7.6, expr="sneaky", arms="cross"), MV(-8.0, 7.8, expr="sneaky", arms="idle")], [[-6.2, 1.6, 3.4], [-6.5, 1.6, 3.6]], [[-8.6, 1.3, 7.8], [-8.6, 1.3, 7.8]], fov=44, music="dread", o=dict(BV, dof=.004))
+J("H17", "streetNight", [HA(-9.2, 7.6, expr="sneaky", arms="cross"), MV(-8.0, 7.8, expr="sneaky", arms="idle")], [[-7.6, 1.6, 3.9], [-7.8, 1.6, 4.2]], [[-8.6, 1.3, 7.8], [-8.6, 1.3, 7.8]], fov=44, music="dread", o=dict(BV, dof=.004))
 J("@H17.1", "streetNight", [HA(-9.2, 7.6, expr="smug", arms="hips"), MV(-8.0, 7.8, expr="laugh", arms="point")], [[-8.0, 1.6, 4.6], [-8.1, 1.6, 4.9]], [[-8.6, 1.4, 7.8], [-8.6, 1.4, 7.8]], fov=40,
   o=dict(BV, dof=.007, label="HARRY & MARV", labelAt=.05))
 JF("@H17.2", "nextDoor", [HA(-1.0, .2, expr="sneaky", arms="hold", hold="crowbar"), MV(.3, .5, expr="laugh", arms="carry")], dirv=(.1, 0, 1), fov=44, pad=1.4, o={"dof": .004, "label": "EMPTY HOUSES", "labelAt": .1})
-J("@H17.3", "streetNight", [HA(-2.4, 8.0, expr="sneaky", arms="point", look=[1, 0]), MV(-1.3, 8.2, expr="happy", arms="idle")], [[-2.6, 1.5, 12.6], [-2.5, 1.55, 12.0]], [[-.6, 2.6, -2], [-.6, 2.6, -2]], fov=46, o=dict(BV, dof=.003))
+J("@H17.3", "streetNight", [HA(-2.4, 8.0, expr="sneaky", arms="point", look=[1, 0]), MV(-1.3, 8.2, expr="happy", arms="idle")], [[-2.4, 1.8, 14.0], [-2.3, 1.85, 13.4]], [[-.6, 2.6, -2], [-.6, 2.6, -2]], fov=46, o=dict(BV, dof=.003))
 
 # ===================== THE FAKE PARTY =====================
-J("H18", "streetNight", [HA(-2.6, 9.3, expr="confused", arms="chin"), MV(-1.5, 9.5, expr="surprised", arms="idle")], [[-1.6, 1.7, 15.2], [-1.6, 1.7, 14.6]], [[-.6, 2.2, -3], [-.6, 2.2, -3]], fov=46,
+J("H18", "streetNight", [HA(-2.6, 9.3, expr="confused", arms="chin"), MV(-1.5, 9.5, expr="surprised", arms="idle")], [[-1.2, 2.6, 17.0], [-1.2, 2.6, 16.4]], [[-.6, 2.4, -3], [-.6, 2.4, -3]], fov=46,
   music="story", o=dict(BV, party=1, dof=.003))
 JF("@H18.1", "houseNight", [KV(3.2, -.8, legs="crouch", expr="determined", arms="grab")], dirv=(.2, 0, 1), fov=42, pad=1.9, o={"train": 1, "tv": 1, "dof": .004,
    "things": [{"k": "cutout", "p": [1.9, 0, -1.2], "r": [0, 0, K((0, -.1), (.4, .12), (.8, -.1), (1.2, .12))]}, {"k": "cutout", "p": [4.4, 0, -1.0], "r": [0, 0, K((0, .1), (.4, -.12), (.8, .1), (1.2, -.12))]}]})
-J("@H18.2", "houseNight", [], [[5.2, 1.0, .6], [5.0, .9, .2]], [[5.2, .4, -2.8], [5.2, .4, -2.8]], fov=46, o={"train": 1, "dof": .004})
+J("@H18.2", "houseNight", [], [[5.4, 1.5, 2.8], [5.2, 1.4, 2.4]], [[5.2, .4, -1.4], [5.2, .4, -1.4]], fov=50, o={"train": 1, "dof": .004})
 J("@H18.3", "streetNight", [], [[-6, 1.6, 16], [-7, 1.7, 16.5]], [[-12, 1.2, 10.4], [-18, 1.2, 10.4]], fov=46, o=dict(BV, party=1, bvanX=A(0, -16, .1, 1.4, "i")), sfx=[["whoosh", .4]])
 hosts("H19", "streetNight", "think", "chin", "excited", "point", o={"party": 1})
 
 # ===================== MOM'S WAY HOME =====================
 AIR = [KT(-.7, -1.0, expr="worry", arms="reach"), AG(.7, -2.75, expr="sad", arms="idle")]
-JF("H20", "airport", AIR, dirv=(0, 0, 1), fov=42, pad=1.3, music="warm", o={"dof": .004})
-J("@H20.1", "airport", AIR, [[0, 2.7, 1.6], [0, 2.8, 1.2]], [[0, 2.9, -2.6], [0, 2.9, -2.6]], fov=40, o={"dof": .004, "label": "SOLD OUT", "labelAt": .1})
+JF("H20", "airport", AIR, dirv=(0, 0, 1), fov=42, pad=1.0, ylook=.6, music="warm", o={"dof": .004})
+J("@H20.1", "airport", AIR, [[0, 2.6, 4.4], [0, 2.7, 4.0]], [[0, 2.9, -2.6], [0, 2.9, -2.6]], fov=40, o={"dof": .004, "label": "SOLD OUT", "labelAt": .1})
 JF("@H20.2", "airport", [KT(-.7, -1.0, exprs=[[0, "sad"], [.6, "smile"]], arms="idle"), GU(.6, -.7, expr="laugh", arms="show"), BD(1.6, -1.0, expr="happy", arms="wave")], dirv=(0, 0, 1), fov=42, pad=1.2,
    o={"dof": .004, "label": "A POLKA BAND", "labelAt": .1})
 J("@H20.3", "road", [], [[-6, 1.4, 7], [8, 1.6, 7]], [[-4, 1.2, 0], [10, 1.2, 0]], fov=44, o={"vanX": A(-10, 6, 0, 2.0, "lin")}, sfx=[["honk", .3]])
@@ -183,17 +184,17 @@ hosts("H21", "road", "tired", "cross", "happy", "hug", o={"vanX": A(-14, 10, 0, 
 # ===================== CHRISTMAS EVE: the plan, the church =====================
 J("H22", "streetNight", [], [[-6, 2.4, 18], [-5, 2.6, 16.5]], [[0, 3.2, -6], [0, 3.4, -6]], fov=46, music="story", o=dict(BV, label="CHRISTMAS EVE", labelAt=.1), sfx=[["bell", .1]])
 PLAN = [[0, "point"], [.5, "chin"], [1.0, "point"], [1.4, "show"]]
-J("@H22.1", "streetNight", [HA(-1.6, 8.2, expr="sneaky", poses=PLAN), MV(-.6, 8.4, expr="laugh", arms="idle"), KVC(-5.6, -1.9, legs="crouch", expr="scared", arms="face")],
+J("@H22.1", "streetNight", [HA(-1.6, 8.2, expr="sneaky", poses=PLAN), MV(-.6, 8.4, expr="laugh", arms="idle"), KVC(-5.4, 3.2, legs="crouch", expr="scared", arms="face")],
   [[4.4, 1.8, 13.4], [4.1, 1.8, 13.0]], [[-3.4, 1.0, 3.2], [-3.4, 1.0, 3.2]], fov=48, o=dict(BV, dof=.002))
-PEW = lambda f, x, **k: f(x, -1.55, .02, legs="seat", **k)     # sitting on the pew at z -1.8 (seat top .53)
-JF("@H22.2", "church", [PEW(KVC, 1.6, expr="sad", arms="idle")], dirv=(0, 0, 1), fov=44, pad=2.8, elev=.4, music="warm", o={"dof": .003, "label": "CHURCH", "labelAt": .1}, sfx=[["choir", 0]])
-JF("@H22.3", "church", [PEW(KVC, 1.6, expr="scared", arms="idle", look=[1, 0]), PEW(ML, 2.6, expr="smile", arms="idle")], dirv=(0, 0, 1), fov=42, pad=1.3, o={"dof": .004})
+PEW = lambda f, x, **k: f(x, -6.05, .1, legs="seat", **k)     # the front pew at z -6 (seat top .53); the camera looks back from the altar
+JF("@H22.2", "church", [PEW(KVC, 1.6, expr="sad", arms="idle")], dirv=(0, 0, -1), fov=44, pad=2.8, elev=.4, music="warm", o={"dof": .003, "label": "CHURCH", "labelAt": .1}, sfx=[["choir", 0]])
+JF("@H22.3", "church", [PEW(KVC, 1.6, expr="scared", arms="idle", look=[1, 0]), PEW(ML, 2.6, expr="smile", arms="idle")], dirv=(0, 0, -1), fov=42, pad=1.3, o={"dof": .004})
 J("@H22.4", "streetNight", [ML(-2.4, 16.6, expr="serious", arms="hold", hold="shovel")], [[-2.4, 1.3, 11.4], [-2.4, 1.35, 12.0]], [[-2.4, 1.6, 16.6], [-2.4, 1.6, 16.6]], fov=40,
   o={"dof": .005, "gray": .35, "label": "THE SCARY NEIGHBOR", "labelAt": .1})
-CU("@H22.5", "church", [PEW(ML, 2.6, expr="sad", arms="idle")], 2.6, 1.25, -1.55, d=1.4, fov=38, o={"dof": .009})
-JF("@H22.6", "church", [PEW(KVC, 1.6, expr="sad", arms="idle", look=[1, 0]), PEW(ML, 2.6, expr="cry", arms="idle", tears=1)], dirv=(.1, 0, 1), fov=40, pad=1.25, o={"dof": .006, "label": "HE MISSES HIS SON", "labelAt": .1})
-JF("H24", "church", [PEW(KVC, 1.6, expr="determined", poses=[[0, "show"], [.6, "point"], [1.0, "show"]], look=[1, 0]), PEW(ML, 2.6, expr="think", arms="chin")], dirv=(.1, 0, 1), fov=40, pad=1.25, o={"dof": .006})
-CU("@H24.1", "church", [PEW(ML, 2.6, exprs=[[0, "think"], [.4, "smile"]], arms="idle")], 2.6, 1.25, -1.55, d=1.3, fov=38, o={"dof": .009})
+CU("@H22.5", "church", [PEW(ML, 2.6, expr="sad", arms="idle")], 2.6, 1.15, -6.05, d=1.9, dirv=(0, 0, -1), fov=38, o={"dof": .009})
+JF("@H22.6", "church", [PEW(KVC, 1.6, expr="sad", arms="idle", look=[1, 0]), PEW(ML, 2.6, expr="cry", arms="idle", tears=1)], dirv=(-.1, 0, -1), fov=40, pad=1.25, o={"dof": .006, "label": "HE MISSES HIS SON", "labelAt": .1})
+JF("H24", "church", [PEW(KVC, 1.6, expr="determined", poses=[[0, "show"], [.6, "point"], [1.0, "show"]], look=[1, 0]), PEW(ML, 2.6, expr="think", arms="chin")], dirv=(-.1, 0, -1), fov=40, pad=1.25, o={"dof": .006})
+CU("@H24.1", "church", [PEW(ML, 2.6, exprs=[[0, "think"], [.4, "smile"]], arms="idle")], 2.6, 1.15, -6.05, d=1.8, dirv=(0, 0, -1), fov=38, o={"dof": .009})
 J("@H24.2", "streetNight", [KVC(A(-7.0, -3.4, 0, 1.4, "lin"), 7.4, view="side", walk=1, walkRate=4, expr="determined")], [[-5.0, 1.0, 12.4], [-4.6, 1.0, 12.2]], [[-5.0, .9, 7.4], [-4.6, .9, 7.4]], fov=42, o={"dof": .004})
 JF("@H24.3", "houseNight", [KV(-1.6, .2, expr="determined", arms="fists")], dirv=(0, 0, 1), fov=42, pad=2.2, o={"dof": .004, "label": "THE PLAN", "labelAt": .1,
    "things": [{"k": "paintCan", "p": [-2.6, .13, .6]}, {"k": "paintCan", "p": [-2.2, .13, .9]}, {"k": "iron", "p": [-.6, .05, .7], "r": [0, .4, 0]}, {"k": "ornaments", "p": [-.9, 0, 1.4]}, {"k": "shovel", "p": [-3.2, 0, -.2], "r": [0, 0, .3]}]})
@@ -201,8 +202,8 @@ hosts("H25", "houseNight", "worry", "cross", "sneaky", "fists", sfx=[["sparkle",
 
 # ===================== THE TRAPS =====================
 J("H26", "streetNight", [], [[5, 2.4, 14], [4.4, 2.5, 13]], [[0, 2.8, -6], [0, 2.8, -6]], fov=46, music="battle", o=dict(BV, label="9:00 PM", labelAt=.05), sfx=[["bell", .05]])
-KNOB = {"k": "knob", "p": [.38, 1.6, -3.32]}
-J("@H26.1", "streetNight", [], [[.9, 1.65, -1.6], [.75, 1.62, -2.0]], [[.38, 1.6, -3.32], [.38, 1.6, -3.32]], fov=40, o=dict(BV, things=[KNOB], dof=.01))
+KNOB = {"k": "knob", "p": [.38, 1.6, -3.32], "s": .7}
+J("@H26.1", "streetNight", [], [[1.3, 1.7, -.8], [1.1, 1.66, -1.2]], [[.38, 1.6, -3.32], [.38, 1.6, -3.32]], fov=40, o=dict(BV, things=[KNOB], dof=.01))
 HB = [HA(1.0, -2.55, .68, expr=None, exprs=[[0, "sneaky"], [.3, "hurt"]], poses=[[0, "reach"], [.3, "recoil"], [.6, "clutch"]], legPoses=[[0, "stand"], [.6, "squat"]], shake=A(0, .35, .3, .35))]
 J("@H26.2", "streetNight", HB, [[3.4, 1.7, 1.6], [3.2, 1.7, 1.3]], [[.6, 1.5, -2.8], [.6, 1.4, -2.8]], fov=44, o=dict(BV, things=[KNOB], dof=.004, hits=[[.3, [.38, 1.6, -3.3], 1.0, "#ffb070"]]), sfx=[["hit", .3], ["shriek", .35]], kicks=[.3])
 # icy steps: Marv steps onto the ice and goes flat on his back
@@ -210,7 +211,7 @@ MS = MV(-.5, A(-2.4, -1.6, 0, .4, "i"), A(.6, 0, .2, .5, "i"), view="side", expr
         roll=A(0, -1.5, .2, .55, "i"))
 MS["p"][1] = K((0, .6), (.2, .6), (.55, LIE(1.96)))
 J("H27", "streetNight", [MS], [[3.4, 1.4, 1.8], [3.2, 1.3, 1.5]], [[-.4, .9, -2.0], [-.4, .7, -1.9]], fov=46, o=dict(BV, things=[{"k": "ice", "p": [-.4, .7, -3.0]}, {"k": "ice", "p": [-.4, .1, -1.6]}], dof=.003,
-  hits=[[.55, [-.5, .3, -1.7], 1.4, "#ffffff"]]), sfx=[["whoosh", .2], ["thump", .55]], kicks=[.55])
+  hits=[[.55, [-.5, .3, -1.7], .7, "#ffffff"]]), sfx=[["whoosh", .2], ["thump", .55]], kicks=[.55])
 # the BB gun: Harry at a window takes a pellet, staggers back and sits down hard in the snow
 J("@H27.1", "streetNight", [HA(-4.2, -2.0, expr=None, exprs=[[0, "sneaky"], [.25, "hurt"]], poses=[[0, "idle"], [.25, "face"]], legPoses=[[0, "stand"], [.5, "sit"]], shake=A(0, .3, .25, .3))],
   [[-2.6, 1.6, 1.6], [-2.8, 1.55, 1.2]], [[-4.2, 1.5, -2.2], [-4.2, 1.3, -2.2]], fov=42, o=dict(BV, dof=.005, hits=[[.25, [-4.15, 1.62, -1.95], .7, "#ffffff"]]), sfx=[["sling", .1], ["hit", .25]], kicks=[.25])
@@ -221,7 +222,7 @@ J("@H27.2", "houseNight", [MV(2.3, -2.1, expr=None, exprs=[[0, "confused"], [.4,
 # the nail: barefoot Marv on the stairs steps on it, hops, and drops onto the step clutching his foot
 s4x, s4y = STEP(2)
 J("@H27.3", "houseNight", [MVB(s4x, -4.3, view="side", flip=True, exprs=[[0, "sneaky"], [.2, "hurt"]], arms="clutch", legPoses=[[0, "stand"], [.2, "knee"], [.55, "kneel"]], y=K((0, s4y), (.25, s4y + .2), (.55, s4y - .3)), shake=A(0, .3, .2, .25))],
-  [[s4x + 1.6, s4y + 1.0, -.9], [s4x + 1.4, s4y + .9, -1.2]], [[s4x, s4y + .7, -4.3], [s4x, s4y + .5, -4.3]], fov=46, o={"dof": .004, "hits": [[.2, [s4x + .1, s4y + .05, -4.2], .8, "#ffffff"]]}, sfx=[["hit", .2], ["shriek", .25]], kicks=[.2])
+  [[s4x + 1.2, s4y + 2.5, -.8], [s4x + 1.1, s4y + 2.4, -1.1]], [[s4x, s4y + 1.0, -4.3], [s4x, s4y + .8, -4.3]], fov=46, o={"dof": .004, "hits": [[.2, [s4x + .1, s4y + .05, -4.2], .8, "#ffffff"]]}, sfx=[["hit", .2], ["shriek", .25]], kicks=[.2])
 # the blowtorch: a jet from the door gap sets Harry's hat on fire; he drops to his knees in the snow
 TORCH = [{"k": "flame", "p": [-.15, 2.2, -3.3], "r": [0, 0, -1.57], "s": A(.01, 1, .05, .2)}, {"k": "flame", "p": [1.0, 2.35, -2.55], "s": A(.01, .8, .3, .45), "on": A(0, 1, .29, .3)}]
 J("@H27.4", "streetNight", [HA(1.0, -2.55, .68, exprs=[[0, "confused"], [.3, "yell"]], arms="flail", legPoses=[[0, "stand"], [.8, "squat"]], shake=A(0, .3, .3, .35))],
@@ -238,39 +239,39 @@ def swing(a0, t0, t1, n=8):
     kx.append((t1 + .4, round(px + R_ * math.sin(-a0 * .3), 3))); ky.append((t1 + .4, round(py - R_ * math.cos(-a0 * .3), 3))); kr.append((t1 + .4, round(-a0 * .3, 3)))
     return {"k": "paintCan", "p": [K(*kx, e="lin"), K(*ky, e="lin"), -4.3], "r": [0, 0, K(*kr, e="lin")]}
 HPC = HA(A(hx_, 2.4, .9, 1.4, "o"), -4.0, K((0, hy_), (.9, hy_), (1.15, hy_ + .3), (1.4, LIE(1.7))), view="side", flip=True, exprs=[[0, "sneaky"], [.85, "hurt"]], arms="recoil", roll=A(0, 1.5, .9, 1.4, "i"))
-J("H30", "houseNight", [HPC], [[1.0, 2.6, 4.6], [1.1, 2.4, 4.2]], [[.4, 1.8, -4.1], [1.0, 1.2, -4.1]], fov=50, o={"things": [swing(-1.2, .3, .88)], "dof": .002, "hits": [[.88, [hx_ + .05, hy_ + 1.5, -4.0], 1.4, "#ffffff"]]},
+J("H30", "houseNight", [HPC], [[1.0, 2.6, 4.6], [1.1, 2.4, 4.2]], [[.4, 1.8, -4.1], [1.0, 1.2, -4.1]], fov=50, o={"things": [swing(-1.2, .3, .88)], "dof": .002, "hits": [[.88, [hx_ + .05, hy_ + 1.5, -4.0], .6, "#ffffff"]]},
   sfx=[["whoosh", .45], ["clank", .88], ["thump", 1.4]], kicks=[.88, 1.4])
-CU("@H30.2", "houseNight", [MV(-3.0, .2, exprs=[[0, "confused"], [.2, "yell"]], arms="flail", shake=.3)], -3.0, 1.55, .2, d=1.8, fov=40,
-   o={"things": [{"k": "spider", "p": [-3.0, 1.52, .32], "r": [1.5, 0, 0]}], "dof": .008}, sfx=[["shriek", .2]])
+CU("@H30.2", "houseNight", [MV(-3.0, .2, exprs=[[0, "confused"], [.2, "yell"]], arms="flail", shake=.3)], -3.0, 1.45, .2, d=2.3, fov=40,
+   o={"things": [{"k": "spider", "p": [-3.0, 1.18, .32], "r": [1.5, 0, 0], "s": .55}], "dof": .008}, sfx=[["shriek", .2]])
 J("@H30.3", "houseNight", [KV(A(4.6, -3.6, 0, 1.0, "lin"), -.6, view="side", flip=True, run=1, walkRate=11, expr="determined", arms="run"),
                          HA(A(7.6, -.6, .2, 1.2, "lin"), -.3, view="side", flip=True, run=1, walkRate=10, expr="fierce", arms="run"), MV(A(8.8, .8, .25, 1.25, "lin"), -.2, view="side", flip=True, run=1, walkRate=9, expr="fierce", arms="run")],
-  [[2.6, 1.3, 6.6], [-.6, 1.3, 6.6]], [[2.6, 1.0, -.5], [-1.6, 1.0, -.5]], fov=46, o={"dof": .002})
+  [[2.8, 1.2, 4.4], [-.8, 1.2, 4.4]], [[2.6, 1.0, -.5], [-1.6, 1.0, -.5]], fov=46, o={"dof": .002})
 ZA, ZB = (3.5, 8.0, -4.0), (9.6, 5.6, -.8)
 ZP = lambda i: [A(ZA[i] - (1.45 if i == 1 else 0), ZB[i] - (1.45 if i == 1 else 0), 0, 1.6, "i") for _ in [0]][0]
 J("@H30.4", "streetNight", [KVC(ZP(0), ZP(2), ZP(1), expr="laugh", arms="up", legs="jump")], [[5.0, 4.2, 8.0], [6.0, 4.4, 8.4]], [[5.2, 6.4, -3.0], [8.2, 5.6, -1.4]], fov=46, o=dict(BV, dof=.002), sfx=[["whoosh", .1]])
 
 # ===================== CAUGHT, AND THE SHOVEL =====================
 GRAB = lambda **k: [HA(-.5, .5, expr="smug", arms="grab", **k.get("ha", {})), KVC(.2, .7, .4, expr="scared", arms="flail", **k.get("kv", {})), MV(1.2, .4, expr="laugh", arms="hips", **k.get("mv", {}))]
-JF("H31", "nextDoor", GRAB(), dirv=(.1, 0, 1), fov=42, pad=1.2, music="dread", o={"dof": .004})
-JF("@H31.1", "nextDoor", GRAB(), dirv=(.25, 0, 1), fov=46, pad=1.9, elev=.5, o={"dof": .002, "label": "NEXT DOOR", "labelAt": .05})
+JF("H31", "nextDoor", GRAB(), dirv=(.1, 0, 1), fov=42, pad=1.0, music="dread", o={"dof": .004})
+JF("@H31.1", "nextDoor", GRAB(), dirv=(.25, 0, 1), fov=46, pad=1.35, elev=.4, o={"dof": .002, "label": "NEXT DOOR", "labelAt": .05})
 MLR = lambda x, **k: ML(x, .1, expr="determined", hold="shovel", **k)
-JF("@H31.2", "nextDoor", GRAB() + [MLR(-1.7, arms="overhead")], dirv=(.1, 0, 1), fov=44, pad=1.15, o={"dof": .003})
+JF("@H31.2", "nextDoor", GRAB() + [MLR(-1.7, arms="overhead")], dirv=(.1, 0, 1), fov=44, pad=.95, o={"dof": .003})
 BONK1 = [MLR(-1.6, poses=[[0, "overhead"], [.12, "chop"]], legs="ready"),
          HA(A(-.5, -.1, .14, .5, "o"), .5, K((0, 0), (.14, 0), (.5, LIE(1.7))), exprs=[[0, "smug"], [.14, "pain"]], arms="flail", roll=A(0, -1.5, .14, .5, "i")),
          KVC(.2, .7, A(.4, 0, .14, .35, "i"), expr="surprised", arms="flail"), MV(1.2, .4, expr="shock", arms="flail")]
-JF("@H31.3", "nextDoor", BONK1, focus=GRAB() + [MLR(-1.7)], dirv=(.1, 0, 1), fov=44, pad=1.15, o={"dof": .003, "hits": [[.14, [-.5, 1.6, .55], 1.6, "#ffffff"]]}, sfx=[["clank", .14]], kicks=[.14])
+JF("@H31.3", "nextDoor", BONK1, focus=GRAB() + [MLR(-1.7)], dirv=(.1, 0, 1), fov=44, pad=.95, o={"dof": .003, "hits": [[.14, [-.5, 1.6, .55], .9, "#ffffff"]]}, sfx=[["clank", .14]], kicks=[.14])
 DOWN_H = HA(-.1, .5, LIE(1.7), expr="pain", arms="flail", roll=-1.5)
 BONK2 = [MLR(A(-1.6, .4, 0, .35), poses=[[0, "hold"], [.3, "overhead"], [.45, "chop"]], legPoses=[[0, "stand"], [.2, "ready"]]), DOWN_H, KVC(-.6, 1.3, expr="surprised", arms="idle"),
          MV(A(1.2, 1.6, .47, .8, "o"), .4, K((0, 0), (.47, 0), (.8, LIE(1.96))), exprs=[[0, "shock"], [.47, "pain"]], arms="flail", roll=A(0, 1.5, .47, .8, "i"))]
-JF("@H31.4", "nextDoor", BONK2, focus=GRAB() + [MLR(-1.7)], dirv=(.1, 0, 1), fov=44, pad=1.2, music="glory", o={"dof": .003, "hits": [[.47, [1.2, 1.9, .45], 1.8, "#ffffff"]]}, sfx=[["clank", .47]], kicks=[.47])
+JF("@H31.4", "nextDoor", BONK2, focus=GRAB() + [MLR(-1.7)], dirv=(.1, 0, 1), fov=44, pad=.95, music="glory", o={"dof": .003, "hits": [[.47, [1.2, 1.9, .45], .9, "#ffffff"]]}, sfx=[["clank", .47]], kicks=[.47])
 WIN = [MLR(.4, arms="hold"), DOWN_H, KVC(-.6, 1.3, expr="happy", arms="idle", look=[1, 0]), MV(1.6, .4, LIE(1.96), expr="pain", roll=1.5, arms="flail")]
-JF("@H31.5", "nextDoor", WIN, dirv=(.1, 0, 1), fov=44, pad=1.2, o={"dof": .003, "label": "OLD MARLEY", "labelAt": .05})
+JF("@H31.5", "nextDoor", WIN, dirv=(.1, 0, 1), fov=44, pad=.95, o={"dof": .003, "label": "OLD MARLEY", "labelAt": .05})
 hosts("H33", "nextDoor", "surprised", "point", "excited", "up")
 
 # ===================== BUSTED =====================
-J("H34", "nextDoor", [MV(-1.0, -.4, expr="laugh", arms="hips")], [[-.6, 1.4, 4.0], [-.7, 1.3, 3.6]], [[-1.0, .9, -.4], [-1.0, .7, -.4]], fov=46, music="story",
+J("H34", "nextDoor", [MV(-1.0, -.4, expr="laugh", arms="hips")], [[-.6, 1.5, 5.2], [-.7, 1.4, 4.8]], [[-1.0, 1.0, -.4], [-1.0, .9, -.4]], fov=46, music="story",
   o={"flood": A(0, 1, 0, 1.4), "dof": .004, "label": "HIS CALLING CARD", "labelAt": .2}, sfx=[["splash", .2]])
-J("@H34.1", "streetNight", [], [[10, 3.0, 12], [12, 3.2, 12]], [[22, 2.0, -4], [26, 2.0, -4]], fov=46, o={"puddles": 1, "dof": .002})
+J("@H34.1", "streetNight", [], [[10, 3.0, 12], [12, 3.2, 12]], [[20, .6, -2], [24, .6, -2]], fov=46, o={"puddles": 1, "dof": .002})
 COPS = [CP(1.4, 7.6, expr="serious", arms="grab"), HA(2.2, 7.8, expr="pain", arms="sad"), CP(3.4, 7.6, expr="serious", arms="grab"), MV(4.2, 7.9, expr="pain", arms="sad")]
 J("@H34.2", "streetNight", COPS, [[2.8, 1.5, 2.6], [2.8, 1.5, 3.0]], [[2.8, 1.2, 8.6], [2.8, 1.2, 8.6]], fov=46, o={"siren": 1, "dof": .003}, sfx=[["horn", 0]])
 JF("@H34.3", "streetNight", COPS[1:2] + COPS[3:], dirv=(0, 0, -1), fov=40, pad=1.25, o={"siren": 1, "dof": .007})
@@ -278,10 +279,10 @@ JF("@H34.3", "streetNight", COPS[1:2] + COPS[3:], dirv=(0, 0, -1), fov=40, pad=1
 # ===================== CHRISTMAS MORNING =====================
 JF("H35", "houseDay", [KV(4.6, -.8, expr="sad", arms="idle")], dirv=(0, 0, 1), fov=44, pad=2.6, ylook=.7, music="hope", o={"dof": .003, "label": "CHRISTMAS MORNING", "labelAt": .1})
 J("@H35.1", "houseDay", [KT(A(-.6, 2.6, 0, 1.3, "o"), -.8, view="side", walk=1, walkRate=4, expr="cry", tears=1), KV(4.6, -.8, exprs=[[0, "sad"], [.6, "surprised"]], arms="idle", look=[-1, 0])],
-  [[2.2, 1.3, 5.0], [2.3, 1.3, 4.6]], [[2.2, 1.0, -.8], [2.6, 1.0, -.8]], fov=44, o={"dof": .003})
-FAMB = [KT(3.9, -.6, legs="crouch", expr="cry", arms="hug", tears=1), KV(4.6, -.5, expr="happy", arms="hug"), PT(1.8, -1.6, expr="happy", arms="wave"), BZ(.8, -1.5, expr="smile", arms="idle"),
-        AU(-.4, -1.8, expr="happy"), UN(-1.5, -2.0, expr="laugh", arms="hips"), C1(2.6, -.9, expr="excited", arms="up"), C2(-.2, -.6, expr="happy", arms="wave")]
-JF("@H35.2", "houseDay", FAMB, dirv=(0, 0, 1), fov=46, pad=1.1, elev=.4, o={"dof": .003})
+  [[2.6, 1.3, 5.6], [3.0, 1.3, 5.2]], [[2.6, 1.0, -.8], [3.2, 1.0, -.8]], fov=44, o={"dof": .003})
+FAMB = [KT(-.4, .3, legs="crouch", expr="cry", arms="hug", tears=1), KV(.3, .4, expr="happy", arms="hug"), PT(-1.3, -.6, expr="happy", arms="wave"), BZ(1.2, -.5, expr="smile", arms="idle"),
+        AU(-.5, -.9, expr="happy"), UN(.5, -1.0, expr="laugh", arms="hips"), C1(1.6, .5, expr="excited", arms="up"), C2(-1.4, .6, expr="happy", arms="wave")]
+JF("@H35.2", "houseDay", FAMB, dirv=(0, 0, 1), fov=46, pad=1.0, elev=.3, o={"dof": .003})
 J("@H35.3", "streetDay", [ML(-2.4, 17.0, expr="worry", arms="idle", look=[1, 0])], [[-1.6, 1.6, 12.6], [-1.7, 1.6, 13.0]], [[-2.4, 1.5, 17.0], [-2.4, 1.5, 17.0]], fov=42, o={"dof": .006})
 J("@H35.4", "streetDay", [ML(-2.4, 17.0, expr="cry", arms="hug", tears=1), SN(-1.7, 17.1, expr="cry", arms="hug"), GD(-.8, 16.8, expr="happy", arms="wave")],
   [[-1.6, 1.5, 12.0], [-1.6, 1.5, 12.4]], [[-1.7, 1.2, 17.0], [-1.7, 1.2, 17.0]], fov=42, o={"dof": .005})

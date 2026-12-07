@@ -168,7 +168,7 @@ function streetSet(mode) { occReset(); const night = mode === 'night', dawn = mo
 // o.pizza (dinner on the table), o.train (toy train circling the tree with cardboard people), o.tv (the TV glows), o.things.
 function houseInSet(variant) { occReset(); const next = variant === 'next', night = variant === 'night' || next, scene = new THREE.Scene(); scene.fog = new THREE.Fog(next ? 0x1a1e24 : night ? 0x2a1a14 : 0xf0e0c8, 18, 50);
   skyDome(scene, [[0, night ? '#0a0a10' : '#f0e4d0'], [1, night ? '#140e0c' : '#f8ecd8']], null);
-  lights(scene, next ? { sky: 0x8a9ac8, ground: 0x1a1e24, hemi: .55, sunCol: 0x9ab0e0, sun: .7, sunP: [4, 8, 10], box: 14, flat: true } : night ? { sky: 0xffc89a, ground: 0x3a2418, hemi: .75, sunCol: 0xffc890, sun: .9, sunP: [4, 8, 10], box: 14, flat: true } : { sky: 0xfff2e0, ground: 0x8a6a4a, hemi: 1.3, sunCol: 0xfff0d8, sun: 1.6, sunP: [6, 10, 12], box: 14 });
+  lights(scene, next ? { sky: 0xa8b8e8, ground: 0x3a3e48, hemi: 1.15, sunCol: 0xb8c8f0, sun: 1.2, sunP: [4, 8, 10], box: 14, flat: true } : night ? { sky: 0xffc89a, ground: 0x3a2418, hemi: .75, sunCol: 0xffc890, sun: .9, sunP: [4, 8, 10], box: 14, flat: true } : { sky: 0xfff2e0, ground: 0x8a6a4a, hemi: 1.3, sunCol: 0xfff0d8, sun: 1.6, sunP: [6, 10, 12], box: 14 });
   mesh(scene, new THREE.PlaneGeometry(16, 14), M(0xffffff, { map: planks(next ? '#6a645c' : '#9a6a44', 10, [4, 4], 601) }), 0, 0, 1.5, { rx: -Math.PI / 2, cast: false });
   mesh(scene, new THREE.PlaneGeometry(7, 4), M(0xffffff, { map: carpetTex(next ? '#5a5a5a' : '#8a2a2a') }), 2.6, .01, 1.0, { rx: -Math.PI / 2, cast: false });
   const wallM = M(0xffffff, { map: next ? paperTex('#7a8478', '#6e786c') : paperTex('#e8d4b0', '#dcc49c') }); mesh(scene, new THREE.BoxGeometry(16, 7, .3), wallM, 0, 3.5, -5.15); [-1, 1].forEach(sd => mesh(scene, new THREE.BoxGeometry(.3, 7, 14), wallM, sd * 8.15, 3.5, 1.5));
@@ -197,7 +197,7 @@ function houseInSet(variant) { occReset(); const next = variant === 'next', nigh
   const train = new THREE.Group(); train.position.set(5.2, 0, -2.8); scene.add(train); mesh(train, new THREE.TorusGeometry(1.7, .03, 4, 48), M(0x6a6a6a), 0, .03, 0, { rx: Math.PI / 2, cast: false }); const cars = []; for (let i = 0; i < 4; i++) { const c = new THREE.Group(); train.add(c); mesh(c, new RoundedBoxGeometry(.4, .22, .26, 2, .04), M([0xc83a3a, 0x3a6ac8, 0xe8c040, 0x3a9a5a][i]), 0, .14, 0); if (i > 0) { const co = BUILD.cutout(c); co.position.y = .22; co.scale.setScalar(1.4); } cars.push(c); }
   const flood = mesh(scene, new THREE.PlaneGeometry(16, 14), new THREE.MeshPhysicalMaterial({ color: 0x5a8ab8, transparent: true, opacity: .7, roughness: .05 }), 0, .05, 1.5, { rx: -Math.PI / 2, cast: false });
   const tvL = new THREE.PointLight(0x9ab8ff, 0, 6); tvL.position.set(6.8, 1.5, 2.6); scene.add(tvL);
-  const treeL = new THREE.PointLight(0xffb070, night && !next ? 10 : 0, 10); treeL.position.set(5, 2.4, -1.4); scene.add(treeL); const lampL = new THREE.PointLight(0xffd8a0, night && !next ? 8 : 0, 12); lampL.position.set(-3, 3, 2); scene.add(lampL);
+  const treeL = new THREE.PointLight(0xffb070, night && !next ? 10 : 0, 10); treeL.position.set(5, 2.4, -1.4); scene.add(treeL); const lampL = new THREE.PointLight(next ? 0xa8c0ff : 0xffd8a0, night ? 8 : 0, 12); lampL.position.set(-3, 3, 2); scene.add(lampL);
   scene.userData.occ = occReset();
   return { scene, block: [], tint: next ? 0xd8e0f0 : 0xfff2e4, rim: night ? 'rgba(255,190,120,.5)' : 'rgba(255,236,200,.6)', rimDir: 1, things: thingsLayer(scene),
     update(t, sh, lt) { this.things(sh, lt); pizza.visible = V(opt(sh, 'pizza'), lt, 0) > .5; const fl = V(opt(sh, 'flood'), lt, 0); flood.visible = fl > .01; flood.position.y = .02 + fl * .3; train.visible = V(opt(sh, 'train'), lt, 0) > .5; cars.forEach((c, i) => { const a = -t * .9 - i * .26; c.position.set(Math.cos(a) * 1.7, 0, Math.sin(a) * 1.7); c.rotation.y = -a; });
@@ -224,16 +224,17 @@ function atticSet(mode) { occReset(); const day = mode === 'day', scene = new TH
 
 // ===================== THE PLANE =====================
 // A cabin looking down the aisle (aisle along z at x 0). Seats in rows every 1.0 m from z -6 to z +2; window seats at x ±1.55. Night outside. Kate sits in the window seat at (-1.55, .6).
-function planeSet() { occReset(); const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x1a1e2a, 8, 30); skyDome(scene, [[0, '#0a0e18'], [1, '#12182a']], null);
-  lights(scene, { sky: 0xc8d4ff, ground: 0x2a2a3a, hemi: .9, sunCol: 0xffe8d0, sun: .8, sunP: [0, 6, 6], box: 10, flat: true });
-  mesh(scene, new THREE.PlaneGeometry(5, 20), M(0xffffff, { map: carpetTex('#3a3e5a') }), 0, 0, -2, { rx: -Math.PI / 2, cast: false });
-  const cab = new THREE.CylinderGeometry(2.4, 2.4, 20, 24, 1, true, Math.PI * .5, Math.PI); const shell = mesh(scene, cab, M(0xe8e6e0, { side: THREE.BackSide }), 0, .4, -2, { rx: Math.PI / 2, rz: 0 }); shell.rotation.set(Math.PI / 2, 0, 0); shell.rotation.z = Math.PI;
-  for (let z = -10; z <= 6; z += 1.0) [-1, 1].forEach(sd => mesh(scene, new THREE.CircleGeometry(.16, 16), new THREE.MeshBasicMaterial({ color: 0x0c1020 }), sd * 2.22, 1.5, z, { ry: -sd * Math.PI / 2, cast: false }));
-  for (let z = -8; z <= 3; z += 1.0) [-1, 1].forEach(sd => [.55, 1.1].forEach(dx => { const x = sd * (dx + .45); const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g); mesh(g, new RoundedBoxGeometry(.5, .14, .5, 2, .05), M(0x2a3a6a), 0, .5, 0, { ink: 1.02 }); mesh(g, new RoundedBoxGeometry(.5, .8, .14, 2, .05), M(0x2a3a6a), 0, .95, .26, { ink: 1.02 }); mesh(g, new THREE.BoxGeometry(.5, .14, .16), M(0xf0eee8), 0, 1.38, .26, { cast: false }); }));
-  [-1, 1].forEach(sd => mesh(scene, new THREE.BoxGeometry(.9, .3, 20), M(0xd8d6d0), sd * 1.7, 2.35, -2));
-  for (let z = -10; z <= 6; z += 2) mesh(scene, new THREE.PlaneGeometry(.6, .2), new THREE.MeshBasicMaterial({ color: 0xfff4d8 }), 0, 2.75, z, { rx: Math.PI / 2, cast: false });
+function planeSet() { occReset(); const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x2a2e3a, 10, 34); skyDome(scene, [[0, '#0a0e18'], [1, '#12182a']], null);
+  lights(scene, { sky: 0xe8ecff, ground: 0x5a5a6a, hemi: 1.35, sunCol: 0xfff0e0, sun: 1.1, sunP: [0, 8, 8], box: 10, flat: true });
+  mesh(scene, new THREE.PlaneGeometry(5, 22), M(0xffffff, { map: carpetTex('#4a4e6e') }), 0, 0, -2, { rx: -Math.PI / 2, cast: false });
+  const wall = M(0xe8e6e0); [-1, 1].forEach(sd => { mesh(scene, new THREE.BoxGeometry(.2, 2.8, 22), wall, sd * 2.4, 1.4, -2); for (let z = -12; z <= 8; z += 1.0) { mesh(scene, new RoundedBoxGeometry(.06, .42, .3, 2, .1), new THREE.MeshBasicMaterial({ color: 0x0c1428 }), sd * 2.28, 1.35, z, { cast: false }); } });
+  mesh(scene, new THREE.BoxGeometry(5, .2, 22), M(0xf0eee8), 0, 2.7, -2); [-1, 1].forEach(sd => mesh(scene, new THREE.BoxGeometry(1.0, .34, 22), M(0xdcdad4), sd * 1.85, 2.38, -2, { ink: 1.01 }));
+  for (let z = -12; z <= 8; z += 2) mesh(scene, new THREE.PlaneGeometry(.6, .2), new THREE.MeshBasicMaterial({ color: 0xfff4d8 }), 0, 2.59, z, { rx: Math.PI / 2, cast: false });
+  for (let z = -10; z <= 3; z += 1.0) [-1, 1].forEach(sd => [.55, 1.1, 1.65].forEach(dx => { if (z === 1 && sd < 0) return; const x = sd * (dx + .1); const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+    mesh(g, new RoundedBoxGeometry(.5, .14, .5, 2, .05), M(0x2a4a8a), 0, .5, 0, { ink: 1.02 }); mesh(g, new RoundedBoxGeometry(.5, .8, .14, 2, .05), M(0x2a4a8a), 0, .95, -.26, { ink: 1.02 }); mesh(g, new THREE.BoxGeometry(.5, .14, .16), M(0xf0eee8), 0, 1.38, -.26, { cast: false }); }));
+  const cab = new THREE.PointLight(0xfff0dc, 14, 14); cab.position.set(0, 2.2, 2); scene.add(cab);
   scene.userData.occ = occReset();
-  return { scene, block: [], tint: 0xe8ecff, rim: 'rgba(200,210,255,.5)', rimDir: 1, things: thingsLayer(scene), update(t, sh, lt) { this.things(sh, lt); } };
+  return { scene, block: [], tint: 0xf4f4ff, rim: 'rgba(220,225,255,.5)', rimDir: 1, things: thingsLayer(scene), update(t, sh, lt) { this.things(sh, lt); } };
 }
 
 // ===================== THE AIRPORT DESK (Paris) =====================
