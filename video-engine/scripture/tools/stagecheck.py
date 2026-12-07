@@ -32,7 +32,7 @@ def words(t0, t1, ctx=0):
             if c["t1"] > t0 + .05 and c["t0"] < t1 - .05: out.append(re.sub(r"\{\w+:([^}]*)\}", r"\1", c["text"]))
     return " ".join(out).lower()
 
-MOVE = r"\b(run|runs|running|runner|runners|ran|race|races|chase|chases|chased|flee|flees|escape|escapes|sprint|hunt|hunts|lures?|follow|follows|followed|burst|bursts|charge|charges|pour|pours|map|maps|rush|rushes|dash|dashes|walk|walks|drags?|jumps?|fly|flies|walking|hurr(y|ies)|downstairs|coming|climbs?|crashes|touch|away|into the maze|right before)\b"
+MOVE = r"\b(goes|go home|sent to|run|runs|running|runner|runners|ran|race|races|chase|chases|chased|flee|flees|escape|escapes|sprint|hunt|hunts|lures?|follow|follows|followed|burst|bursts|charge|charges|pour|pours|map|maps|rush|rushes|dash|dashes|walk|walks|drags?|jumps?|fly|flies|walking|hurr(y|ies)|downstairs|coming|climbs?|crashes|touch|away|into the maze|right before)\b"
 STUNG = r"\b(stung|sting|stings|stabs?|stabbed|shot|fires|wounded|collapses?|dies|dying|doesn't make it|bitten|nail|steps on|badly hurt|blasts?)\b"
 CARRY = r"\b(drags?|dragged|carr(y|ies|ied)|helps? (him|her)|hauls?|limps?)\b"
 AFTER = r"\b(alive|survived?|walk out|walks out|made it|make it out|escaped)\b"
@@ -65,7 +65,7 @@ for si, sh in enumerate(d["shots"]):
             mv = sum((P1[i] - P0[i]) ** 2 for i in (0, 2)) ** .5
             if mv < .6: found.append(f"RUN-IN-PLACE {key} ({mv:.1f}m)")
             elif not re.search(MOVE, ctx) and not CROWD.match(str(key)): found.append(f"RUN? {key}")
-    down = lambda a: (a.get("legs") in DOWN_LEGS) or (a.get("roll") and abs(av(a["roll"], dur * .5)) > .8)
+    down = lambda a: (a.get("legs") in DOWN_LEGS) or bool(a.get("legPoses") and a["legPoses"][-1][1] in DOWN_LEGS) or (a.get("roll") and abs(av(a["roll"], dur * .5)) > .8)
     if re.search(STUNG, txt) and not any(down(a) and (exprs(a, dur) & PAIN or a.get("roll")) for a in acts):
         found.append("STUNG nobody down in pain")
     if re.search(CARRY, txt) and not any(a.get("arms") in CARRY_ARMS or a.get("carry") for a in acts):

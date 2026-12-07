@@ -263,5 +263,5 @@ Object.assign(PROPS3D, {
   flashlight: (par) => { const g = new THREE.Group(); par.add(g); const b = new THREE.Mesh(new THREE.CylinderGeometry(.02, .026, .2, 12), PB(0x2a2a2e)); b.position.y = .1; g.add(b); const l = new THREE.Mesh(new THREE.CircleGeometry(.024, 12), new THREE.MeshBasicMaterial({ color: 0xffffe0 })); l.position.y = .201; l.rotation.x = -Math.PI / 2; g.add(l); return g; },
 });
 
-export const MRSETS = { lobby: () => lobbySet('maze'), lobbyQ: () => lobbySet('quiet'), gladeDay: () => gladeSet('day'), gladeDusk: () => gladeSet('dusk'), gladeNight: () => gladeSet('night'),
+export const MRSETS = { lobby: () => lobbySet('maze'), lobbyQ: () => lobbySet('quiet'), lobbyH: () => lobbySet('home'), gladeDay: () => gladeSet('day'), gladeDusk: () => gladeSet('dusk'), gladeNight: () => gladeSet('night'),
   mazeDay: () => mazeSet('day'), mazeNight: () => mazeSet('night'), mazeDawn: () => mazeSet('dawn'), box: boxSet, lab: () => labSet('dead'), office: () => labSet('office'), scorch: scorchSet };
