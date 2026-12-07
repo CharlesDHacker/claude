@@ -70,15 +70,15 @@ def STEP(i): return round(1.0 - .55 * i, 3), round(.2833 * (i + 1), 3)
 DOOR = (0.0, -3.47)
 
 # ===================== HOOK =====================
-FAMH = [PT(-2.2, 0.6, expr="shock", arms="point"), KT(-1.2, 0.9, expr="worry", arms="cheeks"), BZ(-.2, 1.2, expr="smug", arms="cross"), AU(.8, .7, expr="shock"), UN(1.9, 1.0, expr="neutral", arms="hips"),
-        C1(2.8, 1.6, expr="happy", arms="wave"), C2(-3.0, 1.7, expr="excited", arms="up")]
-JF("H01", "streetDawn", FAMH, dirv=(0, 0, 1), fov=44, pad=1.1, elev=.5, music="legend", o={"dof": .003}, sfx=[["bell", 0]])
+FAMH = [PT(-1.3, 0.4, expr="shock", arms="point"), KT(-.4, 0.5, expr="worry", arms="hold"), UN(.6, 0.4, expr="neutral", arms="hips"), AU(1.5, 0.5, expr="shock"),
+        BZ(-1.7, 1.6, expr="smug", arms="cross"), C2(-.85, 1.8, expr="excited", arms="up"), C1(.15, 1.9, expr="happy", arms="wave"), KV(1.0, 1.9, expr="sad", arms="idle")]
+JF("H01", "streetDawn", FAMH, dirv=(0, 0, 1), fov=44, pad=1.05, elev=.4, music="legend", o={"dof": .003, "label": "THE McCALLISTERS", "labelAt": .1}, sfx=[["bell", 0]])
 RUSH = [f(x0, A(-1.6 + dz, 6.0 + dz, 0, 1.6, "lin"), run=1, walkRate=10, expr=ex, arms=ar, k=f"{key}r") for f, x0, dz, ex, ar, key in
         [(PT, -.6, 0, "shock", "run", "pt"), (KT, .5, -.6, "worry", "run", "kt"), (BZ, -1.3, -1.4, "neutral", "run", "bz"), (AU, 1.1, -2.0, "shock", "run", "au"), (C1, .1, -2.6, "excited", "run", "c1")]]
 LATE = [PT(-1.4, 6.6, expr="yell", arms="point"), KT(-.4, 6.9, expr="shock", arms="flail"), BZ(.7, 6.4, expr="shock", arms="hold"), AU(1.7, 6.8, expr="yell", arms="up"), C1(2.6, 7.1, expr="shock", arms="flail")]
 J("@H01.1", "streetDawn", LATE, [[.6, 1.5, 1.4], [.6, 1.5, 1.8]], [[.6, 1.1, 7.2], [.6, 1.1, 7.2]], fov=46, o={"vans": 1, "dof": .003, "label": "8:00 AM?!", "labelAt": .1}, sfx=[["bell", 0]])
 JF("@H01.2", "houseDay", [KVJ(.4, -.6, expr="confused", arms="idle")], dirv=(0, 0, 1), fov=42, pad=3.4, ylook=.75, o={"dof": .002})
-CU("@H01.3", "houseDay", [KVJ(-6.9, 3.5, view="side", flip=True, expr="sad", arms="reach")], -6.9, .95, 3.5, d=1.9, dirv=(.7, 0, 1), fov=40, o={"dof": .009})
+CU("@H01.3", "houseDay", [KVJ(-7.0, 3.0, expr="sad", arms="sad")], -7.2, 1.2, 3.2, d=3.0, dirv=(1, 0, .45), fov=40, o={"dof": .006})
 J("@H01.4", "streetNight", [], [[3, 3.2, 20], [2, 3.4, 18]], [[0, 4.0, -8], [0, 4.4, -8]], fov=46, sfx=[["sparkle", .1]])
 
 # ===================== LOBBY =====================
