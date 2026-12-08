@@ -202,6 +202,8 @@ export class Drawer {
   }
   // OP03 additions: branching antlers out of the hat, a round coloured nose
   antlers(S) { const an = this.look.antlers, R = SR(S), a = this.a, d = this.d, k = this.k;
+    for (const sd of [-1, 1]) { const ec = S.head.clone().addScaledVector(S.hX, sd * R * .92).addScaledVector(S.hY, R * .38), pe = this.P(ec), pq = this.P(ec.clone().addScaledVector(S.hY, R * .42)), er = Math.hypot(pq.x - pe.x, pq.y - pe.y) + 2;
+      a.save(); a.fillStyle = an.ear || '#b9743f'; a.strokeStyle = INK; a.lineWidth = this.ow * 1.2; a.beginPath(); a.ellipse(pe.x, pe.y, er * .55, er, Math.atan2(pq.x - pe.x, -(pq.y - pe.y)) * -1 + 0, 0, 7); a.fill(); a.stroke(); a.restore(); }
     for (const sd of [-1, 1]) { const root = S.head.clone().addScaledVector(S.hX, sd * R * .5).addScaledVector(S.hY, R * .78);
       const P = (x, y) => this.P(root.clone().addScaledVector(S.hX, sd * R * x).addScaledVector(S.hY, R * y));
       const br = [[[0, 0], [.35, .55], [.62, 1.15], [.7, 1.6]], [[.35, .55], [.85, .75], [1.1, 1.05]], [[.62, 1.15], [.3, 1.45]], [[.85, .75], [1.05, .62]]];
