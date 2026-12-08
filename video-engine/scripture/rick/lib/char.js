@@ -104,14 +104,26 @@ export class Drawer {
     }
   }
   bw(i) { return 1 + .12 * Math.sin(this.boil + i * 2.3); }
+  // chunky filled limb (anime look): ink outline, flat lit colour, optional highlight stroke
+  fat(A3, B3, w, col, ph = 0) { const lit = cl(.5 + .5 * this.L[1]), A = this.P(A3), B = this.P(B3), a = this.a, ow = this.ow;
+    if (ph !== 2) this.bone(A3, B3, w + ow * 2.2, INK); if (ph === 1) return; const c = col.map(x => Math.round(255 * srgb(Math.min(1, x * (.62 + .55 * lit)))));
+    a.lineCap = 'round'; a.strokeStyle = `rgb(${c})`; a.lineWidth = w; a.beginPath(); a.moveTo(A.x, A.y); a.lineTo(B.x, B.y); a.stroke();
+    const dx = B.x - A.x, dy = B.y - A.y, dl = Math.hypot(dx, dy) || 1, nx = -dy / dl, ny = dx / dl, lx = this.L[0], ly = -this.L[1], sgn = (nx * lx + ny * ly) >= 0 ? 1 : -1;
+    a.strokeStyle = `rgba(255,255,255,${.12 + .1 * lit})`; a.lineWidth = w * .2; a.beginPath(); a.moveTo(A.x + nx * sgn * w * .22 + dx * .12, A.y + ny * sgn * w * .22 + dy * .12); a.lineTo(B.x + nx * sgn * w * .22 - dx * .12, B.y + ny * sgn * w * .22 - dy * .12); a.stroke(); }
   leg(S, s, lw) {
     const look = this.look, k = this.k;
     const pc = look.pants ? 'rgb(' + look.pants.ink + ')' : INK;
-    this.bone(S['hip' + s], S['knee' + s], lw * this.bw(1), INK);
-    this.bone(S['knee' + s], S['ankle' + s], lw * this.bw(2), INK);
+    const LB = look.limb;
+    if (LB) { const lc = LB.leg || [.15, .15, .15], tw = lw * (LB.w || 1.6) * 1.15;
+      const mid = S['hip' + s].clone().lerp(S['knee' + s], LB.shortsLen ?? .62), hm = S['hip' + s].clone().lerp(S['knee' + s], (LB.shortsLen ?? .62) - .03);
+      this.fat(S['hip' + s], S['knee' + s], tw, lc, 1); this.fat(S['knee' + s], S['ankle' + s], tw * .86, LB.shin || lc, 1); if (LB.shorts) this.fat(S['hip' + s], mid, tw * 1.42, LB.shorts, 1);
+      this.fat(S['hip' + s], S['knee' + s], tw, lc, 2); this.fat(S['knee' + s], S['ankle' + s], tw * .86, LB.shin || lc, 2);
+      if (LB.shorts) { this.fat(S['hip' + s], mid, tw * 1.42, LB.shorts, 2); this.fat(hm, mid, tw * 1.46, mulc(LB.shorts, .8), 2); } }
+    else { this.bone(S['hip' + s], S['knee' + s], lw * this.bw(1), INK);
+    this.bone(S['knee' + s], S['ankle' + s], lw * this.bw(2), INK); }
     // shoe: filled rounded shape heel->toe with ink rim and a highlight
     const heel = S['heel' + s], toe = S['toe' + s], sc = look.scale || 1;
-    const w = .056 * sc * k, ow = this.ow * .8;
+    const w = .056 * sc * k * (look.limb ? (look.limb.shoe || 1.5) : 1), ow = this.ow * .8;
     this.bone(heel, toe, w + ow * 2, INK);
     const sh = look.shoes || [.12, .1, .1];
     const lit = cl(.5 + .5 * this.L[1]);
@@ -123,6 +135,15 @@ export class Drawer {
     this.bone(S['ankle' + s], heel.clone().lerp(toe, .25), lw * .9, INK);
   }
   arm(S, s, lw) {
+    const LB = this.look.limb;
+    if (LB) { const ac = LB.arm || [.8, .6, .4], aw = lw * (LB.w || 1.6) * (LB.armW || 1), hc = LB.hand || ac;
+      this.fat(S['shoulder' + s], S['elbow' + s], aw, ac, 1); this.fat(S['elbow' + s], S['hand' + s], aw * .92, LB.fore || ac, 1); this.fat(S['shoulder' + s], S['elbow' + s], aw, ac, 2); this.fat(S['elbow' + s], S['hand' + s], aw * .92, LB.fore || ac, 2);
+      if (LB.cuff) { const cf = S['hand' + s].clone().lerp(S['elbow' + s], .14); this.fat(cf, S['hand' + s].clone().lerp(S['elbow' + s], .02), aw * 1.06, LB.cuff); }
+      const Hd = this.P(S['hand' + s]), a = this.a, d = this.d, r = aw * .62, lit = cl(.5 + .5 * this.L[1]), c = hc.map(x => Math.round(255 * srgb(Math.min(1, x * (.62 + .55 * lit)))));
+      for (const [ctx, col] of [[a, INK], [d, this.dcol(Hd.z - .01)]]) { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(Hd.x, Hd.y, r + this.ow * 1.1, 0, 7); ctx.fill(); }
+      a.fillStyle = `rgb(${c})`; a.beginPath(); a.arc(Hd.x, Hd.y, r, 0, 7); a.fill();
+      if (LB.hoof) { a.fillStyle = `rgb(${LB.hoof.map(x => Math.round(255 * srgb(x * (.6 + .5 * lit))))})`; a.beginPath(); a.arc(Hd.x, Hd.y, r * .98, .2, 2.9); a.lineTo(Hd.x, Hd.y); a.fill(); }
+      return; }
     this.bone(S['shoulder' + s], S['elbow' + s], lw * this.bw(3), INK);
     this.bone(S['elbow' + s], S['hand' + s], lw * this.bw(4), INK);
     const h = S.hands && S.hands[s] || 'relax';
@@ -177,11 +198,13 @@ export class Drawer {
           a.restore();
         }
       });
-    } else if (hat.type === 'tophat' || hat.type === 'straw') {
-      const straw = hat.type === 'straw', r = R * (hat.r ?? (straw ? .78 : .6)), h = R * (hat.h ?? (straw ? .42 : .95)), bw = R * (hat.brim ?? (straw ? 1.75 : 1.0));
+    } else if (hat.type === 'tophat' || hat.type === 'straw' || hat.type === 'hood') {
+      const straw = hat.type !== 'tophat', r = R * (hat.r ?? (straw ? .78 : .6)), h = R * (hat.h ?? (straw ? .42 : .95)), bw = R * (hat.brim ?? (straw ? 1.75 : 1.0));
       const ring = (y, rr, n = 32) => this.ring(base.clone().addScaledVector(Y, y), X, Z, rr, n), front = this.vd(Y).z > 0;
       const brim = () => this.solid([ring(-R * .02, bw, 40), ring(R * .05, bw * .98, 40)], hat.brimCol || hat.col);
       if (front) brim();
+      if (hat.ears) for (const sd of [-1, 1]) { const ec = base.clone().addScaledVector(X, sd * r * .72).addScaledVector(Y, h * .88).addScaledVector(Z, r * .15), pe = this.P(ec), pq = this.P(ec.clone().addScaledVector(X, R * .2)), er = Math.hypot(pq.x - pe.x, pq.y - pe.y) + 1.5, a2 = this.a;
+        a2.save(); a2.fillStyle = `rgb(${hat.col.map(c => Math.round(255 * Math.pow(Math.min(1, c * 1.1), 1 / 2.2)))})`; a2.strokeStyle = INK; a2.lineWidth = this.ow * 1.1; a2.beginPath(); a2.arc(pe.x, pe.y, er, 0, 7); a2.fill(); a2.stroke(); a2.restore(); }
       if (straw) { const dome = []; for (let j = 0; j <= 4; j++) { const la = j / 4 * 1.25; dome.push(ring(Math.sin(la) * h, Math.cos(la) * r, 24)); } this.solid(dome, hat.col); }
       else { this.solid([ring(0, r), ring(h, r * (hat.flare ?? 1.06))], hat.col); if (front) this.solid([ring(h * .995, r * (hat.flare ?? 1.06) * .97)], hat.col.map(c => Math.min(1, c * 1.12 + .02))); }
       if (hat.band) this.solid([ring(h * (straw ? .02 : .06), r * 1.015), ring(h * (straw ? .34 : .3), r * (straw ? .95 : 1.03))], hat.band);
@@ -553,6 +576,8 @@ function cloth(L, arc, v, ac, da, Lm, R0) {
   }
   // sash / hem trim / diamonds on the torso
   if (t.sash) { const sv = Lm * (t.sash.v ?? .3), sh2 = Lm * (t.sash.w ?? .075); const e = sh2 - Math.abs(v - sv - arc * (t.sash.tilt ?? 0) * 0); if (e > -da) { const m = ss(-da, da, e); col = mixc(col, t.sash.col, m); const el = Math.abs(e); if (el < .006 + da) col = mixc(col, mulc(t.sash.col, .55), (1 - ss(.006, .006 + da, el)) * .8); const kn = Math.hypot(ac - (t.sash.knot ?? .05), v - sv); if (kn < .026) col = mixc(col, mulc(t.sash.col, .7), 1 - ss(.02, .026 + da, kn)); } }
+  if (t.crosses) for (const cv of [.5, .7]) { const dv = Math.abs(v - cv * Lm), da2 = Math.abs(ac); if ((da2 < .013 && dv < .034) || (da2 < .036 && dv < .012)) col = mixc(col, mulc(t.crosses, .8 + .2 * ss(.0, .03, .034 - dv)), 1); }
+  if (t.xmark) { const xv = Lm * (t.xmark.v ?? .62), dx = Math.abs(ac), dy = v - xv; const el = Math.abs(dx * 1.0 - Math.abs(dy) * .9); if (dx < .08 && Math.abs(dy) < .085 && el < .011 + da) col = mixc(col, t.xmark.col, 1 - ss(.011, .011 + da, el)); if (dx < .022 && dy > -.01 && dy < .035) col = mixc(col, [.05, .05, .06], 1); }
   if (t.hem) { const e = Lm * .07 - Math.abs(v - Lm * .035); if (e > -da) col = mixc(col, t.hem, ss(-da, da, e)); }
   if (t.diamond) { const dd = Math.sin(arc * 95) * Math.sin(v * 95); col = mixc(col, t.diamond, ss(.02, .02 + da * 8, dd) * .85); }
   // collar
@@ -594,7 +619,8 @@ function cloth(L, arc, v, ac, da, Lm, R0) {
   // bow tie on top
   if (L.tie && L.tie.type === 'bow') { const vt = Lm * .9, x = Math.abs(ac), y = v - vt; if (x < .055 && Math.abs(y) < .012 + x * .4) { const k = x < .01 ? .75 : 1; col = mixc(col, mulc(L.tie.col, k), ss(-da, da, .012 + x * .4 - Math.abs(y)) * ss(-da, da, .055 - x)); } }
   // belt + trousers band at the bottom
-  if (L.pants && L.kind !== 'kernel') { const pb = Lm * (L.pants.h ?? .12); if (v < pb) col = mixc(col, L.pants.col, ss(pb + da, pb - da, v)); if (L.pants.cuff && v < Lm * .07 && pb > Lm * .2) col = mixc(col, L.pants.cuff, ss(Lm * .07 + da, Lm * .07 - da, v)); if (L.pants.stripe && v < pb) { const sd = Math.abs(Math.abs(ac) - .09); col = mixc(col, L.pants.stripe, (1 - ss(.006, .006 + da, sd)) * .9); }
+  if (L.pants && L.kind !== 'kernel') { const pb = Lm * (L.pants.h ?? .12); if (v < pb) col = mixc(col, L.pants.col, ss(pb + da, pb - da, v)); if (L.pants.cuff && v < Lm * .07 && pb > Lm * .2) col = mixc(col, L.pants.cuff, ss(Lm * .07 + da, Lm * .07 - da, v)); if (L.pants.spots && v < pb) { const sp = Math.sin(arc * 120 + v * 14) * Math.sin(v * 95 + arc * 20); if (Math.abs(sp - .42) < .05 + da * 6) col = mixc(col, L.pants.spots, .85); }
+  if (L.pants.stripe && v < pb) { const sd = Math.abs(Math.abs(ac) - .09); col = mixc(col, L.pants.stripe, (1 - ss(.006, .006 + da, sd)) * .9); }
   if (Math.abs(v - pb) < .007 + da) col = mixc(col, L.pants.belt || [.08, .06, .05], 1 - ss(.007, .007 + da, Math.abs(v - pb))); }
   return col;
 }
