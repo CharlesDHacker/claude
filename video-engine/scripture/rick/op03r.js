@@ -13,19 +13,19 @@ const H = (style, col, o = {}) => ({ style, col: lin(col), vol: o.vol ?? 1, ...o
 const LK = {
   chopper: { name: 'Chopper', scale: .64, headR: .35, bodyR: .2, skin: lin('#e6aa6a'), skinShade: lin('#a8683a'), antlers: { css: '#e8b878', ear: '#b9743f' }, nose: '#3a78d8',
     hat: { type: 'tophat', col: lin('#f48fb4'), brimCol: lin('#f48fb4'), band: lin('#e0527f'), mark: 'x', r: .55, h: .72, brim: 1.2, flare: 1.04, tilt: -.1 },
-    top: { type: 'solid', base: lin('#b9743f'), collar: false }, pants: { col: lin('#d03a34'), h: .3 }, shoes: lin('#3a2418') },
+    top: { type: 'fur', base: lin('#b9743f'), belly: lin('#f2dcb4'), collar: false }, pants: { col: lin('#d03a34'), h: .3, stripe: lin('#8a1e22') }, shoes: lin('#3a2418') },
   hiriluk: { name: 'Hiriluk', scale: 1.1, hair: H('long', '#1c1822', { back: .5 }), top: { type: 'stripes', base: lin('#efe4cc'), line: lin('#6a5a7a'), p: .06, dir: 'h' },
-    jacket: { col: lin('#5a4a6e'), openTop: .07, openBot: .05, lapel: true, pockets: true }, pants: { col: lin('#2a2230'), h: .1 }, shoes: lin('#1a1418'),
+    jacket: { col: lin('#5a4a6e'), pattern: lin('#463858'), trim: lin('#d8b050'), hem: lin('#2e2440'), openTop: .075, openBot: .05, lapel: true, pockets: true, buttons: lin('#d8b050') }, pants: { col: lin('#2a2230'), h: .1 }, shoes: lin('#1a1418'),
     hat: { type: 'tophat', col: lin('#1a1620'), band: lin('#b02a36'), mark: 'skull', r: .6, h: .95, brim: 1.0, tilt: -.06 } },
-  kureha: { name: 'Kureha', scale: .96, hair: H('bun', '#e8e2f0', { vol: 1.1 }), glasses: { css: '#161216' }, top: { type: 'solid', base: lin('#6a3a8a') }, jacket: { col: lin('#2a2236'), openTop: .06, openBot: .05, lapel: true },
+  kureha: { name: 'Kureha', scale: .96, hair: H('bun', '#e8e2f0', { vol: 1.1 }), glasses: { css: '#161216' }, top: { type: 'stripes', base: lin('#7a4a9a'), line: lin('#4a2a68'), p: .05, dir: 'v' }, jacket: { col: lin('#2a2236'), trim: lin('#c8a0e0'), hem: lin('#c8a0e0'), openTop: .075, openBot: .05, lapel: true },
     skirt: { col: lin('#3a2a5a'), len: .3, flare: .08 }, shoes: lin('#1a1418') },
-  luffy: { name: 'Luffy', hair: H('spiky', '#14101a'), top: { type: 'solid', base: lin('#d02a1e'), collar: false }, pants: { col: lin('#2a4a8a'), h: .3 }, shoes: lin('#d8c8a0'),
+  luffy: { name: 'Luffy', hair: H('spiky', '#14101a'), top: { type: 'solid', base: lin('#f4dcc6'), collar: false, sash: { col: lin('#f2c230'), v: .3, w: .07, knot: -.07 } }, jacket: { col: lin('#d02a1e'), trim: lin('#8a1810'), openTop: .11, openBot: .1, lapel: false }, pants: { col: lin('#2a4a8a'), h: .3, cuff: lin('#1a2a5a') }, shoes: lin('#d8c8a0'),
     hat: { type: 'straw', col: lin('#e8bc58'), band: lin('#c42a2a'), r: .8, h: .44, brim: 1.7, tilt: -.14 } },
-  wapol: { name: 'Wapol', scale: 1.14, headR: .3, bodyR: .3, hair: H('slick', '#2a1a22', { vol: .6 }), top: { type: 'solid', base: lin('#6a4a9a') }, jacket: { col: lin('#d8c040'), openTop: .09, openBot: .08, lapel: false, buttons: lin('#f4efe0') },
+  wapol: { name: 'Wapol', scale: 1.14, headR: .3, bodyR: .3, hair: H('slick', '#2a1a22', { vol: .6 }), top: { type: 'stripes', base: lin('#6a4a9a'), line: lin('#4a2a7a'), p: .05, dir: 'h' }, jacket: { col: lin('#d8c040'), pattern: lin('#a87a20'), trim: lin('#f4efe0'), hem: lin('#a87a20'), openTop: .1, openBot: .085, lapel: true, buttons: lin('#f4efe0') },
     pants: { col: lin('#2a2236'), h: .12 }, shoes: lin('#1a1418'), hat: { type: 'tophat', col: lin('#5a3a8a'), band: lin('#e8c040'), r: .66, h: .85, brim: .85, flare: .95, tilt: -.08 } },
-  soldier: { name: 'Soldier', hair: H('short', '#1a1410'), top: { type: 'solid', base: lin('#2a3a5a'), buttons: true }, pants: { col: lin('#1a2238'), h: .12 }, shoes: lin('#0a0a0a'), hat: { type: 'cap', col: lin('#1a2238') } },
+  soldier: { name: 'Soldier', hair: H('short', '#1a1410'), top: { type: 'solid', base: lin('#c9c4b6'), buttons: true }, jacket: { col: lin('#2a3a5a'), trim: lin('#d9b45a'), hem: lin('#d9b45a'), buttons: lin('#d9b45a'), openTop: .06, openBot: .035, lapel: true, pockets: true }, pants: { col: lin('#1a2238'), h: .12 }, shoes: lin('#0a0a0a'), hat: { type: 'cap', col: lin('#1a2238') } },
   vill1: { name: 'V1', hair: H('short', '#3a2214'), top: { type: 'solid', base: lin('#3a5a8a'), hoodie: true, collar: false }, pants: { col: lin('#3a3a3a'), h: .1 }, shoes: lin('#222') },
-  vill2: { name: 'V2', scale: .94, hair: H('bob', '#d9b36a'), top: { type: 'solid', base: lin('#a03a3a'), collar: false }, pants: { col: lin('#2a2a3a'), h: .1 }, shoes: lin('#222') },
+  vill2: { name: 'V2', scale: .94, hair: H('bob', '#d9b36a'), top: { type: 'stripes', base: lin('#c04a4a'), line: lin('#f0e6d6'), p: .05, dir: 'h' }, pants: { col: lin('#2a2a3a'), h: .1 }, shoes: lin('#222') },
 };
 LK.chopper0 = { ...LK.chopper, hat: undefined };
 

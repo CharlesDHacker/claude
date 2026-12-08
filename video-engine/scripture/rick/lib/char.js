@@ -210,7 +210,7 @@ export class Drawer {
       const z = this.P(root).z; for (const [wM, col] of [[1, INK], [.62, an.css || '#d8a060']]) for (const b of br) { const pts = b.map(([x, y]) => P(x, y));
         a.lineCap = 'round'; a.lineJoin = 'round'; a.strokeStyle = col; a.lineWidth = R * k * .22 * wM; a.beginPath(); pts.forEach((p, i) => i ? a.lineTo(p.x, p.y) : a.moveTo(p.x, p.y)); a.stroke();
         if (wM === 1) { d.lineCap = 'round'; d.strokeStyle = this.dcol(z); d.lineWidth = R * k * .22; d.beginPath(); pts.forEach((p, i) => i ? d.lineTo(p.x, p.y) : d.moveTo(p.x, p.y)); d.stroke(); } } } }
-  nose(S) { const R = SR(S), zv = this.vd(S.hZ); if (zv.z > .3) return; const c = S.head.clone().addScaledVector(S.hZ, R * .97).addScaledVector(S.hY, -R * .08);
+  nose(S) { const R = SR(S), zv = this.vd(S.hZ); if (zv.z < .2) return; const c = S.head.clone().addScaledVector(S.hZ, R * .97).addScaledVector(S.hY, -R * .08);
     const p = this.P(c), q = this.P(c.clone().addScaledVector(S.hX, R * .17)), r = Math.hypot(q.x - p.x, q.y - p.y) + 1, a = this.a;
     a.save(); a.fillStyle = this.look.nose; a.strokeStyle = INK; a.lineWidth = this.ow * 1.3; a.beginPath(); a.ellipse(p.x, p.y, r, r * .8, 0, 0, 7); a.fill(); a.stroke();
     a.fillStyle = 'rgba(255,255,255,.7)'; a.beginPath(); a.ellipse(p.x - r * .3, p.y - r * .3, r * .28, r * .18, -.5, 0, 7); a.fill(); a.restore(); }
@@ -539,8 +539,18 @@ function cloth(L, arc, v, ac, da, Lm, R0) {
     case 'stripes': { const P = t.p || .06, f = (((t.dir === 'v' ? arc : v) / P) % 1 + 1) % 1, s = da / P; const b = ss(.5 - s, .5 + s, f) * (1 - ss(1 - s, 1, f)); col = mixc(t.base, t.line, b); break; }
     case 'bucket': { const P = t.p || .085, f = ((arc / P) % 1 + 1) % 1, s = da / P; const b = ss(.5 - s, .5 + s, f) * (1 - ss(1 - s, 1, f)); col = mixc(t.base, t.line, b); if (v > Lm * .9) col = mixc(col, [.92, .9, .86], ss(Lm * .9, Lm * .9 + da, v)); break; }
     case 'knit': { const s = Math.sin(arc * 220) * Math.sin(v * 200); col = mulc(t.base, .93 + .07 * s * cl(1 - da * 120)); break; }
+    case 'fur': { // short ink tufts over a warm base, a cream belly patch with a zig-zag edge
+      col = t.base.slice(); const fa = arc * 260, fv = v * 150, hh = hash(Math.floor(fa), Math.floor(fv)), fy = ((fv % 1) + 1) % 1;
+      const tuft = (1 - ss(0, .18 + da * 40, Math.abs(((fa % 1) + 1) % 1 - .5))) * ss(.15, .4, fy) * (1 - ss(.55, .8, fy)) * (hh > .45 ? 1 : 0);
+      col = mixc(col, mulc(t.base, hh > .7 ? .62 : 1.22), tuft * .6);
+      if (t.belly) { const zz = .014 * Math.abs(((ac * 40) % 1 + 1) % 1 * 2 - 1), bw = .07 * Math.sin(Math.PI * cl((v - Lm * .08) / (Lm * .84))) + zz, bm = ss(bw + da, bw - da, Math.abs(ac)) * ss(Lm * .08 - da, Lm * .08 + da, v) * ss(Lm * .94 + da, Lm * .94 - da, v); col = mixc(col, mulc(t.belly, .97 + .05 * hh), bm * .95); }
+      break; }
     default: col = t.base.slice();
   }
+  // sash / hem trim / diamonds on the torso
+  if (t.sash) { const sv = Lm * (t.sash.v ?? .3), sh2 = Lm * (t.sash.w ?? .075); const e = sh2 - Math.abs(v - sv - arc * (t.sash.tilt ?? 0) * 0); if (e > -da) { const m = ss(-da, da, e); col = mixc(col, t.sash.col, m); const el = Math.abs(e); if (el < .006 + da) col = mixc(col, mulc(t.sash.col, .55), (1 - ss(.006, .006 + da, el)) * .8); const kn = Math.hypot(ac - (t.sash.knot ?? .05), v - sv); if (kn < .026) col = mixc(col, mulc(t.sash.col, .7), 1 - ss(.02, .026 + da, kn)); } }
+  if (t.hem) { const e = Lm * .07 - Math.abs(v - Lm * .035); if (e > -da) col = mixc(col, t.hem, ss(-da, da, e)); }
+  if (t.diamond) { const dd = Math.sin(arc * 95) * Math.sin(v * 95); col = mixc(col, t.diamond, ss(.02, .02 + da * 8, dd) * .85); }
   // collar
   if (t.collar !== false && L.kind !== 'kernel') { const cy = Lm - .02 - Math.abs(ac) * .55; if (v > cy && v < cy + .045 && Math.abs(ac) < .1) col = mixc(col, mulc(t.collarCol || col, 1.08), .7); }
   // hoodie: pocket + drawstrings
@@ -566,6 +576,9 @@ function cloth(L, arc, v, ac, da, Lm, R0) {
       if (J.knit) jc = mulc(jc, .93 + .07 * Math.sin(v * 260) * cl(1 - da * 120));
       // lapel fold line + edge shadow
       if (J.lapel && v > Lm * .55) { const lp = Math.abs(e - .03 - (v - Lm * .55) * .15); jc = mixc(jc, mulc(jc, .7), (1 - ss(.002, .002 + da, lp)) * .8); }
+      if (J.pattern) { const dd = Math.sin(arc * 80) * Math.sin(v * 80); jc = mixc(jc, J.pattern, ss(.05, .05 + da * 8, dd) * .85); }
+      if (J.trim) { const te = Math.abs(e - .012) < .012 + da ? 1 - ss(.012, .012 + da, Math.abs(e - .012)) : 0; jc = mixc(jc, J.trim, te); }
+      if (J.hem) { const he = Lm * .06 - v; jc = mixc(jc, J.hem, ss(-da, da, he)); }
       jc = mixc(jc, mulc(jc, .55), (1 - ss(0, .006 + da, e)) * .7);
       // buttons on one side
       if (J.buttons) for (const bv of [.22, .4]) { const bd = Math.hypot(Math.abs(ac) - openW - .022, v - bv * Lm); if (ac > 0 || J.closed) { const bm = 1 - ss(.011, .011 + da, bd); if (bm > 0) jc = mixc(jc, bd > .006 ? mulc(J.buttons, .6) : J.buttons, bm); } }
@@ -577,7 +590,8 @@ function cloth(L, arc, v, ac, da, Lm, R0) {
   // bow tie on top
   if (L.tie && L.tie.type === 'bow') { const vt = Lm * .9, x = Math.abs(ac), y = v - vt; if (x < .055 && Math.abs(y) < .012 + x * .4) { const k = x < .01 ? .75 : 1; col = mixc(col, mulc(L.tie.col, k), ss(-da, da, .012 + x * .4 - Math.abs(y)) * ss(-da, da, .055 - x)); } }
   // belt + trousers band at the bottom
-  if (L.pants && L.kind !== 'kernel') { const pb = Lm * (L.pants.h ?? .12); if (v < pb) col = mixc(col, L.pants.col, ss(pb + da, pb - da, v)); if (Math.abs(v - pb) < .007 + da) col = mixc(col, L.pants.belt || [.08, .06, .05], 1 - ss(.007, .007 + da, Math.abs(v - pb))); }
+  if (L.pants && L.kind !== 'kernel') { const pb = Lm * (L.pants.h ?? .12); if (v < pb) col = mixc(col, L.pants.col, ss(pb + da, pb - da, v)); if (L.pants.cuff && v < Lm * .07 && pb > Lm * .2) col = mixc(col, L.pants.cuff, ss(Lm * .07 + da, Lm * .07 - da, v)); if (L.pants.stripe && v < pb) { const sd = Math.abs(Math.abs(ac) - .09); col = mixc(col, L.pants.stripe, (1 - ss(.006, .006 + da, sd)) * .9); }
+  if (Math.abs(v - pb) < .007 + da) col = mixc(col, L.pants.belt || [.08, .06, .05], 1 - ss(.007, .007 + da, Math.abs(v - pb))); }
   return col;
 }
 function plaid(a, v, da, C) {
