@@ -87,7 +87,9 @@ export class Drawer {
     if (tail) { const anc = S.head.clone().addScaledVector(S.hZ, -SR(S) * .9).addScaledVector(S.hY, look.hair.style === 'bun' ? SR(S) * .45 : SR(S) * .15); tailFront = this.P(anc).z < this.P(S.head).z; if (!tailFront) this.tail(S); }
     this.head(S, k, ow, look);
     if (tail && tailFront) this.tail(S);
+    if (look.antlers) this.antlers(S);
     if (look.hat) this.hat(S);
+    if (look.nose) this.nose(S);
     for (const o of front) this.arm(S, o.s, lw);
     for (const o of behind) this.gripFront(S, o.s, lw);
   }
@@ -175,6 +177,21 @@ export class Drawer {
           a.restore();
         }
       });
+    } else if (hat.type === 'tophat' || hat.type === 'straw') {
+      const straw = hat.type === 'straw', r = R * (hat.r ?? (straw ? .78 : .6)), h = R * (hat.h ?? (straw ? .42 : .95)), bw = R * (hat.brim ?? (straw ? 1.75 : 1.0));
+      const ring = (y, rr, n = 32) => this.ring(base.clone().addScaledVector(Y, y), X, Z, rr, n), front = this.vd(Y).z > 0;
+      const brim = () => this.solid([ring(-R * .02, bw, 40), ring(R * .05, bw * .98, 40)], hat.brimCol || hat.col);
+      if (front) brim();
+      if (straw) { const dome = []; for (let j = 0; j <= 4; j++) { const la = j / 4 * 1.25; dome.push(ring(Math.sin(la) * h, Math.cos(la) * r, 24)); } this.solid(dome, hat.col); }
+      else this.solid([ring(0, r), ring(h, r * (hat.flare ?? 1.06))], hat.col);
+      if (hat.band) this.solid([ring(h * (straw ? .02 : .06), r * 1.015), ring(h * (straw ? .34 : .3), r * (straw ? .95 : 1.03))], hat.band);
+      if (!front) brim();
+      const mk = base.clone().addScaledVector(Y, h * (straw ? .5 : .62)).addScaledVector(Z, r * 1.02);
+      if (hat.mark && this.vd(Z).z < .15) { const p = this.P(mk), q = this.P(mk.clone().addScaledVector(X, r * .32)), s2 = Math.hypot(q.x - p.x, q.y - p.y), a = this.a; a.save(); a.lineCap = 'round';
+        if (hat.mark === 'x') { for (const [lw, col] of [[.42, INK], [.26, '#ffffff']]) { a.strokeStyle = col; a.lineWidth = s2 * lw; a.beginPath(); a.moveTo(p.x - s2 * .7, p.y - s2 * .7); a.lineTo(p.x + s2 * .7, p.y + s2 * .7); a.moveTo(p.x + s2 * .7, p.y - s2 * .7); a.lineTo(p.x - s2 * .7, p.y + s2 * .7); a.stroke(); } }
+        else { a.fillStyle = '#f4efe4'; a.strokeStyle = INK; a.lineWidth = s2 * .12; a.beginPath(); a.arc(p.x, p.y - s2 * .1, s2 * .55, 0, 7); a.fill(); a.stroke(); a.fillStyle = INK; a.beginPath(); a.arc(p.x - s2 * .2, p.y - s2 * .1, s2 * .13, 0, 7); a.arc(p.x + s2 * .2, p.y - s2 * .1, s2 * .13, 0, 7); a.fill();
+          a.strokeStyle = '#f4efe4'; a.lineWidth = s2 * .2; a.beginPath(); a.moveTo(p.x - s2 * .9, p.y + s2 * .5); a.lineTo(p.x + s2 * .9, p.y + s2 * .9); a.moveTo(p.x + s2 * .9, p.y + s2 * .5); a.lineTo(p.x - s2 * .9, p.y + s2 * .9); a.stroke(); }
+        a.restore(); }
     } else if (hat.type === 'cap') { // baseball cap: dome + brim
       const r = R * .98;
       const dome = []; for (let j = 0; j <= 4; j++) { const la = j / 4 * 1.2; dome.push(this.ring(base.clone().addScaledVector(Y, Math.sin(la) * r * .7 - R * .12), X, Z, Math.cos(la) * r, 24)); }
@@ -183,6 +200,18 @@ export class Drawer {
       this.solid(dome, hat.col);
     }
   }
+  // OP03 additions: branching antlers out of the hat, a round coloured nose
+  antlers(S) { const an = this.look.antlers, R = SR(S), a = this.a, d = this.d, k = this.k;
+    for (const sd of [-1, 1]) { const root = S.head.clone().addScaledVector(S.hX, sd * R * .5).addScaledVector(S.hY, R * .78);
+      const P = (x, y) => this.P(root.clone().addScaledVector(S.hX, sd * R * x).addScaledVector(S.hY, R * y));
+      const br = [[[0, 0], [.35, .55], [.62, 1.15], [.7, 1.6]], [[.35, .55], [.85, .75], [1.1, 1.05]], [[.62, 1.15], [.3, 1.45]], [[.85, .75], [1.05, .62]]];
+      const z = this.P(root).z; for (const [wM, col] of [[1, INK], [.62, an.css || '#d8a060']]) for (const b of br) { const pts = b.map(([x, y]) => P(x, y));
+        a.lineCap = 'round'; a.lineJoin = 'round'; a.strokeStyle = col; a.lineWidth = R * k * .22 * wM; a.beginPath(); pts.forEach((p, i) => i ? a.lineTo(p.x, p.y) : a.moveTo(p.x, p.y)); a.stroke();
+        if (wM === 1) { d.lineCap = 'round'; d.strokeStyle = this.dcol(z); d.lineWidth = R * k * .22; d.beginPath(); pts.forEach((p, i) => i ? d.lineTo(p.x, p.y) : d.moveTo(p.x, p.y)); d.stroke(); } } } }
+  nose(S) { const R = SR(S), zv = this.vd(S.hZ); if (zv.z > .3) return; const c = S.head.clone().addScaledVector(S.hZ, R * .97).addScaledVector(S.hY, -R * .08);
+    const p = this.P(c), q = this.P(c.clone().addScaledVector(S.hX, R * .17)), r = Math.hypot(q.x - p.x, q.y - p.y) + 1, a = this.a;
+    a.save(); a.fillStyle = this.look.nose; a.strokeStyle = INK; a.lineWidth = this.ow * 1.3; a.beginPath(); a.ellipse(p.x, p.y, r, r * .8, 0, 0, 7); a.fill(); a.stroke();
+    a.fillStyle = 'rgba(255,255,255,.7)'; a.beginPath(); a.ellipse(p.x - r * .3, p.y - r * .3, r * .28, r * .18, -.5, 0, 7); a.fill(); a.restore(); }
   skirt(S) {
     const sk = this.look.skirt, up = S.bodyTop.clone().sub(S.bodyBot).normalize();
     const X = S.fwd.clone().cross(up).normalize(), Z = up.clone().cross(X).normalize();
