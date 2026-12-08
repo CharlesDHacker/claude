@@ -102,6 +102,6 @@ for d in S:
     if "atc" in d:
         n = int(d["atc"].split(".")[1]); d["atc"] = "@%s.%d" % (d["at"], min(n, CAPN[d["at"]] - 1))
 lines = [f"N{i:02d}" for i in range(1, 27)]
-ep = {"lead": 0.05, "tail": 1.2, "start": 0.2, "loop": True, "title": {"text": "HIS OWN HERD HATED HIM", "sub": "TONY TONY CHOPPER", "until": "N02"},
+ep = {"lead": 0.05, "tail": 1.2, "start": 0.2, "loop": True, "title": {"text": "HIS OWN HERD HATED HIM?!", "sub": "TONY TONY CHOPPER", "until": "N02"},
       "gaps": dict({l: 0.18 for l in lines}, N05=.35, N09=.3, N13=.4, N17=.6, N18=.5, N23=.25, N24=.3, N25=.4), "shots": S}
 json.dump(ep, open("/home/user/claude/video-engine/scripture/episodes/op03-chopper.shots.json", "w"), indent=1, ensure_ascii=False); print(len(S), "shots")
