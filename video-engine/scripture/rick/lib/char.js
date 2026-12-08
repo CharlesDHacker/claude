@@ -118,7 +118,7 @@ export class Drawer {
       const mid = S['hip' + s].clone().lerp(S['knee' + s], LB.shortsLen ?? .62), hm = S['hip' + s].clone().lerp(S['knee' + s], (LB.shortsLen ?? .62) - .03);
       this.fat(S['hip' + s], S['knee' + s], tw, lc, 1); this.fat(S['knee' + s], S['ankle' + s], tw * .86, LB.shin || lc, 1); if (LB.shorts) this.fat(S['hip' + s], mid, tw * 1.42, LB.shorts, 1);
       this.fat(S['hip' + s], S['knee' + s], tw, lc, 2); this.fat(S['knee' + s], S['ankle' + s], tw * .86, LB.shin || lc, 2);
-      if (LB.shorts) { this.fat(S['hip' + s], mid, tw * 1.42, LB.shorts, 2); this.fat(hm, mid, tw * 1.46, mulc(LB.shorts, .8), 2); } }
+      if (LB.shorts) { this.fat(S['hip' + s], mid, tw * 1.42, LB.shorts, 2); this.fat(hm, mid, tw * 1.46, LB.shortsHem || mulc(LB.shorts, .8), 2); } }
     else { this.bone(S['hip' + s], S['knee' + s], lw * this.bw(1), INK);
     this.bone(S['knee' + s], S['ankle' + s], lw * this.bw(2), INK); }
     // shoe: filled rounded shape heel->toe with ink rim and a highlight

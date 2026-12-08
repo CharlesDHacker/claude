@@ -24,8 +24,11 @@ const LK = {
   kureha: { limb: { w: 1.15, arm: lin('#6a2a8a'), fore: lin('#f08a2a'), leg: lin('#4a1e68'), shin: lin('#f08a2a'), hand: lin('#f6e4d0') }, name: 'Kureha', scale: 1.04, bodyR: .15, hair: H('long', '#ece6cc', { back: .95, vol: 1.25 }), glasses: { css: '#0d1218' }, top: { type: 'solid', base: lin('#f08fb4'), xmark: { col: lin('#f4f2ec'), v: .62 }, collar: false },
     jacket: { col: lin('#6a2a8a'), trim: lin('#e8e0f0'), hem: lin('#f08a2a'), openTop: .085, openBot: .065, lapel: true },
     pants: { col: lin('#4a1e68'), h: .5, belt: lin('#c8a878'), stripe: lin('#f08a2a'), cuff: lin('#f08a2a') }, shoes: lin('#2a1838') },
-  luffy: { limb: { w: 1.4, arm: lin('#f4dcc6'), leg: lin('#f4dcc6'), shorts: lin('#2a4a8a'), shortsLen: .7, hand: lin('#f4dcc6') }, name: 'Luffy', hair: H('spiky', '#14101a'), top: { type: 'solid', base: lin('#f4dcc6'), collar: false, sash: { col: lin('#f2c230'), v: .3, w: .07, knot: -.07 } }, jacket: { col: lin('#d02a1e'), trim: lin('#8a1810'), openTop: .11, openBot: .1, lapel: false }, pants: { col: lin('#2a4a8a'), h: .3, cuff: lin('#1a2a5a') }, shoes: lin('#d8c8a0'),
-    hat: { type: 'straw', col: lin('#e8bc58'), band: lin('#c42a2a'), r: .8, h: .44, brim: 1.7, tilt: -.14 } },
+  // canon Drum Island winter gear: hooded yellow-orange plaid parka with white fur hem and cuffs, blue shorts with fur cuffs, sandals, straw hat
+  luffy: { name: 'Luffy', limb: { w: 1.4, arm: lin('#e6d45a'), cuff: lin('#f6f4ee'), leg: lin('#f4dcc6'), shorts: lin('#4a72c8'), shortsLen: .82, shortsHem: lin('#f6f4ee'), hand: lin('#f4dcc6'), shoe: 1.3 },
+    hair: H('spiky', '#14101a'), top: { type: 'plaid', base: lin('#e6d45a'), dark: lin('#ee8a2c'), line: lin('#4aa05a'), p: .075, hoodie: true, string: lin('#f4f2ec'), hem: lin('#f6f4ee'), collar: false },
+    pants: { col: lin('#4a72c8'), h: .22 }, shoes: lin('#5a3a22'),
+    hat: { type: 'straw', col: lin('#e8bc58'), band: lin('#c42a2a'), y: .34, z: -.02, r: 1.0, h: .62, brim: 1.55, tilt: -.1 } },
   wapol: { limb: { w: 1.5, arm: lin('#d8c040'), leg: lin('#2a2236'), hand: lin('#f6e4d0'), cuff: lin('#f4efe0') }, name: 'Wapol', scale: 1.14, headR: .3, bodyR: .3, hair: H('slick', '#2a1a22', { vol: .6 }), top: { type: 'stripes', base: lin('#6a4a9a'), line: lin('#4a2a7a'), p: .05, dir: 'h' }, jacket: { col: lin('#d8c040'), pattern: lin('#a87a20'), trim: lin('#f4efe0'), hem: lin('#a87a20'), openTop: .1, openBot: .085, lapel: true, buttons: lin('#f4efe0') },
     pants: { col: lin('#2a2236'), h: .12 }, shoes: lin('#1a1418'), hat: { type: 'tophat', col: lin('#5a3a8a'), band: lin('#e8c040'), r: .66, h: .85, brim: .85, flare: .95, tilt: -.08 } },
   // canon Drum guard: white bear-fur hood, riveted steel plate, white fur cloak, orange zig-zag kilt, fur-cuffed boots
@@ -36,6 +39,7 @@ const LK = {
   vill1: { limb: { w: 1.4, arm: lin('#3a5a8a'), leg: lin('#3a3a3a'), hand: lin('#f6e4d0') }, name: 'V1', hair: H('short', '#3a2214'), top: { type: 'solid', base: lin('#3a5a8a'), hoodie: true, collar: false }, pants: { col: lin('#3a3a3a'), h: .1 }, shoes: lin('#222') },
   vill2: { limb: { w: 1.4, arm: lin('#c04a4a'), leg: lin('#2a2a3a'), hand: lin('#f6e4d0') }, name: 'V2', scale: .94, hair: H('bob', '#d9b36a'), top: { type: 'stripes', base: lin('#c04a4a'), line: lin('#f0e6d6'), p: .05, dir: 'h' }, pants: { col: lin('#2a2a3a'), h: .1 }, shoes: lin('#222') },
 };
+for (const k of Object.keys(LK)) if (!LK[k].skin) { LK[k].skin = lin('#f2cba4'); LK[k].skinShade = lin('#c4916a'); }
 LK.chopper0 = { ...LK.chopper, hat: undefined };
 
 const SETD = {
