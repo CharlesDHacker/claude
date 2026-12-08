@@ -11,9 +11,10 @@ import { sparks } from './lib/fx.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const H = (style, col, o = {}) => ({ style, col: lin(col), vol: o.vol ?? 1, ...o });
 const LK = {
-  chopper: { name: 'Chopper', scale: .64, headR: .35, bodyR: .2, skin: lin('#e6aa6a'), skinShade: lin('#a8683a'), antlers: { css: '#e8b878', ear: '#b9743f' }, nose: '#3a78d8',
-    hat: { type: 'tophat', col: lin('#f48fb4'), brimCol: lin('#f48fb4'), band: lin('#e0527f'), mark: 'x', r: .55, h: .72, brim: 1.2, flare: 1.04, tilt: -.1 },
-    top: { type: 'fur', base: lin('#b9743f'), belly: lin('#f2dcb4'), collar: false }, pants: { col: lin('#d03a34'), h: .3, stripe: lin('#8a1e22') }, shoes: lin('#3a2418') },
+  chopper: { name: 'Chopper', scale: .64, headR: .36, bodyR: .2, skin: lin('#84461f'), skinShade: lin('#4e2810'), muzzle: lin('#e8b884'), muzzleShade: lin('#a8703c'),
+    antlers: { css: '#6a4228', ear: '#84461f', inner: '#d89a6a' }, nose: '#2f6fe0',
+    hat: { type: 'tophat', col: lin('#e0457f'), brimCol: lin('#c93a6e'), mark: 'x', y: .6, r: .5, h: .78, brim: .74, flare: 1.04, tilt: -.1 },
+    top: { type: 'fur', base: lin('#8a4a24'), collar: false }, pants: { col: lin('#d8452f'), h: .32, stripe: lin('#9a2a1c') }, shoes: lin('#3a2418') },
   hiriluk: { name: 'Hiriluk', scale: 1.1, hair: H('long', '#1c1822', { back: .5 }), top: { type: 'stripes', base: lin('#efe4cc'), line: lin('#6a5a7a'), p: .06, dir: 'h' },
     jacket: { col: lin('#5a4a6e'), pattern: lin('#463858'), trim: lin('#d8b050'), hem: lin('#2e2440'), openTop: .075, openBot: .05, lapel: true, pockets: true, buttons: lin('#d8b050') }, pants: { col: lin('#2a2230'), h: .1 }, shoes: lin('#1a1418'),
     hat: { type: 'tophat', col: lin('#1a1620'), band: lin('#b02a36'), mark: 'skull', r: .6, h: .95, brim: 1.0, tilt: -.06 } },

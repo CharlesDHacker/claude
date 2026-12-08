@@ -183,12 +183,12 @@ export class Drawer {
       const brim = () => this.solid([ring(-R * .02, bw, 40), ring(R * .05, bw * .98, 40)], hat.brimCol || hat.col);
       if (front) brim();
       if (straw) { const dome = []; for (let j = 0; j <= 4; j++) { const la = j / 4 * 1.25; dome.push(ring(Math.sin(la) * h, Math.cos(la) * r, 24)); } this.solid(dome, hat.col); }
-      else this.solid([ring(0, r), ring(h, r * (hat.flare ?? 1.06))], hat.col);
+      else { this.solid([ring(0, r), ring(h, r * (hat.flare ?? 1.06))], hat.col); if (front) this.solid([ring(h * .995, r * (hat.flare ?? 1.06) * .97)], hat.col.map(c => Math.min(1, c * 1.12 + .02))); }
       if (hat.band) this.solid([ring(h * (straw ? .02 : .06), r * 1.015), ring(h * (straw ? .34 : .3), r * (straw ? .95 : 1.03))], hat.band);
       if (!front) brim();
-      const mk = base.clone().addScaledVector(Y, h * (straw ? .5 : .62)).addScaledVector(Z, r * 1.02);
-      if (hat.mark && this.vd(Z).z < .15) { const p = this.P(mk), q = this.P(mk.clone().addScaledVector(X, r * .32)), s2 = Math.hypot(q.x - p.x, q.y - p.y), a = this.a; a.save(); a.lineCap = 'round';
-        if (hat.mark === 'x') { for (const [lw, col] of [[.42, INK], [.26, '#ffffff']]) { a.strokeStyle = col; a.lineWidth = s2 * lw; a.beginPath(); a.moveTo(p.x - s2 * .7, p.y - s2 * .7); a.lineTo(p.x + s2 * .7, p.y + s2 * .7); a.moveTo(p.x + s2 * .7, p.y - s2 * .7); a.lineTo(p.x - s2 * .7, p.y + s2 * .7); a.stroke(); } }
+      const mk = base.clone().addScaledVector(Y, h * (straw ? .5 : .5)).addScaledVector(Z, r * 1.03);
+      if (hat.mark && this.vd(Z).z < .15) { const p = this.P(mk), q = this.P(mk.clone().addScaledVector(X, r * .6)), s2 = Math.hypot(q.x - p.x, q.y - p.y), a = this.a; a.save(); a.lineCap = 'round';
+        if (hat.mark === 'x') { for (const [lw, col] of [[.3, INK], [.17, '#ffffff']]) { a.strokeStyle = col; a.lineWidth = s2 * lw; a.beginPath(); a.moveTo(p.x - s2 * .7, p.y - s2 * .7); a.lineTo(p.x + s2 * .7, p.y + s2 * .7); a.moveTo(p.x + s2 * .7, p.y - s2 * .7); a.lineTo(p.x - s2 * .7, p.y + s2 * .7); a.stroke(); } }
         else { a.fillStyle = '#f4efe4'; a.strokeStyle = INK; a.lineWidth = s2 * .12; a.beginPath(); a.arc(p.x, p.y - s2 * .1, s2 * .55, 0, 7); a.fill(); a.stroke(); a.fillStyle = INK; a.beginPath(); a.arc(p.x - s2 * .2, p.y - s2 * .1, s2 * .13, 0, 7); a.arc(p.x + s2 * .2, p.y - s2 * .1, s2 * .13, 0, 7); a.fill();
           a.strokeStyle = '#f4efe4'; a.lineWidth = s2 * .2; a.beginPath(); a.moveTo(p.x - s2 * .9, p.y + s2 * .5); a.lineTo(p.x + s2 * .9, p.y + s2 * .9); a.moveTo(p.x + s2 * .9, p.y + s2 * .5); a.lineTo(p.x - s2 * .9, p.y + s2 * .9); a.stroke(); }
         a.restore(); }
@@ -202,16 +202,17 @@ export class Drawer {
   }
   // OP03 additions: branching antlers out of the hat, a round coloured nose
   antlers(S) { const an = this.look.antlers, R = SR(S), a = this.a, d = this.d, k = this.k;
-    for (const sd of [-1, 1]) { const ec = S.head.clone().addScaledVector(S.hX, sd * R * .92).addScaledVector(S.hY, R * .38), pe = this.P(ec), pq = this.P(ec.clone().addScaledVector(S.hY, R * .42)), er = Math.hypot(pq.x - pe.x, pq.y - pe.y) + 2;
-      a.save(); a.fillStyle = an.ear || '#b9743f'; a.strokeStyle = INK; a.lineWidth = this.ow * 1.2; a.beginPath(); a.ellipse(pe.x, pe.y, er * .55, er, Math.atan2(pq.x - pe.x, -(pq.y - pe.y)) * -1 + 0, 0, 7); a.fill(); a.stroke(); a.restore(); }
-    for (const sd of [-1, 1]) { const root = S.head.clone().addScaledVector(S.hX, sd * R * .5).addScaledVector(S.hY, R * .78);
+    for (const sd of [-1, 1]) { const ec = S.head.clone().addScaledVector(S.hX, sd * R * .93).addScaledVector(S.hY, R * .42), pe = this.P(ec), pq = this.P(ec.clone().addScaledVector(S.hY, R * .26)), er = Math.hypot(pq.x - pe.x, pq.y - pe.y) + 1.5, ang = Math.atan2(pq.x - pe.x, pe.y - pq.y);
+      a.save(); a.fillStyle = an.ear || '#7a4220'; a.strokeStyle = INK; a.lineWidth = this.ow * 1.1; a.beginPath(); a.ellipse(pe.x, pe.y, er * .62, er, ang + sd * .35, 0, 7); a.fill(); a.stroke();
+      a.fillStyle = an.inner || '#d89a6a'; a.beginPath(); a.ellipse(pe.x - sd * er * .06, pe.y + er * .08, er * .3, er * .55, ang + sd * .35, 0, 7); a.fill(); a.restore(); }
+    for (const sd of [-1, 1]) { const root = S.head.clone().addScaledVector(S.hX, sd * R * .6).addScaledVector(S.hY, R * .86);
       const P = (x, y) => this.P(root.clone().addScaledVector(S.hX, sd * R * x).addScaledVector(S.hY, R * y));
-      const br = [[[0, 0], [.35, .55], [.62, 1.15], [.7, 1.6]], [[.35, .55], [.85, .75], [1.1, 1.05]], [[.62, 1.15], [.3, 1.45]], [[.85, .75], [1.05, .62]]];
-      const z = this.P(root).z; for (const [wM, col] of [[1, INK], [.62, an.css || '#d8a060']]) for (const b of br) { const pts = b.map(([x, y]) => P(x, y));
-        a.lineCap = 'round'; a.lineJoin = 'round'; a.strokeStyle = col; a.lineWidth = R * k * .22 * wM; a.beginPath(); pts.forEach((p, i) => i ? a.lineTo(p.x, p.y) : a.moveTo(p.x, p.y)); a.stroke();
-        if (wM === 1) { d.lineCap = 'round'; d.strokeStyle = this.dcol(z); d.lineWidth = R * k * .22; d.beginPath(); pts.forEach((p, i) => i ? d.lineTo(p.x, p.y) : d.moveTo(p.x, p.y)); d.stroke(); } } } }
-  nose(S) { const R = SR(S), zv = this.vd(S.hZ); if (zv.z < .2) return; const c = S.head.clone().addScaledVector(S.hZ, R * .97).addScaledVector(S.hY, -R * .08);
-    const p = this.P(c), q = this.P(c.clone().addScaledVector(S.hX, R * .17)), r = Math.hypot(q.x - p.x, q.y - p.y) + 1, a = this.a;
+      const br = [[[0, 0], [.1, .3], [.22, .62], [.26, .86]], [[.1, .3], [.4, .45]], [[.22, .62], [.02, .76]]];
+      const z = this.P(root).z; for (const [wM, col] of [[1, INK], [.55, an.css || '#6a4228']]) for (const b of br) { const pts = b.map(([x, y]) => P(x, y));
+        a.lineCap = 'round'; a.lineJoin = 'round'; a.strokeStyle = col; a.lineWidth = R * k * .15 * wM + (wM === 1 ? 0 : 0); a.beginPath(); pts.forEach((p, i) => i ? a.lineTo(p.x, p.y) : a.moveTo(p.x, p.y)); a.stroke();
+        if (wM === 1) { d.lineCap = 'round'; d.strokeStyle = this.dcol(z); d.lineWidth = R * k * .15; d.beginPath(); pts.forEach((p, i) => i ? d.lineTo(p.x, p.y) : d.moveTo(p.x, p.y)); d.stroke(); } } } }
+  nose(S) { const R = SR(S), zv = this.vd(S.hZ); if (zv.z < .2) return; const c = S.head.clone().addScaledVector(S.hZ, R * .97).addScaledVector(S.hY, -R * .02);
+    const p = this.P(c), q = this.P(c.clone().addScaledVector(S.hX, R * .14)), r = Math.hypot(q.x - p.x, q.y - p.y) + 1, a = this.a;
     a.save(); a.fillStyle = this.look.nose; a.strokeStyle = INK; a.lineWidth = this.ow * 1.3; a.beginPath(); a.ellipse(p.x, p.y, r, r * .8, 0, 0, 7); a.fill(); a.stroke();
     a.fillStyle = 'rgba(255,255,255,.7)'; a.beginPath(); a.ellipse(p.x - r * .3, p.y - r * .3, r * .28, r * .18, -.5, 0, 7); a.fill(); a.restore(); }
   skirt(S) {
@@ -366,7 +367,10 @@ export class Drawer {
         const brush = Math.sin(lon * 9 + lat * 5) * .03 + (hash(Math.floor(lon * 40), Math.floor(lat * 40)) - .5) * .04;
         const lit = ss(-.15, .08, nd + brush);
         const grad = .955 + .045 * cl(nd);
-        col = [0, 1, 2].map(i => mix(shadeC[i] * kSh * stint[i], white[i] * grad * kLit * tint[i], lit));
+        let wc = white, sc = shadeC;
+        if (look.muzzle && Math.abs(lon) < 1.3) { const mz = ss(1, .8, Math.hypot(lon / .66, (lat + .22) / .5)) * ss(-.2, .2, lc * 1); if (mz > 0) { wc = mixc(white, look.muzzle, mz); sc = mixc(shadeC, look.muzzleShade || shadeC, mz);
+          const me = ss(.8, .9, Math.hypot(lon / .66, (lat + .22) / .5)) * mz; if (me > 0) wc = mixc(wc, mulc(look.muzzle, .72), me * .6); } }
+        col = [0, 1, 2].map(i => mix(sc[i] * kSh * stint[i], wc[i] * grad * kLit * tint[i], lit));
         // shadow cast by the hair fringe onto the forehead
         if (hair && hair.style !== 'bald' && r < 1) { const hs = ss(.0, -.1, hd) * (1 - ss(-.1, -.22, hd)); col = col.map(c => c * (1 - .18 * (1 - ss(-.2, -.06, hd)) * ss(-.3, -.06, hd) * lit)); }
         const rim = ss(.82, .98, r) * (1 - lit) * .3 * ss(-.6, .2, y); col = col.map((c, i) => c + rim * (rimC[i] + .25 * kSh));
