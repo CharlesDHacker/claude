@@ -15,6 +15,7 @@ import { puff } from './drawtex.js';
 import { chibiActor, chibiAll, PROPS } from './chibi3d.js';
 import './opcast.js';
 import { PROPS3D, setPropEnv } from './props3d.js';
+import { fx2, camFx } from './fx2.js';
 import { placeThings } from './things3d.js'; const THALL = new Set();
 Object.assign(SETS, KITSETS);
 
@@ -252,13 +253,14 @@ function endCard(T) { const ec = EP.endCard; if (!ec || T < ec.t0) return; const
 
 // ---------- per frame ----------
 const v3 = a => new THREE.Vector3(a[0], a[1], a[2]); const serp = {};
-function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.shots[EP.shots.length - 1], lt = T - sh.t0, o = sh.o, set = getSet(o.set), scene = set.scene; set.update && set.update(T, sh, lt);
+function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.shots[EP.shots.length - 1], lt = T - sh.t0, o = sh.o, set = getSet(o.set), scene = set.scene; window.__T = T; set.update && set.update(T, sh, lt);
   // camera
   const C = sh.cam3 || { p: [[0, 1.6, 8], [0, 1.6, 7]], l: [[0, 1, 0], [0, 1, 0]] }, dur = sh.t1 - sh.t0, kk = (E[C.e || 'io'])(cl(lt / dur)); const pts = (arr0) => { const arr = arr0.map(q => q.map(x => av(x, lt))); if (arr.length === 2) return v3(arr[0]).lerp(v3(arr[1]), kk); const f = kk * (arr.length - 1), i = Math.min(Math.floor(f), arr.length - 2); return v3(arr[i]).lerp(v3(arr[i + 1]), f - i); };
   const p = pts(C.p), l = pts(C.l); const hand = C.hand ?? .03; p.x += Math.sin(T * 1.7) * hand; p.y += Math.sin(T * 2.3 + 1) * hand * .7;
   let shake = 0; [...(sh.kicks || []), ...(o.hits || []).map(h => h[0])].forEach(k => { const a = lt - k; if (a >= 0 && a < .4) shake = Math.max(shake, (1 - a / .4) * .12); }); p.x += (Math.random() - .5) * shake; p.y += (Math.random() - .5) * shake;
   let whip = 0; if (sh.tr === 'whip' && lt < .22) whip = 1 - lt / .22; cam.position.copy(p); cam.lookAt(l); if (whip) cam.rotateY(whip * .35);
-  cam.fov = av(C.fov ?? 42, lt); cam.updateProjectionMatrix();
+  const CF = camFx(sh, lt, dur); if (CF.rot) cam.rotateY(CF.rot);
+  cam.fov = av(C.fov ?? 42, lt) * CF.f; cam.updateProjectionMatrix();
   // characters
   const live = new Set(), live3 = new Set(); (o.actors || []).forEach((a0, ai) => { const A = avAll(a0, lt); if (set.block && A.p && !A.noBlock && A.p[1] < .3) { const q = [A.p[0], A.p[1], A.p[2]]; set.block.forEach(([bx, bz, br]) => { const dx = q[0] - bx, dz = q[2] - bz, d = Math.hypot(dx, dz); if (d < br) { const k = br / (d || 1e-3); q[0] = bx + dx * k; q[2] = bz + (d ? dz * k : br); } }); A.p = q; } if (A.poses) { const P = A.poses; let i = 0; while (i < P.length - 1 && lt >= P[i + 1][0]) i++; const nx = P[i + 1]; A.arms = P[i][1]; A.hands = null; if (nx && lt > nx[0] - .35) { A.arms2 = nx[1]; A.mix = (lt - (nx[0] - .35)) / .35; } else { A.arms2 = null; A.mix = null; } } A.__lt = lt; if (A.lean == null) A.lean = .014 * Math.sin(T * .9 + ai * 1.7); if (A.tilt == null) A.tilt = .025 * Math.sin(T * .6 + ai * 2.1); if (A.type === 'c3d') { const ch = chibiActor(A.k || A.c, A.c); live3.add(ch); ch.root.scale.setScalar((A.h || 1.3) / 1.3); ch.root.position.set(A.p[0], A.p[1], A.p[2]);
       ch.root.rotation.y = A.ry != null ? A.ry : Math.atan2(cam.position.x - A.p[0], cam.position.z - A.p[2]) + (A.turn || 0);
@@ -315,11 +317,11 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
   O.setTransform(1, 0, 0, 1, 0, 0); O.clearRect(0, 0, W, H); vignette();
   if (BL.flash > 0) { O.fillStyle = `rgba(255,230,180,${BL.flash * .75})`; O.fillRect(0, 0, W, H); } if (BL.light > 0) { O.fillStyle = `rgba(230,240,255,${BL.light * .7})`; O.fillRect(0, 0, W, H); }
   if (o.ov) { const ov = avAll(o.ov, lt); if (ov.type === 'map') mapOverlay(ov.k, T); if (ov.type === 'scales') scalesOverlay(ov.k, T); if (ov.type === 'years') yearsOverlay(ov.k, T, ov.mode); if (ov.type === 'scroll') scrollOverlay(ov.k, T); }
-  if (o.label && lt >= (o.labelAt || 0)) label(o.label, lt - (o.labelAt || 0)); impact(sh, lt); slashes(sh, lt); streakFx(sh, lt); hitFx(sh, lt); if (o.beam) beamFx(Object.assign(avAll(o.beam, lt), { t: lt })); if (o.poster) posterFx(avAll(o.poster, lt)); if (o.speed) speedLines(avAll(o.speed, lt), T);
+  if (o.label && lt >= (o.labelAt || 0)) label(o.label, lt - (o.labelAt || 0)); impact(sh, lt); slashes(sh, lt); streakFx(sh, lt); hitFx(sh, lt); if (o.beam) beamFx(Object.assign(avAll(o.beam, lt), { t: lt })); if (o.poster) posterFx(avAll(o.poster, lt)); if (o.speed) speedLines(avAll(o.speed, lt), T); fx2(O, glc, sh, lt, T, avAll);
   // alarm: o.red = t0 pulses a red vignette in from the edges (a realisation, a warning) and holds it
   if (o.red != null && lt >= o.red) { const a = lt - o.red, k = a < .12 ? a / .12 : Math.max(.55, 1 - (a - .12) * .6) + .08 * Math.sin(a * 9); const g = O.createRadialGradient(540, 960, 260, 540, 960, 1150); g.addColorStop(0, 'rgba(200,20,20,0)'); g.addColorStop(1, `rgba(190,10,16,${(.75 * k).toFixed(3)})`); O.fillStyle = g; O.fillRect(0, 0, W, H); }
   if (sh.tr === 'flash' && lt < .3) { O.fillStyle = `rgba(255,250,240,${(1 - lt / .3) * .9})`; O.fillRect(0, 0, W, H); }
-  { const f = []; if (whip) f.push(`blur(${(whip * 10).toFixed(1)}px)`); const gr = o.gray != null ? av(o.gray, lt) : 0; if (gr > .01) f.push(`grayscale(${gr.toFixed(2)}) contrast(${(1 + gr * .12).toFixed(2)})`);
+  { const f = []; if (whip || CF.blur) f.push(`blur(${(whip * 10 + CF.blur).toFixed(1)}px)`); const gr = o.gray != null ? av(o.gray, lt) : 0; if (gr > .01) f.push(`grayscale(${gr.toFixed(2)}) contrast(${(1 + gr * .12).toFixed(2)})`);
     if ((o.hits || []).some(h => h[4] !== 'soft' && lt >= h[0] && lt < h[0] + .07)) f.push('invert(1) hue-rotate(180deg) contrast(1.4)'); glc.style.filter = f.length ? f.join(' ') : 'none'; }
   titleCard(T); caption(T); endCard(T); }
 window.__load = async ep => { EP = ep; window.RICK_FACE = !!ep.rickFace; Object.keys(SETS).forEach(getSet); await Promise.all(window.__texLoads || []); await Promise.all(["900 76px Nunito", "800 38px Nunito", "900 84px 'Inter Display'", "900 84px Inter", "500 50px Garamond"].map(f => document.fonts.load(f))); };

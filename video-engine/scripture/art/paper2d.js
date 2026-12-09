@@ -24,6 +24,7 @@ const PAPER = window.PAPER = window.PAPER || {};
     if (kind === 'goldband') { const r = (n => () => (n = (n * 16807) % 2147483647) / 2147483647)(17), yb = y1 - (y1 - y0) * .2; g.fillStyle = c2; for (let k = 0; k < 26; k++) { const x = x0 + r() * (x1 - x0), y = yb + (r() - .5) * 60; g.beginPath(); g.ellipse(x, y, 16 + r() * 18, 12 + r() * 10, r() * 3, 0, 7); g.fill(); } }
     if (kind === 'tiger') { g.fillStyle = c2; const r = (n => () => (n = (n * 16807) % 2147483647) / 2147483647)(11); for (let y = y0; y < y1 + 60; y += 55) for (let k = 0; k < 3; k++) { const x = x0 + r() * (x1 - x0); g.beginPath(); g.moveTo(x - 80, y); g.quadraticCurveTo(x, y - 22, x + 90, y + 6); g.quadraticCurveTo(x, y + 8, x - 80, y); g.fill(); } }
     if (kind === 'bigdots') { const r = (n => () => (n = (n * 16807) % 2147483647) / 2147483647)(7); g.fillStyle = c2; for (let y = y0; y < y1 + 40; y += 90) for (let x = x0 + ((y / 90) % 2) * 50; x < x1 + 40; x += 110) { const rr = 14 + r() * 30; circ(g, x + (r() - .5) * 30, y + (r() - .5) * 20, rr); g.fill(); g.strokeStyle = 'rgba(80,0,20,.5)'; g.lineWidth = 3; g.stroke(); } }
+    if (kind === 'polka') { g.fillStyle = c2; for (let y = y0; y < y1 + 40; y += 64) for (let x = x0 + ((y / 64) % 2) * 32; x < x1 + 40; x += 64) { circ(g, x, y, 12); g.fill(); } }
     if (kind === 'dots') { g.fillStyle = c2; for (let y = y0; y < y1; y += 40) for (let x = x0 + ((y / 40) % 2) * 20; x < x1; x += 40) { circ(g, x, y, 7); g.fill(); } }
     if (kind === 'flowers') { g.fillStyle = c2; for (let y = y0; y < y1; y += 64) for (let x = x0 + ((y / 64) % 2) * 32; x < x1; x += 64) for (let k = 0; k < 5; k++) { circ(g, x + Math.cos(k * 1.26) * 9, y + Math.sin(k * 1.26) * 9, 7); g.fill(); } }
     if (kind === 'scales') { g.strokeStyle = c2; g.lineWidth = 5; for (let y = y0; y < y1 + 30; y += 30) for (let x = x0 + ((y / 30) % 2) * 22; x < x1 + 44; x += 44) { g.beginPath(); g.arc(x, y, 22, 0, Math.PI); g.stroke(); } }
@@ -354,7 +355,8 @@ const PAPER = window.PAPER = window.PAPER || {};
   // 2D arm poses: per arm [shoulder angle from straight down (+ = out/up), elbow bend (+ = outward, - = across the body)] (index 0 = right arm, on the viewer's left)
   const POSE = { idle: [[.12, -.25], [.12, -.25]], hips: [[.85, -2.0], [.85, -2.0]], wave: [[2.55, .4], [.12, -.25]], point: [[1.5, -.05], [.12, -.25]], up: [[2.7, .15], [2.7, .15]], cheer: [[2.65, .2], [.12, -.25]],
     fists: [[.35, -2.0], [.35, -2.0]], punch: [[1.6, 0], [.4, -2.1]], cross: [[.3, -2.25], [.35, -2.15]], cheeks: [[.3, -2.65], [.3, -2.65]], chin: [[.25, -2.75], [.3, -2.1]], hold: [[.4, -1.25], [.12, -.25]], show: [[1.1, -.7], [.12, -.25]],
-    sword: [[2.9, .25], [.3, -.6]], slash: [[1.25, -.3], [.5, .4]], grab: [[1.3, -.25], [1.3, -.25]], strain: [[.3, .25], [.3, .25]], shrug: [[.9, 1.1], [.9, 1.1]], sad: [[.04, -.1], [.04, -.1]], eat: [[.25, -2.55], [.35, -1.9]], reach: [[1.65, -.1], [.12, -.25]], face: [[.25, -2.85], [.12, -.25]], hug: [[1.1, -1.5], [1.1, -1.5]] };
+    sword: [[2.9, .25], [.3, -.6]], slash: [[1.25, -.3], [.5, .4]], grab: [[1.3, -.25], [1.3, -.25]], strain: [[.3, .25], [.3, .25]], shrug: [[.9, 1.1], [.9, 1.1]], sad: [[.04, -.1], [.04, -.1]], eat: [[.25, -2.55], [.35, -1.9]], reach: [[1.65, -.1], [.12, -.25]], face: [[.25, -2.85], [.12, -.25]], hug: [[1.1, -1.5], [1.1, -1.5]],
+    straps: [[.06, -1.62], [.06, -1.62]], present: [[.75, .75], [.75, .75]], temple: [[.55, -2.95], [.2, -2.0]], offer: [[1.35, -.9], [.2, -2.05]], lift: [[2.2, -.6], [.2, -2.05]], fall: [[1.9, .3], [1.6, .4]], shrugs: [[.75, 1.25], [.75, 1.25]] };
 
   Object.assign(POSE, { punchL: [[.4, -2.1], [1.6, 0]], recoil: [[2.2, .4], [2.25, .3]], flail: [[2.6, .6], [1.9, -.5]], block: [[.95, -2.5], [1.05, -2.4]], claw: [[1.4, -.3], [.4, -2.1]], clutch: [[.35, -1.3], [.4, -1.25]], hammer: [[2.9, -.2], [2.9, -.2]], dodge: [[.5, -2.2], [.25, .2]], uppercut: [[2.4, -1.1], [.4, -2.1]] });
   Object.assign(POSE_EX, { punchL: 'fierce', recoil: 'pain', flail: 'shock', block: 'grit', claw: 'snarl', clutch: 'pain', hammer: 'battlecry', dodge: 'determined', uppercut: 'battlecry', jab: 'fierce', straight: 'fierce', kingcobra: 'battlecry', pullback: 'grit', guard: 'determined', gatling: 'battlecry', thrust: 'fierce', slam: 'battlecry', reachback: 'grit' });
@@ -578,18 +580,20 @@ const PAPER = window.PAPER = window.PAPER || {};
     const pa = POSE[o.arms] || POSE.idle, pb = o.arms2 ? POSE[o.arms2] || POSE.idle : null, k = pb && o.mix != null ? eio(Math.min(1, Math.max(0, o.mix))) : 0;
     const Q0 = [0, 1].map(i => [lerp(pa[i][0], pb ? pb[i][0] : pa[i][0], k), lerp(pa[i][1], pb ? pb[i][1] : pa[i][1], k)]);
     // ---- fluid motion: each new pose eases in with a little overshoot, forearms trail the upper arms, nothing ever stops completely, the voice drives hand gestures ----
-    const LT = o.__lt ?? t, PL = o.poses, backOut = x => { const c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+    const LT = o.__lt ?? t, PL = o.poses, backOut = x => { const c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }, softOut = x => { const y = x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; return y + .06 * Math.sin(Math.PI * x) * Math.max(0, x - .45) * 2; };
     const poseAt = tt => { if (!PL) return { Q: Q0, u: 1, name: k > .5 ? o.arms2 : (o.arms || 'idle'), age: 9 }; let i = 0; while (i < PL.length - 1 && tt >= PL[i + 1][0] - .12) i++; const cur = POSE[PL[i][1]] || POSE.idle;
-      if (i === 0) return { Q: cur, u: 1, name: PL[0][1], age: tt - PL[0][0] + 9 }; const prv = POSE[PL[i - 1][1]] || POSE.idle, t0 = PL[i][0] - .12, u = Math.min(1, Math.max(0, (tt - t0) / .5)), e = backOut(u);
+      if (i === 0) return { Q: cur, u: 1, name: PL[0][1], age: tt - PL[0][0] + 9 }; const prv = POSE[PL[i - 1][1]] || POSE.idle, t0 = PL[i][0] - .18, u = Math.min(1, Math.max(0, (tt - t0) / (o.easeT || .62))), e = softOut(u);
       return { Q: [0, 1].map(j => [lerp(prv[j][0], cur[j][0], e), lerp(prv[j][1], cur[j][1], e)]), u, name: PL[i][1], age: tt - t0 }; };
     const P1 = poseAt(LT), P2 = poseAt(LT - .09), talkA = o.talk || 0, calm = ['idle', 'hold', 'hips', 'cross', 'show', 'point', 'chin', 'shrug'].includes(P1.name);
-    const Q = [0, 1].map(j => [P1.Q[j][0] + .045 * Math.sin(t * 1.1 + ph + j * 2.1), P2.Q[j][1] + .07 * Math.sin(t * 1.7 + ph + j * 1.3)]);
-    if (talkA > .05 && calm) { Q[0][0] += .22 * talkA * Math.sin(t * 3.3 + ph); Q[0][1] -= .55 * talkA * Math.max(0, Math.sin(t * 5.2 + ph)); Q[1][1] -= .25 * talkA * Math.max(0, Math.sin(t * 4.1 + 1)); }
+    const Q = [0, 1].map(j => [P1.Q[j][0] + .06 * Math.sin(t * .9 + ph + j * 2.1) + .025 * Math.sin(t * 2.3 + j), P2.Q[j][1] + .09 * Math.sin(t * 1.3 + ph + j * 1.3) + .03 * Math.sin(t * 3.1 + j * 2)]);
+    let beatP = 0; (o.beats || []).forEach(b => { const d = LT - b; if (d > -.12 && d < .7) beatP = Math.max(beatP, d < .1 ? Math.sin((d + .12) / .22 * Math.PI / 2) : Math.exp(-(d - .1) * 5)); }); o.__beat = beatP;
+    if (beatP > 0) { const big = ['idle', 'sad', 'straps', 'hips', 'cross'].includes(P1.name) ? .5 : 1; Q[0][0] += .16 * beatP * big; Q[0][1] -= .42 * beatP * big; Q[1][1] -= .12 * beatP; }
+    if (talkA > .05 && calm && o.talkHands) { Q[0][0] += .22 * talkA * Math.sin(t * 3.3 + ph); Q[0][1] -= .55 * talkA * Math.max(0, Math.sin(t * 5.2 + ph)); Q[1][1] -= .25 * talkA * Math.max(0, Math.sin(t * 4.1 + 1)); }
     if (P1.name === 'wave') Q[0][1] += Math.sin(t * 9) * .4; if (P1.name === 'cheer' || P1.name === 'up') { Q[0][0] += Math.sin(t * 7) * .12; Q[1][0] += Math.sin(t * 7 + 1) * .12; }
     // the face for this moment: an explicit expression, an expression track, or the one that goes with the pose
     let exName = o.expr && o.expr !== 'auto' ? o.expr : null, exAge = P1.age; if (!exName && o.exprs) { let i = 0; while (i < o.exprs.length - 1 && LT >= o.exprs[i + 1][0]) i++; exName = o.exprs[i][1]; exAge = LT - o.exprs[i][0] + (i ? 0 : 9); o.__exAge = exAge; } if (!exName) exName = POSE_EX[P1.name] || 'neutral';
     // body reactions: a dip through every pose change, a bounce when laughing, a recoil when shocked, a slump when sad
-    const trans = P1.u < 1 ? Math.sin(Math.PI * P1.u) : 0; let xBob = -16 * trans, xLean = .04 * trans * (Q[0][0] > 1 ? -1 : 1);
+    const trans = P1.u < 1 ? Math.sin(Math.PI * P1.u) : 0; let xBob = -16 * trans - 16 * beatP, xLean = .04 * trans * (Q[0][0] > 1 ? -1 : 1) + .02 * beatP;
     if (exName === 'laugh' || exName === 'excited') xBob -= Math.abs(Math.sin(t * 10)) * 12; if ((exName === 'shock' || exName === 'scared' || exName === 'surprised') && exAge < .8) { xLean -= .07 * Math.exp(-exAge * 3); xBob -= 30 * Math.sin(Math.min(1, exAge * 4) * Math.PI); }
     if (exName === 'sad' || exName === 'cry' || exName === 'tired') xLean += .05; if (exName === 'furious' || exName === 'strain') xLean += Math.sin(t * 40) * .006;
     const pop = exAge < .45 ? Math.sin(exAge * 24) * Math.exp(-exAge * 7) * .07 : 0, headDown = (exName === 'sad' || exName === 'cry') ? .08 : exName === 'think' ? -.06 : 0;
@@ -604,7 +608,7 @@ const PAPER = window.PAPER = window.PAPER || {};
       const prv = lname(LP[i - 1][1]), u = Math.min(1, Math.max(0, (tt - (LP[i][0] - .1)) / .42)), e = backOut(u) * .85 + eio(u) * .15, mixv = (a2, b2) => lerp(a2, b2, e);
       return { L: { w: mixv(prv.w, cur.w), drop: mixv(prv.drop, cur.drop), lift: [mixv(prv.lift[0], cur.lift[0]), mixv(prv.lift[1], cur.lift[1])], kx: [mixv(prv.kx[0], cur.kx[0]), mixv(prv.kx[1], cur.kx[1])] }, u }; };
     const LS = legAt(LT).L, run = !!o.run, stride = run ? 115 : 52, jump = o.jump || 0;
-    let drop = LS.drop + (run ? 10 : 0) - (wk != null ? 14 : 0), swayX = wk != null ? Math.sin(wk) * (run ? 6 : 11) : 6 * Math.sin(t * .5 + ph);
+    let drop = LS.drop + (run ? 10 : 0) - (wk != null ? 14 : 0), swayX = wk != null ? Math.sin(wk) * (run ? 6 : 11) : 12 * Math.sin(t * .55 + ph) + 4 * Math.sin(t * 1.35 + ph * 2);
     g.translate(0, -jump * 300 + hop);
     // feet: ankles sit above the floor so the soles rest on it. Walking toward the camera: the swinging leg lifts its knee and lands nearer (lower on screen, a touch wider); the planted leg pushes back (higher, narrower)
     const depth = [0, 0];
@@ -617,6 +621,9 @@ const PAPER = window.PAPER = window.PAPER || {};
       const shape = [[-torW * .9, top + 30], [-W2 * .95, top + 140], [-W2, bot * .55 + top * .45], [-W2 * .8, bot], [-W2 * .3, bot + 60], [W2 * .3, bot + 60], [W2 * .8, bot], [W2, bot * .55 + top * .45], [W2 * .95, top + 140], [torW * .9, top + 30]];
       sawPath(g, shape, 38, 70); ink(g, fc); g.save(); sawPath(g, shape, 38, 70); g.clip(); g.strokeStyle = shade(fc, .82); g.lineWidth = 6; for (let k = 0; k < 26; k++) { const x = -W2 + (k + .5) * W2 * 2 / 26, y0 = top + 60 + (k % 3) * 90; g.beginPath(); g.moveTo(x, y0); g.quadraticCurveTo(x + 20, y0 + 120, x - 10, y0 + 260); g.stroke(); } g.restore(); g.restore(); }
     if (S.tail) { const tx = torW * .85, ty = -legH * .02 - 80; g.save(); g.translate(0, hipY + legH); for (let k = 0; k < 7; k++) { circ(g, tx + Math.cos(k) * 40 + k * 14, ty - k * 30 + Math.sin(t * 3 + k) * 4, 46 - k * 3); g.strokeStyle = K; g.lineWidth = LW * 2; g.stroke(); } for (let k = 0; k < 7; k++) { circ(g, tx + Math.cos(k) * 40 + k * 14, ty - k * 30 + Math.sin(t * 3 + k) * 4, 46 - k * 3); g.fillStyle = S.tail; g.fill(); } g.restore(); }
+    if (S.backpack) { const bp = S.backpack, bw = torW * 1.18, y0 = torTop - 40, y1 = -legH + 60; g.save(); g.translate(0, hipY + legH); g.beginPath(); g.roundRect(-bw, y0, bw * 2, y1 - y0, 60); ink(g, bp.col, 7);
+      g.fillStyle = bp.dark; [-1, 1].forEach(sd => { g.beginPath(); g.roundRect(sd > 0 ? bw * .62 : -bw, y0 + 70, bw * .38, y1 - y0 - 140, 26); g.fill(); }); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.roundRect(-bw * .85, y0 + 20, bw * .5, 26, 13); g.fill();
+      [-1, 1].forEach(sd => { circ(g, sd * bw * .8, y0 + 46, 12); ink(g, '#f8e08a', 4); }); g.restore(); }
     if (S.cape) { const cw = torW * 1.55, top = torTop - 10, bot = -legH * (S.cape.len ?? .25); g.save(); g.translate(0, hipY + legH); P(g, [[-cw * .7, top], [cw * .7, top], [cw * 1.15, bot * 0 + bot - Math.sin(t * 1.6) * 10], [cw * .3, bot + 30], [-cw * .3, bot + 30], [-cw * 1.15, bot + Math.sin(t * 1.6 + 1) * 10]], .2); ink(g, S.cape.col);
       g.strokeStyle = shade(S.cape.col, .82); g.lineWidth = 6; [-.6, -.2, .2, .6].forEach(f => { g.beginPath(); g.moveTo(cw * f * .6, top + 40); g.quadraticCurveTo(cw * f * .9, (top + bot) / 2, cw * f * 1.2, bot); g.stroke(); });
       if (S.cape.lining) [-1, 1].forEach(sd => { P(g, [[sd * cw * .7, top + 20], [sd * cw * 1.12, bot - 10], [sd * cw * .95, bot + 10]], .1); ink(g, S.cape.lining, 4); }); g.restore(); }
@@ -733,7 +740,7 @@ const PAPER = window.PAPER = window.PAPER || {};
       if (o.__front && i === 0 && o.hold) { const f = o.__front, m = g.getTransform(); f.setTransform(m); fist(f); f.setTransform(1, 0, 0, 1, 0, 0); } fist(g); return hc; };
     let hR, hL; const armAng = [[0, 1], [0, 1]];
     // head: hair behind, round head, ears, face, hair cap
-    const hx = 0, hy = torTop - R * .92, tilt = (o.tilt || 0) + (o.look ? o.look[0] * .05 : 0) + .035 + .03 * Math.sin(t * .6 + ph * 1.3) + (o.talk || 0) * .05 * Math.sin(t * 6.2) + (exName === 'confused' || exName === 'think' ? .12 : 0);
+    const hx = 0, hy = torTop - R * .92, tilt = (o.tilt || 0) + (o.look ? o.look[0] * .05 : 0) + .035 + .03 * Math.sin(t * .6 + ph * 1.3) + (o.talk || 0) * .05 * Math.sin(t * 6.2) + (o.__beat || 0) * .07 + .025 * Math.sin(t * 1.1 + ph * 2) + (exName === 'confused' || exName === 'think' ? .12 : 0);
     g.save(); g.translate(hx, hy + R); g.rotate(tilt); g.scale(1 + pop, 1 - pop); g.translate(0, headDown * R); g.translate(-hx, -hy - R);
     hair(g, S, hx, hy, R, true);
     [-1, 1].forEach(sd => { ell(g, hx + sd * R * .98, hy + R * .12, 20, 30); ink(g, skin, 7); if (S.earrings) { g.beginPath(); g.rect(hx + sd * R * .98 - 12, hy + R * .3, 24, 40); ink(g, S.earrings, 5); } });
