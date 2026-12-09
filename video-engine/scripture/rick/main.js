@@ -7,6 +7,8 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { Drawer, cl, ss, mix } from './lib/char.js';
+import { Puppet } from './lib/puppet.js';
+import { inkify, warmCool, celShading } from './lib/ink.js';
 import { U } from './lib/tex.js';
 
 const W = 1080, H = 1920, FPS = 30;
@@ -28,11 +30,37 @@ class RestorePass extends Pass { constructor(tp) { super(); this.needsSwap = fal
 const toggle = new TogglePass(); composer.addPass(toggle);
 const bokeh = new BokehPass(dummy, camera, { focus: 3.5, aperture: .0006, maxblur: .006 }); composer.addPass(bokeh);
 composer.addPass(new RestorePass(toggle));
+
+// ---- ink + cel pass on the 3D stage: depth-edge ink lines (fading with distance) and soft cel banding ----
+const edgeMat = new THREE.ShaderMaterial({
+  uniforms: { tDiffuse: { value: null }, tD: { value: null }, cNear: { value: .05 }, cFar: { value: 900 }, uInk: { value: new THREE.Color(.07, .045, .04) }, uPx: { value: new THREE.Vector2(1 / W, 1 / H) } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
+  fragmentShader: `#include <packing>
+  uniform sampler2D tDiffuse, tD; uniform float cNear, cFar; uniform vec3 uInk; uniform vec2 uPx; varying vec2 vUv;
+  float Z(vec2 u){ float d=unpackRGBAToDepth(texture2D(tD,u)); return d>.9999? 400. : -perspectiveDepthToViewZ(d,cNear,cFar); }
+  void main(){ vec3 c=texture2D(tDiffuse,vUv).rgb; float z0=Z(vUv);
+    float e=0.; float rad=2.2;
+    vec2 o[4]; o[0]=vec2(rad,0.); o[1]=vec2(-rad,0.); o[2]=vec2(0.,rad); o[3]=vec2(0.,-rad);
+    float lap=0.; for(int i=0;i<4;i++){ float zi=Z(vUv+o[i]*uPx); lap+=zi-z0; }
+    // silhouette where a neighbour is much nearer than the centre (outline drawn on the far side of a gap, plus creases)
+    float rel=lap/(z0*.18+.05); e=smoothstep(.55,1.5,abs(rel));
+    float far=smoothstep(14.,70.,z0);
+    float l=dot(c,vec3(.299,.587,.114)); float N=5.; float q=(floor(l*N)+.5)/N; float k=smoothstep(0.,1.,fract(l*N)); 
+    float qs=mix(floor(l*N)/N+.5/N, l, .55); float f=clamp(qs/max(l,.02),.7,1.35);
+    vec3 cel=mix(c,c*f,.65*(1.-far)); cel=mix(vec3(dot(cel,vec3(.333))),cel,1.14);
+    vec3 ink=mix(uInk,c*.55,far*.8);
+    c=mix(cel,ink,e*(1.-far*.7)*.92);
+    gl_FragColor=vec4(c,1.); }`,
+  depthTest: false, depthWrite: false,
+});
+const edgeQuad = new FullScreenQuad(edgeMat);
+class EdgePass extends Pass { constructor() { super(); this.needsSwap = true; this.enabled = true; } render(r, wb, rb) { edgeMat.uniforms.tDiffuse.value = rb.texture; edgeMat.uniforms.tD.value = bokeh.renderTargetDepth.texture; edgeMat.uniforms.cNear.value = camera.near; edgeMat.uniforms.cFar.value = camera.far; r.setRenderTarget(wb); edgeQuad.render(r); } }
+const edgePass = new EdgePass(); composer.addPass(edgePass); if (Q.get('noedge')) edgePass.enabled = false;
 const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), .3, .5, .92); composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
 // ---- character overlay (depth tested against the scene) ----
-const drawer = new Drawer(W, H);
+let drawer = new Drawer(W, H);
 const ctex = c => { const t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; return t; };
 const tCol = ctex(drawer.A), tDep = ctex(drawer.D); tDep.minFilter = tDep.magFilter = THREE.NearestFilter;
 const charMat = new THREE.ShaderMaterial({
@@ -40,9 +68,9 @@ const charMat = new THREE.ShaderMaterial({
   vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
   fragmentShader: `#include <packing>
   uniform sampler2D tCol, tDep, tScene; uniform float zN, zF, cNear, cFar, bias; varying vec2 vUv;
-  void main(){ vec4 c=texture2D(tCol,vUv); if(c.a<.004) discard;
+  void main(){ vec4 c=texture2D(tCol,vUv); if(c.a<.004) discard; float dz=texture2D(tDep,vUv).r;
     float sd=unpackRGBAToDepth(texture2D(tScene,vUv)); float sz=-perspectiveDepthToViewZ(sd,cNear,cFar); if(sd>.9999) sz=1e5;
-    float cz=mix(zN,zF,texture2D(tDep,vUv).r);
+    float cz=mix(zN,zF,dz);
     float vis=smoothstep(0.,bias*.6,sz-cz+bias);
     gl_FragColor=vec4(c.rgb,c.a*vis); }`,
   transparent: true, depthTest: false, depthWrite: false, blending: THREE.NormalBlending,
@@ -124,7 +152,7 @@ function getSet(key, opt) {
   if (!SETC[id]) {
     // free the biggest unused sets so long renders stay in memory
     const ids = Object.keys(SETC); if (ids.length >= 3) { const old = ids[0]; disposeSet(SETC[old]); delete SETC[old]; }
-    SETC[id] = MOD.SETS[key](renderer, opt || {}); snapshot(SETC[id]);
+    SETC[id] = MOD.SETS[key](renderer, opt || {}); if (MOD.PUPPET) { if (!SETC[id].noWarm) warmCool(SETC[id], SETC[id].warm || {}); if (!SETC[id].noInk) { const r = inkify(SETC[id].scene, SETC[id].ink || {}); console.log('ink', key, r.n); } } snapshot(SETC[id]);
   }
   return SETC[id];
 }
@@ -177,13 +205,13 @@ window.renderFrame = (i, fmt = 'jpeg') => {
   if (S.update) S.update(t, ctx);
   const poses = [];
   let pi = 0;
-  for (const a of Object.values(S.actors || {})) { if (a.hidden && a.hidden(t)) continue; a.camFn = () => camera.position; a.actors = S.actors; const P = a.pose(t, ctx); P.light = set.charLight(P.pelvis, t, ctx); if (S.charLight) P.light = S.charLight(P, t, ctx) || P.light; poses.push(P); if (!a.noShadow) placeProxies(proxySet(scene, pi++), P); }
+  for (const a of Object.values(S.actors || {})) { if (a.hidden && a.hidden(t)) continue; a.camFn = () => camera.position; a.actors = S.actors; const P = a.pose(t, ctx); P.t = t; if (a.fxAt) { poses.push(...a.fxAt(t)); continue; } P.light = set.charLight(P.pelvis, t, ctx); if (S.charLight) P.light = S.charLight(P, t, ctx) || P.light; poses.push(P); if (!a.noShadow) placeProxies(proxySet(scene, pi++), P); }
   hideProxies(pi);
   if (S.after) S.after(t, ctx, poses);
   // shadows follow the action
   if (set.sun && set.followSun !== false) { const f = c.shadowAt || c.tgt; const d = set.sunDir; set.sun.position.copy(f).addScaledVector(d, 40); set.sun.target.position.copy(f); set.sun.target.updateMatrixWorld(); }
   toggle.list = [...(set.noDepth || []), ...(S.noDepth || []), ...proxyPool.filter(Boolean).flatMap(p => [p.head, p.body, ...p.limbs]).filter(m => m.visible)];
-  bokeh.uniforms.focus.value = c.focus || c.pos.distanceTo(c.tgt); bokeh.uniforms.aperture.value = c.aperture ?? set.aperture ?? .0006; bokeh.uniforms.maxblur.value = c.maxblur ?? .006;
+  bokeh.uniforms.focus.value = c.focus || c.pos.distanceTo(c.tgt); bokeh.uniforms.aperture.value = c.aperture ?? set.aperture ?? .0006; bokeh.uniforms.maxblur.value = MOD.PUPPET ? Math.min(c.maxblur ?? .006, .0018) : (c.maxblur ?? .006);
   bloom.strength = S.bloom ?? set.bloom ?? .3; bloom.threshold = set.bloomThr ?? .9; bloom.enabled = bloom.strength > 0;
   renderer.toneMappingExposure = (S.exposure ? S.exposure(t) : null) ?? set.exposure ?? 1;
   // characters
@@ -252,6 +280,7 @@ window.analyze = (i) => {
     await document.fonts.load(FONT_C); await document.fonts.load("900 70px Nunito");
     EP = await (await fetch(`/build/${EPN}.timed.json`)).json();
     MOD = await import(`./${EPN}.js`);
+    if (MOD.PUPPET) { celShading(); drawer = new Puppet(W, H); tCol.image = drawer.A; tDep.image = drawer.D; tCol.needsUpdate = tDep.needsUpdate = true; }
     if (MOD.init) await MOD.init(renderer);
     window.TOTAL = EP.total; window.FPS = FPS; window.__ready = true;
   } catch (e) { console.error('INIT', e.message, e.stack); window.__err = e.message; }

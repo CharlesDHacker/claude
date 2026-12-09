@@ -10,37 +10,47 @@ import { sparks } from './lib/fx.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const H = (style, col, o = {}) => ({ style, col: lin(col), vol: o.vol ?? 1, ...o });
+// ---- cast: flat 2D puppet looks (lib/puppet.js). Compact ~3-heads-tall proportions, flat fills, canon outfits ----
+const CHIBI = { legK: .74, bodyK: .9, armK: .86, headK: 1.0 };
 const LK = {
-  chopper: { limb: { w: 1.9, arm: lin('#84461f'), leg: lin('#84461f'), hoof: lin('#3a2c30'), shorts: lin('#d8452f'), shortsLen: .6, shoe: 1.7 }, name: 'Chopper', scale: .64, headR: .36, bodyR: .2, skin: lin('#84461f'), skinShade: lin('#4e2810'), muzzle: lin('#e8b884'), muzzleShade: lin('#a8703c'),
-    antlers: { css: '#6a4228', ear: '#84461f', inner: '#d89a6a' }, nose: '#2f6fe0',
-    hat: { type: 'tophat', col: lin('#e0457f'), brimCol: lin('#c93a6e'), mark: 'x', y: .6, r: .5, h: .78, brim: .74, flare: 1.04, tilt: -.1 },
-    top: { type: 'fur', base: lin('#8a4a24'), collar: false }, pants: { col: lin('#d8452f'), h: .2, stripe: lin('#9a2a1c') }, shoes: lin('#3a2418') },
-  // canon: black top hat, wild blond hair, black fur-collared coat, teal vest with two gold crosses, pink leopard trousers, green boots
-  hiriluk: { limb: { w: 1.25, arm: lin('#16141a'), leg: lin('#e58aa6'), hand: lin('#f6e4d0'), cuff: lin('#f4f2ec') }, name: 'Hiriluk', scale: 1.12, hair: H('spiky', '#ebdfb4', { vol: 1.9 }), top: { type: 'solid', base: lin('#2f9d8a'), crosses: lin('#e8c040'), collar: false },
-    jacket: { col: lin('#16141a'), trim: lin('#f4f2ec'), hem: lin('#16141a'), buttons: lin('#e8c040'), openTop: .115, openBot: .085, lapel: true },
-    skirt: { col: lin('#16141a'), len: .42, flare: .16 }, pants: { col: lin('#e58aa6'), h: .3, spots: lin('#a8506e') }, shoes: lin('#3a9a3a'),
-    hat: { type: 'tophat', col: lin('#121016'), r: .56, h: 1.05, brim: .8, flare: 1.02, tilt: -.06 } },
-  // canon: long wavy pale hair, round dark glasses, purple flame jacket over a pink X crop top, purple flame trousers, tan belt
-  kureha: { limb: { w: 1.15, arm: lin('#6a2a8a'), fore: lin('#f08a2a'), leg: lin('#4a1e68'), shin: lin('#f08a2a'), hand: lin('#f6e4d0') }, name: 'Kureha', scale: 1.04, bodyR: .15, hair: H('long', '#ece6cc', { back: .95, vol: 1.25 }), glasses: { css: '#0d1218' }, top: { type: 'solid', base: lin('#f08fb4'), xmark: { col: lin('#f4f2ec'), v: .62 }, collar: false },
-    jacket: { col: lin('#6a2a8a'), trim: lin('#e8e0f0'), hem: lin('#f08a2a'), openTop: .085, openBot: .065, lapel: true },
-    pants: { col: lin('#4a1e68'), h: .5, belt: lin('#c8a878'), stripe: lin('#f08a2a'), cuff: lin('#f08a2a') }, shoes: lin('#2a1838') },
-  // canon Drum Island winter gear: hooded yellow-orange plaid parka with white fur hem and cuffs, blue shorts with fur cuffs, sandals, straw hat
-  luffy: { name: 'Luffy', limb: { w: 1.4, arm: lin('#e6d45a'), cuff: lin('#f6f4ee'), leg: lin('#f4dcc6'), shorts: lin('#4a72c8'), shortsLen: .82, shortsHem: lin('#f6f4ee'), hand: lin('#f4dcc6'), shoe: 1.3 },
-    hair: H('spiky', '#14101a'), top: { type: 'plaid', base: lin('#e6d45a'), dark: lin('#ee8a2c'), line: lin('#4aa05a'), p: .075, hoodie: true, string: lin('#f4f2ec'), hem: lin('#f6f4ee'), collar: false },
-    pants: { col: lin('#4a72c8'), h: .22 }, shoes: lin('#5a3a22'),
-    hat: { type: 'straw', col: lin('#e8bc58'), band: lin('#c42a2a'), y: .34, z: -.02, r: 1.0, h: .62, brim: 1.55, tilt: -.1 } },
-  wapol: { limb: { w: 1.5, arm: lin('#d8c040'), leg: lin('#2a2236'), hand: lin('#f6e4d0'), cuff: lin('#f4efe0') }, name: 'Wapol', scale: 1.14, headR: .3, bodyR: .3, hair: H('slick', '#2a1a22', { vol: .6 }), top: { type: 'stripes', base: lin('#6a4a9a'), line: lin('#4a2a7a'), p: .05, dir: 'h' }, jacket: { col: lin('#d8c040'), pattern: lin('#a87a20'), trim: lin('#f4efe0'), hem: lin('#a87a20'), openTop: .1, openBot: .085, lapel: true, buttons: lin('#f4efe0') },
-    pants: { col: lin('#2a2236'), h: .12 }, shoes: lin('#1a1418'), hat: { type: 'tophat', col: lin('#5a3a8a'), band: lin('#e8c040'), r: .66, h: .85, brim: .85, flare: .95, tilt: -.08 } },
-  // canon Drum guard: white bear-fur hood, riveted steel plate, white fur cloak, orange zig-zag kilt, fur-cuffed boots
-  soldier: { limb: { w: 1.6, arm: lin('#f2f0ea'), leg: lin('#a9b4c2'), hand: lin('#7a4a30'), cuff: lin('#d9dde4'), shoe: 1.5 }, name: 'Soldier', scale: 1.0, bodyR: .24, headR: .27, hair: H('short', '#2a2038'), top: { type: 'solid', base: lin('#a9b4c2'), hem: lin('#e8a24a'), collar: false },
-    jacket: { col: lin('#f2f0ea'), trim: lin('#d9dde4'), hem: lin('#f2f0ea'), openTop: .13, openBot: .1, lapel: false },
-    skirt: { col: lin('#eca852'), len: .26, flare: .14 }, pants: { col: lin('#eca852'), h: .24, stripe: lin('#7a4aa0') }, shoes: lin('#d8d2c8'),
-    hat: { type: 'hood', col: lin('#f4f2ec'), r: 1.02, h: .78, brim: .12, ears: true, tilt: -.1 } },
-  vill1: { limb: { w: 1.4, arm: lin('#3a5a8a'), leg: lin('#3a3a3a'), hand: lin('#f6e4d0') }, name: 'V1', hair: H('short', '#3a2214'), top: { type: 'solid', base: lin('#3a5a8a'), hoodie: true, collar: false }, pants: { col: lin('#3a3a3a'), h: .1 }, shoes: lin('#222') },
-  vill2: { limb: { w: 1.4, arm: lin('#c04a4a'), leg: lin('#2a2a3a'), hand: lin('#f6e4d0') }, name: 'V2', scale: .94, hair: H('bob', '#d9b36a'), top: { type: 'stripes', base: lin('#c04a4a'), line: lin('#f0e6d6'), p: .05, dir: 'h' }, pants: { col: lin('#2a2a3a'), h: .1 }, shoes: lin('#222') },
+  // canon: pink top hat with a white X, small dark antlers, fur-coloured ears, brown fur, tan muzzle, blue nose, red shorts, hooves
+  chopper: { name: 'Chopper', scale: .62, headR: .37, bodyR: .2, prop: { legK: .6, bodyK: .66, armK: .66, headK: 1 }, armW: .15, legW: .17,
+    skin: '#8c4b22', muzzle: '#f0c38e', nose: '#2f6fe0', hoof: '#3a2c30', iris: '#2a160c', eyeW: .19, eyeH: .27, eyeSpread: .4, lash: true,
+    antlers: { col: '#5e3a22' }, animalEars: { col: '#8c4b22', inner: '#e8a874' },
+    hat: { type: 'tophat', col: '#ec5a92', brimCol: '#d8457e', top: '#f47aa8', mark: 'x', y: .72, r: .55, h: .82, brim: .92, flare: 1.05, tilt: -.06 },
+    outfit: { shirt: '#8c4b22', sleeve: '#8c4b22', hand: '#8c4b22', legSkin: '#8c4b22', pants: { col: '#e0452f', len: .5 }, pantsH: .38 } },
+  // canon: black top hat, wild blond hair, goatee, black coat with white fur collar, teal vest with two gold crosses, pink leopard trousers, green fur-cuffed boots
+  hiriluk: { name: 'Hiriluk', scale: 1.1, bodyR: .18, skin: '#f4d2b0', brow: '#b8962e', iris: '#3a3a2a', eyeH: .17, eyeW: .13,
+    hair: { style: 'wild', col: '#f2d65a', side: .5 }, goatee: '#e8c64a',
+    hat: { type: 'tophat', col: '#24202a', top: '#34303c', band: '#5a2a3a', y: .66, r: .6, h: 1.05, brim: 1.05, tilt: -.05 },
+    outfit: { shirt: '#2aa08a', shirtPat: { type: 'crosses', col: '#f0c840', at: [[.32, -.35], [.62, -.35]] }, coat: { col: '#2c2836', open: .5, len: 1.45, collar: '#eeeae2' }, sleeve: '#2c2836', cuff: '#eeeae2',
+      pants: { col: '#f28fb2', pat: 'spots', spot: '#a0305a' }, boots: { col: '#3aa04a', cuff: '#eeeae2', high: true } } },
+  // canon: long wavy pale hair, round dark glasses, purple cropped jacket with orange flames, pink crop top with white X, purple trousers, tan belt
+  kureha: { name: 'Kureha', lash: true, scale: 1.04, bodyR: .15, skin: '#f4d6be', brow: '#c8c0d0', glasses: '#1a1622',
+    hair: { style: 'long', back: 'long', col: '#ebe6f0', side: 1.3 },
+    outfit: { shirt: '#f28fb6', shirtPat: { type: 'x', col: '#ffffff', a: .3, r: .34 }, crop: .6, coat: { col: '#7a3aa0', open: .62, len: .62, pat: { type: 'flames', col: '#f28a2a', from: .32 } }, sleeve: '#7a3aa0', cuff: '#f28a2a',
+      pants: { col: '#6a2a8e' }, belt: '#c8a070', boots: { col: '#f28a2a', high: true } }, holds: { type: 'bottle', hand: 'R', col: '#8a4a1a', len: .3 } },
+  // canon Drum Island winter gear: hooded plaid parka with white fur hem and cuffs, blue shorts with fur cuffs, sandals, straw hat, scar
+  luffy: { name: 'Luffy', skin: '#f6d4b0', scar: true, iris: '#1a1418', eyeH: .22,
+    hair: { style: 'spiky', col: '#16121a' },
+    hat: { type: 'straw', col: '#f2c65c', band: '#d0302a', y: .66, brim: 1.45, r: .78, h: .5, tilt: -.06 },
+    outfit: { shirt: '#ecc84a', shirtPat: { type: 'plaid', a: '#ee8a2c', b: 'rgba(70,150,80,.7)', line: '#2e6a3a', n: 3 }, sleeve: '#ecc84a', cuff: '#f6f4ee', hem: '#f6f4ee', strings: '#f6f4ee',
+      pants: { col: '#4a72c8', len: .5, cuff: '#f6f4ee' }, pantsH: .24, boots: { sandal: true, col: '#7a4a2a' } } },
+  wapol: { name: 'Wapol', scale: 1.18, headR: .3, bodyR: .27, skin: '#f2d0b0', iris: '#2a1a22', mouthY: -.5,
+    hair: { style: 'slick', col: '#2a1a22' }, hat: { type: 'crown', col: '#f0c840', y: .7 },
+    outfit: { shirt: '#6a4a9a', shirtPat: { type: 'buttons', col: '#f0c840' }, coat: { col: '#e0c040', open: .35, len: 1.3, collar: '#f4efe0' }, sleeve: '#e0c040', cuff: '#f4efe0', pants: { col: '#2a2236' }, boots: { col: '#1a1418' } } },
+  // canon Drum guard: white bear-fur hood with ears, riveted steel plate, white fur cloak, orange/purple zig-zag kilt, fur-cuffed boots
+  soldier: { name: 'Soldier', scale: 1.0, bodyR: .22, skin: '#e8c4a0', brow: '#2a2038',
+    hat: { type: 'hood', col: '#f4f2ec' },
+    outfit: { shirt: '#5a6070', plate: '#aab5c4', cloak: '#efece4', sleeve: '#efece4', hand: '#7a4a30', kilt: { col: '#ee8a2a', pat: { type: 'zigzag', a: '#7a3aa0', b: '#f4f2ec' } }, pantsH: .32,
+      pants: { col: '#3a3448' }, boots: { col: '#3a2a22', cuff: '#f4f2ec', high: true } } },
+  vill1: { name: 'V1', skin: '#f2cba4', hair: { style: 'short', col: '#3a2214' }, outfit: { shirt: '#3a5a8a', coat: { col: '#3a5a8a', open: .12, collar: '#e8e2d6' }, scarf: '#c8402a', pants: { col: '#3a3a44' }, boots: { col: '#3a2a20', cuff: '#e8e2d6' } } },
+  vill2: { name: 'V2', lash: true, scale: .94, skin: '#f2cba4', hair: { style: 'long', back: 'long', col: '#d9b36a', side: .9 }, outfit: { shirt: '#c04a4a', shirtPat: { type: 'stripes', col: '#f0e6d6' }, scarf: '#f0e6d6', pants: { col: '#2a2a3a' }, boots: { col: '#4a2a22', cuff: '#f0e6d6' } } },
 };
-for (const k of Object.keys(LK)) if (!LK[k].skin) { LK[k].skin = lin('#f2cba4'); LK[k].skinShade = lin('#c4916a'); }
+for (const k of Object.keys(LK)) LK[k].prop = Object.assign({}, CHIBI, LK[k].prop && LK[k].prop.legK ? LK[k].prop : {});
 LK.chopper0 = { ...LK.chopper, hat: undefined };
+export const PUPPET = true;
+export const LKX = LK;
 
 const SETD = {
   forest: o => buildDrum(o, { kind: 'forest' }), village: o => buildDrum(o, { kind: 'village' }), vnight: o => buildDrum(o, { kind: 'village', night: true }),

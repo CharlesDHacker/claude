@@ -51,8 +51,11 @@ function blendKeys(keys, t, f, dur = .3) { // f(key) -> value object; blends bet
   return { a: f(cur), b: null, w: 0 };
 }
 
+export const PROP = { legK: 1, bodyK: 1, armK: 1, headK: 1 };
 export class Actor {
   constructor(name, look, o = {}) {
+    const PR = Object.assign({}, PROP, look.prop || {});
+    look = Object.assign({}, look, { headR: (look.headR || .26) * PR.headK, bodyLen: (look.bodyLen || .6) * PR.bodyK }); this.PR = PR;
     this.name = name; this.look = look; this.o = o;
     this.sc = look.scale || 1;
     this.dur = o.dur || 12;
@@ -175,7 +178,7 @@ export class Actor {
     const sway = (phaseL.phase > 0 ? -1 : phaseR.phase > 0 ? 1 : 0) * .012 * walkW;
     const idle = Math.sin(t * 1.7 + this.seed) * .006 * (1 - walkW);
     // pelvis height by mode
-    const standH = .785 * sc, sitH = (o.seat ?? .46) + .07 * sc, crH = .44 * sc, lieH = .14 * sc, knH = .52 * sc, cowH = .5 * sc;
+    const LKp = this.PR.legK, standH = .785 * sc * LKp, sitH = (o.seat ?? .46) + .07 * sc, crH = .44 * sc * LKp, lieH = .14 * sc, knH = .52 * sc * LKp, cowH = .5 * sc * LKp;
     const ph = standH * (1 - sit - cr - lie - kn - cower) + sitH * sit + crH * cr + lieH * lie + knH * kn + cowH * cower;
     let P = V(r.x, floor + ph - bob + idle * .5 + hop, r.z).addScaledVector(left, sway).add(trem);
     P.addScaledVector(fwd, -.02 * sit + .04 * cr + (o.seatBack ?? 0) * sit);
@@ -197,7 +200,7 @@ export class Actor {
       let pole = fd.clone().addScaledVector(left, sg * (.15 * cr + .05 * sit)).add(V(0, .05 + .6 * sit + .4 * cr, 0));
       if (lie) pole = fd.clone().multiplyScalar(.3).add(V(0, 1, 0));
       if (kn && sg < 0) pole = fd.clone().add(V(0, -.6 * kn, 0));
-      const [K, A] = ik(S['hip' + s], S['ankle' + s], .37 * sc, .37 * sc, pole); S['knee' + s] = K; S['ankle' + s] = A;
+      const [K, A] = ik(S['hip' + s], S['ankle' + s], .37 * sc * this.PR.legK, .37 * sc * this.PR.legK, pole); S['knee' + s] = K; S['ankle' + s] = A;
       // feet stay flat; heel/toe follow the ankle
       const fdir = fd.clone(); if (lie) fdir.lerp(V(0, 1, 0), lie * .7).normalize();
       S['heel' + s] = A.clone().add(V(0, -.035 * sc, 0)).addScaledVector(fdir, -.02 * sc);
@@ -303,7 +306,7 @@ export class Actor {
       if (res.b) { const B = ev(res.b); A = { tgt: A.tgt.clone().lerp(B.tgt, res.w), pole: A.pole.clone().lerp(B.pole, res.w).normalize(), hand: res.w > .5 ? B.hand : A.hand }; }
       if (run > 0 && res.a.nm === 'rest' && !res.b) { const R1 = this.armPose('rest', s, S, t, ctx, null, walk), R2 = this.armPose('run', s, S, t, ctx, null, walk); A = { tgt: R1.tgt.lerp(R2.tgt, run), pole: R1.pole.lerp(R2.pole, run).normalize(), hand: run > .5 ? 'fist' : 'relax' }; }
       const hk = keyAt(this.K.hands.length ? this.K.hands : [[0, null, null]], t); if (hk && hk[idx]) A.hand = hk[idx];
-      const [E, H] = ik(S['shoulder' + s], A.tgt, .28 * this.sc, .28 * this.sc, A.pole);
+      const [E, H] = ik(S['shoulder' + s], A.tgt, .28 * this.sc * this.PR.armK, .28 * this.sc * this.PR.armK, A.pole);
       S['elbow' + s] = E; S['hand' + s] = H; S.hands[s] = A.hand;
     }
   }
