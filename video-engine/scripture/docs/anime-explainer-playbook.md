@@ -69,3 +69,12 @@ What the reference does, and how our pipeline now does the same thing.
 6. **One art style:** the reference cast shares one chibi build and line weight. Ours mixes Stella's paper doll, the satellites' separate style, and simpler Kizaru and Saturn.
 7. **Comic acting:** the reference has small gags (scratching a head, eating, double-takes). Ours relies on poses plus expressions.
 8. **Text inside the set:** the reference puts labels on the set itself (PX-1 tags, a chalkboard). Ours floats labels over the frame.
+9. **Whole-body movement:** reference characters move their entire body, not just the arms. They step, shift weight, bend the knees, twist the hips and torso, lean into a gesture, turn their head and shoulders, walk toward the camera, and turn around. Every pose has a body line, not only an arm angle. Our rigs mostly swing the arms over a body that barely moves.
+   - **Rig needs:**
+     - legs: step, crouch, kick, sit, a wide stance
+     - hips: twist and shift
+     - torso: lean and bend
+     - head and shoulders: turn
+     - squash and stretch on anticipation and impact
+     - three-quarter and back views
+   - **Shot needs:** every pose keyframe sets the legs and torso as well as the arms.
