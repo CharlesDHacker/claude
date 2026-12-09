@@ -5,7 +5,7 @@ const INK = '#0a0920';
 // helpers used by accessories
 function strawHat(F, c, { h, R, hrel }) { const y = h.y - R * .74, rx = R * 1.7, ry = R * .3;
   const brimB = new Path2D(); brimB.ellipse(h.x, y, rx, ry, 0, Math.PI, 0); brimB.lineTo(h.x + rx, y); // back half drawn first
-  const crown = new Path2D(); const cw = R * .98, ct = R * .86, ch = R * .62; crown.moveTo(h.x - cw, y); crown.lineTo(h.x - ct, y - ch); crown.quadraticCurveTo(h.x, y - ch - R * .12, h.x + ct, y - ch); crown.lineTo(h.x + cw, y); crown.quadraticCurveTo(h.x, y + R * .22, h.x - cw, y); crown.closePath();
+  const crown = new Path2D(); const cw = R * .84, ct = R * .74, ch = R * .6; crown.moveTo(h.x - cw, y); crown.lineTo(h.x - ct, y - ch); crown.quadraticCurveTo(h.x, y - ch - R * .12, h.x + ct, y - ch); crown.lineTo(h.x + cw, y); crown.quadraticCurveTo(h.x, y + R * .22, h.x - cw, y); crown.closePath();
   const brim = new Path2D(); brim.ellipse(h.x, y, rx, ry, 0, 0, Math.PI * 2);
   F.fillCel(c, brim, '#e8b52c', { w: ry * 3, band: .35, pattern: cx => { cx.strokeStyle = 'rgba(150,90,10,.55)'; cx.lineWidth = Math.max(1, R * .02); for (const k of [.72, .86]) { cx.beginPath(); cx.ellipse(h.x, y, rx * k, ry * k, 0, 0, 7); cx.stroke(); } } });
   F.fillCel(c, crown, '#ecbc34', { w: cw * 2, band: .3, pattern: cx => { cx.fillStyle = '#d8141c'; cx.beginPath(); cx.moveTo(h.x - cw * .99, y - ch * .05); cx.lineTo(h.x - cw * .95, y - ch * .4); cx.quadraticCurveTo(h.x, y - ch * .28, h.x + cw * .95, y - ch * .4); cx.lineTo(h.x + cw * .99, y - ch * .05); cx.quadraticCurveTo(h.x, y + R * .2, h.x - cw * .99, y - ch * .05); cx.fill();
@@ -21,9 +21,9 @@ function topHat(F, c, { h, R }, o) { const y = h.y - R * (o.y ?? .62), rw = R * 
 function tuft(F, c, h, R, list, col) { const p = new Path2D(); for (const [ax, ay, bx, by, cx2, cy2] of list) { p.moveTo(h.x + ax * R, h.y + ay * R); p.lineTo(h.x + bx * R, h.y + by * R); p.lineTo(h.x + cx2 * R, h.y + cy2 * R); p.closePath(); } F.fillCel(c, p, col, { w: R }); }
 
 export const FLOOK = {
-  luffy: { name: 'Luffy', headR: .22, bodyH: .4, bodyW: .4, legL: .46, legW: .03, armL: .34, armW: .045, handR: .055, shoulderY: .92, headSink: .55, skin: SKIN,
-    face: { scar: true, eyeSp: .36, eyeY: .05, mouthY: .45, eyeS: 1.05, lash: true },
-    hair: { col: '#17131f', fringe: .2, nape: .5, teeth: 9, amp: .16, backTeeth: true, hi: 'rgba(130,120,180,.35)', tufts: [[-1.45, .15, .35, .16], [1.45, .15, .35, .16], [-1.2, .45, .3, .14], [1.2, .45, .3, .14], [-1.65, -.15, .3, .14], [1.65, -.15, .3, .14]] },
+  luffy: { name: 'Luffy', headR: .22, bodyH: .44, bodyW: .46, legL: .4, legW: .03, armL: .4, armW: .046, handR: .046, shoulderY: .95, headSink: .42, armOut: .4, round: .22, skin: SKIN,
+    face: { scar: true, eyeSp: .38, eyeY: .02, mouthY: .5, eyeS: 1.25, mouthW: .75 },
+    hair: { col: '#17131f', fringe: .34, nape: .5, teeth: 13, amp: .3, puff: 1.1, backTeeth: true, hi: 'rgba(130,120,180,.35)', tufts: [[-1.45, .15, .35, .16], [1.45, .15, .35, .16], [-1.2, .45, .3, .14], [1.2, .45, .3, .14], [-1.65, -.15, .3, .14], [1.65, -.15, .3, .14]] },
     // canon Drum outfit: orange/yellow plaid parka with white fur hem and cuffs, blue shorts with fur cuffs, sandals
     body: '#f0b23a', sleeve: '#eeae36', cuff: '#f6f4f0', hem: '#f6f4f0', collar: '#f6f4f0',
     print(c, { w, h }) { c.globalAlpha = .5; c.fillStyle = '#e06a18'; const s = w * .3; for (let x = -w; x < w; x += s) c.fillRect(x, -h, s * .42, h * 2); for (let y = -h; y < h; y += s) c.fillRect(-w, y, w * 2, s * .42); c.globalAlpha = .9;
@@ -45,3 +45,10 @@ export const FLOOK = {
     onHead: (F, c, ctx) => topHat(F, c, ctx, { y: .66, r: .78, h: 1.0, brim: 1.12, col: '#ef5b98', brimCol: '#e04a88', topCol: '#f47aaa', tilt: -.06, flare: 1.08,
       mark: (cx, x, y, rw) => { cx.strokeStyle = '#fff'; cx.lineWidth = rw * .2; cx.lineCap = 'butt'; cx.beginPath(); cx.moveTo(x - rw * .32, y - rw * .4); cx.lineTo(x + rw * .32, y + rw * .4); cx.moveTo(x + rw * .32, y - rw * .4); cx.lineTo(x - rw * .32, y + rw * .4); cx.stroke(); } }) },
 };
+FLOOK.luffyC = { ...FLOOK.luffy, body: '#d8262c', sleeve: SKIN, shortSleeve: { col: '#d8262c', len: .3 }, cuff: null, hem: null, collar: null,
+  print(c, { w, h }) { // open vest: bare chest strip with the X scar, yellow sash
+    c.fillStyle = SKIN; c.beginPath(); c.moveTo(-w * .3, -h); c.lineTo(w * .3, -h); c.lineTo(w * .22, h * .3); c.lineTo(-w * .22, h * .3); c.closePath(); c.fill();
+    c.strokeStyle = INK; c.lineWidth = Math.max(1.5, w * .022); c.stroke();
+    c.strokeStyle = 'rgba(150,80,60,.8)'; c.lineWidth = Math.max(1, w * .012); c.beginPath(); c.moveTo(-w * .14, -h * .3); c.lineTo(w * .14, h * .05); c.moveTo(w * .14, -h * .3); c.lineTo(-w * .14, h * .05); c.stroke();
+    c.fillStyle = '#f2c63a'; c.fillRect(-w, h * .18, w * 2, h * .13); c.strokeStyle = INK; c.lineWidth = Math.max(1.5, w * .02); c.strokeRect(-w * 1.2, h * .18, w * 2.4, h * .13); },
+  lower: { col: '#2e5fc0', from: .25 } };

@@ -318,7 +318,7 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
   { const f = []; if (whip) f.push(`blur(${(whip * 10).toFixed(1)}px)`); const gr = o.gray != null ? av(o.gray, lt) : 0; if (gr > .01) f.push(`grayscale(${gr.toFixed(2)}) contrast(${(1 + gr * .12).toFixed(2)})`);
     if ((o.hits || []).some(h => lt >= h[0] && lt < h[0] + .07)) f.push('invert(1) hue-rotate(180deg) contrast(1.4)'); glc.style.filter = f.length ? f.join(' ') : 'none'; }
   titleCard(T); caption(T); endCard(T); }
-window.__load = async ep => { EP = ep; Object.keys(SETS).forEach(getSet); await Promise.all(window.__texLoads || []); await Promise.all(["900 76px Nunito", "800 38px Nunito", "900 84px 'Inter Display'", "900 84px Inter", "500 50px Garamond"].map(f => document.fonts.load(f))); };
+window.__load = async ep => { EP = ep; window.RICK_FACE = !!ep.rickFace; Object.keys(SETS).forEach(getSet); await Promise.all(window.__texLoads || []); await Promise.all(["900 76px Nunito", "800 38px Nunito", "900 84px 'Inter Display'", "900 84px Inter", "500 50px Garamond"].map(f => document.fonts.load(f))); };
 window.__frame = T => { frame(T); R.getContext().finish(); return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); };
 window.__ready = true;
 

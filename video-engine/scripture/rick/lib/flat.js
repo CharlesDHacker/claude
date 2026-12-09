@@ -16,7 +16,7 @@ const css = a => `rgb(${Math.round(cl(a[0]) * 255)},${Math.round(cl(a[1]) * 255)
 export class FlatActor extends KeyActor { constructor(look, keys, o) { super({ apply() {} }, keys, o); this.look = look; } }
 
 export class Flat extends Puppet {
-  constructor(W, H) { super(W, H); }
+  constructor(W, H) { super(W, H); this.soft = .12; this.edge = false; }
   drawAll(list) {
     const items = list.map(P => { const feet = V3(P.x, P.y || 0, P.z); const p = this.P(feet.clone().add(V3(0, .6 * (P.look.scale || 1), 0))); return { P, feet, z: p.z, p }; })
       .filter(o => o.z > .15 && o.p.x > -1200 && o.p.x < this.W + 1200);
@@ -42,10 +42,11 @@ export class Flat extends Puppet {
     if (o.skipFill) { c.lineWidth = o.lw || this.ow; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke(path); return; }
     c.save(); c.clip(path);
     c.fillStyle = css(sh); c.fill(path);
-    const m = new DOMMatrix().translate(lx * d, ly * d * .6); const p2 = new Path2D(); p2.addPath(path, m); c.fillStyle = css(lit); c.fill(p2);
+    const m = new DOMMatrix().translate(lx * d, ly * d * .6); const p2 = new Path2D(); p2.addPath(path, m); c.fillStyle = css(lit); if (this.soft) c.filter = `blur(${Math.max(1, d * this.soft)}px)`; c.fill(p2); c.filter = 'none';
     if (L.rimK > .01 && o.rim !== false) { const r = new Path2D(); const k = Math.max(2, (o.w || 40) * .07); r.addPath(path, new DOMMatrix().translate(-lx * k, -ly * k * .5)); c.fillStyle = css([mix(lit[0], L.rim[0], L.rimK), mix(lit[1], L.rim[1], L.rimK), mix(lit[2], L.rim[2], L.rimK)]);
       const big = new Path2D(); big.rect(-1e4, -1e4, 3e4, 3e4); big.addPath(r); c.fill(big, 'evenodd'); }
     if (o.pattern) o.pattern(c, lit, sh);
+    if (o.edge !== false && this.edge) { c.filter = `blur(${Math.max(1.5, (o.w || 40) * .06)}px)`; c.strokeStyle = css(sh.map(q => q * .55)); c.globalAlpha = .45; c.lineWidth = Math.max(3, (o.w || 40) * .12); c.stroke(path); c.globalAlpha = 1; c.filter = 'none'; }
     c.restore();
     if (o.ink !== false) { c.lineWidth = o.lw || this.ow; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke(path); }
   }
@@ -65,8 +66,8 @@ export class Flat extends Puppet {
     const lxr = -ld.x, lyr = ld.y * .6; const ln = Math.hypot(lxr, lyr) || 1;
     const norm = v => { const m = Math.max(v[0], v[1], v[2], .001); return v.map(q => q / m); };
     const shT = norm(amb); const sat = 1.0;
-    this.L = { sun: sun.map(q => mix(1, q, .35) * 1.0), sh: [mix(.55, shT[0] * .72, .55) * sat, mix(.55, shT[1] * .72, .55) * sat, mix(.55, shT[2] * .72, .55) * sat], rim: norm(rim).map(q => .6 + q * .4), rimK: Lk.rimK ?? cl(Math.hypot(...rim) * 1.4, .15, .55), lx: lxr / ln, ly: -lyr / ln };
-    const R = Lk.headR * k; this.ow = cl(R * .085, 2.4, 12);
+    this.L = { sun: sun.map(q => mix(1, q, .35) * 1.0), sh: [mix(.55, shT[0] * .72, .55) * sat, mix(.55, shT[1] * .72, .55) * sat, mix(.55, shT[2] * .72, .55) * sat], rim: norm(rim).map(q => .6 + q * .4), rimK: Lk.rimK ?? 0, lx: lxr / ln, ly: -lyr / ln };
+    const R = Lk.headR * k; this.ow = cl(R * .05, 2, 8);
     const vx = v => v[0] * cr + v[2] * sr, vz = v => -v[0] * sr + v[2] * cr; // local -> screen x, depth toward cam
     const sq = P.sq ?? 1, sqx = 1 / Math.sqrt(sq);
     c.save(); c.translate(F.x, F.y); c.scale(sqx, sq); c.translate(-F.x, -F.y);
@@ -76,6 +77,7 @@ export class Flat extends Puppet {
     const rot = (p, a, o = pel) => { const s = Math.sin(a), co = Math.cos(a); const dx = p.x - o.x, dy = p.y - o.y; return { x: o.x + dx * co - dy * s, y: o.y + dx * s + dy * co }; };
     // limbs: local 3D dirs -> screen
     const limb = (root, len, pitch, out, sd) => { const d = [Math.sin(out) * sd, -Math.cos(out) * Math.cos(pitch), Math.cos(out) * Math.sin(pitch)]; return { end: { x: root.x + vx(d) * len, y: root.y - d[1] * len }, depth: vz(d) }; };
+    if (!Lk.noShadow) { c.fillStyle = 'rgba(70,80,150,.32)'; c.beginPath(); c.ellipse(F.x, F.y + 2, Math.max(bW, Lk.legW * k * 8) * .62, Math.max(bW, Lk.legW * k * 8) * .14, 0, 0, 7); c.fill(); }
     const parts = []; // [depth, fn]
     // legs
     const hipOff = Lk.bodyW * .26;
@@ -89,7 +91,7 @@ export class Flat extends Puppet {
     // arms (shoulders near the top of the pill)
     const shY = Lk.shoulderY ?? .8;
     for (const sd of [-1, 1]) { const a = sd < 0 ? (P.aL || [0, .12]) : (P.aR || [0, .12]);
-      const sl = [sd * Lk.bodyW * .44, 0, 0]; const root = rot({ x: pel.x + vx(sl) * k, y: pel.y - bH * shY }, lean); const sdep = vz(sl);
+      const sl = [sd * Lk.bodyW * (Lk.armOut ?? .5), 0, 0]; const root = rot({ x: pel.x + vx(sl) * k, y: pel.y - bH * shY }, lean); const sdep = vz(sl);
       const A = limb(root, Lk.armL * k, a[0], a[1], sd); const dep = sdep * .8 + A.depth * .5;
       parts.push([dep + (dep > 0 ? .3 : -.3), () => this.arm(c, root, A.end, Lk, k, sd, a, P)]); }
     // head + hair + hat (+ back layers)
@@ -131,6 +133,7 @@ export class Flat extends Puppet {
     this.fillCel(c, p, col, { w: ry * 3, band: .25 }); }
   arm(c, a, b, Lk, k, sd, ang, P) {
     const w = Lk.armW * k; this.fillCel(c, this.tube(a, b, w), Lk.sleeve || Lk.body, { w: w * 2 });
+    if (Lk.shortSleeve) { const e = { x: mix(a.x, b.x, Lk.shortSleeve.len), y: mix(a.y, b.y, Lk.shortSleeve.len) }; this.fillCel(c, this.tube(a, e, w * 1.35), Lk.shortSleeve.col, { w: w * 3 }); }
     if (Lk.cuff) this.furBand(c, mix(a.x, b.x, .86), mix(a.y, b.y, .86), w * 1.35, w * .55, Lk.cuff);
     const hr = Lk.handR * k; const hx = b.x + (b.x - a.x) * .06, hy = b.y + (b.y - a.y) * .06;
     if (Lk.holds && Lk.holds[sd < 0 ? 'L' : 'R']) Lk.holds[sd < 0 ? 'L' : 'R'](this, c, { x: hx, y: hy, hr, k, ang, sd, P });
@@ -178,19 +181,31 @@ export class Flat extends Puppet {
     const { h, R, pr, P, Lk } = ctx; const f = Lk.face || {};
     const E = typeof P.expr === 'string' ? (EXPR[P.expr] || EXPR.neutral) : (P.expr || EXPR.neutral);
     const blink = P.blink && !['happy', 'squeeze', 'closed'].includes(E.eyes);
-    const eyes = blink ? 'closed' : (E.eyes === 'dot' && f.anime !== false ? 'big' : E.eyes);
+    const eyes = blink ? 'closed' : (f.anime !== false && ['dot', 'big'].includes(E.eyes) ? 'anime' : E.eyes);
     const sp = f.eyeSp ?? .36, ey = -(f.eyeY ?? .18), my = -(f.mouthY ?? .5), eS = (f.eyeS ?? 1) * R;
     c.lineCap = 'round'; c.lineJoin = 'round';
     // hair shade band under the fringe is drawn by the hair overlapping; add soft cheek blush
     if (E.blush) for (const s of [-1, 1]) { const q = pr(s * (sp + .12), ey - .2); if (q.v > .05) { c.fillStyle = `rgba(255,110,130,${.5 * E.blush})`; c.beginPath(); c.ellipse(q.x, q.y, R * .13 * q.f, R * .07, 0, 0, 7); c.fill(); } }
-    if (f.scar) { const q = pr(-sp - .02, ey - .17); if (q.v > .1) { c.strokeStyle = '#a02a22'; c.lineWidth = Math.max(1, R * .025); c.beginPath(); c.moveTo(q.x - R * .1 * q.f, q.y); c.lineTo(q.x + R * .1 * q.f, q.y - R * .01); for (const d of [-.06, 0, .06]) { c.moveTo(q.x + d * R * q.f, q.y - R * .04); c.lineTo(q.x + d * R * q.f, q.y + R * .045); } c.stroke(); } }
+    if (f.scar) { const q = pr(sp + .04, ey - .3); if (q.v > .1) { c.strokeStyle = '#a02a22'; c.lineWidth = Math.max(1, R * .025); c.beginPath(); c.moveTo(q.x - R * .1 * q.f, q.y); c.lineTo(q.x + R * .1 * q.f, q.y - R * .01); for (const d of [-.06, 0, .06]) { c.moveTo(q.x + d * R * q.f, q.y - R * .04); c.lineTo(q.x + d * R * q.f, q.y + R * .045); } c.stroke(); } }
     if (f.nose) f.nose(this, c, ctx);
     const iris = f.iris || '#1c1630';
     for (const s of [-1, 1]) {
       const q = pr(s * sp, ey); if (q.v < .08) continue; const fx = cl(q.f, .25, 1);
       c.save(); c.translate(q.x, q.y); c.scale(fx, 1);
       const w = .1 * eS, hh = .14 * eS;
-      if (eyes === 'dot') { c.fillStyle = INK; c.beginPath(); c.ellipse(0, 0, w * .62, hh * .74, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(-w * .2, -hh * .32, w * .22, 0, 7); c.fill(); if (f.lash) { c.strokeStyle = INK; c.lineWidth = R * .03; c.beginPath(); c.moveTo(s * w * .1, -hh * .72); c.lineTo(s * w * 1.0, -hh * 1.0); c.stroke(); } }
+      if (eyes === 'anime' || eyes === 'cry') { const ew = .125 * eS, eh = .15 * eS; const ir = f.iris || '#2a1a14';
+        const al = new Path2D(); al.moveTo(-ew * s, eh * .1); al.bezierCurveTo(-ew * .7 * s, -eh * 1.15, ew * .75 * s, -eh * 1.2, ew * 1.05 * s, -eh * .25); al.bezierCurveTo(ew * .9 * s, eh * 1.0, -ew * .6 * s, eh * 1.05, -ew * s, eh * .1); al.closePath();
+        c.fillStyle = '#fbf8f4'; c.fill(al); c.save(); c.clip(al);
+        const g = c.createLinearGradient(0, -eh, 0, eh); g.addColorStop(0, '#000'); g.addColorStop(.35, ir); g.addColorStop(1, f.iris2 || ir); c.fillStyle = g; c.beginPath(); c.ellipse(ew * .05 * s, eh * .12, ew * .68, eh * .95, 0, 0, 7); c.fill();
+        c.fillStyle = 'rgba(0,0,0,.85)'; c.beginPath(); c.ellipse(ew * .05 * s, eh * .1, ew * .3, eh * .42, 0, 0, 7); c.fill();
+        c.fillStyle = 'rgba(40,20,60,.35)'; c.fillRect(-ew * 2, -eh * 2, ew * 4, eh * 1.45);
+        c.fillStyle = '#fff'; c.beginPath(); c.ellipse(-ew * .25 * s, -eh * .25, ew * .2, eh * .2, 0, 0, 7); c.fill(); c.beginPath(); c.arc(ew * .3 * s, eh * .45, ew * .09, 0, 7); c.fill();
+        if (eyes === 'cry') { c.fillStyle = 'rgba(140,200,255,.65)'; c.fillRect(-ew * 2, eh * .25, ew * 4, eh * 2); }
+        c.restore();
+        // upper lash: thick lid with an outer flick; thin lower lid
+        c.strokeStyle = INK; c.lineCap = 'round'; c.lineWidth = R * .055; c.beginPath(); c.moveTo(-ew * 1.05 * s, eh * .05); c.bezierCurveTo(-ew * .7 * s, -eh * 1.15, ew * .75 * s, -eh * 1.2, ew * 1.05 * s, -eh * .25); c.lineTo(ew * 1.35 * s, -eh * .55); c.stroke();
+        c.lineWidth = R * .02; c.beginPath(); c.moveTo(-ew * .3 * s, eh * 1.0); c.quadraticCurveTo(ew * .4 * s, eh * 1.0, ew * .85 * s, eh * .55); c.stroke(); }
+      else if (eyes === 'dot') { c.fillStyle = INK; c.beginPath(); c.ellipse(0, 0, w * .62, hh * .74, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(-w * .2, -hh * .32, w * .22, 0, 7); c.fill(); if (f.lash) { c.strokeStyle = INK; c.lineWidth = R * .03; c.beginPath(); c.moveTo(s * w * .1, -hh * .72); c.lineTo(s * w * 1.0, -hh * 1.0); c.stroke(); } }
       else if (['big', 'cry', 'shock', 'glow'].includes(eyes)) { const bw = w * 1.4, bh = hh * 1.3;
         c.fillStyle = eyes === 'glow' ? '#ffe4e4' : '#fff'; c.beginPath(); c.ellipse(0, 0, bw, bh, 0, 0, 7); c.fill();
         const ir = eyes === 'shock' ? .3 : .74; c.fillStyle = eyes === 'glow' ? '#ff2a2a' : iris; c.beginPath(); c.ellipse(0, bh * .08, bw * ir, bh * ir * .95, 0, 0, 7); c.fill();
@@ -204,7 +219,7 @@ export class Flat extends Puppet {
       else if (eyes === 'squeeze') { c.strokeStyle = INK; c.lineWidth = R * .05; c.beginPath(); c.moveTo(-w * .85 * s, -hh * .6); c.lineTo(w * .75 * s, 0); c.lineTo(-w * .85 * s, hh * .6); c.stroke(); }
       c.restore();
       // brows
-      if (E.brows && E.brows !== 'none') { const by = ey + (['big', 'cry', 'shock'].includes(eyes) ? .27 : .21) * (f.eyeS ?? 1); const qi = pr(s * (sp - .09), by), qo = pr(s * (sp + .11), by);
+      if (E.brows && E.brows !== 'none') { const by = ey + (['big', 'cry', 'shock', 'anime'].includes(eyes) ? .27 : .21) * (f.eyeS ?? 1); const qi = pr(s * (sp - .09), by), qo = pr(s * (sp + .11), by);
         if (qi.v > .05 && qo.v > -.1) { const t = { flat: [0, 0], soft: [-.01, .01], up: [-.04, -.04], worried: [-.07, .03], angry: [.06, -.03] }[E.brows] || [0, 0];
           c.strokeStyle = f.brow || INK; c.lineWidth = R * .055; c.beginPath(); c.moveTo(qi.x, qi.y + t[0] * R * 1.6); c.lineTo(qo.x, qo.y + t[1] * R * 1.6); c.stroke(); } }
     }

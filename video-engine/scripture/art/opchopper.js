@@ -1,28 +1,32 @@
 // OP03 Chopper cast (fan-made stand-ins in the paper-doll style): Chopper, Hiriluk, Kureha, Wapol, castle soldiers,
 // plus hats/noses hooked into paper2d (HAT2D / NOSE2D) and a side-view 2D reindeer for the herd shots (type 'draw').
 (function () {
-  const FUR = '#b8743e', MUZ = '#e0a468';
+  const FUR = '#cf9a62', MUZ = '#e8c494', HOOF = '#4e4044';
   Object.assign(PAPER, {
     // Chopper, Drum Island: brown fur, tan face, blue nose, pink top hat with a white cross, antlers, pinkish-red shorts, hooves
-    chopper: { skin: MUZ, build: .78, headS: 1.55, legH: 230, thighW: 64, shinW: 26, armS: .8, hair: { col: FUR, style: 'buzz' }, hat2d: 'chopperHat',
-      face: { iris: '#1a1210', nose: 'chopper', blush: true, skinC: MUZ },
-      layers: [{ type: 'bare', col: FUR, sleeve: 'none' }], hands: FUR, bottom: { col: '#c8463a' }, cuffAt: .5, legLow: FUR, shoes: '#3a2418' },
-    // Dr. Hiriluk: very tall and thin, long dark hair, moustache, a long faded coat over a striped shirt, a tall dark hat with a skull-and-blossom badge
-    hiriluk: { skin: '#e8c4a0', build: .82, legH: 600, hair: { col: '#2a2024', style: 'long', len: 1.3 }, hat2d: 'hirilukHat',
-      face: { iris: '#2a1a14', goatee: '#2a2024', brow: '#2a2024' },
-      layers: [{ type: 'shirt', col: '#e8dcc4', pat: 'stripes', pat2: '#c8b48a' }, { type: 'coat', col: '#5a4a6a', open: .35, len: 1.1, sleeve: 'long', band: '#463a54' }],
-      bottom: { col: '#3a3440' }, shoes: '#241c18' },
-    // Dr. Kureha: thin old woman, long white hair, dark round sunglasses, purple top with a bare midriff, dark trousers
-    kureha: { skin: '#ecc8a8', build: .78, legH: 520, hair: { col: '#eceae8', style: 'long', len: 1.9 }, face: { iris: '#2a1a14', shades: '#3a2a4a', lashes: true },
-      layers: [{ type: 'shirt', col: '#8a4ab0', pat: 'stripes', pat2: '#a86ad0' }], bottom: { col: '#2a2430' }, shoes: '#1a141a' },
-    // Wapol: a round, cruel king with a tall crown-hat and a fur-trimmed coat
-    wapol: { skin: '#e8c0a0', build: 2.0, headS: 1.25, legH: 360, hair: { col: '#6a5a7a', style: 'buzz' }, hat2d: 'shako', hatCol: '#5a3a8a', face: { iris: '#1a1a1a' },
-      layers: [{ type: 'coat', col: '#7a4aa8', open: 0, len: .3, band: '#f2ece0', buttons: true, buttonCol: '#e8c058' }], bottom: { col: '#3a2a4a' }, shoes: '#1a141a' },
-    drumsoldier: Object.assign({}, PAPER.toysoldier || {}, { hat2d: 'shako', hatCol: '#e8e4dc', layers: [{ type: 'jacket', col: '#3a4a7a', open: 0, buttons: true, buttonCol: '#e8c058' }], bottom: { col: '#e8e4dc' }, shoes: '#1a1a1a' }),
+    chopper: { skin: FUR, build: .74, headS: 1.6, legH: 230, thighW: 62, shinW: 28, armS: .78, hair: { col: FUR, style: 'none' }, hat2d: 'chopperHat', furHead: { muzzle: MUZ },
+      face: { iris: '#1a1210', nose: 'chopper', ring: true, eyeS: 1.35, cat: true, eyeGap: .36, skinC: MUZ },
+      layers: [{ type: 'bare', col: FUR, sleeve: 'none', fur: true }], hands: HOOF, bottom: { col: '#7c2436' }, cuffAt: .5, legLow: FUR, shoes: HOOF },
+    // Dr. Hiriluk (canon): wild blond hair, black top hat with skull + cherry blossom, black coat with a fur collar,
+    // teal vest with gold crosses, pink leopard-print trousers, green fur-cuffed boots, small goatee
+    hiriluk: { skin: '#e8c4a0', build: .82, legH: 600, hair: { col: '#f2d24a', style: 'wild' }, hat2d: 'hirilukHat',
+      face: { iris: '#2a1a14', goatee: '#d8b040', brow: '#c89a30' },
+      layers: [{ type: 'vest', col: '#25a38c', pat: 'crosses', pat2: '#f2c63a', buttons: false }, { type: 'coat', col: '#25212e', open: .42, len: .2, sleeve: 'long', band: '#1c1820', fluff: '#f2eee6', collarOnly: true }],
+      bottom: { col: '#f290b6', pat: 'leopard', pat2: '#8e3a5e' }, legLow: '#2f9a48', cuffs: '#e8e4dc', cuffAt: .62, shoes: '#2f9a48' },
+    // Dr. Kureha (canon): long wavy pale hair, round dark glasses, purple jacket with orange flames, pink top, purple trousers, tan belt
+    kureha: { skin: '#ecc8a8', build: .78, legH: 520, hair: { col: '#ebe6f0', style: 'long', len: 1.9 }, face: { iris: '#2a1a14', shades: '#3a2a4a', lashes: true },
+      layers: [{ type: 'shirt', col: '#f08ab6', collar: false }, { type: 'coat', col: '#7a3aa2', open: .45, len: .35, sleeve: 'long', pat: 'flames', pat2: '#f2902a', band: '#5e2a80' }], sash: '#c8a068', bottom: { col: '#5e2a80' }, shoes: '#1a141a' },
+    // Wapol: a round, cruel king with a gold crown-hat and a fur-trimmed purple coat
+    wapol: { skin: '#e8c0a0', build: 2.0, headS: 1.25, legH: 360, hair: { col: '#6a5a7a', style: 'buzz' }, hat2d: 'shako', hatCol: '#f2c63a', face: { iris: '#1a1a1a' },
+      layers: [{ type: 'coat', col: '#5e3e96', open: 0, len: .3, band: '#f2ece0', buttons: true, buttonCol: '#e8c058', fluff: '#f2ece0' }], bottom: { col: '#3a2a4a' }, shoes: '#1a141a' },
+    // Drum guard (canon): white bear-head hood, steel chest plate, fur cloak, orange/purple zig-zag kilt
+    drumsoldier: Object.assign({}, PAPER.base, { skin: '#e8c4a0', build: 1.7, hair: { col: '#3a2a22', style: 'short' }, face: { iris: '#2a1a14' }, hat2d: 'bearHood', layers: [{ type: 'jacket', col: '#a9b4c4', open: 0, buttons: false, collar: false }, { type: 'coat', col: '#ece6dc', open: .62, len: .3, sleeve: 'long', fluff: '#f6f2ea' }], bottom: { col: '#ef8a2a', pat: 'zigzag', pat2: '#7a3aa2' }, legLow: '#3a3440', shoes: '#2a2228' }),
     villager1: Object.assign({}, PAPER.base, { hair: { col: '#5a3a22', style: 'short' }, layers: [{ type: 'shirt', col: '#e8dcc8' }, { type: 'coat', col: '#4a6a8a', open: 0, len: .35, band: '#f2ece0' }], bottom: { col: '#3a3a44' } }),
     villager2: Object.assign({}, PAPER.base, { hair: { col: '#c8a060', style: 'long', len: 1.4 }, face: { iris: '#3a2a22', lashes: true }, layers: [{ type: 'coat', col: '#a8483a', open: 0, len: .4, band: '#f2ece0' }], bottom: { col: '#3a2a2a' } }),
   });
-  PAPER['luffy@drum'] = PAPER.luffy;
+  // Luffy at Drum (canon): orange/yellow plaid parka with white fur hem and cuffs, blue shorts with fur cuffs, sandals, straw hat
+  PAPER['luffy@drum'] = Object.assign({}, PAPER['luffy@wci'] || PAPER.luffy, { top: undefined, sash: undefined, sashTail: false, knot: false,
+    layers: [{ type: 'jacket', col: '#f0b23a', open: 0, sleeve: 'long', pat: 'plaid', pat2: '#d8661a', band: '#f6f4f0', buttons: false, collar: false }], bottom: { col: '#2e4fae' }, cuffs: '#f6f4f0', hatBack: false });
   PAPER.chopper0 = Object.assign({}, PAPER.chopper, { hat2d: 'antlersOnly' });
 
   const HAT2D = window.HAT2D = window.HAT2D || {}, NOSE2D = window.NOSE2D = window.NOSE2D || {};
@@ -35,21 +39,34 @@
     if (side) one(-1, 1.4); else { one(-1, 1.45); one(1, 1.45); }
   }
   HAT2D.__ant = (g, hx, hy, R, H) => { antlers(g, hx, hy + R * .25, R, H, H.side); (H.side ? [-1] : [-1, 1]).forEach(sd => { g.beginPath(); g.ellipse(hx + sd * R * (H.side ? .55 : 1.05), hy - R * .1, R * .32, R * .16, sd * .5, 0, 7); H.ink(g, '#b8743e', 6); }); };
+  // Chopper's canon hat: big soft pink top hat, wide brim with a darker underside, white X on the crown,
+  // antlers growing out of the crown sides and curling up, fur ears poking out under the brim
+  function uAntler(g, x0, y0, sd, R, H) {
+    const A = '#b07a4e', path = () => { g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x0 + sd * R * .55, y0 + R * .05, x0 + sd * R * .72, y0 - R * .45);
+      g.moveTo(x0 + sd * R * .42, y0 - R * .02); g.quadraticCurveTo(x0 + sd * R * .34, y0 - R * .32, x0 + sd * R * .3, y0 - R * .62);
+      g.moveTo(x0 + sd * R * .7, y0 - R * .3); g.quadraticCurveTo(x0 + sd * R * .92, y0 - R * .5, x0 + sd * R * 1.0, y0 - R * .78); };
+    g.lineCap = 'round'; g.lineJoin = 'round'; path(); g.strokeStyle = H.K; g.lineWidth = R * .2 + 14; g.stroke(); path(); g.strokeStyle = A; g.lineWidth = R * .2; g.stroke();
+    path(); g.strokeStyle = 'rgba(255,240,220,.25)'; g.lineWidth = R * .05; g.stroke();
+  }
   HAT2D.chopperHat = (g, S, hx, hy, R, H) => {
-    const side = H.side;
-    antlers(g, hx, hy, R, H, side);
-    // little reindeer ears poking out under the brim
-    (side ? [-1] : [-1, 1]).forEach(sd => { g.beginPath(); g.ellipse(hx + sd * R * (side ? .55 : 1.05), hy - R * .1, R * .32, R * .16, sd * .5, 0, 7); H.ink(g, '#b8743e', 6); });
-    // pink top hat: a wide soft brim and a tall rounded crown with a white X
-    const cx = hx + (side ? -R * .1 : 0);
-    g.beginPath(); g.ellipse(cx, hy - R * .55, R * 1.18, R * .3, 0, 0, 7); H.ink(g, '#e8708a', 7);
-    g.beginPath(); g.moveTo(cx - R * .78, hy - R * .6); g.quadraticCurveTo(cx - R * .92, hy - R * 1.65, cx - R * .55, hy - R * 1.82); g.lineTo(cx + R * .55, hy - R * 1.82); g.quadraticCurveTo(cx + R * .92, hy - R * 1.65, cx + R * .78, hy - R * .6); g.closePath(); H.ink(g, '#f28aa2', 7);
-    g.fillStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.ellipse(cx - R * .45, hy - R * 1.3, R * .12, R * .45, .1, 0, 7); g.fill();
-    g.beginPath(); g.rect(cx - R * .8, hy - R * .82, R * 1.6, R * .16); H.ink(g, '#d85a78', 5);
-    if (!side || true) { const xx = side ? cx + R * .2 : cx, yy = hy - R * 1.28, s = R * .26; g.save(); g.translate(xx, yy); if (side) g.scale(.55, 1);
-      [[1, 1], [1, -1]].forEach(([a, b]) => { g.save(); g.rotate(Math.atan2(b, a) - Math.PI / 4 + Math.PI / 4 * (b > 0 ? 1 : -1)); g.restore(); });
-      g.lineCap = 'round'; g.strokeStyle = H.K; g.lineWidth = s * .55 + 8; g.beginPath(); g.moveTo(-s, -s); g.lineTo(s, s); g.moveTo(s, -s); g.lineTo(-s, s); g.stroke();
-      g.strokeStyle = '#fbf6f4'; g.lineWidth = s * .55; g.stroke(); g.restore(); }
+    const side = H.side, cx = hx + (side ? -R * .08 : 0), by = hy - R * .42, sq = side ? .62 : 1;
+    // ears under the brim
+    (side ? [-1] : [-1, 1]).forEach(sd => { g.beginPath(); g.ellipse(hx + sd * R * (side ? .5 : 1.12), hy - R * .1, R * .34, R * .15, sd * .35, 0, 7); H.ink(g, '#cf9a62', 6);
+      g.beginPath(); g.ellipse(hx + sd * R * (side ? .52 : 1.14), hy - R * .1, R * .2, R * .07, sd * .35, 0, 7); g.fillStyle = '#e8b0a0'; g.fill(); });
+    // antlers behind the crown
+    (side ? [1] : [-1, 1]).forEach(sd => uAntler(g, cx + sd * R * .62 * sq, by - R * .72, side ? -1 : sd, R * (side ? .9 : 1), H));
+    // crown: slightly flared cylinder with a soft rounded top
+    const cw = R * .8 * sq, tw = R * .86 * sq, top = by - R * 1.45;
+    g.beginPath(); g.moveTo(cx - cw, by); g.lineTo(cx - tw, top + R * .14); g.quadraticCurveTo(cx - tw, top, cx - tw + R * .16, top); g.lineTo(cx + tw - R * .16, top); g.quadraticCurveTo(cx + tw, top, cx + tw, top + R * .14); g.lineTo(cx + cw, by); g.closePath(); H.ink(g, '#e98494', 7);
+    g.fillStyle = 'rgba(255,255,255,.2)'; g.beginPath(); g.ellipse(cx - tw * .55, top + R * .55, R * .1, R * .42, .04, 0, 7); g.fill();
+    g.fillStyle = 'rgba(120,30,60,.16)'; g.beginPath(); g.rect(cx + tw * .5, top + R * .08, tw * .45, by - top - R * .1); g.fill();
+    // brim: dark underside, then the pink rim
+    g.beginPath(); g.ellipse(cx, by + R * .02, R * 1.36 * (side ? .8 : 1), R * .36, 0, 0, 7); H.ink(g, '#9e4a62', 7);
+    g.beginPath(); g.ellipse(cx, by - R * .05, R * 1.36 * (side ? .8 : 1), R * .3, 0, Math.PI, 0); g.ellipse(cx, by - R * .02, R * .98 * (side ? .8 : 1), R * .18, 0, 0, Math.PI, true); g.closePath(); H.ink(g, '#ef8e9e', 6);
+    // white X with a dark outline
+    const xx = cx + (side ? R * .18 : 0), yy = top + R * .66, s = R * .3; g.save(); g.translate(xx, yy); if (side) g.scale(.55, 1);
+    g.lineCap = 'butt'; g.strokeStyle = H.K; g.lineWidth = s * .62 + 12; g.beginPath(); g.moveTo(-s, -s); g.lineTo(s, s); g.moveTo(s, -s); g.lineTo(-s, s); g.stroke();
+    g.strokeStyle = '#fbf6f4'; g.lineWidth = s * .62; g.stroke(); g.restore();
   };
   HAT2D.hirilukHat = (g, S, hx, hy, R, H) => {
     const cx = hx + (H.side ? -R * .1 : 0);
@@ -99,3 +116,10 @@
 })();
 // Chopper before Hiriluk gives him the hat: antlers and ears only
 (function () { const H2 = window.HAT2D; H2.antlersOnly = (g, S, hx, hy, R, H) => { const s = g.save(); H2.__ant(g, hx, hy, R, H); g.restore(); }; })();
+// Drum guard's white bear hood: a bear head sitting on top of the head, ears up, snout forward, the hood draping to the shoulders
+(function () { const H2 = window.HAT2D; H2.bearHood = (g, S, hx, hy, R, H) => { const W = '#f2f0ea', D = '#cfcac0', cx = hx + (H.side ? R * .12 : 0);
+  H.P(g, [[cx - R * 1.12, hy + R * .55], [cx - R * 1.15, hy - R * .4], [cx - R * .7, hy - R * 1.1], [cx + R * .7, hy - R * 1.1], [cx + R * 1.15, hy - R * .4], [cx + R * 1.12, hy + R * .55], [cx + R * .92, hy + R * .6], [cx + R * .95, hy - R * .35], [cx - R * .95, hy - R * .35], [cx - R * .92, hy + R * .6]], .35); H.ink(g, W, 7);
+  (H.side ? [-.4] : [-1, 1]).forEach(sd => { H.circ(g, cx + sd * R * .72, hy - R * 1.12, R * .26); H.ink(g, W, 6); H.circ(g, cx + sd * R * .72, hy - R * 1.12, R * .13); H.ink(g, D, 3); });
+  const sx = cx + (H.side ? R * .55 : 0); g.beginPath(); g.ellipse(sx, hy - R * .62, R * (H.side ? .42 : .5), R * .3, 0, 0, 7); H.ink(g, '#e6e2d8', 6);
+  g.beginPath(); g.ellipse(sx + (H.side ? R * .3 : 0), hy - R * .7, R * .12, R * .08, 0, 0, 7); g.fillStyle = H.K; g.fill();
+  (H.side ? [0] : [-1, 1]).forEach(sd => { H.circ(g, cx + sd * R * .38 + (H.side ? R * .1 : 0), hy - R * .92, R * .06); g.fillStyle = H.K; g.fill(); }); }; })();

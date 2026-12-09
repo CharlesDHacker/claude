@@ -42,7 +42,7 @@ function range(scene, cap, avoidCastle) { // the landmark: Drum Rockies across t
 // ===== the forest (day): white, pine green and gold; low sun from the upper right through the trees
 function forestSet(o = {}) { occReset(); const scene = new THREE.Scene(), fogC = o.fog || 0xdce6f4; scene.fog = new THREE.Fog(fogC, 26, 420);
   skyDome(scene, o.sky || [[0, '#5a8ad0'], [.45, '#9cc0ea'], [.8, '#f4e6d2'], [1, '#fff4e0']], o.sun === false ? null : { p: [90, 70, -200], s: 120, col: 'rgba(255,236,200,1)' });
-  lights(scene, Object.assign({ sky: 0xdfe8ff, ground: 0x8a90b0, hemi: .95, sunCol: 0xffe6c0, sun: 2.0, sunP: [14, 18, 6], box: 26 }, o.light || {}));
+  lights(scene, Object.assign({ sky: 0xffe2c2, ground: 0x7a5ab0, hemi: 1.05, sunCol: 0xffe0b8, sun: 1.9, sunP: [14, 18, 6], box: 26 }, o.light || {}));
   const cap = o.cap || 0xf4f8ff; mesh(scene, new THREE.PlaneGeometry(700, 700), M(0xffffff, { map: snowTex(611, [60, 60], o.ground) }), 0, 0, -200, { rx: -Math.PI / 2, cast: false });
   range(scene, cap); clouds(scene, [[-120, 70, -320, 90], [80, 90, -340, 110], [200, 60, -300, 80]], o.cloudTop || '#ffffff', o.cloudBelly || '#c8d4ec');
   pineBelt(scene, 520, [-140, 140, -150, -24], 612, cap); pineBelt(scene, 90, [-40, 40, -24, -9], 613, cap, [[o.cx || 0, 0, 7]]);
@@ -59,7 +59,7 @@ function forestSet(o = {}) { occReset(); const scene = new THREE.Scene(), fogC =
 // ===== the blizzard climb: blue-grey cliff wall, heavy driving snow, cold light
 function cliffSet() { occReset(); const scene = new THREE.Scene(); scene.background = new THREE.Color(0x8a98b8); scene.fog = new THREE.Fog(0x9aa8c8, 8, 70);
   skyDome(scene, [[0, '#4a5a80'], [.6, '#8a98b8'], [1, '#c8d0e0']]);
-  lights(scene, { sky: 0xc8d4f0, ground: 0x6a7090, hemi: 1.0, sunCol: 0xdce4ff, sun: 1.3, sunP: [-10, 16, 8], box: 22, target: [-6, 0, 0] });
+  lights(scene, { sky: 0xf2d6c4, ground: 0x5a4698, hemi: 1.05, sunCol: 0xffdcc0, sun: 1.3, sunP: [-10, 16, 8], box: 22, target: [-6, 0, 0] });
   mesh(scene, new THREE.PlaneGeometry(200, 200), M(0xffffff, { map: snowTex(651, [24, 24], '#dde4f2') }), -6, 0, -40, { rx: -Math.PI / 2, cast: false });
   const rk = M(0xffffff, { map: rockTex('#6a7290', [3, 3], 652) }), r = rnd(653);
   for (let i = 0; i < 16; i++) { const x = -22 + i * 2.6 + r() * 1.2, h = 7 + r() * 9, w = 2.6 + r() * 2; mesh(scene, new THREE.BoxGeometry(w, h, 3 + r() * 2), rk, x, h / 2 - .3, -5.5 - r() * 2.5, { ink: 1.01, ry: (r() - .5) * .5, rz: (r() - .5) * .12 }); mesh(scene, new THREE.BoxGeometry(w * 1.04, .35, 2.4), M(0xeef2fa), x, h - .2, -4.8 - r() * 2, { cast: false }); }
@@ -92,7 +92,7 @@ function lamp(scene, x, z, lit) { const g = new THREE.Group(); g.position.set(x,
 function villageSet(night) { occReset(); const scene = new THREE.Scene(); scene.fog = new THREE.Fog(night ? 0x1a2240 : 0xe8e0e4, night ? 14 : 30, night ? 300 : 420);
   if (night) skyDome(scene, [[0, '#0a1028'], [.5, '#1c2a5a'], [.85, '#3a4a80'], [1, '#5a6aa0']], { p: [-60, 80, -220], s: 70, col: 'rgba(220,230,255,1)', disc: 9, discCol: 0xf4f0dc });
   else skyDome(scene, [[0, '#5a8ad0'], [.5, '#a8c4ea'], [.85, '#f8dcc8'], [1, '#ffe8d4']], { p: [-80, 60, -200], s: 110, col: 'rgba(255,224,190,1)' });
-  lights(scene, night ? { sky: 0x5a6aa8, ground: 0x2a2a48, hemi: .9, sunCol: 0xb8c8ff, sun: .8, sunP: [-10, 18, 6], box: 26 } : { sky: 0xe4ecff, ground: 0x9a90a8, hemi: .95, sunCol: 0xffdcb4, sun: 1.9, sunP: [-14, 16, 8], box: 26 });
+  lights(scene, night ? { sky: 0x8a78c0, ground: 0x3a2868, hemi: .95, sunCol: 0xc8c0ff, sun: .8, sunP: [-10, 18, 6], box: 26 } : { sky: 0xffe0c0, ground: 0x7e5cae, hemi: 1.05, sunCol: 0xffd8ac, sun: 1.8, sunP: [-14, 16, 8], box: 26 });
   mesh(scene, new THREE.PlaneGeometry(700, 700), M(0xffffff, { map: snowTex(681, [60, 60], night ? '#c8d0ea' : '#eef0f8') }), 0, 0, -200, { rx: -Math.PI / 2, cast: false });
   mesh(scene, new THREE.PlaneGeometry(40, 3.2), M(0xffffff, { map: stones(night ? '#8a8aa8' : '#b8aca0', 3, [12, 1], 682) }), 1, .01, .2, { rx: -Math.PI / 2, cast: false });
   range(scene, night ? 0xdde4fa : 0xf4f8ff); if (!night) clouds(scene, [[-120, 70, -320, 90], [90, 85, -340, 110]], '#ffffff', '#e0c8d0'); else clouds(scene, [[-120, 80, -320, 90], [90, 95, -340, 110]], '#5a6a9a', '#2a3460');
@@ -120,7 +120,7 @@ const flagTex = () => ctex(512, 340, (x, w, h) => { x.fillStyle = '#1a1a22'; x.f
   x.strokeStyle = '#f2ece0'; x.lineWidth = 22; x.beginPath(); x.moveTo(w * .22, h * .2); x.lineTo(w * .78, h * .9); x.moveTo(w * .78, h * .2); x.lineTo(w * .22, h * .9); x.stroke();
   x.fillStyle = '#ff9ac0'; for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2 - Math.PI / 2; x.beginPath(); x.ellipse(w / 2 + Math.cos(a) * 22, 40 + Math.sin(a) * 22, 16, 11, a, 0, 7); x.fill(); } x.fillStyle = '#ffe070'; x.beginPath(); x.arc(w / 2, 40, 8, 0, 7); x.fill(); }, null);
 function hutSet() { occReset(); const scene = new THREE.Scene(); scene.background = new THREE.Color(0x1a1018); scene.fog = new THREE.Fog(0x2a1a18, 12, 30);
-  lights(scene, { sky: 0xffd8b0, ground: 0x4a2a24, hemi: .75, sunCol: 0xffc890, sun: 1.0, sunP: [6, 10, 8], box: 12, flat: true });
+  lights(scene, { sky: 0xffd8b0, ground: 0x4a2c5a, hemi: .8, sunCol: 0xffc890, sun: 1.0, sunP: [6, 10, 8], box: 12, flat: true });
   const wood = M(0xffffff, { map: planks('#8a5a34', 6, [4, 2], 741) }), wall = M(0xffffff, { map: woodGrain('#7a4e2e', [8, 2], 742) }), dk = M(0x4a2a1a);
   mesh(scene, new THREE.PlaneGeometry(20, 14), wood, 0, 0, 0, { rx: -Math.PI / 2, cast: false });
   mesh(scene, new THREE.PlaneGeometry(20, 7), wall, 0, 3.5, -3.4, { cast: false }); [-6.5, 5.5].forEach(x => mesh(scene, new THREE.PlaneGeometry(10, 7), wall, x, 3.5, 1.6, { ry: x < 0 ? Math.PI / 2 : -Math.PI / 2, cast: false }));

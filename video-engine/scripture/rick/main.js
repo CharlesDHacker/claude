@@ -255,7 +255,7 @@ window.renderFrame = (i, fmt = 'jpeg') => {
     if (set.stickCol) compMat.uniforms.uCol.value.setRGB(...set.stickCol); else compMat.uniforms.uCol.value.setRGB(1, .97, .93);
   }
   if (MOD.FLAT) { for (const a of Object.values(S.actors || {})) { if (a.hidden && a.hidden(t)) continue; const P = a.pose(t); P.look = a.look; P.light = set.charLight(new THREE.Vector3(P.x, 1, P.z), t, ctx); if (S.charLight) P.light = S.charLight(P, t, ctx) || P.light; poses.push(P);
-      if (!a.noShadow) { const p = proxySet(scene, pi++); const L = a.look, sc = L.scale || 1, hR = L.headR * sc; const bodyTop = (L.legL + L.bodyH) * sc + (P.y || 0);
+      if (!a.noShadow && !set.drawn) { const p = proxySet(scene, pi++); const L = a.look, sc = L.scale || 1, hR = L.headR * sc; const bodyTop = (L.legL + L.bodyH) * sc + (P.y || 0);
         p.head.position.set(P.x, bodyTop + hR * .7, P.z); p.head.scale.setScalar(hR); p.body.position.set(P.x, (L.legL * sc + bodyTop) / 2, P.z); p.body.scale.set(L.bodyW * sc * .45, Math.max(.01, L.bodyH * sc - L.bodyW * sc * .9), L.bodyW * sc * .35); p.body.quaternion.identity(); p.head.visible = p.body.visible = true;
         p.limbs.forEach((m, j) => { if (j > 3) { m.visible = false; return; } const sd = j % 2 ? 1 : -1; m.position.set(P.x + sd * L.bodyW * sc * .22, 0, P.z); m.scale.set(1.4, L.legL * sc, 1.4); m.quaternion.identity(); m.visible = j < 2; }); } }
     hideProxies(pi); }
@@ -266,6 +266,7 @@ window.renderFrame = (i, fmt = 'jpeg') => {
   if (set.sun && set.followSun !== false) { const f = c.shadowAt || c.tgt; const d = set.sunDir; set.sun.position.copy(f).addScaledVector(d, 40); set.sun.target.position.copy(f); set.sun.target.updateMatrixWorld(); }
   toggle.list = [...(set.noDepth || []), ...(S.noDepth || []), ...(MOD.TOY ? [] : proxyPool).filter(Boolean).flatMap(p => [p.head, p.body, ...p.limbs]).filter(m => m.visible)];
   bokeh.uniforms.focus.value = c.focus || c.pos.distanceTo(c.tgt); bokeh.uniforms.aperture.value = c.aperture ?? set.aperture ?? .0006; bokeh.uniforms.maxblur.value = (MOD.PUPPET || MOD.TOY || MOD.FLAT) ? Math.min(c.maxblur ?? .006, .0018) : (c.maxblur ?? .006);
+  edgePass.enabled = !set.drawn && !Q.get('noedge');
   bloom.strength = S.bloom ?? set.bloom ?? .3; bloom.threshold = set.bloomThr ?? .9; bloom.enabled = bloom.strength > 0;
   renderer.toneMappingExposure = (S.exposure ? S.exposure(t) : null) ?? set.exposure ?? 1;
   // characters
@@ -277,6 +278,7 @@ window.renderFrame = (i, fmt = 'jpeg') => {
   const u = grade.uniforms; u.uVig.value = G.vig; u.uGrain.value = G.grain; u.uT.value = T; u.uFlash.value = G.flash; u.uFlashCol.value.setRGB(...G.flashCol); u.uFade.value = G.fade; u.uTint.value.set(...G.tint); u.uSat.value = G.sat; u.uLift.value.set(...G.lift);
   O.setTransform(1, 0, 0, 1, 0, 0); O.clearRect(0, 0, W, H);
   if (!Q.get('nocap')) { titleCard(T); caption(T); }
+  if (set.overlay2d) set.overlay2d(O, t, camera);
   if (S.overlay2d) S.overlay2d(O, t, camera);
   tCap.needsUpdate = true;
   renderer.shadowMap.needsUpdate = true;
