@@ -15,6 +15,7 @@ import { puff } from './drawtex.js';
 import { chibiActor, chibiAll, PROPS } from './chibi3d.js';
 import './opcast.js';
 import { PROPS3D, setPropEnv } from './props3d.js';
+import { placeThings } from './things3d.js'; const THALL = new Set();
 Object.assign(SETS, KITSETS);
 
 const W = 1080, H = 1920, glc = document.getElementById('gl'), oc = document.getElementById('ov'), O = oc.getContext('2d');
@@ -304,7 +305,8 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
     FG.m.position.copy(cam.position).addScaledVector(fw, d).addScaledVector(rt, sx * ww * .62).addScaledVector(u2, sy * hh * .78); FG.m.quaternion.copy(cam.quaternion);
     FG.m.rotateZ((sx * sy > 0 ? -.35 : .35) + Math.sin(T * 1.3) * .04); FG.m.scale.set(ww * 1.5 * k * -sx, ww * 1.5 * k * sy, 1); FG.m.visible = true; scene.add(FG.m); } else if (FG.m) FG.m.visible = false;
   if (set.bell) { const h = av(o.bellHeat ?? 0, lt), m = set.bell.userData.mat; m.emissive.setRGB(h * 1.0, h * .2, h * .04); m.emissiveIntensity = 1 + h * 1.5; if (set.heatLight) { set.heatLight.intensity = h * 40; set.heatLight.position.y = av(o.bellY ?? 2.45, lt) + 1.2; } }
-  bloom.strength = av(o.bloom ?? .32, lt); GRADE.uniforms.seed.value = T * 13.1 % 100; GRADE.uniforms.amt.value = av(o.grade ?? EP.grade ?? 1, lt);
+  placeThings(scene, o.things, THALL);
+  bloom.strength = av(o.bloom ?? EP.bloom ?? .32, lt); GRADE.uniforms.seed.value = T * 13.1 % 100; GRADE.uniforms.amt.value = av(o.grade ?? EP.grade ?? 1, lt);
   { const dof = o.dof != null ? av(o.dof, lt) : 0; BOK.enabled = dof > .0001; if (BOK.enabled) { BOK.scene = scene; BOK.uniforms.focus.value = o.focus != null ? av(o.focus, lt) : cam.position.distanceTo(l); BOK.uniforms.aperture.value = dof; BOK.uniforms.maxblur.value = .012; } }
   DR.pass.uniforms.amt.value = av(o.drawn ?? (set.noDrawn ? 0 : EP.drawn ?? 1), lt);
   if (DR.pass.uniforms.amt.value > .01) { DR.pass.enabled = true; DR.prepass(scene, cam, [...Object.values(cards).map(c => c.m), ...Object.values(SC).map(c => c.m), ...(FG.m ? [FG.m] : []), ...SMK.list, ...BL.list], EP.shots.indexOf(sh)); } else DR.pass.enabled = false;
@@ -314,9 +316,11 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
   if (BL.flash > 0) { O.fillStyle = `rgba(255,230,180,${BL.flash * .75})`; O.fillRect(0, 0, W, H); } if (BL.light > 0) { O.fillStyle = `rgba(230,240,255,${BL.light * .7})`; O.fillRect(0, 0, W, H); }
   if (o.ov) { const ov = avAll(o.ov, lt); if (ov.type === 'map') mapOverlay(ov.k, T); if (ov.type === 'scales') scalesOverlay(ov.k, T); if (ov.type === 'years') yearsOverlay(ov.k, T, ov.mode); if (ov.type === 'scroll') scrollOverlay(ov.k, T); }
   if (o.label && lt >= (o.labelAt || 0)) label(o.label, lt - (o.labelAt || 0)); impact(sh, lt); slashes(sh, lt); streakFx(sh, lt); hitFx(sh, lt); if (o.beam) beamFx(Object.assign(avAll(o.beam, lt), { t: lt })); if (o.poster) posterFx(avAll(o.poster, lt)); if (o.speed) speedLines(avAll(o.speed, lt), T);
+  // alarm: o.red = t0 pulses a red vignette in from the edges (a realisation, a warning) and holds it
+  if (o.red != null && lt >= o.red) { const a = lt - o.red, k = a < .12 ? a / .12 : Math.max(.55, 1 - (a - .12) * .6) + .08 * Math.sin(a * 9); const g = O.createRadialGradient(540, 960, 260, 540, 960, 1150); g.addColorStop(0, 'rgba(200,20,20,0)'); g.addColorStop(1, `rgba(190,10,16,${(.75 * k).toFixed(3)})`); O.fillStyle = g; O.fillRect(0, 0, W, H); }
   if (sh.tr === 'flash' && lt < .3) { O.fillStyle = `rgba(255,250,240,${(1 - lt / .3) * .9})`; O.fillRect(0, 0, W, H); }
   { const f = []; if (whip) f.push(`blur(${(whip * 10).toFixed(1)}px)`); const gr = o.gray != null ? av(o.gray, lt) : 0; if (gr > .01) f.push(`grayscale(${gr.toFixed(2)}) contrast(${(1 + gr * .12).toFixed(2)})`);
-    if ((o.hits || []).some(h => lt >= h[0] && lt < h[0] + .07)) f.push('invert(1) hue-rotate(180deg) contrast(1.4)'); glc.style.filter = f.length ? f.join(' ') : 'none'; }
+    if ((o.hits || []).some(h => h[4] !== 'soft' && lt >= h[0] && lt < h[0] + .07)) f.push('invert(1) hue-rotate(180deg) contrast(1.4)'); glc.style.filter = f.length ? f.join(' ') : 'none'; }
   titleCard(T); caption(T); endCard(T); }
 window.__load = async ep => { EP = ep; window.RICK_FACE = !!ep.rickFace; Object.keys(SETS).forEach(getSet); await Promise.all(window.__texLoads || []); await Promise.all(["900 76px Nunito", "800 38px Nunito", "900 84px 'Inter Display'", "900 84px Inter", "500 50px Garamond"].map(f => document.fonts.load(f))); };
 window.__frame = T => { frame(T); R.getContext().finish(); return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); };

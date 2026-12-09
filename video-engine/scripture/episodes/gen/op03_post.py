@@ -6,7 +6,7 @@
 import json, sys, zlib
 P = sys.argv[1] if len(sys.argv) > 1 else 'build/op03.timed.json'
 e = json.load(open(P))
-e.pop('rickFace', None)
+e.pop('rickFace', None); e['bloom'] = .2
 MOOD = {
   'up':   (['cheer', 'wave', 'hips', 'fists', 'shrug', 'point'], {'happy': 'laugh', 'laugh': 'happy', 'excited': 'happy', 'smile': 'happy', 'cheer': 'laugh'}),
   'firm': (['hips', 'point', 'fists', 'cross', 'chin', 'show'], {'determined': 'serious', 'serious': 'determined', 'confident': 'smug', 'smug': 'confident', 'evil': 'smug'}),
@@ -32,7 +32,7 @@ for si, s in enumerate(e['shots']):
   dur = s['t1'] - s['t0']
   for ai, a in enumerate(acts):
     if a.get('walk') or a.get('run') or a.get('view') == 'side' or dur < 1.2: continue
-    if a.get('poses') and not a.get('_auto'): continue
+    if a.get('noAct') or (a.get('poses') and not a.get('_auto')): continue
     ex0 = a.get('expr') or (a['exprs'][0][1] if a.get('exprs') else 'neutral')
     gest, alt = MOOD[mood(ex0)]
     if a.get('legs') == 'sit': gest = [g for g in gest if g in ('idle', 'sad', 'cheeks', 'face', 'clutch', 'chin', 'cross', 'wave', 'cheer')] or ['idle']
@@ -47,7 +47,7 @@ for si, s in enumerate(e['shots']):
       poses.append([round(t, 2), g]); last = g
       if (h >> (k % 11)) % 3 == 0 and t + 1.2 < dur - 0.4: t += 0.9; poses.append([round(t, 2), first]); last = first   # come back to the authored pose
     if len(poses) > 1: a['poses'] = poses; a['_auto'] = 1
-    if not a.get('exprs') and a.get('expr') in alt and dur > 2.2:
+    if not a.get('exprs') and a.get('expr') in alt and dur > 2.2 and not (a.get('c') == 'hiriluk' and 'cry' in (a['expr'], alt[a['expr']])):
       x, y, tt, tr = a['expr'], alt[a['expr']], 0.0, [[0, a['expr']]]
       while tt + 1.6 < dur - 0.3: tt += 1.6 + (h % 7) * 0.1; x, y = y, x; tr.append([round(tt, 2), x])
       a['exprs'] = tr; a['_autoX'] = 1

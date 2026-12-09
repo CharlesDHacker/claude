@@ -2,7 +2,7 @@
 // with the castle on the tallest peak as the landmark, snow drifts and rocks at the characters' feet, falling snow,
 // smoking chimneys, lamp pools, and one colour key per place.
 import * as THREE from 'three';
-import { M, mesh, rnd, occReset, occAdd, lights, skyDome, godRays, particles, mist, clouds, ctex, inst } from './sets3d.js';
+import { M, mesh, rnd, occReset, occAdd, lights, skyDome, godRays, particles, mist, clouds, ctex, inst, glowTex } from './sets3d.js';
 import { ground, stones, planks, woodGrain, roofTiles, bark, foliage, rockTex } from './drawtex.js';
 import { plaster, crate, barrel, lightPool } from './kit.js';
 
@@ -144,7 +144,59 @@ function hutSet() { occReset(); const scene = new THREE.Scene(); scene.backgroun
   const dust = particles(scene, 80, [-5, 5, .3, 4, -3, 3], 0xffd8a0, .05, 745, { hover: true, add: true, op: .6 });
   scene.userData.occ = occReset(); return { scene, tint: 0xffe4c8, rim: 'rgba(255,170,90,.85)', rimDir: 1, shade: 'rgba(90,40,60,.38)', update(t) { flames(t); dust(t); fire.intensity = 13 + Math.sin(t * 13) * 1.5 + Math.sin(t * 7.3) * 1.2; } }; }
 
+
+// ===== Drum Castle (night): the courtyard on the summit. A crenellated curtain wall and gatehouse, a cluster of round towers with snow-heavy domes,
+// lit windows, Wapol's purple banners, torches throwing warm pools on the snow, the moon behind the keep, clouds and far peaks below the parapet.
+const bannerTex = () => ctex(256, 512, (x, w, h) => { x.fillStyle = '#4a2a8a'; x.beginPath(); x.moveTo(0, 0); x.lineTo(w, 0); x.lineTo(w, h * .86); x.lineTo(w / 2, h); x.lineTo(0, h * .86); x.closePath(); x.fill();
+  x.strokeStyle = '#e8c048'; x.lineWidth = 12; x.stroke(); x.fillStyle = '#e8c048'; x.beginPath(); x.moveTo(w * .22, h * .48); x.lineTo(w * .22, h * .3); x.lineTo(w * .36, h * .4); x.lineTo(w * .5, h * .24); x.lineTo(w * .64, h * .4); x.lineTo(w * .78, h * .3); x.lineTo(w * .78, h * .48); x.closePath(); x.fill();
+  x.fillRect(w * .2, h * .5, w * .6, h * .05); x.fillStyle = '#f2eee6'; x.beginPath(); x.arc(w / 2, h * .66, 26, 0, 7); x.fill(); }, null);
+function tower(par, x, z, R, H, st, cap, win, seed) { const g = new THREE.Group(); g.position.set(x, 0, z); par.add(g); const r = rnd(seed);
+  mesh(g, new THREE.CylinderGeometry(R, R * 1.06, H, 28), st, 0, H / 2, 0, { ink: 1.012 });
+  mesh(g, new THREE.CylinderGeometry(R * 1.12, R * 1.12, .5, 28), st, 0, H + .25, 0, { ink: 1.02 });
+  for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; mesh(g, new THREE.BoxGeometry(R * .32, .5, .4), st, Math.cos(a) * R * 1.05, H + .72, Math.sin(a) * R * 1.05, { ry: -a, cast: false }); }
+  mesh(g, new THREE.SphereGeometry(R * .92, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), cap, 0, H + .4, 0, { s: [1, 1.15, 1], ink: 1.02 });
+  mesh(g, new THREE.CylinderGeometry(.05, .05, R * .9, 6), M(0x3a3040), 0, H + .4 + R * 1.25, 0); const fl = mesh(g, new THREE.PlaneGeometry(.9, .5), M(0x5a2a9a, { side: THREE.DoubleSide }), .45, H + .4 + R * 1.55, 0, { cast: false });
+  for (let j = 0; j < Math.floor(H / 3); j++) { const a = Math.PI / 2 + (r() - .5) * .9, y = 2.2 + j * 2.8; mesh(g, new THREE.PlaneGeometry(.5, .8), win, Math.cos(a) * R * 1.01, y, Math.sin(a) * R * 1.01, { ry: Math.PI / 2 - a, cast: false }); }
+  return g; }
+function torch(scene, x, y, z, ups, ri = 0) { mesh(scene, new THREE.CylinderGeometry(.05, .03, .5, 8), M(0x3a2a20), x, y, z, { rx: .35, ink: true }); const L = new THREE.PointLight(0xffa04a, 4, 7, 1.6); L.position.set(x, y + .5, z + .4); scene.add(L);
+  const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('rgba(255,170,70,1)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); fl.position.set(x, y + .36, z + .1); fl.scale.setScalar(.7); scene.add(fl);
+  ups.push(particles(scene, 18, [x - .07, x + .07, y + .2, y + .7, z + .05, z + .15], 0xffb050, .16, 900 + ri, { rise: .8, dx: .04, dz: .02, add: true }));
+  ups.push(t => { const k = 1 + Math.sin(t * 11 + ri) * .12 + Math.sin(t * 6.7 + ri * 2) * .08; L.intensity = 4 * k; fl.scale.setScalar(.7 * k); }); }
+function castleSet() { occReset(); const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x1c2244, 16, 160); const ups = [];
+  skyDome(scene, [[0, '#070a1e'], [.45, '#141a44'], [.78, '#2e2e66'], [1, '#5a4a80']], { p: [-30, 60, -150], s: 70, col: 'rgba(220,230,255,1)', disc: 7, discCol: 0xf4f2e4 });
+  lights(scene, { sky: 0x8a90d0, ground: 0x3a2a68, hemi: 1.0, sunCol: 0xc8d0ff, sun: .9, sunP: [-8, 16, 10], box: 26 });
+  const st = M(0xffffff, { map: stones('#8e8aa8', 6, [4, 2], 901) }), st2 = M(0xffffff, { map: stones('#84809e', 5, [2, 3], 902) }), cap = M(0xf2f6ff), win = new THREE.MeshBasicMaterial({ color: 0xffc870 }), dkw = M(0x1a1626);
+  mesh(scene, new THREE.PlaneGeometry(700, 700), M(0xffffff, { map: snowTex(903, [60, 60], '#c8d0ea') }), 0, 0, -200, { rx: -Math.PI / 2, cast: false });
+  mesh(scene, new THREE.PlaneGeometry(30, 12), M(0xffffff, { map: stones('#8a88a4', 8, [10, 4], 904) }), 1, .01, -2, { rx: -Math.PI / 2, cast: false });
+  // curtain wall with crenellations, the gatehouse in the middle
+  const wz = -8, wh = 5.2; mesh(scene, new THREE.BoxGeometry(34, wh, 1.4), st, 1, wh / 2, wz, { ink: 1.004 }); mesh(scene, new THREE.BoxGeometry(34, .35, 1.7), cap, 1, wh + .1, wz, { cast: false });
+  for (let x = -15.5; x <= 17.5; x += 1.1) mesh(scene, new THREE.BoxGeometry(.6, .7, 1.4), st, x, wh + .45, wz + .05, { cast: false });
+  const gx = 3; mesh(scene, new THREE.BoxGeometry(5.4, 8, 2.4), st2, gx, 4, wz + .4, { ink: 1.01 }); [-1, 1].forEach(sx => tower(scene, gx + sx * 3.1, wz + .6, 1.25, 9, st2, cap, win, 910 + sx));
+  const arch = new THREE.Shape(); arch.moveTo(-1.3, 0); arch.lineTo(-1.3, 2.6); arch.absarc(0, 2.6, 1.3, Math.PI, 0, true); arch.lineTo(1.3, 0); arch.closePath();
+  mesh(scene, new THREE.ShapeGeometry(arch), dkw, gx, 0, wz + 1.62, { cast: false }); const bars = M(0x3a3030); for (let k = -3; k <= 3; k++) mesh(scene, new THREE.BoxGeometry(.07, 3.6, .07), bars, gx + k * .36, 1.8, wz + 1.66, { cast: false }); for (let k = 0; k < 4; k++) mesh(scene, new THREE.BoxGeometry(2.6, .07, .07), bars, gx, .6 + k * .9, wz + 1.67, { cast: false });
+  mesh(scene, new THREE.BoxGeometry(5.6, .35, 2.6), cap, gx, 8.15, wz + .4, { cast: false }); for (let k = -2; k <= 2; k++) mesh(scene, new THREE.BoxGeometry(.6, .7, .5), st2, gx + k * 1.1, 8.6, wz + 1.5, { cast: false });
+  mesh(scene, new THREE.PlaneGeometry(2.0, 1.2), M(0xffffff, { map: bannerTex() }), gx, 6.4, wz + 1.62, { rz: Math.PI / 2, cast: false });
+  [-11, -6, 10.5, 15].forEach((x, i) => mesh(scene, new THREE.PlaneGeometry(1.3, 2.6), M(0xffffff, { map: bannerTex(), side: THREE.DoubleSide }), x, 3.4, wz + .72, { cast: false }));
+  // the keep and its towers behind the wall: tall drums of stone with snow domes, warm windows
+  [[-8.5, -13, 1.6, 10], [-2.5, -16, 2.2, 15], [4.5, -19, 3.4, 21], [11, -15, 2.0, 13], [16, -12, 1.5, 9], [-14, -12, 1.4, 8], [0.5, -24, 2.6, 26], [9, -24, 1.8, 18]].forEach(([x, z, R, H], i) => tower(scene, x, z, R, H, i % 2 ? st : st2, cap, win, 920 + i));
+  mesh(scene, new THREE.BoxGeometry(16, 11, 6), st2, 3.5, 5.5, -17, { ink: 1.006 }); mesh(scene, new THREE.BoxGeometry(16.4, .5, 6.4), cap, 3.5, 11.2, -17, { cast: false });
+  for (let k = 0; k < 7; k++) mesh(scene, new THREE.PlaneGeometry(.7, 1.1), win, -3.4 + k * 2.3, 8, -13.98, { cast: false });
+  // low side parapets running toward camera; over them the clouds below and the far Drum Rockies
+  [[-11, 1], [15, -1]].forEach(([x, sx]) => { mesh(scene, new THREE.BoxGeometry(1, 1.3, 16), st, x, .65, 0, { ink: 1.01 }); mesh(scene, new THREE.BoxGeometry(1.2, .25, 16.2), cap, x, 1.4, 0, { cast: false }); for (let z = -7.5; z <= 7.5; z += 1.2) mesh(scene, new THREE.BoxGeometry(1, .5, .6), st, x, 1.55, z, { cast: false }); });
+  clouds(scene, [[-90, -6, -120, 80], [80, -8, -140, 90], [-160, -4, -60, 80], [160, -5, -40, 80]], '#4a5a8a', '#1a2246'); range(scene, 0xc8d0ea, true);
+  // torches by the gate and along the wall, warm pools on the snow
+  [[gx - 1.9, 2.4, wz + 1.65], [gx + 1.9, 2.4, wz + 1.65], [-6.2, 2.6, wz + .72], [11.5, 2.6, wz + .72], [-1.2, 2.6, wz + .72], [7.4, 2.6, wz + .72]].forEach(([x, y, z], i) => { torch(scene, x, y, z, ups, i); lightPool(scene, x, z + 1.2, 2.0, 'rgba(255,160,80,1)', .25); });
+  // snow: drifts at the wall foot, rocks, falling flakes, stars
+  drifts(scene, [[-9, -6.8, 1.1], [-4, -7, .9], [8.6, -6.9, 1.0], [13.4, -6.7, 1.2], [-9.6, 3, 1.0], [13.8, 3.2, 1.1], [.2, -6.9, .7]]);
+  [[-7.6, -5.6, .45], [10.2, -5.2, .4]].forEach(([x, z, s], i) => snowRock(scene, x, z, s, 930 + i));
+  ups.push(snowfall(scene, 520, 0xffffff, .07, 940, [-12, 16, 0, 10, -9, 6]));
+  ups.push(particles(scene, 260, [-250, 250, 30, 200, -290, -200], 0xffffff, .9, 941, { hover: true, twinkle: true, op: .85 }));
+  mist(scene, [[-6, 2, -8, 12], [10, 2, -9, 12]], 'rgba(120,140,220,1)', .14);
+  scene.userData.occ = occReset();
+  return { scene, tint: 0xd0d8f8, rim: 'rgba(255,180,110,.8)', rimDir: 1, shade: 'rgba(30,30,90,.42)', update(t) { ups.forEach(f => f(t)); } }; }
+
 export const DRUMSETS = {
+  dcastle: castleSet,
   dforest: () => forestSet(),
   dcliff: cliffSet,
   dvillage: () => villageSet(false),
