@@ -10,13 +10,21 @@ import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
 const INK = 0x1a1220;
 const GRAD = (() => { const d = new Uint8Array([105, 105, 105, 255, 255, 255, 255, 255]); const t = new THREE.DataTexture(d, 2, 1); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
 const GRAD3 = (() => { const d = new Uint8Array([105, 105, 105, 255, 235, 235, 235, 255, 255, 255, 255, 255, 255, 255, 255, 255]); const t = new THREE.DataTexture(d, 4, 1); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
+// FLAT 2D LOOK: unlit flat colour with one hard cel-shadow step from a fixed drawing light (upper left, toward the viewer); no gradients, no shine
+const LDIR = 'normalize(vec3(-.55, .62, .56))';
+function flatMat(col, map) { const m = new THREE.MeshBasicMaterial({ color: col, map: map || null, transparent: !!map, alphaTest: map ? .03 : 0 }); m.toneMapped = false;
+  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vN2;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vN2 = normalize(normalMatrix * normal);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vN2;').replace('#include <map_fragment>', `#include <map_fragment>
+      float lit = smoothstep(.06, .12, dot(normalize(vN2), ${LDIR}));
+      vec3 sh = diffuseColor.rgb * vec3(.74, .72, .86);
+      diffuseColor.rgb = mix(sh, diffuseColor.rgb, lit);`); }; return m; }
 const MATS = {};
 const TM = (col, o = {}) => { const key = (typeof col === 'number' ? col.toString(16) : col) + JSON.stringify(o); if (MATS[key] && !o.map) return MATS[key];
-  const m = new THREE.MeshToonMaterial(Object.assign({ color: col, gradientMap: o.shine ? GRAD3 : GRAD }, o)); delete m.shine; if (!o.map) MATS[key] = m; return m; };
+  const m = flatMat(col, o.map); if (!o.map) MATS[key] = m; return m; };
 // ink: back faces pushed out along the normal by a fixed thickness (object units)
 const INKS = {};
-const inkMat = (w) => INKS[w] || (INKS[w] = (() => { const m = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
-  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normalize(normal) * ${w.toFixed(4)};`); }; return m; })());
+const INKK = 1.35; const inkMat = (w0) => { const w = w0 * INKK; return 0 || ((w) => INKS[w] || (INKS[w] = (() => { const m = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
+  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normalize(normal) * ${w.toFixed(4)};`); }; return m; })()))(w); };
 function part(par, geo, mat, x = 0, y = 0, z = 0, o = {}) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); if (o.r) m.rotation.set(...o.r); m.castShadow = o.cast !== false; par.add(m);
   if (o.ink !== 0) { const h = new THREE.Mesh(geo, inkMat(o.ink ?? .008)); h.castShadow = false; m.add(h); } return m; }
 const rbox = (w, h, d, r) => new RoundedBoxGeometry(w, h, d, 7, Math.min(r, w / 2 - .001, h / 2 - .001, d / 2 - .001));
@@ -25,7 +33,7 @@ const canvasTex = (w, h) => { const c = document.createElement('canvas'); c.widt
 // project a canvas onto the front (+z) of a mesh built at the origin; returns a mesh in the same local space
 function decal(mesh, w, h, depth, map, o = {}) { const tmp = new THREE.Mesh(mesh.geometry); tmp.updateMatrixWorld(true);
   const geo = new DecalGeometry(tmp, new THREE.Vector3(o.x || 0, o.y || 0, depth / 2), new THREE.Euler(0, 0, 0), new THREE.Vector3(w, h, depth * 1.2));
-  const m = new THREE.Mesh(geo, new THREE.MeshToonMaterial({ map, transparent: true, alphaTest: .03, gradientMap: GRAD, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
+  const dm = flatMat(0xffffff, map); Object.assign(dm, { depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); const m = new THREE.Mesh(geo, dm);
   m.renderOrder = 2; mesh.add(m); return m; }
 
 // ---------------- the face ----------------
@@ -103,7 +111,7 @@ function drawFace(g, F, st) { const S = 512; g.clearRect(0, 0, S, S); const X = 
 
 // ---------------- hair: a shell over the head, cut away over the face with a jagged fringe ----------------
 function hairShell(head, HW, HH, HD, col, o = {}) {
-  const geo = rbox(HW * 2 * 1.05, HH * 2 * 1.05, HD * 2 * 1.06, HH * .95), mat = new THREE.MeshToonMaterial({ color: col, gradientMap: GRAD });
+  const geo = rbox(HW * 2 * 1.05, HH * 2 * 1.05, HD * 2 * 1.06, HH * .95), mat = new THREE.MeshBasicMaterial({ color: col }); mat.toneMapped = false;
   const fr = o.fringe ?? .3, teeth = o.teeth ?? 4.2, depth = o.depth ?? .26, side = o.side ?? .02, nape = o.nape ?? -.62;
   mat.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHP;').replace('#include <begin_vertex>', `#include <begin_vertex>\n vHP = position / vec3(${(HW * 1.05).toFixed(4)}, ${(HH * 1.05).toFixed(4)}, ${(HD * 1.06).toFixed(4)});`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vHP;').replace('void main() {', `void main() {
@@ -111,7 +119,9 @@ function hairShell(head, HW, HH, HD, col, o = {}) {
       float bang = ${fr.toFixed(3)} - ${depth.toFixed(3)} * tri;
       if (vHP.z > .05 && vHP.y < bang && abs(vHP.x) < .93) discard;
       if (abs(vHP.x) > .6 && vHP.z > -.05 && vHP.y < ${side.toFixed(3)} - .25 * tri) discard;
-      if (vHP.y < ${nape.toFixed(3)}) discard;`); };
+      if (vHP.y < ${nape.toFixed(3)}) discard;`).replace('#include <common>', '#include <common>\nvarying vec3 vN2;').replace('#include <map_fragment>', `#include <map_fragment>
+      float lit = smoothstep(.06, .12, dot(normalize(vN2), ${LDIR})); diffuseColor.rgb = mix(diffuseColor.rgb * vec3(.74, .72, .86), diffuseColor.rgb, lit);`);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vN2;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vN2 = normalize(normalMatrix * normal);'); };
   const m = part(head, geo, mat, 0, 0, 0, { ink: .007 }); return m; }
 
 // a tube along a curve, tapering from r0 to r1 (horns, cords, tails)
