@@ -123,9 +123,9 @@ CAM("@N09.3", "livefloor", [GR("pleasure3", 0, 0, poses=P((0, "sad")), exprs=[[0
 CAM("@N09.4", "livefloor", [GR("pleasure0", -1.2, .2, expr="laugh", poses=P((0, "cheer"))), GR("pleasure1", -.1, -.3, expr="laugh", poses=P((0, "fists"))), GR("pleasure2", 1.0, .1, expr="laugh", poses=P((0, "up"))), GR("pleasure3", 2.0, -.6, expr="laugh", tears=1)],
     (.4, 1.5, 0), 4.4, dx=.6, o={"names": [[W("N09", 11, -.1), "PLEASURES", "SMILING FOREVER", 540, 330, ORNG]], "gray": .3})
 # ===== N10 Waiters
-CAM("N10", "livefloor", [GR("waiter0", -.9, 0, poses=P((0, "idle"), (.4, "chin")), expr="worry"), GR("waiter1", .9, -.2, poses=P((0, "hold")), expr="tired", k="wt1")], (0, 1.3, 0), 5.6, dx=-.6, music="warm",
+CAM("N10", "livefloor", [GR("waiter0", -.9, 0, poses=P((0, "idle"), (.4, "chin")), expr="worry"), GR("waiter1", .9, -.2, poses=P((0, "hold")), expr="tired", k="wt1")], (0, 1.2, 0), 7.2, dx=-.6, music="warm",
     o={"icons": [[W("N10", 4, -.0 - .04), "smileF", 540, 560, 60]], "words": [[W("N10", 3, -.04), "?", 860, 520, 140, WHITE, .1, "pop"]]})
-CAM("@N10.2", "livefloor", [GR("waiter0", -1.15, 0, expr="worry", k="w0"), GR("waiter1", 0, -.2, expr="tired", k="w1"), GR("waiter0", 1.15, .1, expr="sad", k="w2")], (0, 1.25, 0), 7.0, o={"names": [[.05, "WAITERS", "STILL NO FRUIT", 540, 330, CYAN]]})
+CAM("@N10.2", "livefloor", [GR("waiter0", -1.15, 0, expr="worry", k="w0"), GR("waiter1", 0, -.2, expr="tired", k="w1"), GR("waiter0", 1.15, .1, expr="sad", k="w2")], (0, 1.15, 0), 8.6, o={"names": [[.05, "WAITERS", "STILL NO FRUIT", 540, 330, CYAN]]})
 # ===== N11 Numbers; 20,000; skull island
 J("N11", "livefloor", [GR("numbers", 0, -6, h=8.0, poses=P((0, "fists"), (.6, "up")), exprs=[[0, "shout"]], shake=.15), GR("waiter0", -1.4, 3, h=1.8, expr="scared", poses=P((0, "cheeks")))],
   [[0, .8, 9], [0, 1.0, 7.5]], [[0, 6, -6], [0, 7, -6]], 52, music="dread", kicks=[.6], o={"words": [[W("N11", 1, -.04), "x10", 540, 1460, 160, PINK, -.1, "pop"]]}, sfx=[["boom", .6]])
@@ -134,11 +134,11 @@ J("@N11.2", "pyramid", PYRALL(), [[0, 9.5, 24], [0, 10.5, 33]], [[0, 6.5, 4], [0
 J("@N11.4", "onigashima", [], [[0, 3, 46], [0, 9, 36]], [[0, 18, -40], [0, 24, -40]], 55, tr="whip", o={"eyes": K([0, 0], [.4, 1]), "names": [[W("N11", 13), "ONIGASHIMA", "THE SKULL ISLAND", 540, 330, ORNG]]}, sfx=[["braam", .2]])
 # ===== N12 how do you beat that? you beat the top
 J("N12", "pyramid", PYRALL({k: {"exprs": [[0, "smug"]]} for k in PYR}), [[0, 4, 34], [0, 6, 28]], [[0, 6.5, 4], [0, 7.5, 4]], 54, music="dread", o={"red": .1})
-PFACE("@N12.2", "kaido", dy=-.45, ly=-.45, over={"kaido": {"exprs": [[0, "laugh"]], "poses": P((0, "hips"))}}, tr="flash", kicks=[.05], o={"words": [[.08, "YOU DON'T.", 540, 1440, 110, RED, -.05, "stamp"]], "wash": {"col": "90,20,30", "k": .3}})
+PFACE("@N12.2", "kaido", dy=-1.0, ly=-1.0, over={"kaido": {"exprs": [[0, "laugh"]], "poses": P((0, "hips"))}}, tr="flash", kicks=[.05], o={"words": [[.08, "YOU DON'T.", 540, 1440, 110, RED, -.05, "stamp"]], "wash": {"col": "90,20,30", "k": .3}})
 J("@N12.3", "pyramid", PYRALL(), [[0, 2.5, 22], [0, 11, 9]], [[0, 4, 6], [0, 9.8, 2.4]], 46, e="io", o={"icons": [[W("N12", 16, -.05), "crown", 540, 560, 100]], "rays": {"x": 540, "y": 640, "k": K([0, 0], [1.2, .8])}}, sfx=[["riser", 0]])
 # ===== N13 a rubber man punches the dragon out of the sky; the pyramid falls
 J("N13", "onigashima", [], [[0, 6, 40], [-6, 10, 34]], [[0, 26, -40], [-6, 34, -40]], 55, music="hope",
-  o={"serpent": {"mode": "sky", "style": "kaido", "x": K([0, 16], [2.5, -4], e="lin"), "y": 22, "z": 6, "dir": -1, "len": 40, "r": 2.4}})
+  o={"serpent": {"mode": "sky", "style": "kaido", "x": K([0, 7], [1.0, -3], e="lin"), "y": 22, "z": 6, "dir": -1, "len": 40, "r": 2.4}})
 LUF = lambda **k: A("luffy@wano", 0, -14, 2.0, k.pop("y", 38), k="luffy", **k)
 CAM("@N13.1", "onigashima", [LUF(y=K([0, 37.4], [.5, 38.5]), poses=P((0, "up"), (.5, "pullback")), exprs=[[0, "determined"]])], (0, 39.6, -14), 3.6, dy=-1.2, ly=1,
     o={"names": [[.05, "MONKEY D. LUFFY", "A RUBBER MAN", 540, 330, RED]], "speed": {"k": .6}})
