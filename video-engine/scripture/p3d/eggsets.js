@@ -130,7 +130,7 @@ function islandSet() { occReset(); const scene = new THREE.Scene(); scene.fog = 
   const crater = new THREE.Mesh(new THREE.RingGeometry(3, 11.5, 48), new THREE.MeshToonMaterial({ color: 0x2a2224, transparent: true, opacity: 0 })); crater.rotation.x = -Math.PI / 2; crater.position.y = .02; scene.add(crater);
   const hole = new THREE.Mesh(new THREE.CircleGeometry(10.8, 48), M(0xffffff, { map: water('#1a5aa0', [6, 6], 705), transparent: true, opacity: 0 })); hole.rotation.x = -Math.PI / 2; hole.position.y = .05; scene.add(hole);
   const cl1 = clouds(scene, [[-40, 18, -70, 22], [30, 22, -90, 26], [70, 16, -60, 18], [-80, 20, -40, 20]], '#ffffff', '#d8e6f8');
-  ups.push((t, sh, lt) => { const o = (sh && sh.o) || {}, k = av(o.strike, lt, 0), g = av(o.gone, lt, 0); beam.material.opacity = k * .85; beam.scale.set(.5 + k * 5, 1, .5 + k * 5); flare.material.opacity = Math.min(1, k * 1.4) * (1 - g * .7); flare.scale.setScalar(20 + k * 60);
+  ups.push((t, sh, lt) => { const o = (sh && sh.o) || {}, k = av(o.strike, lt, 0), g = av(o.gone, lt, 0); beam.material.opacity = k * .85; beam.scale.set(.5 + k * 5, 1, .5 + k * 5); flare.material.opacity = Math.min(1, k * .9) * .55 * (1 - g * .7); flare.scale.setScalar(10 + k * 26);
     isl.visible = g < .98; isl.position.y = -g * 2.2; isl.scale.setScalar(1 - g * .25); crater.material.opacity = Math.min(1, g * 2) * .9; hole.material.opacity = cl(g * 1.6 - .2); sea.material.map.offset.set(t * .01, t * .006); });
   scene.userData.occ = occReset(); return { scene, tint: 0xffffff, rim: 'rgba(255,240,210,.8)', rimDir: 1, update(t, sh, lt) { ups.forEach(f => f(t, sh, lt)); } }; }
 

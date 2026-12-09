@@ -10,8 +10,8 @@ function twinkle(O, x, y, s, age, col) { if (age < 0 || age > .7) return; const 
 const txt = (O, s, x, y, size, fill, stroke = '#120a08', font = "900 SIZEpx 'Inter Display', Inter") => { O.font = font.replace('SIZE', size); O.lineJoin = 'round'; O.lineWidth = size * .22; O.strokeStyle = stroke; O.strokeText(s, x, y); O.fillStyle = fill; O.fillText(s, x, y); };
 
 // name label: [t0, TEXT, sub, x, y, col, t1]
-function names(O, list, lt) { (list || []).forEach(([t0, text, sub, x = 540, y = 470, col = '#ffd23f', t1 = 99]) => { const a = lt - t0; if (a < 0 || lt > t1 + .25) return; const out = cl((t1 + .25 - lt) / .25), k = back(cl(a / .32)), r = rng(Math.round(t0 * 100) + 3);
-  O.save(); O.globalAlpha = out; O.translate(x, y);
+function names(O, list, lt) { (list || []).forEach(([t0, text, sub, x = 540, y = 470, col = '#ffd23f', t1 = 99, sc = 1]) => { const a = lt - t0; if (a < 0 || lt > t1 + .25) return; const out = cl((t1 + .25 - lt) / .25), k = back(cl(a / .32)), r = rng(Math.round(t0 * 100) + 3);
+  O.save(); O.globalAlpha = out; O.translate(x, y); O.scale(sc, sc);
   // shockwave rings
   [0, .08].forEach((d, i) => { const q = cl((a - d) / .5); if (q <= 0 || q >= 1) return; O.globalAlpha = out * (1 - q); O.lineWidth = 12 * (1 - q) + 3; O.strokeStyle = i ? col : '#ffffff'; O.beginPath(); O.ellipse(0, 0, 160 + 460 * eo(q), (160 + 460 * eo(q)) * .34, 0, 0, 7); O.stroke(); });
   // a held ring behind the name (like the reference's ellipse around the title)

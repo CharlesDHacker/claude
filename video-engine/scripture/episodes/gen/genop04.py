@@ -12,9 +12,9 @@ def J(at, set_, actors, p, l, fov=44, hand=.03, **kw):
     d = {"at": at, "scene": "p3d", "o": o, "cam3": {"p": p, "l": l, "fov": fov, "e": kw.pop("e", "io"), "hand": hand}}
     if at.startswith("@"): d["at"] = at[1:].split(".")[0]; d["atc"] = at
     d.update(kw); S.append(d)
-def SH(at, set_, actors, x, y, d, fov=44, tx=None, ty=None, dx=0, dz=-.6, dy=0, **kw):
+def SH(at, set_, actors, x, y, d, fov=44, tx=None, ty=None, dx=0, dz=-.6, dy=0, z=0, **kw):   # z: depth of the subject
     tx = x if tx is None else tx; ty = y - .1 if ty is None else ty
-    J(at, set_, actors, [[x, y, d], [x + dx, y + dy, d + dz]], [[tx, ty, 0], [tx + dx * .8, ty + dy * .6, 0]], fov, **kw)
+    J(at, set_, actors, [[x, y, z + d], [x + dx, y + dy, z + d + dz]], [[tx, ty, z], [tx + dx * .8, ty + dy * .6, z]], fov, **kw)
 def C(c, x, z=0, h=2.1, y=0, **k): return dict({"type": "paper", "c": c, "p": [x, y, z], "h": h, "wide": 1}, **k)
 VP = lambda x=0, z=0, **k: C("stella", x, z, k.pop("h", 2.1), k=k.pop("k", "vp"), **k)
 SAT = lambda n, x, z=0, **k: C("sat_" + n, x, z, k.pop("h", 2.0), k=k.pop("k", "s_" + n), **k)
@@ -24,9 +24,9 @@ CIT = lambda i, x, z=0, **k: C("citizen%d" % i, x, z, k.pop("h", 1.7), k="ct%d" 
 def P(*seq): return [[t, p] for t, p in seq]   # pose keyframes, times may be "@" refs
 GOLD, PINK, RED, CYAN, ORNG = "#ffd23f", "#ff8ac8", "#ff4a36", "#7ef0ff", "#ffa23a"
 # framing presets for Stella (h 2.1): face close-up, waist, full
-def FACE(at, set_, actors, x=0, **kw): SH(at, set_, actors, x, 1.38, 2.3, fov=kw.pop("fov", 40), ty=1.32, dz=kw.pop("dz", -.35), **kw)
-def WAIST(at, set_, actors, x=0, **kw): SH(at, set_, actors, x, 1.3, 3.6, fov=kw.pop("fov", 42), ty=1.12, **kw)
-def FULL(at, set_, actors, x=0, **kw): SH(at, set_, actors, x, 1.35, 6.0, fov=kw.pop("fov", 44), ty=1.05, **kw)
+def FACE(at, set_, actors, x=0, **kw): SH(at, set_, actors, x, 1.98, 2.5, fov=kw.pop("fov", 40), ty=1.92, dz=kw.pop("dz", -.35), **kw)
+def WAIST(at, set_, actors, x=0, **kw): SH(at, set_, actors, x, 1.75, 4.4, fov=kw.pop("fov", 42), ty=1.6, **kw)
+def FULL(at, set_, actors, x=0, **kw): SH(at, set_, actors, x, 1.55, 7.4, fov=kw.pop("fov", 44), ty=1.3, **kw)
 
 # ===== N01 cold open: the kingdom, the beam, gone
 J("N01", "lulusia", [], [[-14, 9, 30], [-10, 7, 25]], [[0, 1.5, 0], [0, 1.2, 0]], 40, o={"strike": K([0, 0], [1.2, .35]), "bloom": .4}, sfx=[["riser", 0]])
@@ -36,7 +36,7 @@ J("@N01.3", "mflame", [], [[-2.5, 1.2, 5.5], [-.8, 1.4, 4.4]], [[0, 1.3, -2.5], 
 FULL("@N01.4", "elab", [VP(0, 0, arms="straps", poses=P((0, "straps"), (.5, "present")), exprs=[[0, "smile"], [.6, "happy"]])], 0, dz=-1.2, tr="whip",
      o={"sparkles": [[.3, 300, 560, 50], [.45, 790, 500, 44, GOLD], [.6, 620, 380, 36]], "twinkle": 2})
 # ===== N02 who he is
-SH("N02", "elab", [VP(K([0, -3.2], [1.6, -.5]), .2, walk=K([0, 1], [1.5, 1], [1.6, 0]), view="side", expr="happy")], -1.2, 1.3, 5.4, tx=-1.4, ty=1.1, dx=1.4, dz=-.4, o={})
+SH("N02", "elab", [VP(K([0, -3.2], [1.6, -.5]), .2, walk=K([0, 1], [1.5, 1], [1.6, 0]), view="side", expr="happy")], -1.6, 1.6, 7.0, tx=-1.8, ty=1.35, dx=1.4, dz=-.4, o={})
 WAIST("@N02.1", "elab", [VP(0, 0, poses=P((0, "straps"), (.35, "present")), exprs=[[0, "excited"]])], 0, dz=-.7, o={"punch": [[.05, .12]], "names": [[.05, "DR. VEGAPUNK", "WORLD'S GREATEST SCIENTIST", 540, 300, GOLD]], "rays": {"x": 540, "y": 700, "k": K([0, 0], [.4, .8])}}, sfx=[["chime", .05]])
 FACE("@N02.2", "elab", [VP(0, 0, poses=P((0, "present"), (.2, "temple")), exprs=[[0, "smug"]])], 0, o={"icons": [[W("N02", 6), "brain", 230, 430, 80, 99, "#f4a2bc"]], "hex": {"k": K([0, 0], [.3, .5])}})
 J("@N02.3", "egghead", [VP(0, 6, h=2.1, arms="present", expr="happy")], [[0, 2.2, 15], [0, 3.0, 12.5]], [[0, 3.2, -6], [0, 4.4, -6]], 46, o={"twinkle": 4, "words": [[.1, "#1", 540, 380, 170, GOLD, -.1, "pop"]]}, sfx=[["sparkle", .1]])
@@ -47,7 +47,7 @@ J("@N03.2", "precords", [VP(0, 1.5, h=2.1, arms="temple", poses=P((0, "temple"),
 J("@N03.3", "elab", [], [[-4, 2.4, 3.5], [3.5, 2.6, 3.5]], [[-4, 2.5, -6], [3.5, 2.5, -6]], 46, e="lin", o={"twinkle": 5, "icons": [[.1, "eye", 230, 380, 60, 99], [.35, "bolt", 540, 330, 60, 99], [.6, "globe", 850, 380, 60, 99]], "rays": {"x": 540, "y": 900, "k": .5}}, sfx=[["scan", .05]])
 # ===== N04 it kept growing
 J("N04", "precords", [], [[0, 2.2, 9], [0, 2.6, 7.8]], [[0, 4.2, -4], [0, 4.4, -4]], 46, o={"brainS": K([0, .8], [2.2, 1.6]), "hex": {"k": .3}}, sfx=[["riser", 0]])
-J("@N04.1", "precords", [], [[0, 1.0, 5.5], [0, .8, 5.0]], [[0, 4.5, -4], [0, 5.2, -4]], 54, kicks=[.4], o={"brainS": K([0, 1.6], [.8, 2.4]), "punch": [[.4, .12]], "red": .5}, sfx=[["boom", .4]])
+J("@N04.1", "precords", [], [[0, 1.2, 10.5], [0, 1.0, 9.5]], [[0, 4.5, -4], [0, 5.0, -4]], 54, kicks=[.4], o={"brainS": K([0, 1.6], [.8, 2.4]), "punch": [[.4, .12]], "red": .5}, sfx=[["boom", .4]])
 FACE("@N04.2", "elab", [VP(0, 0, arms="temple", poses=P((0, "cheeks"), (.5, "temple")), exprs=[[0, "shock"], [.5, "pain"]], shake=.35)], 0, kicks=[.1], o={"words": [[.1, "TOO BIG!", 540, 330, 120, RED, .08, "pop"]]}, sfx=[["pop", .1]])
 # ===== N05 he cut it out; Punk Records; the apple
 WAIST("N05", "elab", [VP(0, 0, poses=P((0, "lift"), (W("N05", 3, -.1), "chop")), exprs=[[0, "determined"]])], 0, dz=-.5, kicks=[W("N05", 3)], o={"icons": [[.1, "knife", 790, 420, 70]], "words": [[W("N05", 3), "SNIP!", 300, 380, 120, "#ffffff", -.12, "pop"]]}, sfx=[["whip", W("N05", 3)]])
@@ -57,19 +57,19 @@ FACE("@N05.3", "elab", [VP(0, 0, poses=P((0, "idle"), (.2, "temple")), expr="smi
 J("@N05.4", "elab", [VP(0, 0, poses=P((0, "temple"), (.4, "cheer")), exprs=[[0, "happy"], [.4, "laugh"]])], [[0, 2.1, 1.9], [0, 2.0, 1.6]], [[0, 2.05, 0], [0, 2.0, 0]], 38, o={"punch": [[.1, .18]], "icons": [[.1, "apple", 800, 380, 70]], "sparkles": [[.15, 380, 560, 60, "#ffffff"], [.3, 700, 520, 50, GOLD]]}, sfx=[["pop", .1]])
 # ===== N06 six copies
 WAIST("N06", "elab", [VP(0, 0, poses=P((0, "present"), (.8, "lift")), exprs=[[0, "determined"]], aura=K([0, 0], [1.0, .5]), auraCol="#bff8ff")], 0, o={"rays": {"x": 540, "y": 760, "k": K([0, 0], [1.2, 1])}, "bloom": .6}, sfx=[["clone", .2]])
-SATS = [("good", -3.0), ("evil", -1.8), ("think", -.6), ("wisdom", .6), ("violence", 1.8), ("greed", 3.0)]
+SATS = [("good", -2.5), ("evil", -1.5), ("think", -.5), ("wisdom", .5), ("violence", 1.5), ("greed", 2.5)]
 J("@N06.1", "elab", [SAT(n, x, -.5 if i % 2 else 0, arms=["present", "cross", "temple", "chin", "fists", "hips"][i], expr=["happy", "evil", "think", "smile", "fierce", "smug"][i], alpha=K([0, 0], [.12 + i * .07, 0], [.3 + i * .07, 1])) for i, (n, x) in enumerate(SATS)],
-  [[0, 1.5, 10.5], [0, 1.6, 9.2]], [[0, 1.1, 0], [0, 1.2, 0]], 46, tr="flash", o={"words": [[.1, "x6", 540, 330, 180, CYAN, -.1, "pop"]], "sparkles": [[.12 + i * .07, 540 + (x * 130), 820, 50] for i, (n, x) in enumerate(SATS)]}, sfx=[["clone", .05]])
-J("@N06.2", "elab", [SAT(n, x, -.5 if i % 2 else 0, arms="idle", expr="neutral") for i, (n, x) in enumerate(SATS)], [[-3.4, 1.4, 3.6], [3.4, 1.4, 3.6]], [[-3.0, 1.3, 0], [3.0, 1.3, 0]], 42, e="lin", o={})
-J("@N06.3", "precords", [], [[3, 3.0, 6.5], [-2, 3.6, 6.0]], [[0, 4.4, -4], [0, 4.6, -4]], 48, o={"brainS": 1.3, "icons": [[.1, "copy", 540, 330, 70]], "hex": {"k": .3}})
+  [[0, 1.7, 12.5], [0, 1.8, 11.2]], [[0, 1.5, 0], [0, 1.6, 0]], 46, tr="flash", o={"words": [[.1, "x6", 540, 330, 180, CYAN, -.1, "pop"]], "sparkles": [[.12 + i * .07, 540 + (x * 130), 820, 50] for i, (n, x) in enumerate(SATS)]}, sfx=[["clone", .05]])
+J("@N06.2", "elab", [SAT(n, x, -.5 if i % 2 else 0, arms="idle", expr="neutral") for i, (n, x) in enumerate(SATS)], [[-3.4, 1.8, 4.4], [3.4, 1.8, 4.4]], [[-3.0, 1.7, 0], [3.0, 1.7, 0]], 42, e="lin", o={})
+J("@N06.3", "precords", [], [[4, 2.6, 9.5], [-3, 3.2, 9.0]], [[0, 4.4, -4], [0, 4.6, -4]], 48, o={"brainS": 1.3, "icons": [[.1, "copy", 540, 330, 70]], "hex": {"k": .3}})
 # ===== N07 good, evil, thinking, wisdom, violence, greed: each copy gets its own name card
 def PAIR(at, a, b, la, lb, ta, tb, ca, cb, xa=-.75, xb=.75, ea=("happy", "evil"), pa=("present", "cross")):
     J(at, "elab", [SAT(a, xa, 0, arms=pa[0], poses=P((0, pa[0]), (ta, "wave")), expr=ea[0]), SAT(b, xb, 0, arms=pa[1], poses=P((0, "idle"), (tb, pa[1])), expr=ea[1])],
-      [[-.6, 1.35, 4.2], [.6, 1.35, 3.8]], [[-.5, 1.2, 0], [.5, 1.2, 0]], 42, kicks=[tb], o={"names": [[ta, la, None, 290, 360, ca], [tb, lb, None, 780, 360, cb]], "punch": [[tb, .08]]})
+      [[-.6, 1.75, 5.0], [.6, 1.75, 4.6]], [[-.5, 1.6, 0], [.5, 1.6, 0]], 42, kicks=[tb], o={"names": [[ta, la, None, 290, 300, ca, 99, .62], [tb, lb, None, 790, 420, cb, 99, .62]], "punch": [[tb, .08]]})
 PAIR("N07", "good", "evil", "GOOD", "EVIL", .02, W("N07", 1), "#9ad8ff", RED)
 PAIR("@N07.1", "think", "wisdom", "THINKING", "WISDOM", .02, W("N07", 3), GOLD, "#8ad05a", ea=("think", "smile"), pa=("temple", "chin"))
-SH("@N07.2", "elab", [SAT("violence", 0, 0, poses=P((0, "fists"), (.15, "punch")), expr="fierce", shake=.2)], 0, 1.3, 3.0, ty=1.15, dz=-.9, tr="whip", kicks=[.18], o={"names": [[.05, "VIOLENCE", None, 540, 330, RED]], "hits": [[.18, [.6, 1.2, .3], 1.0, "#fff2c0"]], "speed": {"k": .8}}, sfx=[["impact", .18]])
-SH("@N07.3", "elab", [SAT("greed", 0, 0, h=2.0, poses=P((0, "hips"), (.2, "cross")), exprs=[[0, "smug"], [.4, "evil"]])], 0, 1.35, 2.6, ty=1.25, dz=-.4, fov=40, o={"names": [[.05, "GREED", None, 540, 330, "#c89aff"]], "wash": {"col": "120,40,160", "k": .25}, "red": .2}, sfx=[["braam", .05]])
+SH("@N07.2", "elab", [SAT("violence", 0, 0, poses=P((0, "fists"), (.15, "punch")), expr="fierce", shake=.2)], 0, 1.75, 3.8, ty=1.6, dz=-.9, tr="whip", kicks=[.18], o={"names": [[.05, "VIOLENCE", None, 540, 330, RED]], "hits": [[.18, [.6, 1.2, .3], 1.0, "#fff2c0"]], "speed": {"k": .8}}, sfx=[["impact", .18]])
+SH("@N07.3", "elab", [SAT("greed", 0, 0, h=2.0, poses=P((0, "hips"), (.2, "cross")), exprs=[[0, "smug"], [.4, "evil"]])], 0, 1.9, 2.8, ty=1.85, dz=-.4, fov=40, o={"names": [[.05, "GREED", None, 540, 330, "#c89aff"]], "wash": {"col": "120,40,160", "k": .25}, "red": .2}, sfx=[["braam", .05]])
 # ===== N08 the dream: Mother Flame
 WAIST("N08", "elab", [VP(0, 0, poses=P((0, "idle"), (.3, "offer")), exprs=[[0, "smile"]])], 0, dx=.4, music="hope", o={"twinkle": 2})
 J("@N08.1", "mflame", [], [[0, 1.4, 5.5], [0, 1.6, 3.8]], [[0, 1.4, -2.5], [0, 1.5, -2.5]], 44, o={"flameK": K([0, .5], [1, 1.2]), "rays": {"x": 540, "y": 800, "k": K([0, .2], [1, .9])}, "icons": [[.2, "bolt", 230, 420, 70], [.45, "bolt", 850, 460, 60]]}, sfx=[["hum", 0]])
@@ -77,11 +77,11 @@ J("@N08.2", "globe", [], [[-3, 3.4, 12], [3, 3.2, 11]], [[0, 3.2, -2], [0, 3.2, 
 FACE("@N08.3", "elab", [VP(0, 0, poses=P((0, "offer"), (.4, "present")), exprs=[[0, "happy"]])], 0, dx=-.3, o={})
 J("@N08.4", "mflame", [], [[0, 1.0, 4.0], [0, 1.3, 3.2]], [[0, 1.6, -2.5], [0, 1.7, -2.5]], 48, tr="flash", o={"flameK": 1.3, "names": [[.05, "MOTHER FLAME", "ENDLESS ENERGY", 540, 330, ORNG]], "flare": {"x": 540, "y": 820, "k": .9}, "rays": {"x": 540, "y": 820, "k": 1}, "bloom": .7}, sfx=[["chime", .05]])
 # ===== N09 York steals it and hands it to the World Government
-SH("N09", "mflame", [SAT("greed", 1.6, 1.0, poses=P((0, "hips"), (.4, "cross")), exprs=[[0, "evil"]])], 1.6, 1.35, 4.0, ty=1.2, dx=-.3, tr="whip", music="dread", o={"names": [[.05, "YORK", "THE GREED SATELLITE", 540, 330, "#c89aff"]], "flameK": .8, "glitch": [[.0, .2]], "red": .3}, sfx=[["glitch", 0]])
-FACE("@N09.1", "mflame", [SAT("greed", 1.6, 1.0, poses=P((0, "cross"), (.4, "claw")), exprs=[[0, "smug"], [.5, "evil"]])], 1.6, o={"words": [[.1, "GREED", 540, 330, 130, "#c89aff", -.08, "stamp"]], "flameK": .8})
-SH("@N09.2", "mflame", [SAT("greed", 2.2, .8, poses=P((0, "reach"), (.9, "hold")), view="side", flip=True, expr="evil")], .8, 1.3, 4.6, ty=1.0, dx=.4, o={"steal": K([0, 0], [1.2, 1]), "flameK": K([0, 1], [1.2, .6]), "glitch": [[.5, .25]]}, sfx=[["laser", .2]])
-SH("@N09.3", "square", [SAT("greed", -1.0, 0, poses=P((0, "hold"), (.4, "offer")), expr="smug"), SA(1.2, -.4, alpha=.92, aura=.55, auraCol="#120a10", arms="cross", expr="evil")], 0, 1.5, 5.0, ty=1.25, dx=.3, o={"wash": {"col": "60,30,40", "k": .35}})
-FACE("@N09.4", "square", [SA(0, 0, arms="cross", poses=P((0, "cross"), (.3, "hips")), expr="evil")], 0, kicks=[.05], o={"names": [[.05, "WORLD GOVERNMENT", None, 540, 330, RED]], "red": .05, "wash": {"col": "60,20,30", "k": .3}}, sfx=[["braam", .05]])
+SH("N09", "mflame", [SAT("greed", 1.6, 1.0, poses=P((0, "hips"), (.4, "cross")), exprs=[[0, "evil"]])], 1.6, 1.75, 4.8, ty=1.6, dx=-.3, tr="whip", music="dread", o={"names": [[.05, "YORK", "THE GREED SATELLITE", 540, 330, "#c89aff"]], "flameK": .8, "glitch": [[.0, .2]], "red": .3}, sfx=[["glitch", 0]])
+FACE("@N09.1", "mflame", [SAT("greed", 1.6, 1.0, poses=P((0, "cross"), (.4, "claw")), exprs=[[0, "smug"], [.5, "evil"]])], 1.6, z=1.0, o={"words": [[.1, "GREED", 540, 330, 130, "#c89aff", -.08, "stamp"]], "flameK": .8})
+SH("@N09.2", "mflame", [SAT("greed", 2.2, .8, poses=P((0, "reach"), (.9, "hold")), view="side", flip=True, expr="evil")], .8, 1.6, 5.6, ty=1.4, dx=.4, o={"steal": K([0, 0], [1.2, 1]), "flameK": K([0, 1], [1.2, .6]), "glitch": [[.5, .25]]}, sfx=[["laser", .2]])
+SH("@N09.3", "square", [SAT("greed", -1.0, 0, poses=P((0, "hold"), (.4, "offer")), expr="smug"), SA(1.2, -.4, alpha=.92, aura=.55, auraCol="#120a10", arms="cross", expr="evil")], 0, 1.7, 6.0, ty=1.5, dx=.3, o={"wash": {"col": "60,30,40", "k": .35}})
+FACE("@N09.4", "square", [SA(0, 0, h=2.3, arms="cross", poses=P((0, "cross"), (.3, "hips")), expr="evil")], 0, kicks=[.05], o={"names": [[.05, "WORLD GOVERNMENT", None, 540, 330, RED]], "red": .05, "wash": {"col": "60,20,30", "k": .3}}, sfx=[["braam", .05]])
 # ===== N10 the weapon; Lulusia vanishes
 J("N10", "lulusia", [], [[0, 40, 30], [0, 34, 26]], [[0, 0, 0], [0, 0, 0]], 40, o={"strike": K([0, 0], [1.3, .4]), "icons": [[.1, "warn", 540, 380, 80]], "red": .3}, sfx=[["riser", 0]])
 J("@N10.1", "lulusia", [], [[-10, 3, 22], [-6, 3.4, 20]], [[0, 2, 0], [0, 2.2, 0]], 42, o={"names": [[.05, "LULUSIA KINGDOM", None, 540, 330, "#ffffff"]], "strike": .15})
@@ -90,15 +90,15 @@ J("@N10.2", "lulusia", [], [[0, 10, 26], [0, 16, 32]], [[0, 0, 0], [0, 0, 0]], 4
 WAIST("N11", "elab", [VP(0, 0, poses=P((0, "sad"), (.8, "face")), exprs=[[0, "sad"]])], 0, dz=-.3, music="sorrow", o={"gray": .55})
 FACE("@N11.1", "elab", [VP(0, 0, arms="face", poses=P((0, "face"), (.6, "clutch")), exprs=[[0, "cry"]], tears=1)], 0, dz=-.25, o={"gray": .6, "words": [[.25, "FIRST SIN", 540, 330, 110, RED, -.05, "stamp"]]})
 # ===== N12 he knew too much: an Admiral and an Elder are sent
-J("N12", "precords", [], [[0, 4.6, 3.0], [0, 4.6, 2.4]], [[0, 4.6, -4], [0, 4.6, -4]], 46, music="dread", tr="whip", o={"brainS": 1.3, "icons": [[.1, "eye", 540, 330, 70]], "red": .3, "glitch": [[.4, .25]]}, sfx=[["glitch", .4]])
+J("N12", "precords", [], [[0, 3.6, 9.5], [0, 4.0, 8.2]], [[0, 4.6, -4], [0, 4.6, -4]], 46, music="dread", tr="whip", o={"brainS": 1.3, "icons": [[.1, "eye", 540, 330, 70]], "red": .3, "glitch": [[.4, .25]]}, sfx=[["glitch", .4]])
 J("@N12.1", "egghead", [KZ(-1.0, 4, walk=1, view="side", flip=True, expr="smug"), SA(1.0, 3.4, walk=1, view="side", flip=True, expr="evil", aura=.5, auraCol="#120a10")], [[0, 1.6, 12], [0, 1.6, 10.5]], [[0, 1.4, 0], [0, 1.6, 0]], 44, o={})
-FACE("@N12.2", "egghead", [KZ(0, 4, poses=P((0, "hips"), (.3, "point")), expr="smug")], 0, tr="whip", o={"names": [[.05, "ADMIRAL KIZARU", None, 540, 330, GOLD]], "flare": {"x": 760, "y": 620, "k": .7}}, sfx=[["laser", .3]])
-FACE("@N12.3", "egghead", [SA(0, 4, poses=P((0, "cross"), (.3, "hips")), expr="evil", aura=.25, auraCol="#120a10")], 0, kicks=[.05], o={"names": [[.05, "SAINT SATURN", "ONE OF THE FIVE ELDERS", 540, 330, RED]], "red": .05}, sfx=[["braam", .05]])
+FACE("@N12.2", "egghead", [KZ(0, 4, h=2.3, poses=P((0, "hips"), (.3, "point")), expr="smug")], 0, z=4, tr="whip", o={"names": [[.05, "ADMIRAL KIZARU", None, 540, 330, GOLD]], "flare": {"x": 760, "y": 620, "k": .7}}, sfx=[["laser", .3]])
+FACE("@N12.3", "egghead", [SA(0, 4, h=2.3, poses=P((0, "cross"), (.3, "hips")), expr="evil", aura=.25, auraCol="#120a10")], 0, z=4, kicks=[.05], o={"names": [[.05, "SAINT SATURN", "ONE OF THE FIVE ELDERS", 540, 330, RED]], "red": .05}, sfx=[["braam", .05]])
 WAIST("@N12.4", "elab", [VP(0, 0, poses=P((0, "cheeks"), (.4, "guard")), exprs=[[0, "scared"]], shake=.15)], 0, dz=-.8, o={"red": .1}, sfx=[["heart", .1]])
 # ===== N13 struck down on Egghead
 J("N13", "egghead", [], [[0, 3, 26], [0, 4, 22]], [[0, 8, -20], [0, 12, -20]], 46, o={"names": [[.1, "EGGHEAD", None, 540, 330, PINK]], "twinkle": 2})
 FACE("@N13.1", "elab", [VP(0, 0, poses=P((0, "guard"), (.5, "idle")), exprs=[[0, "worry"]], look=K([0, .3]))], 0, dz=-.15, o={})
-SH("@N13.2", "elab", [VP(0, 0, poses=P((0, "recoil"), (.35, "fall")), exprs=[[0, "pain"]], roll=K([0, 0], [.6, -.25]))], 0, 1.3, 3.8, ty=1.1, tr="flash", kicks=[.05], o={"beam": {"k": K([0, 1], [.4, 0]), "x": 540, "w": 120}, "hits": [[.05, [0, 1.3, .2], 1.3, "#fff6c8"]], "gray": K([0, 0], [.6, .7])}, sfx=[["laser", 0], ["impact", .05]])
+SH("@N13.2", "elab", [VP(0, 0, poses=P((0, "recoil"), (.35, "fall")), exprs=[[0, "pain"]], roll=K([0, 0], [.6, -.25]))], 0, 1.7, 4.6, ty=1.55, tr="flash", kicks=[.05], o={"beam": {"k": K([0, 1], [.4, 0]), "x": 540, "w": 120}, "hits": [[.05, [0, 1.3, .2], 1.3, "#fff6c8"]], "gray": K([0, 0], [.6, .7])}, sfx=[["laser", 0], ["impact", .05]])
 # ===== N14 he saw it coming: the last broadcast
 FACE("N14", "elab", [VP(0, 0, poses=P((0, "idle"), (.3, "temple")), exprs=[[0, "smile"], [.8, "smug"]])], 0, music="hope", o={"icons": [[.3, "eye", 820, 420, 60]], "sparkles": [[.4, 300, 520, 50]]})
 WAIST("@N14.1", "elab", [VP(0, 0, poses=P((0, "present"), (.6, "offer")), exprs=[[0, "serious"]])], 0, dx=.3, o={"icons": [[.1, "snail", 790, 420, 70]]}, sfx=[["radio", .1]])
