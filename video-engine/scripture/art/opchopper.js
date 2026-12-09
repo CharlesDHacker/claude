@@ -5,22 +5,31 @@
   Object.assign(PAPER, {
     // Chopper, Drum Island: brown fur, tan face, blue nose, pink top hat with a white cross, antlers, pinkish-red shorts, hooves
     chopper: { skin: FUR, build: .74, headS: 1.6, legH: 230, thighW: 62, shinW: 28, armS: .78, hair: { col: FUR, style: 'none' }, hat2d: 'chopperHat', furHead: { muzzle: MUZ },
-      face: { iris: '#1a1210', nose: 'chopper', ring: true, eyeS: 1.35, cat: true, eyeGap: .36, skinC: MUZ },
+      face: { iris: '#1a1210', nose: 'chopper', eyeGap: .36, skinC: MUZ, noBlush: true },
       layers: [{ type: 'bare', col: FUR, sleeve: 'none', fur: true }], hands: HOOF, bottom: { col: '#7c2436' }, cuffAt: .5, legLow: FUR, shoes: HOOF },
     // Dr. Hiriluk (canon): wild blond hair, black top hat with skull + cherry blossom, black coat with a fur collar,
     // teal vest with gold crosses, pink leopard-print trousers, green fur-cuffed boots, small goatee
-    hiriluk: { skin: '#e8c4a0', build: .82, legH: 600, hair: { col: '#f2d24a', style: 'wild' }, hat2d: 'hirilukHat',
-      face: { iris: '#2a1a14', goatee: '#d8b040', brow: '#c89a30' },
+    hiriluk: { skin: '#e8c4a0', build: .82, legH: 600, hair: { col: '#f0dc8a', style: 'wings' }, hat2d: 'hirilukHat',
+      face: { iris: '#2a1a14', goatee: '#d8b040', brow: '#c89a30', noBlush: true },
       layers: [{ type: 'vest', col: '#25a38c', pat: 'crosses', pat2: '#f2c63a', buttons: false }, { type: 'coat', col: '#25212e', open: .42, len: .2, sleeve: 'long', band: '#1c1820', fluff: '#f2eee6', collarOnly: true }],
       bottom: { col: '#f290b6', pat: 'leopard', pat2: '#8e3a5e' }, legLow: '#2f9a48', cuffs: '#e8e4dc', cuffAt: .62, shoes: '#2f9a48' },
     // Dr. Kureha (canon): long wavy pale hair, round dark glasses, purple jacket with orange flames, pink top, purple trousers, tan belt
-    kureha: { skin: '#ecc8a8', build: .78, legH: 520, hair: { col: '#ebe6f0', style: 'long', len: 1.9 }, face: { iris: '#2a1a14', shades: '#3a2a4a', lashes: true },
+    kureha: { skin: '#ecc8a8', build: .78, legH: 520, hair: { col: '#ebe6f0', style: 'long', len: 1.9 }, face: { iris: '#2a1a14', shades: '#3a2a4a', lashes: true, noBlush: true },
       layers: [{ type: 'shirt', col: '#f08ab6', collar: false }, { type: 'coat', col: '#7a3aa2', open: .45, len: .35, sleeve: 'long', pat: 'flames', pat2: '#f2902a', band: '#5e2a80' }], sash: '#c8a068', bottom: { col: '#5e2a80' }, shoes: '#1a141a' },
-    // Wapol: a round, cruel king with a gold crown-hat and a fur-trimmed purple coat
-    wapol: { skin: '#e8c0a0', build: 2.0, headS: 1.25, legH: 360, hair: { col: '#6a5a7a', style: 'buzz' }, hat2d: 'shako', hatCol: '#f2c63a', face: { iris: '#1a1a1a' },
-      layers: [{ type: 'coat', col: '#5e3e96', open: 0, len: .3, band: '#f2ece0', buttons: true, buttonCol: '#e8c058', fluff: '#f2ece0' }], bottom: { col: '#3a2a4a' }, shoes: '#1a141a' },
-    // Drum guard (canon): white bear-head hood, steel chest plate, fur cloak, orange/purple zig-zag kilt
-    drumsoldier: Object.assign({}, PAPER.base, { skin: '#e8c4a0', build: 1.7, hair: { col: '#3a2a22', style: 'short' }, face: { iris: '#2a1a14' }, hat2d: 'bearHood', layers: [{ type: 'jacket', col: '#a9b4c4', open: 0, buttons: false, collar: false }, { type: 'coat', col: '#ece6dc', open: .62, len: .3, sleeve: 'long', fluff: '#f6f2ea' }], bottom: { col: '#ef8a2a', pat: 'zigzag', pat2: '#7a3aa2' }, legLow: '#3a3440', shoes: '#2a2228' }),
+    // Wapol (canon, Drum arc): huge round body, white bear-head hood, purple hair flaring out, a riveted steel lower jaw,
+    // laced steel plate armour with fur at the shoulders, white fur cloak, purple kilt with a white zig-zag hem, baggy beige trousers, fur boots, brown gloves
+    wapol: { skin: '#eac2a0', build: 2.35, headS: 1.15, legH: 300, thighW: 96, shinW: 40, armS: 1.25, hair: { col: '#7a48c8', style: 'wings' }, hat2d: 'bearHood', face: { iris: '#2a1a14', ironJaw: true, noBlush: true, brow: '#5a2a9a', browW: 1.4 },
+      cape: { col: '#f2eee6', len: .12 },
+      layers: [{ type: 'jacket', col: '#b4bac4', sleeve: 'long', sleeveCol: '#a8aeb8', bands: true, pat: 'rivets', pat2: '#666', lace: '#7a4a2a', buttons: false, collar: false, fluff: '#f4f0ea', collarOnly: true }],
+      kilt: { col: '#4e3a96', band: '#f2eee6', len: .36, w: .98 }, bottom: { col: '#d4c8a6' }, legLow: '#4e3a96', cuffs: '#f4f0ea', cuffAt: .82, shoes: '#6a3a2a', hands: '#5a3428' },
+    // Dalton (canon): captain of Drum's guard, later the militia leader and king. Long green tunic with white fur at the neck and hem,
+    // cream segmented armour on the arms, a brown strap across the chest with a silver buckle, red belt, slicked black hair, goatee, dark boots
+    dalton: Object.assign({}, PAPER.base, { skin: '#e8c2a0', build: 1.35, headS: .95, legH: 560, armS: 1.2, hair: { col: '#1c1618', style: 'buzz' }, face: { iris: '#2a1a14', goatee: '#1c1618', brow: '#1c1618', browW: 1.5, noBlush: true },
+      layers: [{ type: 'coat', col: '#2f6a36', open: 0, len: .14, sleeve: 'long', sleeveCol: '#dcd4a4', bands: true, buttons: false, fluff: '#f4f0ea', collarOnly: true, ruffle: '#f4f0ea', strap: '#7a4a26' }],
+      sash: '#a8262c', bottom: { col: '#3a2a28' }, legLow: '#3a2a28', shoes: '#2e2224', hands: '#e8c2a0' }),
+    // Drum castle soldiers: the same green fur-trimmed uniform, shorter, with fur caps
+    drumsoldier: Object.assign({}, PAPER.base, { skin: '#e8c4a0', build: 1.1, hair: { col: '#3a2a22', style: 'short' }, face: { iris: '#2a1a14' }, hat2d: 'furHat',
+      layers: [{ type: 'coat', col: '#3a7040', open: 0, len: .3, sleeve: 'long', sleeveCol: '#8a8a7a', buttons: false, fluff: '#f4f0ea', collarOnly: true, ruffle: '#f4f0ea' }], sash: '#7a4a26', bottom: { col: '#3a3030' }, shoes: '#2a2228' }),
     villager1: Object.assign({}, PAPER.base, { hair: { col: '#5a3a22', style: 'short' }, layers: [{ type: 'shirt', col: '#e8dcc8' }, { type: 'coat', col: '#4a6a8a', open: 0, len: .35, band: '#f2ece0' }], bottom: { col: '#3a3a44' } }),
     villager2: Object.assign({}, PAPER.base, { hair: { col: '#c8a060', style: 'long', len: 1.4 }, face: { iris: '#3a2a22', lashes: true }, layers: [{ type: 'coat', col: '#a8483a', open: 0, len: .4, band: '#f2ece0' }], bottom: { col: '#3a2a2a' } }),
   });
@@ -123,3 +132,10 @@
   const sx = cx + (H.side ? R * .55 : 0); g.beginPath(); g.ellipse(sx, hy - R * .62, R * (H.side ? .42 : .5), R * .3, 0, 0, 7); H.ink(g, '#e6e2d8', 6);
   g.beginPath(); g.ellipse(sx + (H.side ? R * .3 : 0), hy - R * .7, R * .12, R * .08, 0, 0, 7); g.fillStyle = H.K; g.fill();
   (H.side ? [0] : [-1, 1]).forEach(sd => { H.circ(g, cx + sd * R * .38 + (H.side ? R * .1 : 0), hy - R * .92, R * .06); g.fillStyle = H.K; g.fill(); }); }; })();
+
+(function () { const H2 = window.HAT2D;
+  // fur cap for the castle soldiers: brown fur dome with a white fur band
+  H2.furHat = (g, S, hx, hy, R, H) => { const cx = hx + (H.side ? -R * .08 : 0); g.beginPath(); g.ellipse(cx, hy - R * .62, R * .98, R * .78, 0, Math.PI, 0); g.closePath(); H.ink(g, '#6a4a32', 7);
+    g.strokeStyle = 'rgba(40,24,16,.5)'; g.lineWidth = 4; for (let k = -3; k <= 3; k++) { g.beginPath(); g.moveTo(cx + k * R * .22, hy - R * .7); g.lineTo(cx + k * R * .24, hy - R * 1.05); g.stroke(); }
+    g.beginPath(); g.roundRect(cx - R * 1.04, hy - R * .76, R * 2.08, R * .3, R * .14); H.ink(g, '#f2eee6', 7); };
+})();
