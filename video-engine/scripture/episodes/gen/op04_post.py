@@ -12,7 +12,7 @@ words = [(w[0].lower().strip('.,!?'), w[1], w[2]) for l in e['lines'] for c in l
 n = 0
 for s in e['shots']:
     o = s.get('o') or {}
-    acts = [a for a in o.get('actors', []) if a.get('type') == 'paper' and not a.get('walk')]
+    acts = [a for a in o.get('actors', []) if a.get('type') in ('paper', 'draw') and not a.get('walk')]
     if not acts: continue
     ws = [t - s['t0'] for (w, col, t) in words if s['t0'] - .05 <= t < s['t1'] - .15 and (col != 'base' or (len(w) > 4 and w not in STOP))]
     beats = []

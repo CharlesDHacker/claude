@@ -17,7 +17,11 @@ def SH(at, set_, actors, x, y, d, fov=44, tx=None, ty=None, dx=0, dz=-.6, dy=0, 
     J(at, set_, actors, [[x, y, z + d], [x + dx, y + dy, z + d + dz]], [[tx, ty, z], [tx + dx * .8, ty + dy * .6, z]], fov, **kw)
 def C(c, x, z=0, h=2.1, y=0, **k): return dict({"type": "paper", "c": c, "p": [x, y, z], "h": h, "wide": 1}, **k)
 VP = lambda x=0, z=0, **k: C("stella", x, z, k.pop("h", 1.35), k=k.pop("k", "vp"), **k)
-SAT = lambda n, x, z=0, **k: C("sat_" + n, x, z, k.pop("h", 2.0), k=k.pop("k", "s_" + n), **k)
+# the six satellites are hand-drawn cards (art/opsats.js) at their canon heights; fy = face-centre height
+SATD = {"good": ("drawShaka", 2.3, .852), "evil": ("drawLilith", 1.75, .872), "think": ("drawEdison", .9, .54), "wisdom": ("drawPythagoras", 2.6, .808), "violence": ("drawAtlas", 3.4, .748), "greed": ("drawYork", 2.4, .862)}
+SFY = lambda n: SATD[n][1] * SATD[n][2]
+def SAT(n, x, z=0, **k):
+    fn, h, _ = SATD[n]; k.pop("view", None); return dict({"type": "draw", "tall": 1, "fn": fn, "p": [x, k.pop("y", 0), z], "h": k.pop("h", h), "k": k.pop("k", "s_" + n)}, **k)
 KZ = lambda x=0, z=0, **k: C("kizaru", x, z, k.pop("h", 1.95), k=k.pop("k", "kz"), **k)
 SA = lambda x=0, z=0, **k: C("saturn", x, z, k.pop("h", 2.05), k=k.pop("k", "sa"), **k)
 CIT = lambda i, x, z=0, **k: C("citizen%d" % i, x, z, k.pop("h", 1.7), k="ct%d" % i, **k)
@@ -58,19 +62,20 @@ FACE("@N05.3", "elab", [VP(0, 0, poses=P((0, "idle"), (.2, "temple")), expr="smi
 J("@N05.4", "elab", [VP(0, 0, poses=P((0, "temple"), (.4, "cheer")), exprs=[[0, "happy"], [.4, "laugh"]])], [[0, 1.62, 1.5], [0, 1.6, 1.25]], [[0, 1.58, 0], [0, 1.56, 0]], 38, o={"punch": [[.1, .18]], "icons": [[.1, "apple", 800, 380, 70]], "sparkles": [[.15, 380, 560, 60, "#ffffff"], [.3, 700, 520, 50, GOLD]]}, sfx=[["pop", .1]])
 # ===== N06 six copies
 WAIST("N06", "elab", [VP(0, 0, poses=P((0, "present"), (.8, "lift")), exprs=[[0, "determined"]], aura=K([0, 0], [1.0, .3]), auraCol="#7ef0ff")], 0, o={"rays": {"x": 540, "y": 760, "k": K([0, 0], [1.2, .7])}, "bloom": .35}, sfx=[["clone", .2]])
-SATS = [("good", -2.5), ("evil", -1.5), ("think", -.5), ("wisdom", .5), ("violence", 1.5), ("greed", 2.5)]
-J("@N06.1", "elab", [SAT(n, x, -.5 if i % 2 else 0, arms=["present", "cross", "temple", "chin", "fists", "hips"][i], expr=["happy", "evil", "think", "smile", "fierce", "smug"][i], alpha=K([0, 0], [.12 + i * .07, 0], [.3 + i * .07, 1])) for i, (n, x) in enumerate(SATS)],
-  [[0, 1.7, 12.5], [0, 1.8, 11.2]], [[0, 1.5, 0], [0, 1.6, 0]], 46, tr="flash", o={"words": [[.1, "x6", 540, 330, 180, CYAN, -.1, "pop"]], "sparkles": [[.12 + i * .07, 540 + (x * 130), 820, 50] for i, (n, x) in enumerate(SATS)]}, sfx=[["clone", .05]])
-J("@N06.2", "elab", [SAT(n, x, -.5 if i % 2 else 0, arms="idle", expr="neutral") for i, (n, x) in enumerate(SATS)], [[-3.4, 1.8, 4.4], [3.4, 1.8, 4.4]], [[-3.0, 1.7, 0], [3.0, 1.7, 0]], 42, e="lin", o={})
+SATS = [("good", -2.6), ("evil", -1.7), ("think", -1.05), ("wisdom", .1), ("violence", 1.6), ("greed", 2.75)]
+SZ = {"good": 0, "evil": .2, "think": .5, "wisdom": 0, "violence": -.2, "greed": .2}
+J("@N06.1", "elab", [SAT(n, x, SZ[n], arms=["present", "cross", "temple", "chin", "fists", "hips"][i], expr=["happy", "evil", "think", "smile", "fierce", "smug"][i], alpha=K([0, 0], [.12 + i * .07, 0], [.3 + i * .07, 1])) for i, (n, x) in enumerate(SATS)],
+  [[.1, 1.7, 13.8], [.1, 1.8, 12.6]], [[.1, 1.6, 0], [.1, 1.7, 0]], 46, tr="flash", o={"words": [[.1, "x6", 540, 330, 180, CYAN, -.1, "pop"]], "sparkles": [[.12 + i * .07, 540 + (x * 160), 900, 50] for i, (n, x) in enumerate(SATS)]}, sfx=[["clone", .05]])
+J("@N06.2", "elab", [SAT(n, x, SZ[n], arms="idle", expr="neutral") for i, (n, x) in enumerate(SATS)], [[-3.4, 1.9, 5.2], [3.4, 2.1, 5.2]], [[-3.0, 1.8, 0], [3.0, 2.0, 0]], 42, e="lin", o={})
 J("@N06.3", "precords", [], [[4, 2.6, 9.5], [-3, 3.2, 9.0]], [[0, 4.4, -4], [0, 4.6, -4]], 48, o={"brainS": 1.3, "icons": [[.1, "copy", 540, 330, 70]], "hex": {"k": .3}})
 # ===== N07 good, evil, thinking, wisdom, violence, greed: each copy gets its own name card
-def PAIR(at, a, b, la, lb, ta, tb, ca, cb, xa=-.75, xb=.75, ea=("happy", "evil"), pa=("present", "cross")):
+def PAIR(at, a, b, la, lb, ta, tb, ca, cb, xa=-.75, xb=.75, ea=("happy", "evil"), pa=("present", "cross"), cy=1.75, cz=5.0):
     J(at, "elab", [SAT(a, xa, 0, arms=pa[0], poses=P((0, pa[0]), (ta, "wave")), expr=ea[0]), SAT(b, xb, 0, arms=pa[1], poses=P((0, "idle"), (tb, pa[1])), expr=ea[1])],
-      [[-.6, 1.75, 5.0], [.6, 1.75, 4.6]], [[-.5, 1.6, 0], [.5, 1.6, 0]], 42, kicks=[tb], o={"names": [[ta, la, None, 290, 300, ca, 99, .62], [tb, lb, None, 790, 420, cb, 99, .62]], "punch": [[tb, .08]]})
-PAIR("N07", "good", "evil", "GOOD", "EVIL", .02, W("N07", 1), "#9ad8ff", RED)
-PAIR("@N07.1", "think", "wisdom", "THINKING", "WISDOM", .02, W("N07", 3), GOLD, "#8ad05a", ea=("think", "smile"), pa=("temple", "chin"))
-SH("@N07.2", "elab", [SAT("violence", 0, 0, poses=P((0, "fists"), (.15, "punch")), expr="fierce", shake=.2)], 0, 1.75, 3.8, ty=1.6, dz=-.9, tr="whip", kicks=[.18], o={"names": [[.05, "VIOLENCE", None, 540, 330, RED]], "hits": [[.18, [.6, 1.2, .3], 1.0, "#fff2c0"]], "speed": {"k": .8}}, sfx=[["impact", .18]])
-SH("@N07.3", "elab", [SAT("greed", 0, 0, h=2.0, poses=P((0, "hips"), (.2, "cross")), exprs=[[0, "smug"], [.4, "evil"]])], 0, 1.9, 2.8, ty=1.85, dz=-.4, fov=40, o={"names": [[.05, "GREED", None, 540, 330, "#c89aff"]], "wash": {"col": "120,40,160", "k": .25}, "red": .2}, sfx=[["braam", .05]])
+      [[-.6, cy, cz], [.6, cy, cz - .4]], [[-.5, cy - .15, 0], [.5, cy - .15, 0]], 42, kicks=[tb], o={"names": [[ta, la, None, 290, 300, ca, 99, .62], [tb, lb, None, 790, 420, cb, 99, .62]], "punch": [[tb, .08]]})
+PAIR("N07", "good", "evil", "GOOD", "EVIL", .02, W("N07", 1), "#9ad8ff", RED, xa=-.8, xb=.8, cy=1.6, cz=5.4)
+PAIR("@N07.1", "think", "wisdom", "THINKING", "WISDOM", .02, W("N07", 3), GOLD, "#8ad05a", ea=("think", "smile"), pa=("temple", "chin"), xa=-.9, xb=.6, cy=1.5, cz=5.8)
+SH("@N07.2", "elab", [SAT("violence", 0, 0, poses=P((0, "fists"), (.15, "punch")), expr="fierce", shake=.2)], 0, 2.3, 5.6, ty=2.2, dz=-.9, tr="whip", kicks=[.18], o={"names": [[.05, "VIOLENCE", None, 540, 330, RED]], "hits": [[.18, [.6, 1.2, .3], 1.0, "#fff2c0"]], "speed": {"k": .8}}, sfx=[["impact", .18]])
+SH("@N07.3", "elab", [SAT("greed", 0, 0, poses=P((0, "hips"), (.2, "cross")), exprs=[[0, "smug"], [.4, "evil"]])], 0, 2.0, 2.9, ty=1.95, dz=-.4, fov=40, o={"names": [[.05, "GREED", None, 540, 330, "#c89aff"]], "wash": {"col": "120,40,160", "k": .25}, "red": .2}, sfx=[["braam", .05]])
 # ===== N08 the dream: Mother Flame
 WAIST("N08", "elab", [VP(0, 0, poses=P((0, "idle"), (.3, "offer")), exprs=[[0, "smile"]])], 0, dx=.4, music="hope", o={"twinkle": 2})
 J("@N08.1", "mflame", [], [[0, 1.2, 5.0], [0, 1.8, 2.0]], [[0, 4.4, -7.5], [0, 4.6, -7.5]], 52, o={"flameK": K([0, .5], [1, 1.2]), "rays": {"x": 540, "y": 800, "k": K([0, .2], [1, .9])}, "icons": [[.2, "bolt", 230, 420, 70], [.45, "bolt", 850, 460, 60]]}, sfx=[["hum", 0]])
@@ -78,10 +83,10 @@ J("@N08.2", "globe", [], [[-3, 3.4, 12], [3, 3.2, 11]], [[0, 3.2, -2], [0, 3.2, 
 FACE("@N08.3", "elab", [VP(0, 0, poses=P((0, "offer"), (.4, "present")), exprs=[[0, "happy"]])], 0, dx=-.3, o={})
 J("@N08.4", "mflame", [], [[0, 4.3, -1.6], [0, 4.5, -3.4]], [[0, 4.6, -7.5], [0, 4.6, -7.5]], 50, tr="flash", o={"flameK": 1.3, "names": [[.05, "MOTHER FLAME", "ENDLESS ENERGY", 540, 330, ORNG]], "flare": {"x": 540, "y": 820, "k": .9}, "rays": {"x": 540, "y": 820, "k": 1}, "bloom": .7}, sfx=[["chime", .05]])
 # ===== N09 York steals it and hands it to the World Government
-SH("N09", "mflame", [SAT("greed", 1.6, 1.0, poses=P((0, "hips"), (.4, "cross")), exprs=[[0, "evil"]])], 1.6, 1.75, 4.8, ty=1.6, dx=-.3, tr="whip", music="dread", o={"names": [[.05, "YORK", "THE GREED SATELLITE", 540, 330, "#c89aff"]], "flameK": .8, "glitch": [[.0, .2]], "red": .3}, sfx=[["glitch", 0]])
-FACE("@N09.1", "mflame", [SAT("greed", 1.6, 1.0, poses=P((0, "cross"), (.4, "claw")), exprs=[[0, "smug"], [.5, "evil"]])], 1.6, z=1.0, o={"words": [[.1, "GREED", 540, 330, 130, "#c89aff", -.08, "stamp"]], "flameK": .8})
-SH("@N09.2", "mflame", [SAT("greed", 2.2, .8, poses=P((0, "reach"), (.9, "hold")), view="side", flip=True, expr="evil")], .8, 1.6, 5.6, ty=1.4, dx=.4, o={"steal": K([0, 0], [1.2, 1]), "flameK": K([0, 1], [1.2, .6]), "glitch": [[.5, .25]]}, sfx=[["laser", .2]])
-SH("@N09.3", "square", [SAT("greed", -1.0, 0, poses=P((0, "hold"), (.4, "offer")), expr="smug"), SA(1.2, -.4, alpha=.92, aura=.55, auraCol="#120a10", arms="cross", expr="evil")], 0, 1.7, 6.0, ty=1.5, dx=.3, o={"wash": {"col": "60,30,40", "k": .35}})
+SH("N09", "mflame", [SAT("greed", 1.6, 1.0, poses=P((0, "hips"), (.4, "cross")), exprs=[[0, "evil"]])], 1.6, 1.95, 4.8, ty=1.8, dx=-.3, tr="whip", music="dread", o={"names": [[.05, "YORK", "THE GREED SATELLITE", 540, 330, "#c89aff"]], "flameK": .8, "glitch": [[.0, .2]], "red": .3}, sfx=[["glitch", 0]])
+FACE("@N09.1", "mflame", [SAT("greed", 1.6, 1.0, poses=P((0, "cross"), (.4, "claw")), exprs=[[0, "smug"], [.5, "evil"]])], 1.6, z=1.0, fy=SFY("greed"), o={"words": [[.1, "GREED", 540, 330, 130, "#c89aff", -.08, "stamp"]], "flameK": .8})
+SH("@N09.2", "mflame", [SAT("greed", 1.7, .8, poses=P((0, "reach"), (.9, "hold")), flip=True, expr="evil")], 1.4, 1.7, 5.4, ty=1.6, dx=.4, o={"steal": K([0, 0], [1.2, 1]), "flameK": K([0, 1], [1.2, .6]), "glitch": [[.5, .25]]}, sfx=[["laser", .2]])
+SH("@N09.3", "square", [SAT("greed", -.75, 0, poses=P((0, "hold"), (.4, "offer")), expr="smug"), SA(.95, -.4, alpha=.92, aura=.55, auraCol="#120a10", arms="cross", expr="evil")], 0, 1.7, 6.0, ty=1.5, dx=.3, o={"wash": {"col": "60,30,40", "k": .35}})
 FACE("@N09.4", "square", [SA(0, 0, h=2.3, arms="cross", poses=P((0, "cross"), (.3, "hips")), expr="evil")], 0, fy=1.98, kicks=[.05], o={"names": [[.05, "WORLD GOVERNMENT", None, 540, 330, RED]], "red": .05, "wash": {"col": "60,20,30", "k": .3}}, sfx=[["braam", .05]])
 # ===== N10 the weapon; Lulusia vanishes
 J("N10", "lulusia", [], [[0, 40, 30], [0, 34, 26]], [[0, 0, 0], [0, 0, 0]], 40, o={"strike": K([0, 0], [1.3, .4]), "icons": [[.1, "warn", 540, 380, 80]], "red": .3}, sfx=[["riser", 0]])
@@ -113,7 +118,7 @@ J("@N15.2", "globe", [], [[0, 3.2, 11], [0, 3.0, 9.5]], [[0, 3.2, -2], [0, 3.0, 
 J("N16", "mflame", [], [[-1.8, 1.4, 6.0], [1.8, 1.8, 5.0]], [[0, 4.2, -7.5], [0, 4.4, -7.5]], 50, music="warm", o={"flameK": .9})
 J("@N16.1", "lulusia", [], [[0, 18, 30], [0, 15, 26]], [[0, 0, 0], [0, 0, 0]], 40, o={"gone": 1, "gray": .5})
 FACE("@N16.2", "elab", [VP(0, 0, poses=P((0, "sad"), (.5, "present")), exprs=[[0, "sad"], [.6, "smile"]])], 0, dz=-.25, o={"twinkle": 2})
-J("@N16.3", "egghead", [VP(0, 6, arms="present", expr="happy")] + [SAT(n, x * .7, 5.0 - abs(x) * .2, h=1.9, arms="wave", expr="happy") for n, x in SATS], [[0, 1.6, 13], [0, 3.6, 16]], [[0, 1.6, 0], [0, 3.4, -10]], 44, o={"rays": {"x": 540, "y": 700, "k": .8}, "twinkle": 4, "bloom": .5, "fadeOut": 1})
+J("@N16.3", "egghead", [VP(0, 4.2, arms="wave", expr="grin")] + [SAT(n, x, 2.2 + SZ[n], arms="wave", expr="happy") for n, x in SATS], [[0, 1.7, 11.4], [0, 1.75, 11.1], [0, 1.8, 10.9], [0, 2.4, 15.5]], [[0, 1.6, 0], [0, 1.7, 0], [0, 2.0, 0], [-1.2, 46, -75]], 48, o={"rays": {"x": 540, "y": 700, "k": .8}, "twinkle": 4, "bloom": .5, "fadeOut": 1})
 
 CAPN = {"N01": 5, "N02": 4, "N03": 4, "N04": 3, "N05": 5, "N06": 4, "N07": 4, "N08": 5, "N09": 5, "N10": 3, "N11": 2, "N12": 5, "N13": 3, "N14": 4, "N15": 3, "N16": 4}
 for d in S:
