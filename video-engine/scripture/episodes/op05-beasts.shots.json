@@ -1,0 +1,11258 @@
+{
+ "lead": 0.05,
+ "tail": 1.6,
+ "start": 0.2,
+ "loop": true,
+ "title": {
+  "text": "THE BEASTS PIRATES",
+  "sub": "KAIDO'S CREW, EXPLAINED",
+  "until": "N01"
+ },
+ "gaps": {
+  "N01": 0.25,
+  "N02": 0.15,
+  "N03": 0.12,
+  "N04": 0.12,
+  "N05": 0.12,
+  "N06": 0.15,
+  "N07": 0.12,
+  "N08": 0.12,
+  "N09": 0.12,
+  "N10": 0.12,
+  "N11": 0.2,
+  "N12": 0.3,
+  "N13": 0.12
+ },
+ "shots": [
+  {
+   "at": "N01",
+   "scene": "p3d",
+   "o": {
+    "set": "livefloor",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       1.0,
+       -10.5
+      ],
+      "h": 4.0,
+      "k": "kd",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "idle"
+       ],
+       [
+        0.3,
+        "offer"
+       ]
+      ],
+      "exprs": [
+       [
+        0,
+        "smug"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       -1.4,
+       0.0,
+       -6.5
+      ],
+      "h": 2.0,
+      "k": "waiter0-1.4",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "idle"
+       ],
+       [
+        0.6,
+        "reach"
+       ]
+      ],
+      "expr": "happy"
+     },
+     {
+      "type": "paper",
+      "c": "waiter1",
+      "skel": 1,
+      "p": [
+       1.5,
+       0.0,
+       -6.2
+      ],
+      "h": 2.0,
+      "k": "waiter11.5",
+      "wide": 1,
+      "face": "cam",
+      "expr": "excited"
+     }
+    ],
+    "icons": [
+     [
+      0.35,
+      "smileF",
+      760,
+      760,
+      80
+     ]
+    ],
+    "party": 0.2
+   },
+   "cam3": {
+    "p": [
+     [
+      0.0,
+      3.66,
+      -1.8599999999999994
+     ],
+     [
+      0.0,
+      3.81,
+      -3.1399999999999997
+     ]
+    ],
+    "l": [
+     [
+      0.0,
+      3.96,
+      -10.5
+     ],
+     [
+      0.0,
+      3.96,
+      -10.5
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "music": "dread"
+  },
+  {
+   "at": "N01",
+   "scene": "p3d",
+   "o": {
+    "set": "livefloor",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       0,
+       0.0,
+       0
+      ],
+      "h": 2.0,
+      "k": "waiter00",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "hold"
+       ],
+       [
+        0.5,
+        "eat"
+       ]
+      ],
+      "exprs": [
+       [
+        0,
+        "happy"
+       ],
+       [
+        0.55,
+        "excited"
+       ]
+      ]
+     }
+    ],
+    "icons": [
+     [
+      0.05,
+      "smileF",
+      540,
+      620,
+      110
+     ]
+    ],
+    "words": [
+     [
+      "@N01.0+2.23",
+      "FAKE",
+      540,
+      420,
+      140,
+      "#ff4a36",
+      -0.1,
+      "stamp"
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      0.0,
+      1.75,
+      2.484
+     ],
+     [
+      0.0,
+      1.75,
+      2.116
+     ]
+    ],
+    "l": [
+     [
+      0.0,
+      1.75,
+      0
+     ],
+     [
+      0.0,
+      1.75,
+      0
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N01.1",
+   "tr": "whip"
+  },
+  {
+   "at": "N01",
+   "scene": "p3d",
+   "o": {
+    "set": "livefloor",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       1.0,
+       -10.5
+      ],
+      "h": 4.0,
+      "k": "kd",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "cross"
+       ]
+      ],
+      "exprs": [
+       [
+        0,
+        "smug"
+       ],
+       [
+        0.6,
+        "confident"
+       ]
+      ]
+     }
+    ],
+    "red": 0.15,
+    "wash": {
+     "col": "90,20,30",
+     "k": 0.25
+    }
+   },
+   "cam3": {
+    "p": [
+     [
+      0.0,
+      4.6,
+      -5.532
+     ],
+     [
+      0.0,
+      4.6,
+      -6.268
+     ]
+    ],
+    "l": [
+     [
+      0.0,
+      4.6,
+      -10.5
+     ],
+     [
+      0.0,
+      4.6,
+      -10.5
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N01.2",
+   "sfx": [
+    [
+     "braam",
+     0.1
+    ]
+   ]
+  },
+  {
+   "at": "N01",
+   "scene": "p3d",
+   "o": {
+    "set": "livefloor",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "pleasure0",
+      "skel": 1,
+      "p": [
+       0,
+       0.0,
+       0
+      ],
+      "h": 2.0,
+      "k": "pleasure00",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "idle"
+       ],
+       [
+        0.05,
+        "cheeks"
+       ]
+      ],
+      "exprs": [
+       [
+        0,
+        "shock"
+       ]
+      ],
+      "shake": 0.3
+     }
+    ],
+    "glitch": [
+     [
+      0.0,
+      0.25
+     ]
+    ],
+    "gray": 0.3,
+    "words": [
+     [
+      0.08,
+      "CURSED",
+      540,
+      380,
+      130,
+      "#ff4a36",
+      -0.06,
+      "stamp"
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      0.0,
+      1.75,
+      2.415
+     ],
+     [
+      0.0,
+      1.75,
+      1.785
+     ]
+    ],
+    "l": [
+     [
+      0.0,
+      1.75,
+      0
+     ],
+     [
+      0.0,
+      1.75,
+      0
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N01.3",
+   "tr": "flash",
+   "kicks": [
+    0.05
+   ]
+  },
+  {
+   "at": "N01",
+   "scene": "p3d",
+   "o": {
+    "set": "livefloor",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "pleasure0",
+      "skel": 1,
+      "p": [
+       -1.1,
+       0.0,
+       0.2
+      ],
+      "h": 2.0,
+      "k": "pleasure0-1.1",
+      "wide": 1,
+      "face": "cam",
+      "expr": "laugh",
+      "poses": [
+       [
+        0,
+        "cheeks"
+       ],
+       [
+        0.2,
+        "up"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "pleasure1",
+      "skel": 1,
+      "p": [
+       0,
+       0.0,
+       -0.4
+      ],
+      "h": 2.0,
+      "k": "pleasure10",
+      "wide": 1,
+      "face": "cam",
+      "expr": "laugh",
+      "poses": [
+       [
+        0,
+        "cheeks"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "pleasure2",
+      "skel": 1,
+      "p": [
+       1.1,
+       0.0,
+       0.1
+      ],
+      "h": 2.0,
+      "k": "pleasure21.1",
+      "wide": 1,
+      "face": "cam",
+      "expr": "laugh",
+      "poses": [
+       [
+        0,
+        "fists"
+       ],
+       [
+        0.25,
+        "cheer"
+       ]
+      ]
+     }
+    ],
+    "words": [
+     [
+      "@N01.0+6.39",
+      "HA HA HA",
+      540,
+      360,
+      110,
+      "#ffa23a",
+      -0.08,
+      "pop"
+     ]
+    ],
+    "gray": 0.25
+   },
+   "cam3": {
+    "p": [
+     [
+      -0.3,
+      1.55,
+      4.32
+     ],
+     [
+      0.3,
+      1.55,
+      3.68
+     ]
+    ],
+    "l": [
+     [
+      -0.18,
+      1.55,
+      0
+     ],
+     [
+      0.18,
+      1.55,
+      0
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N01.4"
+  },
+  {
+   "at": "N02",
+   "scene": "p3d",
+   "o": {
+    "set": "livefloor",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       1.0,
+       -10.5
+      ],
+      "h": 4.0,
+      "k": "kd",
+      "wide": 1,
+      "face": "cam",
+      "hold": "kanabo",
+      "arms": "hold",
+      "poses": [
+       [
+        0,
+        "hold"
+       ],
+       [
+        0.25,
+        "hips"
+       ]
+      ],
+      "exprs": [
+       [
+        0,
+        "confident"
+       ]
+      ]
+     }
+    ],
+    "names": [
+     [
+      "@N02.0+0.40",
+      "KAIDO",
+      "KING OF THE BEASTS",
+      540,
+      330,
+      "#ffd23f"
+     ]
+    ],
+    "rays": {
+     "x": 540,
+     "y": 900,
+     "k": 0.5
+    }
+   },
+   "cam3": {
+    "p": [
+     [
+      0.0,
+      1.8000000000000003,
+      -1.3160000000000007
+     ],
+     [
+      0.0,
+      2.5,
+      -3.2840000000000007
+     ]
+    ],
+    "l": [
+     [
+      0.0,
+      3.2,
+      -10.5
+     ],
+     [
+      0.0,
+      3.2,
+      -10.5
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "tr": "whip",
+   "kicks": [
+    "@N02.0+0.35"
+   ],
+   "sfx": [
+    [
+     "boom",
+     "@N02.0+0.40"
+    ]
+   ]
+  },
+  {
+   "at": "N02",
+   "scene": "p3d",
+   "o": {
+    "set": "onigashima",
+    "actors": [],
+    "serpent": {
+     "mode": "sky",
+     "style": "kaido",
+     "x": {
+      "k": [
+       [
+        0,
+        22
+       ],
+       [
+        2.0,
+        -14
+       ]
+      ],
+      "e": "lin"
+     },
+     "y": 44,
+     "z": -22,
+     "dir": -1,
+     "len": 40,
+     "r": 2.2,
+     "roar": 1
+    },
+    "words": [
+     [
+      0.4,
+      "#1",
+      540,
+      360,
+      170,
+      "#ffd23f",
+      -0.1,
+      "pop"
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      0,
+      8,
+      38
+     ],
+     [
+      -4,
+      12,
+      30
+     ]
+    ],
+    "l": [
+     [
+      0,
+      26,
+      -40
+     ],
+     [
+      -6,
+      34,
+      -40
+     ]
+    ],
+    "fov": 55,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N02.1",
+   "music": "dread",
+   "sfx": [
+    [
+     "braam",
+     0.1
+    ]
+   ]
+  },
+  {
+   "at": "N02",
+   "scene": "p3d",
+   "o": {
+    "set": "pyramid",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       8,
+       2.4
+      ],
+      "h": 2.6,
+      "k": "p_kaido",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "king",
+      "skel": 1,
+      "p": [
+       -2.6,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_king",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "queen",
+      "skel": 1,
+      "p": [
+       0,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_queen",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "jack",
+      "skel": 1,
+      "p": [
+       2.7,
+       6,
+       4.4
+      ],
+      "h": 2.4,
+      "k": "p_jack",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       -5.2,
+       4,
+       6.9
+      ],
+      "h": 1.5,
+      "k": "p_whoswho",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "maria",
+      "skel": 1,
+      "p": [
+       -3.2,
+       4,
+       6.9
+      ],
+      "h": 2.0,
+      "k": "p_maria",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "sasaki",
+      "skel": 1,
+      "p": [
+       -1.4,
+       4,
+       6.9
+      ],
+      "h": 1.45,
+      "k": "p_sasaki",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "ulti",
+      "skel": 1,
+      "p": [
+       1.5,
+       4,
+       6.9
+      ],
+      "h": 1.05,
+      "k": "p_ulti",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pageone",
+      "skel": 1,
+      "p": [
+       3.0,
+       4,
+       6.9
+      ],
+      "h": 1.3,
+      "k": "p_pageone",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "drake",
+      "skel": 1,
+      "p": [
+       4.7,
+       4,
+       6.9
+      ],
+      "h": 1.4,
+      "k": "p_drake",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "holdem",
+      "skel": 1,
+      "p": [
+       -5.5,
+       2,
+       9.4
+      ],
+      "h": 1.6,
+      "k": "p_holdem",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       5.6,
+       2,
+       9.4
+      ],
+      "h": 1.3,
+      "k": "p_hl2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure0",
+      "skel": 1,
+      "p": [
+       -6.5,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure1",
+      "skel": 1,
+      "p": [
+       -4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter0",
+      "skel": 1,
+      "p": [
+       -2.0,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter1",
+      "skel": 1,
+      "p": [
+       2.1,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter2",
+      "skel": 1,
+      "p": [
+       4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       6.4,
+       0,
+       12.6
+      ],
+      "h": 1.0,
+      "k": "p_wt0",
+      "wide": 1,
+      "face": "cam"
+     }
+    ],
+    "names": [
+     [
+      "@N02.0+4.43",
+      "THE BEASTS PIRATES",
+      null,
+      540,
+      300,
+      "#ff4a36"
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      0,
+      2.5,
+      20
+     ],
+     [
+      0,
+      9.5,
+      30
+     ]
+    ],
+    "l": [
+     [
+      0,
+      3,
+      6
+     ],
+     [
+      0,
+      6.5,
+      4
+     ]
+    ],
+    "fov": 50,
+    "e": "o",
+    "hand": 0.03
+   },
+   "atc": "@N02.3",
+   "sfx": [
+    [
+     "riser",
+     0
+    ]
+   ]
+  },
+  {
+   "at": "N03",
+   "scene": "p3d",
+   "o": {
+    "set": "pyramid",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       8,
+       2.4
+      ],
+      "h": 2.6,
+      "k": "p_kaido",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "king",
+      "skel": 1,
+      "p": [
+       -2.6,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_king",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "queen",
+      "skel": 1,
+      "p": [
+       0,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_queen",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "jack",
+      "skel": 1,
+      "p": [
+       2.7,
+       6,
+       4.4
+      ],
+      "h": 2.4,
+      "k": "p_jack",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       -5.2,
+       4,
+       6.9
+      ],
+      "h": 1.5,
+      "k": "p_whoswho",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "maria",
+      "skel": 1,
+      "p": [
+       -3.2,
+       4,
+       6.9
+      ],
+      "h": 2.0,
+      "k": "p_maria",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "sasaki",
+      "skel": 1,
+      "p": [
+       -1.4,
+       4,
+       6.9
+      ],
+      "h": 1.45,
+      "k": "p_sasaki",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "ulti",
+      "skel": 1,
+      "p": [
+       1.5,
+       4,
+       6.9
+      ],
+      "h": 1.05,
+      "k": "p_ulti",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pageone",
+      "skel": 1,
+      "p": [
+       3.0,
+       4,
+       6.9
+      ],
+      "h": 1.3,
+      "k": "p_pageone",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "drake",
+      "skel": 1,
+      "p": [
+       4.7,
+       4,
+       6.9
+      ],
+      "h": 1.4,
+      "k": "p_drake",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "holdem",
+      "skel": 1,
+      "p": [
+       -5.5,
+       2,
+       9.4
+      ],
+      "h": 1.6,
+      "k": "p_holdem",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       5.6,
+       2,
+       9.4
+      ],
+      "h": 1.3,
+      "k": "p_hl2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure0",
+      "skel": 1,
+      "p": [
+       -6.5,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure1",
+      "skel": 1,
+      "p": [
+       -4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter0",
+      "skel": 1,
+      "p": [
+       -2.0,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter1",
+      "skel": 1,
+      "p": [
+       2.1,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter2",
+      "skel": 1,
+      "p": [
+       4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       6.4,
+       0,
+       12.6
+      ],
+      "h": 1.0,
+      "k": "p_wt0",
+      "wide": 1,
+      "face": "cam"
+     }
+    ],
+    "icons": [
+     [
+      "@N03.0+0.21",
+      "crown",
+      540,
+      500,
+      90
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      0,
+      7,
+      20
+     ],
+     [
+      0,
+      11.5,
+      11
+     ]
+    ],
+    "l": [
+     [
+      0,
+      6,
+      4
+     ],
+     [
+      0,
+      9.8,
+      2.4
+     ]
+    ],
+    "fov": 46,
+    "e": "io",
+    "hand": 0.03
+   }
+  },
+  {
+   "at": "N03",
+   "scene": "p3d",
+   "o": {
+    "set": "pyramid",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       8,
+       2.4
+      ],
+      "h": 2.6,
+      "k": "p_kaido",
+      "wide": 1,
+      "face": "cam",
+      "exprs": [
+       [
+        0,
+        "smug"
+       ]
+      ],
+      "poses": [
+       [
+        0,
+        "cross"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "king",
+      "skel": 1,
+      "p": [
+       -2.6,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_king",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "queen",
+      "skel": 1,
+      "p": [
+       0,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_queen",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "jack",
+      "skel": 1,
+      "p": [
+       2.7,
+       6,
+       4.4
+      ],
+      "h": 2.4,
+      "k": "p_jack",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       -5.2,
+       4,
+       6.9
+      ],
+      "h": 1.5,
+      "k": "p_whoswho",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "maria",
+      "skel": 1,
+      "p": [
+       -3.2,
+       4,
+       6.9
+      ],
+      "h": 2.0,
+      "k": "p_maria",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "sasaki",
+      "skel": 1,
+      "p": [
+       -1.4,
+       4,
+       6.9
+      ],
+      "h": 1.45,
+      "k": "p_sasaki",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "ulti",
+      "skel": 1,
+      "p": [
+       1.5,
+       4,
+       6.9
+      ],
+      "h": 1.05,
+      "k": "p_ulti",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pageone",
+      "skel": 1,
+      "p": [
+       3.0,
+       4,
+       6.9
+      ],
+      "h": 1.3,
+      "k": "p_pageone",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "drake",
+      "skel": 1,
+      "p": [
+       4.7,
+       4,
+       6.9
+      ],
+      "h": 1.4,
+      "k": "p_drake",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "holdem",
+      "skel": 1,
+      "p": [
+       -5.5,
+       2,
+       9.4
+      ],
+      "h": 1.6,
+      "k": "p_holdem",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       5.6,
+       2,
+       9.4
+      ],
+      "h": 1.3,
+      "k": "p_hl2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure0",
+      "skel": 1,
+      "p": [
+       -6.5,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure1",
+      "skel": 1,
+      "p": [
+       -4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter0",
+      "skel": 1,
+      "p": [
+       -2.0,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter1",
+      "skel": 1,
+      "p": [
+       2.1,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter2",
+      "skel": 1,
+      "p": [
+       4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       6.4,
+       0,
+       12.6
+      ],
+      "h": 1.0,
+      "k": "p_wt0",
+      "wide": 1,
+      "face": "cam"
+     }
+    ],
+    "names": [
+     [
+      0.05,
+      "KAIDO",
+      "CAPTAIN",
+      540,
+      330,
+      "#ffd23f",
+      99,
+      0.8
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      0.0,
+      10.34,
+      5.6292
+     ],
+     [
+      0.0,
+      10.34,
+      5.1508
+     ]
+    ],
+    "l": [
+     [
+      0.0,
+      10.34,
+      2.4
+     ],
+     [
+      0.0,
+      10.34,
+      2.4
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N03.1"
+  },
+  {
+   "at": "N03",
+   "scene": "p3d",
+   "o": {
+    "set": "pyramid",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       8,
+       2.4
+      ],
+      "h": 2.6,
+      "k": "p_kaido",
+      "wide": 1,
+      "face": "cam",
+      "exprs": [
+       [
+        0,
+        "angry"
+       ],
+       [
+        0.5,
+        "shout"
+       ]
+      ],
+      "poses": [
+       [
+        0,
+        "fists"
+       ],
+       [
+        0.4,
+        "up"
+       ]
+      ],
+      "aura": {
+       "k": [
+        [
+         0,
+         0
+        ],
+        [
+         0.8,
+         0.7
+        ]
+       ],
+       "e": "io"
+      },
+      "auraCol": "#5a8aff",
+      "shake": 0.2
+     },
+     {
+      "type": "paper",
+      "c": "king",
+      "skel": 1,
+      "p": [
+       -2.6,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_king",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "queen",
+      "skel": 1,
+      "p": [
+       0,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_queen",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "jack",
+      "skel": 1,
+      "p": [
+       2.7,
+       6,
+       4.4
+      ],
+      "h": 2.4,
+      "k": "p_jack",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       -5.2,
+       4,
+       6.9
+      ],
+      "h": 1.5,
+      "k": "p_whoswho",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "maria",
+      "skel": 1,
+      "p": [
+       -3.2,
+       4,
+       6.9
+      ],
+      "h": 2.0,
+      "k": "p_maria",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "sasaki",
+      "skel": 1,
+      "p": [
+       -1.4,
+       4,
+       6.9
+      ],
+      "h": 1.45,
+      "k": "p_sasaki",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "ulti",
+      "skel": 1,
+      "p": [
+       1.5,
+       4,
+       6.9
+      ],
+      "h": 1.05,
+      "k": "p_ulti",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pageone",
+      "skel": 1,
+      "p": [
+       3.0,
+       4,
+       6.9
+      ],
+      "h": 1.3,
+      "k": "p_pageone",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "drake",
+      "skel": 1,
+      "p": [
+       4.7,
+       4,
+       6.9
+      ],
+      "h": 1.4,
+      "k": "p_drake",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "holdem",
+      "skel": 1,
+      "p": [
+       -5.5,
+       2,
+       9.4
+      ],
+      "h": 1.6,
+      "k": "p_holdem",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       5.6,
+       2,
+       9.4
+      ],
+      "h": 1.3,
+      "k": "p_hl2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure0",
+      "skel": 1,
+      "p": [
+       -6.5,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure1",
+      "skel": 1,
+      "p": [
+       -4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter0",
+      "skel": 1,
+      "p": [
+       -2.0,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter1",
+      "skel": 1,
+      "p": [
+       2.1,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter2",
+      "skel": 1,
+      "p": [
+       4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       6.4,
+       0,
+       12.6
+      ],
+      "h": 1.0,
+      "k": "p_wt0",
+      "wide": 1,
+      "face": "cam"
+     }
+    ],
+    "bloom": 0.5
+   },
+   "cam3": {
+    "p": [
+     [
+      0.0,
+      9.924,
+      8.016
+     ],
+     [
+      0.0,
+      9.924,
+      7.184000000000001
+     ]
+    ],
+    "l": [
+     [
+      0.0,
+      9.924,
+      2.4
+     ],
+     [
+      0.0,
+      9.924,
+      2.4
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N03.2"
+  },
+  {
+   "at": "N03",
+   "scene": "p3d",
+   "o": {
+    "set": "onigashima",
+    "actors": [],
+    "serpent": {
+     "mode": "sky",
+     "style": "kaido",
+     "x": {
+      "k": [
+       [
+        0,
+        6
+       ],
+       [
+        1.5,
+        -2
+       ]
+      ],
+      "e": "io"
+     },
+     "y": 44,
+     "z": -22,
+     "dir": -1,
+     "len": 34,
+     "r": 2.2,
+     "roar": 1
+    },
+    "words": [
+     [
+      0.15,
+      "DRAGON",
+      540,
+      1420,
+      130,
+      "#7ef0ff",
+      -0.06,
+      "pop"
+     ]
+    ],
+    "flare": {
+     "x": 760,
+     "y": 700,
+     "k": 0.6
+    }
+   },
+   "cam3": {
+    "p": [
+     [
+      -6,
+      41,
+      2
+     ],
+     [
+      -8,
+      42.5,
+      -1
+     ]
+    ],
+    "l": [
+     [
+      4,
+      44.2,
+      -22
+     ],
+     [
+      0,
+      44.8,
+      -22
+     ]
+    ],
+    "fov": 50,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N03.3",
+   "tr": "flash",
+   "kicks": [
+    0.05
+   ],
+   "sfx": [
+    [
+     "boom",
+     0.05
+    ]
+   ]
+  },
+  {
+   "at": "N03",
+   "scene": "p3d",
+   "o": {
+    "set": "pyramid",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       8,
+       2.4
+      ],
+      "h": 2.6,
+      "k": "p_kaido",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "guard"
+       ],
+       [
+        0.5,
+        "hips"
+       ]
+      ],
+      "exprs": [
+       [
+        0,
+        "smug"
+       ],
+       [
+        0.55,
+        "laugh"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "king",
+      "skel": 1,
+      "p": [
+       -2.6,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_king",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "queen",
+      "skel": 1,
+      "p": [
+       0,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_queen",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "jack",
+      "skel": 1,
+      "p": [
+       2.7,
+       6,
+       4.4
+      ],
+      "h": 2.4,
+      "k": "p_jack",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       -5.2,
+       4,
+       6.9
+      ],
+      "h": 1.5,
+      "k": "p_whoswho",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "maria",
+      "skel": 1,
+      "p": [
+       -3.2,
+       4,
+       6.9
+      ],
+      "h": 2.0,
+      "k": "p_maria",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "sasaki",
+      "skel": 1,
+      "p": [
+       -1.4,
+       4,
+       6.9
+      ],
+      "h": 1.45,
+      "k": "p_sasaki",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "ulti",
+      "skel": 1,
+      "p": [
+       1.5,
+       4,
+       6.9
+      ],
+      "h": 1.05,
+      "k": "p_ulti",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pageone",
+      "skel": 1,
+      "p": [
+       3.0,
+       4,
+       6.9
+      ],
+      "h": 1.3,
+      "k": "p_pageone",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "drake",
+      "skel": 1,
+      "p": [
+       4.7,
+       4,
+       6.9
+      ],
+      "h": 1.4,
+      "k": "p_drake",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "holdem",
+      "skel": 1,
+      "p": [
+       -5.5,
+       2,
+       9.4
+      ],
+      "h": 1.6,
+      "k": "p_holdem",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       5.6,
+       2,
+       9.4
+      ],
+      "h": 1.3,
+      "k": "p_hl2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure0",
+      "skel": 1,
+      "p": [
+       -6.5,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure1",
+      "skel": 1,
+      "p": [
+       -4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter0",
+      "skel": 1,
+      "p": [
+       -2.0,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter1",
+      "skel": 1,
+      "p": [
+       2.1,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter2",
+      "skel": 1,
+      "p": [
+       4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       6.4,
+       0,
+       12.6
+      ],
+      "h": 1.0,
+      "k": "p_wt0",
+      "wide": 1,
+      "face": "cam"
+     }
+    ],
+    "hits": [
+     [
+      0.15,
+      [
+       -0.4,
+       9.6,
+       2.6
+      ],
+      0.8,
+      "#fff2c0"
+     ],
+     [
+      0.4,
+      [
+       0.4,
+       10.2,
+       2.6
+      ],
+      0.8,
+      "#fff2c0"
+     ]
+    ],
+    "words": [
+     [
+      0.5,
+      "IMMORTAL?!",
+      540,
+      380,
+      110,
+      "#ff4a36",
+      0.06,
+      "stamp"
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      0.0,
+      9.43,
+      10.824000000000002
+     ],
+     [
+      0.0,
+      9.43,
+      9.576
+     ]
+    ],
+    "l": [
+     [
+      0.0,
+      9.43,
+      2.4
+     ],
+     [
+      0.0,
+      9.43,
+      2.4
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N03.4",
+   "kicks": [
+    0.15,
+    0.4
+   ],
+   "sfx": [
+    [
+     "impact",
+     0.15
+    ],
+    [
+     "impact",
+     0.4
+    ]
+   ]
+  },
+  {
+   "at": "N04",
+   "scene": "p3d",
+   "o": {
+    "set": "pyramid",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       8,
+       2.4
+      ],
+      "h": 2.6,
+      "k": "p_kaido",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "king",
+      "skel": 1,
+      "p": [
+       -2.6,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_king",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "queen",
+      "skel": 1,
+      "p": [
+       0,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_queen",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "jack",
+      "skel": 1,
+      "p": [
+       2.7,
+       6,
+       4.4
+      ],
+      "h": 2.4,
+      "k": "p_jack",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       -5.2,
+       4,
+       6.9
+      ],
+      "h": 1.5,
+      "k": "p_whoswho",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "maria",
+      "skel": 1,
+      "p": [
+       -3.2,
+       4,
+       6.9
+      ],
+      "h": 2.0,
+      "k": "p_maria",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "sasaki",
+      "skel": 1,
+      "p": [
+       -1.4,
+       4,
+       6.9
+      ],
+      "h": 1.45,
+      "k": "p_sasaki",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "ulti",
+      "skel": 1,
+      "p": [
+       1.5,
+       4,
+       6.9
+      ],
+      "h": 1.05,
+      "k": "p_ulti",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pageone",
+      "skel": 1,
+      "p": [
+       3.0,
+       4,
+       6.9
+      ],
+      "h": 1.3,
+      "k": "p_pageone",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "drake",
+      "skel": 1,
+      "p": [
+       4.7,
+       4,
+       6.9
+      ],
+      "h": 1.4,
+      "k": "p_drake",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "holdem",
+      "skel": 1,
+      "p": [
+       -5.5,
+       2,
+       9.4
+      ],
+      "h": 1.6,
+      "k": "p_holdem",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       5.6,
+       2,
+       9.4
+      ],
+      "h": 1.3,
+      "k": "p_hl2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure0",
+      "skel": 1,
+      "p": [
+       -6.5,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure1",
+      "skel": 1,
+      "p": [
+       -4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter0",
+      "skel": 1,
+      "p": [
+       -2.0,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter1",
+      "skel": 1,
+      "p": [
+       2.1,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter2",
+      "skel": 1,
+      "p": [
+       4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       6.4,
+       0,
+       12.6
+      ],
+      "h": 1.0,
+      "k": "p_wt0",
+      "wide": 1,
+      "face": "cam"
+     }
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      0,
+      10,
+      13
+     ],
+     [
+      0,
+      8.6,
+      15
+     ]
+    ],
+    "l": [
+     [
+      0,
+      9.2,
+      2.4
+     ],
+     [
+      0,
+      7.2,
+      4.4
+     ]
+    ],
+    "fov": 46,
+    "e": "io",
+    "hand": 0.03
+   }
+  },
+  {
+   "at": "N04",
+   "scene": "p3d",
+   "o": {
+    "set": "pyramid",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       8,
+       2.4
+      ],
+      "h": 2.6,
+      "k": "p_kaido",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "king",
+      "skel": 1,
+      "p": [
+       -2.6,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_king",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "cross"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "queen",
+      "skel": 1,
+      "p": [
+       0,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_queen",
+      "wide": 1,
+      "face": "cam",
+      "expr": "laugh"
+     },
+     {
+      "type": "paper",
+      "c": "jack",
+      "skel": 1,
+      "p": [
+       2.7,
+       6,
+       4.4
+      ],
+      "h": 2.4,
+      "k": "p_jack",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "fists"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       -5.2,
+       4,
+       6.9
+      ],
+      "h": 1.5,
+      "k": "p_whoswho",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "maria",
+      "skel": 1,
+      "p": [
+       -3.2,
+       4,
+       6.9
+      ],
+      "h": 2.0,
+      "k": "p_maria",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "sasaki",
+      "skel": 1,
+      "p": [
+       -1.4,
+       4,
+       6.9
+      ],
+      "h": 1.45,
+      "k": "p_sasaki",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "ulti",
+      "skel": 1,
+      "p": [
+       1.5,
+       4,
+       6.9
+      ],
+      "h": 1.05,
+      "k": "p_ulti",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pageone",
+      "skel": 1,
+      "p": [
+       3.0,
+       4,
+       6.9
+      ],
+      "h": 1.3,
+      "k": "p_pageone",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "drake",
+      "skel": 1,
+      "p": [
+       4.7,
+       4,
+       6.9
+      ],
+      "h": 1.4,
+      "k": "p_drake",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "holdem",
+      "skel": 1,
+      "p": [
+       -5.5,
+       2,
+       9.4
+      ],
+      "h": 1.6,
+      "k": "p_holdem",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       5.6,
+       2,
+       9.4
+      ],
+      "h": 1.3,
+      "k": "p_hl2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure0",
+      "skel": 1,
+      "p": [
+       -6.5,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure1",
+      "skel": 1,
+      "p": [
+       -4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter0",
+      "skel": 1,
+      "p": [
+       -2.0,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter1",
+      "skel": 1,
+      "p": [
+       2.1,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter2",
+      "skel": 1,
+      "p": [
+       4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       6.4,
+       0,
+       12.6
+      ],
+      "h": 1.0,
+      "k": "p_wt0",
+      "wide": 1,
+      "face": "cam"
+     }
+    ],
+    "names": [
+     [
+      0.05,
+      "ALL-STARS",
+      "THE THREE DISASTERS",
+      540,
+      330,
+      "#ff4a36"
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      -1.2,
+      7.6,
+      12.5
+     ],
+     [
+      1.2,
+      7.4,
+      11.8
+     ]
+    ],
+    "l": [
+     [
+      0,
+      7.2,
+      4.4
+     ],
+     [
+      0,
+      7.2,
+      4.4
+     ]
+    ],
+    "fov": 44,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N04.1",
+   "sfx": [
+    [
+     "braam",
+     0.05
+    ]
+   ]
+  },
+  {
+   "at": "N04",
+   "scene": "p3d",
+   "o": {
+    "set": "pyramid",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       8,
+       2.4
+      ],
+      "h": 2.6,
+      "k": "p_kaido",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "king",
+      "skel": 1,
+      "p": [
+       -2.6,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_king",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "cross"
+       ],
+       [
+        0.3,
+        "hips"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "queen",
+      "skel": 1,
+      "p": [
+       0,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_queen",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "jack",
+      "skel": 1,
+      "p": [
+       2.7,
+       6,
+       4.4
+      ],
+      "h": 2.4,
+      "k": "p_jack",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       -5.2,
+       4,
+       6.9
+      ],
+      "h": 1.5,
+      "k": "p_whoswho",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "maria",
+      "skel": 1,
+      "p": [
+       -3.2,
+       4,
+       6.9
+      ],
+      "h": 2.0,
+      "k": "p_maria",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "sasaki",
+      "skel": 1,
+      "p": [
+       -1.4,
+       4,
+       6.9
+      ],
+      "h": 1.45,
+      "k": "p_sasaki",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "ulti",
+      "skel": 1,
+      "p": [
+       1.5,
+       4,
+       6.9
+      ],
+      "h": 1.05,
+      "k": "p_ulti",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pageone",
+      "skel": 1,
+      "p": [
+       3.0,
+       4,
+       6.9
+      ],
+      "h": 1.3,
+      "k": "p_pageone",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "drake",
+      "skel": 1,
+      "p": [
+       4.7,
+       4,
+       6.9
+      ],
+      "h": 1.4,
+      "k": "p_drake",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "holdem",
+      "skel": 1,
+      "p": [
+       -5.5,
+       2,
+       9.4
+      ],
+      "h": 1.6,
+      "k": "p_holdem",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       5.6,
+       2,
+       9.4
+      ],
+      "h": 1.3,
+      "k": "p_hl2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure0",
+      "skel": 1,
+      "p": [
+       -6.5,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure1",
+      "skel": 1,
+      "p": [
+       -4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter0",
+      "skel": 1,
+      "p": [
+       -2.0,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter1",
+      "skel": 1,
+      "p": [
+       2.1,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter2",
+      "skel": 1,
+      "p": [
+       4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       6.4,
+       0,
+       12.6
+      ],
+      "h": 1.0,
+      "k": "p_wt0",
+      "wide": 1,
+      "face": "cam"
+     }
+    ],
+    "names": [
+     [
+      0.05,
+      "KING",
+      "1,390,000,000",
+      540,
+      330,
+      "#c89aff"
+     ]
+    ],
+    "flare": {
+     "x": 540,
+     "y": 640,
+     "k": 0.5
+    }
+   },
+   "cam3": {
+    "p": [
+     [
+      -2.6,
+      7.48,
+      8.72
+     ],
+     [
+      -2.6,
+      7.48,
+      8.08
+     ]
+    ],
+    "l": [
+     [
+      -2.6,
+      7.48,
+      4.4
+     ],
+     [
+      -2.6,
+      7.48,
+      4.4
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N04.2",
+   "tr": "whip"
+  },
+  {
+   "at": "N04",
+   "scene": "p3d",
+   "o": {
+    "set": "pyramid",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       8,
+       2.4
+      ],
+      "h": 2.6,
+      "k": "p_kaido",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "king",
+      "skel": 1,
+      "p": [
+       -2.6,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_king",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "queen",
+      "skel": 1,
+      "p": [
+       0,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_queen",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "idle"
+       ],
+       [
+        0.2,
+        "point"
+       ]
+      ],
+      "exprs": [
+       [
+        0,
+        "laugh"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "jack",
+      "skel": 1,
+      "p": [
+       2.7,
+       6,
+       4.4
+      ],
+      "h": 2.4,
+      "k": "p_jack",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       -5.2,
+       4,
+       6.9
+      ],
+      "h": 1.5,
+      "k": "p_whoswho",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "maria",
+      "skel": 1,
+      "p": [
+       -3.2,
+       4,
+       6.9
+      ],
+      "h": 2.0,
+      "k": "p_maria",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "sasaki",
+      "skel": 1,
+      "p": [
+       -1.4,
+       4,
+       6.9
+      ],
+      "h": 1.45,
+      "k": "p_sasaki",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "ulti",
+      "skel": 1,
+      "p": [
+       1.5,
+       4,
+       6.9
+      ],
+      "h": 1.05,
+      "k": "p_ulti",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pageone",
+      "skel": 1,
+      "p": [
+       3.0,
+       4,
+       6.9
+      ],
+      "h": 1.3,
+      "k": "p_pageone",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "drake",
+      "skel": 1,
+      "p": [
+       4.7,
+       4,
+       6.9
+      ],
+      "h": 1.4,
+      "k": "p_drake",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "holdem",
+      "skel": 1,
+      "p": [
+       -5.5,
+       2,
+       9.4
+      ],
+      "h": 1.6,
+      "k": "p_holdem",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       5.6,
+       2,
+       9.4
+      ],
+      "h": 1.3,
+      "k": "p_hl2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure0",
+      "skel": 1,
+      "p": [
+       -6.5,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure1",
+      "skel": 1,
+      "p": [
+       -4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter0",
+      "skel": 1,
+      "p": [
+       -2.0,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter1",
+      "skel": 1,
+      "p": [
+       2.1,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter2",
+      "skel": 1,
+      "p": [
+       4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       6.4,
+       0,
+       12.6
+      ],
+      "h": 1.0,
+      "k": "p_wt0",
+      "wide": 1,
+      "face": "cam"
+     }
+    ],
+    "names": [
+     [
+      0.05,
+      "QUEEN",
+      "1,320,000,000",
+      540,
+      330,
+      "#ffa23a"
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      0.0,
+      7.48,
+      8.72
+     ],
+     [
+      0.0,
+      7.48,
+      8.08
+     ]
+    ],
+    "l": [
+     [
+      0.0,
+      7.48,
+      4.4
+     ],
+     [
+      0.0,
+      7.48,
+      4.4
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N04.3",
+   "tr": "whip"
+  },
+  {
+   "at": "N04",
+   "scene": "p3d",
+   "o": {
+    "set": "pyramid",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       8,
+       2.4
+      ],
+      "h": 2.6,
+      "k": "p_kaido",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "king",
+      "skel": 1,
+      "p": [
+       -2.6,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_king",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "queen",
+      "skel": 1,
+      "p": [
+       0,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_queen",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "jack",
+      "skel": 1,
+      "p": [
+       2.7,
+       6,
+       4.4
+      ],
+      "h": 2.4,
+      "k": "p_jack",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "fists"
+       ],
+       [
+        0.2,
+        "flex"
+       ]
+      ],
+      "exprs": [
+       [
+        0,
+        "angry"
+       ]
+      ],
+      "shake": 0.1
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       -5.2,
+       4,
+       6.9
+      ],
+      "h": 1.5,
+      "k": "p_whoswho",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "maria",
+      "skel": 1,
+      "p": [
+       -3.2,
+       4,
+       6.9
+      ],
+      "h": 2.0,
+      "k": "p_maria",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "sasaki",
+      "skel": 1,
+      "p": [
+       -1.4,
+       4,
+       6.9
+      ],
+      "h": 1.45,
+      "k": "p_sasaki",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "ulti",
+      "skel": 1,
+      "p": [
+       1.5,
+       4,
+       6.9
+      ],
+      "h": 1.05,
+      "k": "p_ulti",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pageone",
+      "skel": 1,
+      "p": [
+       3.0,
+       4,
+       6.9
+      ],
+      "h": 1.3,
+      "k": "p_pageone",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "drake",
+      "skel": 1,
+      "p": [
+       4.7,
+       4,
+       6.9
+      ],
+      "h": 1.4,
+      "k": "p_drake",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "holdem",
+      "skel": 1,
+      "p": [
+       -5.5,
+       2,
+       9.4
+      ],
+      "h": 1.6,
+      "k": "p_holdem",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       5.6,
+       2,
+       9.4
+      ],
+      "h": 1.3,
+      "k": "p_hl2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure0",
+      "skel": 1,
+      "p": [
+       -6.5,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure1",
+      "skel": 1,
+      "p": [
+       -4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter0",
+      "skel": 1,
+      "p": [
+       -2.0,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter1",
+      "skel": 1,
+      "p": [
+       2.1,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter2",
+      "skel": 1,
+      "p": [
+       4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       6.4,
+       0,
+       12.6
+      ],
+      "h": 1.0,
+      "k": "p_wt0",
+      "wide": 1,
+      "face": "cam"
+     }
+    ],
+    "names": [
+     [
+      0.05,
+      "JACK",
+      "1,000,000,000",
+      540,
+      330,
+      "#ffd23f"
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      2.7,
+      7.776,
+      9.584
+     ],
+     [
+      2.7,
+      7.776,
+      8.816
+     ]
+    ],
+    "l": [
+     [
+      2.7,
+      7.776,
+      4.4
+     ],
+     [
+      2.7,
+      7.776,
+      4.4
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N04.4",
+   "tr": "whip",
+   "kicks": [
+    0.1
+   ]
+  },
+  {
+   "at": "N04",
+   "scene": "p3d",
+   "o": {
+    "set": "pyramid",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       8,
+       2.4
+      ],
+      "h": 2.6,
+      "k": "p_kaido",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "king",
+      "skel": 1,
+      "p": [
+       -2.6,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_king",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "hips"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "queen",
+      "skel": 1,
+      "p": [
+       0,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_queen",
+      "wide": 1,
+      "face": "cam",
+      "expr": "laugh",
+      "poses": [
+       [
+        0,
+        "cheer"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "jack",
+      "skel": 1,
+      "p": [
+       2.7,
+       6,
+       4.4
+      ],
+      "h": 2.4,
+      "k": "p_jack",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "flex"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       -5.2,
+       4,
+       6.9
+      ],
+      "h": 1.5,
+      "k": "p_whoswho",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "maria",
+      "skel": 1,
+      "p": [
+       -3.2,
+       4,
+       6.9
+      ],
+      "h": 2.0,
+      "k": "p_maria",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "sasaki",
+      "skel": 1,
+      "p": [
+       -1.4,
+       4,
+       6.9
+      ],
+      "h": 1.45,
+      "k": "p_sasaki",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "ulti",
+      "skel": 1,
+      "p": [
+       1.5,
+       4,
+       6.9
+      ],
+      "h": 1.05,
+      "k": "p_ulti",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pageone",
+      "skel": 1,
+      "p": [
+       3.0,
+       4,
+       6.9
+      ],
+      "h": 1.3,
+      "k": "p_pageone",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "drake",
+      "skel": 1,
+      "p": [
+       4.7,
+       4,
+       6.9
+      ],
+      "h": 1.4,
+      "k": "p_drake",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "holdem",
+      "skel": 1,
+      "p": [
+       -5.5,
+       2,
+       9.4
+      ],
+      "h": 1.6,
+      "k": "p_holdem",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       5.6,
+       2,
+       9.4
+      ],
+      "h": 1.3,
+      "k": "p_hl2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure0",
+      "skel": 1,
+      "p": [
+       -6.5,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure1",
+      "skel": 1,
+      "p": [
+       -4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter0",
+      "skel": 1,
+      "p": [
+       -2.0,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter1",
+      "skel": 1,
+      "p": [
+       2.1,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter2",
+      "skel": 1,
+      "p": [
+       4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       6.4,
+       0,
+       12.6
+      ],
+      "h": 1.0,
+      "k": "p_wt0",
+      "wide": 1,
+      "face": "cam"
+     }
+    ],
+    "icons": [
+     [
+      "@N04.0+5.27",
+      "coin",
+      260,
+      520,
+      70
+     ],
+     [
+      "@N04.0+5.39",
+      "coin",
+      820,
+      480,
+      80
+     ],
+     [
+      "@N04.0+5.51",
+      "coin",
+      540,
+      420,
+      90
+     ]
+    ],
+    "words": [
+     [
+      "@N04.0+5.27",
+      "1 BILLION+",
+      540,
+      1420,
+      120,
+      "#ffd23f",
+      -0.06,
+      "pop"
+     ]
+    ],
+    "sparkles": [
+     [
+      0.3,
+      300,
+      600,
+      50,
+      "#ffd23f"
+     ],
+     [
+      0.45,
+      800,
+      560,
+      44,
+      "#ffd23f"
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      0,
+      7.5,
+      11
+     ],
+     [
+      0,
+      7.3,
+      10
+     ]
+    ],
+    "l": [
+     [
+      0,
+      7.2,
+      4.4
+     ],
+     [
+      0,
+      7.2,
+      4.4
+     ]
+    ],
+    "fov": 44,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N04.5"
+  },
+  {
+   "at": "N05",
+   "scene": "p3d",
+   "o": {
+    "set": "pyramid",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       8,
+       2.4
+      ],
+      "h": 2.6,
+      "k": "p_kaido",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "king",
+      "skel": 1,
+      "p": [
+       -2.6,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_king",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "queen",
+      "skel": 1,
+      "p": [
+       0,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_queen",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "jack",
+      "skel": 1,
+      "p": [
+       2.7,
+       6,
+       4.4
+      ],
+      "h": 2.4,
+      "k": "p_jack",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       -5.2,
+       4,
+       6.9
+      ],
+      "h": 1.5,
+      "k": "p_whoswho",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "maria",
+      "skel": 1,
+      "p": [
+       -3.2,
+       4,
+       6.9
+      ],
+      "h": 2.0,
+      "k": "p_maria",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "sasaki",
+      "skel": 1,
+      "p": [
+       -1.4,
+       4,
+       6.9
+      ],
+      "h": 1.45,
+      "k": "p_sasaki",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "ulti",
+      "skel": 1,
+      "p": [
+       1.5,
+       4,
+       6.9
+      ],
+      "h": 1.05,
+      "k": "p_ulti",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pageone",
+      "skel": 1,
+      "p": [
+       3.0,
+       4,
+       6.9
+      ],
+      "h": 1.3,
+      "k": "p_pageone",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "drake",
+      "skel": 1,
+      "p": [
+       4.7,
+       4,
+       6.9
+      ],
+      "h": 1.4,
+      "k": "p_drake",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "holdem",
+      "skel": 1,
+      "p": [
+       -5.5,
+       2,
+       9.4
+      ],
+      "h": 1.6,
+      "k": "p_holdem",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       5.6,
+       2,
+       9.4
+      ],
+      "h": 1.3,
+      "k": "p_hl2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure0",
+      "skel": 1,
+      "p": [
+       -6.5,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure1",
+      "skel": 1,
+      "p": [
+       -4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter0",
+      "skel": 1,
+      "p": [
+       -2.0,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter1",
+      "skel": 1,
+      "p": [
+       2.1,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter2",
+      "skel": 1,
+      "p": [
+       4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       6.4,
+       0,
+       12.6
+      ],
+      "h": 1.0,
+      "k": "p_wt0",
+      "wide": 1,
+      "face": "cam"
+     }
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      0,
+      7.2,
+      14
+     ],
+     [
+      0,
+      6.2,
+      19
+     ]
+    ],
+    "l": [
+     [
+      0,
+      6.4,
+      4.4
+     ],
+     [
+      0,
+      5.4,
+      5.5
+     ]
+    ],
+    "fov": 46,
+    "e": "io",
+    "hand": 0.03
+   }
+  },
+  {
+   "at": "N05",
+   "scene": "p3d",
+   "o": {
+    "set": "pyramid",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       8,
+       2.4
+      ],
+      "h": 2.6,
+      "k": "p_kaido",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "king",
+      "skel": 1,
+      "p": [
+       -2.6,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_king",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "queen",
+      "skel": 1,
+      "p": [
+       0,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_queen",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "jack",
+      "skel": 1,
+      "p": [
+       2.7,
+       6,
+       4.4
+      ],
+      "h": 2.4,
+      "k": "p_jack",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       -5.2,
+       4,
+       6.9
+      ],
+      "h": 1.5,
+      "k": "p_whoswho",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "maria",
+      "skel": 1,
+      "p": [
+       -3.2,
+       4,
+       6.9
+      ],
+      "h": 2.0,
+      "k": "p_maria",
+      "wide": 1,
+      "face": "cam",
+      "exprs": [
+       [
+        0,
+        "smug"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "sasaki",
+      "skel": 1,
+      "p": [
+       -1.4,
+       4,
+       6.9
+      ],
+      "h": 1.45,
+      "k": "p_sasaki",
+      "wide": 1,
+      "face": "cam",
+      "expr": "confident"
+     },
+     {
+      "type": "paper",
+      "c": "ulti",
+      "skel": 1,
+      "p": [
+       1.5,
+       4,
+       6.9
+      ],
+      "h": 1.05,
+      "k": "p_ulti",
+      "wide": 1,
+      "face": "cam",
+      "expr": "angry"
+     },
+     {
+      "type": "paper",
+      "c": "pageone",
+      "skel": 1,
+      "p": [
+       3.0,
+       4,
+       6.9
+      ],
+      "h": 1.3,
+      "k": "p_pageone",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "drake",
+      "skel": 1,
+      "p": [
+       4.7,
+       4,
+       6.9
+      ],
+      "h": 1.4,
+      "k": "p_drake",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "holdem",
+      "skel": 1,
+      "p": [
+       -5.5,
+       2,
+       9.4
+      ],
+      "h": 1.6,
+      "k": "p_holdem",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       5.6,
+       2,
+       9.4
+      ],
+      "h": 1.3,
+      "k": "p_hl2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure0",
+      "skel": 1,
+      "p": [
+       -6.5,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure1",
+      "skel": 1,
+      "p": [
+       -4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter0",
+      "skel": 1,
+      "p": [
+       -2.0,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter1",
+      "skel": 1,
+      "p": [
+       2.1,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter2",
+      "skel": 1,
+      "p": [
+       4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       6.4,
+       0,
+       12.6
+      ],
+      "h": 1.0,
+      "k": "p_wt0",
+      "wide": 1,
+      "face": "cam"
+     }
+    ],
+    "names": [
+     [
+      0.05,
+      "TOBI ROPPO",
+      "THE FLYING SIX",
+      540,
+      330,
+      "#ffa23a"
+     ]
+    ],
+    "words": [
+     [
+      "@N05.0+2.45",
+      "x6",
+      540,
+      1440,
+      150,
+      "#ffa23a",
+      -0.1,
+      "pop"
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      -4.4,
+      5.2,
+      12.6
+     ],
+     [
+      4.2,
+      5.1,
+      12.6
+     ]
+    ],
+    "l": [
+     [
+      -4.4,
+      4.9,
+      6.9
+     ],
+     [
+      4.2,
+      4.9,
+      6.9
+     ]
+    ],
+    "fov": 44,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N05.1",
+   "sfx": [
+    [
+     "braam",
+     0.05
+    ]
+   ]
+  },
+  {
+   "at": "N05",
+   "scene": "p3d",
+   "o": {
+    "set": "pyramid",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       8,
+       2.4
+      ],
+      "h": 2.6,
+      "k": "p_kaido",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "king",
+      "skel": 1,
+      "p": [
+       -2.6,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_king",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "queen",
+      "skel": 1,
+      "p": [
+       0,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_queen",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "jack",
+      "skel": 1,
+      "p": [
+       2.7,
+       6,
+       4.4
+      ],
+      "h": 2.4,
+      "k": "p_jack",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       -5.2,
+       4,
+       6.9
+      ],
+      "h": 1.5,
+      "k": "p_whoswho",
+      "wide": 1,
+      "face": "p_king",
+      "exprs": [
+       [
+        0,
+        "angry"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "maria",
+      "skel": 1,
+      "p": [
+       -3.2,
+       4,
+       6.9
+      ],
+      "h": 2.0,
+      "k": "p_maria",
+      "wide": 1,
+      "face": "p_king",
+      "exprs": [
+       [
+        0,
+        "angry"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "sasaki",
+      "skel": 1,
+      "p": [
+       -1.4,
+       4,
+       6.9
+      ],
+      "h": 1.45,
+      "k": "p_sasaki",
+      "wide": 1,
+      "face": "p_king",
+      "exprs": [
+       [
+        0,
+        "angry"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "ulti",
+      "skel": 1,
+      "p": [
+       1.5,
+       4,
+       6.9
+      ],
+      "h": 1.05,
+      "k": "p_ulti",
+      "wide": 1,
+      "face": "p_king",
+      "exprs": [
+       [
+        0,
+        "angry"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "pageone",
+      "skel": 1,
+      "p": [
+       3.0,
+       4,
+       6.9
+      ],
+      "h": 1.3,
+      "k": "p_pageone",
+      "wide": 1,
+      "face": "p_king",
+      "exprs": [
+       [
+        0,
+        "angry"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "drake",
+      "skel": 1,
+      "p": [
+       4.7,
+       4,
+       6.9
+      ],
+      "h": 1.4,
+      "k": "p_drake",
+      "wide": 1,
+      "face": "p_king",
+      "exprs": [
+       [
+        0,
+        "angry"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "holdem",
+      "skel": 1,
+      "p": [
+       -5.5,
+       2,
+       9.4
+      ],
+      "h": 1.6,
+      "k": "p_holdem",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       5.6,
+       2,
+       9.4
+      ],
+      "h": 1.3,
+      "k": "p_hl2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure0",
+      "skel": 1,
+      "p": [
+       -6.5,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure1",
+      "skel": 1,
+      "p": [
+       -4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter0",
+      "skel": 1,
+      "p": [
+       -2.0,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter1",
+      "skel": 1,
+      "p": [
+       2.1,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter2",
+      "skel": 1,
+      "p": [
+       4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       6.4,
+       0,
+       12.6
+      ],
+      "h": 1.0,
+      "k": "p_wt0",
+      "wide": 1,
+      "face": "cam"
+     }
+    ],
+    "wash": {
+     "col": "120,20,30",
+     "k": 0.2
+    }
+   },
+   "cam3": {
+    "p": [
+     [
+      -3.2,
+      4.5,
+      11.4
+     ],
+     [
+      -2.8,
+      4.4,
+      10.8
+     ]
+    ],
+    "l": [
+     [
+      -1.2,
+      6.4,
+      4
+     ],
+     [
+      -1.2,
+      6.8,
+      4
+     ]
+    ],
+    "fov": 50,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N05.3"
+  },
+  {
+   "at": "N05",
+   "scene": "p3d",
+   "o": {
+    "set": "pyramid",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       8,
+       2.4
+      ],
+      "h": 2.6,
+      "k": "p_kaido",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "king",
+      "skel": 1,
+      "p": [
+       -2.6,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_king",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "queen",
+      "skel": 1,
+      "p": [
+       0,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_queen",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "jack",
+      "skel": 1,
+      "p": [
+       2.7,
+       6,
+       4.4
+      ],
+      "h": 2.4,
+      "k": "p_jack",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       -5.2,
+       4,
+       6.9
+      ],
+      "h": 1.5,
+      "k": "p_whoswho",
+      "wide": 1,
+      "face": "cam",
+      "exprs": [
+       [
+        0,
+        "angry"
+       ]
+      ],
+      "poses": [
+       [
+        0,
+        "point"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "maria",
+      "skel": 1,
+      "p": [
+       -3.2,
+       4,
+       6.9
+      ],
+      "h": 2.0,
+      "k": "p_maria",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "sasaki",
+      "skel": 1,
+      "p": [
+       -1.4,
+       4,
+       6.9
+      ],
+      "h": 1.45,
+      "k": "p_sasaki",
+      "wide": 1,
+      "face": "cam",
+      "exprs": [
+       [
+        0,
+        "angry"
+       ]
+      ],
+      "poses": [
+       [
+        0,
+        "point"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "ulti",
+      "skel": 1,
+      "p": [
+       1.5,
+       4,
+       6.9
+      ],
+      "h": 1.05,
+      "k": "p_ulti",
+      "wide": 1,
+      "face": "cam",
+      "exprs": [
+       [
+        0,
+        "angry"
+       ]
+      ],
+      "poses": [
+       [
+        0,
+        "point"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "pageone",
+      "skel": 1,
+      "p": [
+       3.0,
+       4,
+       6.9
+      ],
+      "h": 1.3,
+      "k": "p_pageone",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "drake",
+      "skel": 1,
+      "p": [
+       4.7,
+       4,
+       6.9
+      ],
+      "h": 1.4,
+      "k": "p_drake",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "holdem",
+      "skel": 1,
+      "p": [
+       -5.5,
+       2,
+       9.4
+      ],
+      "h": 1.6,
+      "k": "p_holdem",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       5.6,
+       2,
+       9.4
+      ],
+      "h": 1.3,
+      "k": "p_hl2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure0",
+      "skel": 1,
+      "p": [
+       -6.5,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure1",
+      "skel": 1,
+      "p": [
+       -4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter0",
+      "skel": 1,
+      "p": [
+       -2.0,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter1",
+      "skel": 1,
+      "p": [
+       2.1,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter2",
+      "skel": 1,
+      "p": [
+       4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       6.4,
+       0,
+       12.6
+      ],
+      "h": 1.0,
+      "k": "p_wt0",
+      "wide": 1,
+      "face": "cam"
+     }
+    ],
+    "icons": [
+     [
+      0.15,
+      "crown",
+      540,
+      640,
+      80
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      0,
+      5.2,
+      15
+     ],
+     [
+      0,
+      5.8,
+      17.5
+     ]
+    ],
+    "l": [
+     [
+      0,
+      6.0,
+      5
+     ],
+     [
+      0,
+      6.2,
+      5
+     ]
+    ],
+    "fov": 46,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N05.4"
+  },
+  {
+   "at": "N05",
+   "scene": "p3d",
+   "o": {
+    "set": "pyramid",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       8,
+       2.4
+      ],
+      "h": 2.6,
+      "k": "p_kaido",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "king",
+      "skel": 1,
+      "p": [
+       -2.6,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_king",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "queen",
+      "skel": 1,
+      "p": [
+       0,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_queen",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "jack",
+      "skel": 1,
+      "p": [
+       2.7,
+       6,
+       4.4
+      ],
+      "h": 2.4,
+      "k": "p_jack",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       -5.2,
+       4,
+       6.9
+      ],
+      "h": 1.5,
+      "k": "p_whoswho",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "maria",
+      "skel": 1,
+      "p": [
+       -3.2,
+       4,
+       6.9
+      ],
+      "h": 2.0,
+      "k": "p_maria",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "sasaki",
+      "skel": 1,
+      "p": [
+       -1.4,
+       4,
+       6.9
+      ],
+      "h": 1.45,
+      "k": "p_sasaki",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "ulti",
+      "skel": 1,
+      "p": [
+       1.5,
+       4,
+       6.9
+      ],
+      "h": 1.05,
+      "k": "p_ulti",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pageone",
+      "skel": 1,
+      "p": [
+       3.0,
+       4,
+       6.9
+      ],
+      "h": 1.3,
+      "k": "p_pageone",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "drake",
+      "skel": 1,
+      "p": [
+       4.7,
+       4,
+       6.9
+      ],
+      "h": 1.4,
+      "k": "p_drake",
+      "wide": 1,
+      "face": "cam",
+      "exprs": [
+       [
+        0,
+        "neutral"
+       ],
+       [
+        0.6,
+        "smug"
+       ]
+      ],
+      "poses": [
+       [
+        0,
+        "idle"
+       ],
+       [
+        0.5,
+        "chin"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "holdem",
+      "skel": 1,
+      "p": [
+       -5.5,
+       2,
+       9.4
+      ],
+      "h": 1.6,
+      "k": "p_holdem",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       5.6,
+       2,
+       9.4
+      ],
+      "h": 1.3,
+      "k": "p_hl2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure0",
+      "skel": 1,
+      "p": [
+       -6.5,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure1",
+      "skel": 1,
+      "p": [
+       -4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter0",
+      "skel": 1,
+      "p": [
+       -2.0,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter1",
+      "skel": 1,
+      "p": [
+       2.1,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter2",
+      "skel": 1,
+      "p": [
+       4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       6.4,
+       0,
+       12.6
+      ],
+      "h": 1.0,
+      "k": "p_wt0",
+      "wide": 1,
+      "face": "cam"
+     }
+    ],
+    "names": [
+     [
+      0.05,
+      "X DRAKE",
+      null,
+      540,
+      330,
+      "#ffa23a",
+      99,
+      0.8
+     ]
+    ],
+    "gray": 0.2
+   },
+   "cam3": {
+    "p": [
+     [
+      4.7,
+      5.26,
+      8.6388
+     ],
+     [
+      4.7,
+      5.26,
+      8.3812
+     ]
+    ],
+    "l": [
+     [
+      4.7,
+      5.26,
+      6.9
+     ],
+     [
+      4.7,
+      5.26,
+      6.9
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N05.5"
+  },
+  {
+   "at": "N05",
+   "scene": "p3d",
+   "o": {
+    "set": "pyramid",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       8,
+       2.4
+      ],
+      "h": 2.6,
+      "k": "p_kaido",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "king",
+      "skel": 1,
+      "p": [
+       -2.6,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_king",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "queen",
+      "skel": 1,
+      "p": [
+       0,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_queen",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "jack",
+      "skel": 1,
+      "p": [
+       2.7,
+       6,
+       4.4
+      ],
+      "h": 2.4,
+      "k": "p_jack",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       -5.2,
+       4,
+       6.9
+      ],
+      "h": 1.5,
+      "k": "p_whoswho",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "maria",
+      "skel": 1,
+      "p": [
+       -3.2,
+       4,
+       6.9
+      ],
+      "h": 2.0,
+      "k": "p_maria",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "sasaki",
+      "skel": 1,
+      "p": [
+       -1.4,
+       4,
+       6.9
+      ],
+      "h": 1.45,
+      "k": "p_sasaki",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "ulti",
+      "skel": 1,
+      "p": [
+       1.5,
+       4,
+       6.9
+      ],
+      "h": 1.05,
+      "k": "p_ulti",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pageone",
+      "skel": 1,
+      "p": [
+       3.0,
+       4,
+       6.9
+      ],
+      "h": 1.3,
+      "k": "p_pageone",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "drake",
+      "skel": 1,
+      "p": [
+       4.7,
+       4,
+       6.9
+      ],
+      "h": 1.4,
+      "k": "p_drake",
+      "wide": 1,
+      "face": "cam",
+      "exprs": [
+       [
+        0,
+        "confident"
+       ]
+      ],
+      "poses": [
+       [
+        0,
+        "hips"
+       ],
+       [
+        0.2,
+        "point"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "holdem",
+      "skel": 1,
+      "p": [
+       -5.5,
+       2,
+       9.4
+      ],
+      "h": 1.6,
+      "k": "p_holdem",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       5.6,
+       2,
+       9.4
+      ],
+      "h": 1.3,
+      "k": "p_hl2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure0",
+      "skel": 1,
+      "p": [
+       -6.5,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure1",
+      "skel": 1,
+      "p": [
+       -4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter0",
+      "skel": 1,
+      "p": [
+       -2.0,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter1",
+      "skel": 1,
+      "p": [
+       2.1,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter2",
+      "skel": 1,
+      "p": [
+       4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       6.4,
+       0,
+       12.6
+      ],
+      "h": 1.0,
+      "k": "p_wt0",
+      "wide": 1,
+      "face": "cam"
+     }
+    ],
+    "words": [
+     [
+      0.08,
+      "MARINE SPY",
+      540,
+      380,
+      110,
+      "#7ef0ff",
+      -0.06,
+      "stamp"
+     ]
+    ],
+    "icons": [
+     [
+      0.3,
+      "eye",
+      820,
+      620,
+      60
+     ]
+    ],
+    "glitch": [
+     [
+      0,
+      0.2
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      4.7,
+      5.036,
+      9.924
+     ],
+     [
+      4.7,
+      5.036,
+      9.476
+     ]
+    ],
+    "l": [
+     [
+      4.7,
+      5.036,
+      6.9
+     ],
+     [
+      4.7,
+      5.036,
+      6.9
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N05.6",
+   "tr": "flash",
+   "kicks": [
+    0.05
+   ]
+  },
+  {
+   "at": "N06",
+   "scene": "p3d",
+   "o": {
+    "set": "pyramid",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       8,
+       2.4
+      ],
+      "h": 2.6,
+      "k": "p_kaido",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "king",
+      "skel": 1,
+      "p": [
+       -2.6,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_king",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "queen",
+      "skel": 1,
+      "p": [
+       0,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_queen",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "jack",
+      "skel": 1,
+      "p": [
+       2.7,
+       6,
+       4.4
+      ],
+      "h": 2.4,
+      "k": "p_jack",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       -5.2,
+       4,
+       6.9
+      ],
+      "h": 1.5,
+      "k": "p_whoswho",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "maria",
+      "skel": 1,
+      "p": [
+       -3.2,
+       4,
+       6.9
+      ],
+      "h": 2.0,
+      "k": "p_maria",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "sasaki",
+      "skel": 1,
+      "p": [
+       -1.4,
+       4,
+       6.9
+      ],
+      "h": 1.45,
+      "k": "p_sasaki",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "ulti",
+      "skel": 1,
+      "p": [
+       1.5,
+       4,
+       6.9
+      ],
+      "h": 1.05,
+      "k": "p_ulti",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pageone",
+      "skel": 1,
+      "p": [
+       3.0,
+       4,
+       6.9
+      ],
+      "h": 1.3,
+      "k": "p_pageone",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "drake",
+      "skel": 1,
+      "p": [
+       4.7,
+       4,
+       6.9
+      ],
+      "h": 1.4,
+      "k": "p_drake",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "holdem",
+      "skel": 1,
+      "p": [
+       -5.5,
+       2,
+       9.4
+      ],
+      "h": 1.6,
+      "k": "p_holdem",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "hips"
+       ],
+       [
+        0.5,
+        "point"
+       ]
+      ],
+      "exprs": [
+       [
+        0,
+        "angry"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       5.6,
+       2,
+       9.4
+      ],
+      "h": 1.3,
+      "k": "p_hl2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure0",
+      "skel": 1,
+      "p": [
+       -6.5,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure1",
+      "skel": 1,
+      "p": [
+       -4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter0",
+      "skel": 1,
+      "p": [
+       -2.0,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter1",
+      "skel": 1,
+      "p": [
+       2.1,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter2",
+      "skel": 1,
+      "p": [
+       4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       6.4,
+       0,
+       12.6
+      ],
+      "h": 1.0,
+      "k": "p_wt0",
+      "wide": 1,
+      "face": "cam"
+     }
+    ],
+    "names": [
+     [
+      "@N06.0+0.40",
+      "HEADLINERS",
+      "HOLDEM AND OTHERS",
+      540,
+      330,
+      "#ff4a36"
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      -5.5,
+      3.184,
+      12.856000000000002
+     ],
+     [
+      -5.5,
+      3.184,
+      12.344000000000001
+     ]
+    ],
+    "l": [
+     [
+      -5.5,
+      3.184,
+      9.4
+     ],
+     [
+      -5.5,
+      3.184,
+      9.4
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "tr": "whip"
+  },
+  {
+   "at": "N06",
+   "scene": "p3d",
+   "o": {
+    "set": "livefloor",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "holdem",
+      "skel": 1,
+      "p": [
+       -1.4,
+       0.0,
+       -1.5
+      ],
+      "h": 2.8,
+      "k": "holdem-1.4",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "point"
+       ],
+       [
+        0.6,
+        "fists"
+       ]
+      ],
+      "exprs": [
+       [
+        0,
+        "shout"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "pleasure0",
+      "skel": 1,
+      "p": [
+       0.8,
+       0.0,
+       1.0
+      ],
+      "h": 2.0,
+      "k": "pleasure00.8",
+      "wide": 1,
+      "face": "cam",
+      "walk": 1,
+      "expr": "laugh"
+     },
+     {
+      "type": "paper",
+      "c": "gifter0",
+      "skel": 1,
+      "p": [
+       2.0,
+       0.0,
+       0.6
+      ],
+      "h": 2.0,
+      "k": "gifter02.0",
+      "wide": 1,
+      "face": "cam",
+      "walk": 1,
+      "expr": "angry"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure1",
+      "skel": 1,
+      "p": [
+       3.2,
+       0.0,
+       0.2
+      ],
+      "h": 2.0,
+      "k": "pleasure13.2",
+      "wide": 1,
+      "face": "cam",
+      "walk": 1,
+      "expr": "laugh"
+     }
+    ],
+    "words": [
+     [
+      "@N06.0+1.44",
+      "MARCH!",
+      760,
+      380,
+      110,
+      "#ff4a36",
+      0.06,
+      "pop"
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      0.0,
+      1.8,
+      6.912000000000001
+     ],
+     [
+      1.2,
+      1.8,
+      5.888000000000001
+     ]
+    ],
+    "l": [
+     [
+      0.24,
+      1.8,
+      0
+     ],
+     [
+      0.96,
+      1.8,
+      0
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N06.1"
+  },
+  {
+   "at": "N07",
+   "scene": "p3d",
+   "o": {
+    "set": "livefloor",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       1.0,
+       -10.5
+      ],
+      "h": 4.0,
+      "k": "kd",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "cross"
+       ],
+       [
+        0.3,
+        "chin"
+       ]
+      ],
+      "exprs": [
+       [
+        0,
+        "smug"
+       ]
+      ]
+     }
+    ],
+    "twinkle": 2
+   },
+   "cam3": {
+    "p": [
+     [
+      0.0,
+      4.6,
+      -5.532
+     ],
+     [
+      0.0,
+      4.6,
+      -6.268
+     ]
+    ],
+    "l": [
+     [
+      0.0,
+      4.6,
+      -10.5
+     ],
+     [
+      0.0,
+      4.6,
+      -10.5
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "music": "hope"
+  },
+  {
+   "at": "N07",
+   "scene": "p3d",
+   "o": {
+    "set": "livefloor",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       1.0,
+       -10.5
+      ],
+      "h": 4.0,
+      "k": "kd",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "idle"
+       ],
+       [
+        0.2,
+        "offer"
+       ]
+      ],
+      "exprs": [
+       [
+        0,
+        "confident"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       -1.5,
+       0.0,
+       -6.5
+      ],
+      "h": 2.0,
+      "k": "waiter0-1.5",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "idle"
+       ],
+       [
+        0.4,
+        "reach"
+       ]
+      ],
+      "expr": "excited"
+     },
+     {
+      "type": "paper",
+      "c": "waiter1",
+      "skel": 1,
+      "p": [
+       1.6,
+       0.0,
+       -6.2
+      ],
+      "h": 2.0,
+      "k": "waiter11.6",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "idle"
+       ],
+       [
+        0.5,
+        "cheer"
+       ]
+      ],
+      "expr": "happy"
+     }
+    ],
+    "icons": [
+     [
+      0.3,
+      "smileF",
+      700,
+      820,
+      60
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      0.0,
+      3.56,
+      -1.8599999999999994
+     ],
+     [
+      0.0,
+      3.76,
+      -3.1399999999999997
+     ]
+    ],
+    "l": [
+     [
+      0.0,
+      3.96,
+      -10.5
+     ],
+     [
+      0.0,
+      3.96,
+      -10.5
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N07.1"
+  },
+  {
+   "at": "N07",
+   "scene": "p3d",
+   "o": {
+    "set": "livefloor",
+    "actors": [],
+    "icons": [
+     [
+      0.05,
+      "fruit",
+      340,
+      760,
+      120
+     ],
+     [
+      0.2,
+      "smileF",
+      740,
+      760,
+      120
+     ]
+    ],
+    "rays": {
+     "x": 540,
+     "y": 760,
+     "k": 0.7
+    }
+   },
+   "cam3": {
+    "p": [
+     [
+      0,
+      3.2,
+      3
+     ],
+     [
+      0,
+      3.4,
+      2.4
+     ]
+    ],
+    "l": [
+     [
+      0,
+      3,
+      -6
+     ],
+     [
+      0,
+      3.1,
+      -6
+     ]
+    ],
+    "fov": 44,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N07.2",
+   "tr": "whip"
+  },
+  {
+   "at": "N07",
+   "scene": "p3d",
+   "o": {
+    "set": "livefloor",
+    "actors": [],
+    "icons": [
+     [
+      0,
+      "smileF",
+      540,
+      820,
+      190
+     ]
+    ],
+    "names": [
+     [
+      0.05,
+      "SMILE",
+      "ARTIFICIAL DEVIL FRUIT",
+      540,
+      380,
+      "#ff8ac8"
+     ]
+    ],
+    "sparkles": [
+     [
+      0.15,
+      300,
+      760,
+      60
+     ],
+     [
+      0.3,
+      790,
+      700,
+      50,
+      "#ff8ac8"
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      0,
+      3.2,
+      2.4
+     ],
+     [
+      0,
+      3.3,
+      2.0
+     ]
+    ],
+    "l": [
+     [
+      0,
+      3.1,
+      -6
+     ],
+     [
+      0,
+      3.2,
+      -6
+     ]
+    ],
+    "fov": 42,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N07.3",
+   "kicks": [
+    0.05
+   ]
+  },
+  {
+   "at": "N08",
+   "scene": "p3d",
+   "o": {
+    "set": "livefloor",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       0,
+       0.0,
+       0
+      ],
+      "h": 2.0,
+      "k": "waiter00",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "hold"
+       ],
+       [
+        0.2,
+        "eat"
+       ]
+      ],
+      "exprs": [
+       [
+        0,
+        "excited"
+       ]
+      ]
+     }
+    ],
+    "icons": [
+     [
+      0.05,
+      "smileF",
+      700,
+      640,
+      70,
+      0.6
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      0.0,
+      1.75,
+      2.3760000000000003
+     ],
+     [
+      0.0,
+      1.75,
+      2.0240000000000005
+     ]
+    ],
+    "l": [
+     [
+      0.0,
+      1.75,
+      0
+     ],
+     [
+      0.0,
+      1.75,
+      0
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   }
+  },
+  {
+   "at": "N08",
+   "scene": "p3d",
+   "o": {
+    "set": "livefloor",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "gifter1",
+      "skel": 1,
+      "p": [
+       0,
+       0.0,
+       0
+      ],
+      "h": 2.0,
+      "k": "gifter10",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "idle"
+       ],
+       [
+        0.15,
+        "cheer"
+       ]
+      ],
+      "exprs": [
+       [
+        0,
+        "excited"
+       ]
+      ]
+     }
+    ],
+    "sparkles": [
+     [
+      0.05,
+      330,
+      560,
+      70,
+      "#ffd23f"
+     ],
+     [
+      0.15,
+      760,
+      500,
+      60
+     ]
+    ],
+    "words": [
+     [
+      0.1,
+      "POOF!",
+      540,
+      360,
+      120,
+      "#ffd23f",
+      -0.1,
+      "pop"
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      0.0,
+      1.75,
+      2.592
+     ],
+     [
+      0.0,
+      1.75,
+      2.208
+     ]
+    ],
+    "l": [
+     [
+      0.0,
+      1.75,
+      0
+     ],
+     [
+      0.0,
+      1.75,
+      0
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N08.1",
+   "tr": "flash",
+   "kicks": [
+    0.05
+   ],
+   "sfx": [
+    [
+     "clone",
+     0.02
+    ]
+   ]
+  },
+  {
+   "at": "N08",
+   "scene": "p3d",
+   "o": {
+    "set": "livefloor",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "holdem",
+      "skel": 1,
+      "p": [
+       0,
+       0.0,
+       0
+      ],
+      "h": 2.8,
+      "k": "holdem0",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "hips"
+       ]
+      ],
+      "exprs": [
+       [
+        0,
+        "smug"
+       ]
+      ]
+     }
+    ],
+    "words": [
+     [
+      0.3,
+      "LION!",
+      820,
+      520,
+      100,
+      "#ffa23a",
+      0.08,
+      "pop"
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      0.0,
+      1.2,
+      2.8080000000000003
+     ],
+     [
+      0.0,
+      1.2,
+      2.3920000000000003
+     ]
+    ],
+    "l": [
+     [
+      0.0,
+      1.2,
+      0
+     ],
+     [
+      0.0,
+      1.2,
+      0
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N08.2"
+  },
+  {
+   "at": "N08",
+   "scene": "p3d",
+   "o": {
+    "set": "livefloor",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "gifter0",
+      "skel": 1,
+      "p": [
+       -1.1,
+       0.0,
+       -0.2
+      ],
+      "h": 2.0,
+      "k": "gifter0-1.1",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "fists"
+       ]
+      ],
+      "expr": "angry"
+     },
+     {
+      "type": "paper",
+      "c": "gifter1",
+      "skel": 1,
+      "p": [
+       0,
+       0.0,
+       0.2
+      ],
+      "h": 2.0,
+      "k": "gifter10",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "cheer"
+       ]
+      ],
+      "expr": "excited"
+     },
+     {
+      "type": "paper",
+      "c": "gifter2",
+      "skel": 1,
+      "p": [
+       1.1,
+       0.0,
+       -0.1
+      ],
+      "h": 2.0,
+      "k": "gifter21.1",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "hips"
+       ]
+      ],
+      "expr": "smug"
+     }
+    ],
+    "names": [
+     [
+      "@N08.0+2.93",
+      "GIFTERS",
+      "~500 OF THEM",
+      540,
+      330,
+      "#ffd23f"
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      -0.25,
+      1.5,
+      4.32
+     ],
+     [
+      0.25,
+      1.5,
+      3.68
+     ]
+    ],
+    "l": [
+     [
+      -0.15,
+      1.5,
+      0
+     ],
+     [
+      0.15,
+      1.5,
+      0
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N08.3"
+  },
+  {
+   "at": "N09",
+   "scene": "p3d",
+   "o": {
+    "set": "livefloor",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "waiter1",
+      "skel": 1,
+      "p": [
+       0,
+       0.0,
+       0
+      ],
+      "h": 2.0,
+      "k": "waiter10",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "hold"
+       ],
+       [
+        0.15,
+        "eat"
+       ],
+       [
+        0.7,
+        "clutch"
+       ]
+      ],
+      "exprs": [
+       [
+        0,
+        "excited"
+       ],
+       [
+        0.7,
+        "shock"
+       ]
+      ]
+     }
+    ],
+    "glitch": [
+     [
+      0.7,
+      0.25
+     ]
+    ],
+    "gray": {
+     "k": [
+      [
+       0,
+       0
+      ],
+      [
+       0.7,
+       0.5
+      ]
+     ],
+     "e": "io"
+    }
+   },
+   "cam3": {
+    "p": [
+     [
+      0.0,
+      1.75,
+      2.3760000000000003
+     ],
+     [
+      0.0,
+      1.75,
+      2.0240000000000005
+     ]
+    ],
+    "l": [
+     [
+      0.0,
+      1.75,
+      0
+     ],
+     [
+      0.0,
+      1.75,
+      0
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "music": "sorrow",
+   "kicks": [
+    0.75
+   ]
+  },
+  {
+   "at": "N09",
+   "scene": "p3d",
+   "o": {
+    "set": "livefloor",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "pleasure3",
+      "skel": 1,
+      "p": [
+       0,
+       0.0,
+       0
+      ],
+      "h": 2.0,
+      "k": "pleasure30",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "clutch"
+       ],
+       [
+        0.3,
+        "cheeks"
+       ]
+      ],
+      "exprs": [
+       [
+        0,
+        "scared"
+       ],
+       [
+        "@N09.0+1.91",
+        "laugh"
+       ]
+      ]
+     }
+    ],
+    "gray": 0.5
+   },
+   "cam3": {
+    "p": [
+     [
+      0.0,
+      1.75,
+      2.24
+     ],
+     [
+      0.0,
+      1.75,
+      1.76
+     ]
+    ],
+    "l": [
+     [
+      0.0,
+      1.75,
+      0
+     ],
+     [
+      0.0,
+      1.75,
+      0
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N09.1"
+  },
+  {
+   "at": "N09",
+   "scene": "p3d",
+   "o": {
+    "set": "livefloor",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "pleasure3",
+      "skel": 1,
+      "p": [
+       0,
+       0.0,
+       0
+      ],
+      "h": 2.0,
+      "k": "pleasure30",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "cheeks"
+       ]
+      ],
+      "exprs": [
+       [
+        0,
+        "laugh"
+       ]
+      ],
+      "tears": 1
+     }
+    ],
+    "gray": 0.55,
+    "words": [
+     [
+      0.05,
+      "HA",
+      300,
+      500,
+      110,
+      "#ffa23a",
+      -0.1,
+      "pop"
+     ],
+     [
+      0.25,
+      "HA",
+      780,
+      460,
+      110,
+      "#ffa23a",
+      0.1,
+      "pop"
+     ],
+     [
+      0.45,
+      "HA",
+      540,
+      360,
+      130,
+      "#ffa23a",
+      -0.04,
+      "pop"
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      0.0,
+      1.82,
+      1.7280000000000002
+     ],
+     [
+      0.0,
+      1.82,
+      1.4720000000000002
+     ]
+    ],
+    "l": [
+     [
+      0.0,
+      1.82,
+      0
+     ],
+     [
+      0.0,
+      1.82,
+      0
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N09.2"
+  },
+  {
+   "at": "N09",
+   "scene": "p3d",
+   "o": {
+    "set": "livefloor",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "pleasure3",
+      "skel": 1,
+      "p": [
+       0,
+       0.0,
+       0
+      ],
+      "h": 2.0,
+      "k": "pleasure30",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "sad"
+       ]
+      ],
+      "exprs": [
+       [
+        0,
+        "laugh"
+       ]
+      ],
+      "tears": 1
+     }
+    ],
+    "gray": 0.7,
+    "words": [
+     [
+      0.1,
+      "FOREVER",
+      540,
+      1440,
+      110,
+      "#ff4a36",
+      -0.04,
+      "stamp"
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      0.0,
+      1.6,
+      2.7
+     ],
+     [
+      0.0,
+      1.6,
+      3.3000000000000003
+     ]
+    ],
+    "l": [
+     [
+      0.0,
+      1.6,
+      0
+     ],
+     [
+      0.0,
+      1.6,
+      0
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N09.3",
+   "sfx": [
+    [
+     "heart",
+     0.1
+    ]
+   ]
+  },
+  {
+   "at": "N09",
+   "scene": "p3d",
+   "o": {
+    "set": "livefloor",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "pleasure0",
+      "skel": 1,
+      "p": [
+       -1.2,
+       0.0,
+       0.2
+      ],
+      "h": 2.0,
+      "k": "pleasure0-1.2",
+      "wide": 1,
+      "face": "cam",
+      "expr": "laugh",
+      "poses": [
+       [
+        0,
+        "cheer"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "pleasure1",
+      "skel": 1,
+      "p": [
+       -0.1,
+       0.0,
+       -0.3
+      ],
+      "h": 2.0,
+      "k": "pleasure1-0.1",
+      "wide": 1,
+      "face": "cam",
+      "expr": "laugh",
+      "poses": [
+       [
+        0,
+        "fists"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "pleasure2",
+      "skel": 1,
+      "p": [
+       1.0,
+       0.0,
+       0.1
+      ],
+      "h": 2.0,
+      "k": "pleasure21.0",
+      "wide": 1,
+      "face": "cam",
+      "expr": "laugh",
+      "poses": [
+       [
+        0,
+        "up"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "pleasure3",
+      "skel": 1,
+      "p": [
+       2.0,
+       0.0,
+       -0.6
+      ],
+      "h": 2.0,
+      "k": "pleasure32.0",
+      "wide": 1,
+      "face": "cam",
+      "expr": "laugh",
+      "tears": 1
+     }
+    ],
+    "names": [
+     [
+      "@N09.0+4.93",
+      "PLEASURES",
+      "SMILING FOREVER",
+      540,
+      330,
+      "#ffa23a"
+     ]
+    ],
+    "gray": 0.3
+   },
+   "cam3": {
+    "p": [
+     [
+      0.10000000000000003,
+      1.5,
+      4.752000000000001
+     ],
+     [
+      0.7,
+      1.5,
+      4.048000000000001
+     ]
+    ],
+    "l": [
+     [
+      0.22000000000000003,
+      1.5,
+      0
+     ],
+     [
+      0.5800000000000001,
+      1.5,
+      0
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N09.4"
+  },
+  {
+   "at": "N10",
+   "scene": "p3d",
+   "o": {
+    "set": "livefloor",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       -0.9,
+       0.0,
+       0
+      ],
+      "h": 2.0,
+      "k": "waiter0-0.9",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "idle"
+       ],
+       [
+        0.4,
+        "chin"
+       ]
+      ],
+      "expr": "worry"
+     },
+     {
+      "type": "paper",
+      "c": "waiter1",
+      "skel": 1,
+      "p": [
+       0.9,
+       0.0,
+       -0.2
+      ],
+      "h": 2.0,
+      "k": "wt1",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "hold"
+       ]
+      ],
+      "expr": "tired"
+     }
+    ],
+    "icons": [
+     [
+      "@N10.0+0.91",
+      "smileF",
+      540,
+      560,
+      60
+     ]
+    ],
+    "words": [
+     [
+      "@N10.0+0.88",
+      "?",
+      860,
+      520,
+      140,
+      "#ffffff",
+      0.1,
+      "pop"
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      0.3,
+      1.3,
+      6.048
+     ],
+     [
+      -0.3,
+      1.3,
+      5.152
+     ]
+    ],
+    "l": [
+     [
+      0.18,
+      1.3,
+      0
+     ],
+     [
+      -0.18,
+      1.3,
+      0
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "music": "warm"
+  },
+  {
+   "at": "N10",
+   "scene": "p3d",
+   "o": {
+    "set": "livefloor",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       -1.15,
+       0.0,
+       0
+      ],
+      "h": 2.0,
+      "k": "w0",
+      "wide": 1,
+      "face": "cam",
+      "expr": "worry"
+     },
+     {
+      "type": "paper",
+      "c": "waiter1",
+      "skel": 1,
+      "p": [
+       0,
+       0.0,
+       -0.2
+      ],
+      "h": 2.0,
+      "k": "w1",
+      "wide": 1,
+      "face": "cam",
+      "expr": "tired"
+     },
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       1.15,
+       0.0,
+       0.1
+      ],
+      "h": 2.0,
+      "k": "w2",
+      "wide": 1,
+      "face": "cam",
+      "expr": "sad"
+     }
+    ],
+    "names": [
+     [
+      0.05,
+      "WAITERS",
+      "STILL NO FRUIT",
+      540,
+      330,
+      "#7ef0ff"
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      0.0,
+      1.25,
+      7.5600000000000005
+     ],
+     [
+      0.0,
+      1.25,
+      6.44
+     ]
+    ],
+    "l": [
+     [
+      0.0,
+      1.25,
+      0
+     ],
+     [
+      0.0,
+      1.25,
+      0
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N10.2"
+  },
+  {
+   "at": "N11",
+   "scene": "p3d",
+   "o": {
+    "set": "livefloor",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "numbers",
+      "skel": 1,
+      "p": [
+       0,
+       0.0,
+       -6
+      ],
+      "h": 8.0,
+      "k": "numbers0",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "fists"
+       ],
+       [
+        0.6,
+        "up"
+       ]
+      ],
+      "exprs": [
+       [
+        0,
+        "shout"
+       ]
+      ],
+      "shake": 0.15
+     },
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       -1.4,
+       0.0,
+       3
+      ],
+      "h": 1.8,
+      "k": "waiter0-1.4",
+      "wide": 1,
+      "face": "cam",
+      "expr": "scared",
+      "poses": [
+       [
+        0,
+        "cheeks"
+       ]
+      ]
+     }
+    ],
+    "words": [
+     [
+      "@N11.0+0.27",
+      "x10",
+      540,
+      1460,
+      160,
+      "#ff8ac8",
+      -0.1,
+      "pop"
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      0,
+      0.8,
+      9
+     ],
+     [
+      0,
+      1.0,
+      7.5
+     ]
+    ],
+    "l": [
+     [
+      0,
+      6,
+      -6
+     ],
+     [
+      0,
+      7,
+      -6
+     ]
+    ],
+    "fov": 52,
+    "e": "io",
+    "hand": 0.03
+   },
+   "music": "dread",
+   "kicks": [
+    0.6
+   ],
+   "sfx": [
+    [
+     "boom",
+     0.6
+    ]
+   ]
+  },
+  {
+   "at": "N11",
+   "scene": "p3d",
+   "o": {
+    "set": "livefloor",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "numbers",
+      "skel": 1,
+      "p": [
+       0,
+       0.0,
+       -6
+      ],
+      "h": 8.0,
+      "k": "numbers0",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "flex"
+       ]
+      ],
+      "exprs": [
+       [
+        0,
+        "laugh"
+       ]
+      ]
+     }
+    ],
+    "names": [
+     [
+      0.05,
+      "NUMBERS",
+      "TEN GIANTS",
+      540,
+      330,
+      "#ff8ac8"
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      0,
+      5.5,
+      5
+     ],
+     [
+      0,
+      6.2,
+      3.6
+     ]
+    ],
+    "l": [
+     [
+      0,
+      7.2,
+      -6
+     ],
+     [
+      0,
+      7.4,
+      -6
+     ]
+    ],
+    "fov": 46,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N11.1"
+  },
+  {
+   "at": "N11",
+   "scene": "p3d",
+   "o": {
+    "set": "pyramid",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       8,
+       2.4
+      ],
+      "h": 2.6,
+      "k": "p_kaido",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "king",
+      "skel": 1,
+      "p": [
+       -2.6,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_king",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "queen",
+      "skel": 1,
+      "p": [
+       0,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_queen",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "jack",
+      "skel": 1,
+      "p": [
+       2.7,
+       6,
+       4.4
+      ],
+      "h": 2.4,
+      "k": "p_jack",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       -5.2,
+       4,
+       6.9
+      ],
+      "h": 1.5,
+      "k": "p_whoswho",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "maria",
+      "skel": 1,
+      "p": [
+       -3.2,
+       4,
+       6.9
+      ],
+      "h": 2.0,
+      "k": "p_maria",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "sasaki",
+      "skel": 1,
+      "p": [
+       -1.4,
+       4,
+       6.9
+      ],
+      "h": 1.45,
+      "k": "p_sasaki",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "ulti",
+      "skel": 1,
+      "p": [
+       1.5,
+       4,
+       6.9
+      ],
+      "h": 1.05,
+      "k": "p_ulti",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pageone",
+      "skel": 1,
+      "p": [
+       3.0,
+       4,
+       6.9
+      ],
+      "h": 1.3,
+      "k": "p_pageone",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "drake",
+      "skel": 1,
+      "p": [
+       4.7,
+       4,
+       6.9
+      ],
+      "h": 1.4,
+      "k": "p_drake",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "holdem",
+      "skel": 1,
+      "p": [
+       -5.5,
+       2,
+       9.4
+      ],
+      "h": 1.6,
+      "k": "p_holdem",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       5.6,
+       2,
+       9.4
+      ],
+      "h": 1.3,
+      "k": "p_hl2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure0",
+      "skel": 1,
+      "p": [
+       -6.5,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure1",
+      "skel": 1,
+      "p": [
+       -4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter0",
+      "skel": 1,
+      "p": [
+       -2.0,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter1",
+      "skel": 1,
+      "p": [
+       2.1,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter2",
+      "skel": 1,
+      "p": [
+       4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       6.4,
+       0,
+       12.6
+      ],
+      "h": 1.0,
+      "k": "p_wt0",
+      "wide": 1,
+      "face": "cam"
+     }
+    ],
+    "words": [
+     [
+      "@N11.0+2.83",
+      "20,000",
+      540,
+      1440,
+      160,
+      "#ffd23f",
+      -0.06,
+      "pop"
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      0,
+      9.5,
+      24
+     ],
+     [
+      0,
+      10.5,
+      33
+     ]
+    ],
+    "l": [
+     [
+      0,
+      6.5,
+      4
+     ],
+     [
+      0,
+      6.5,
+      4
+     ]
+    ],
+    "fov": 52,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N11.2"
+  },
+  {
+   "at": "N11",
+   "scene": "p3d",
+   "o": {
+    "set": "onigashima",
+    "actors": [],
+    "eyes": {
+     "k": [
+      [
+       0,
+       0
+      ],
+      [
+       0.4,
+       1
+      ]
+     ],
+     "e": "io"
+    },
+    "names": [
+     [
+      "@N11.0+4.84",
+      "ONIGASHIMA",
+      "THE SKULL ISLAND",
+      540,
+      330,
+      "#ffa23a"
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      0,
+      3,
+      46
+     ],
+     [
+      0,
+      9,
+      36
+     ]
+    ],
+    "l": [
+     [
+      0,
+      18,
+      -40
+     ],
+     [
+      0,
+      24,
+      -40
+     ]
+    ],
+    "fov": 55,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N11.4",
+   "tr": "whip",
+   "sfx": [
+    [
+     "braam",
+     0.2
+    ]
+   ]
+  },
+  {
+   "at": "N12",
+   "scene": "p3d",
+   "o": {
+    "set": "pyramid",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       8,
+       2.4
+      ],
+      "h": 2.6,
+      "k": "p_kaido",
+      "wide": 1,
+      "face": "cam",
+      "exprs": [
+       [
+        0,
+        "smug"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "king",
+      "skel": 1,
+      "p": [
+       -2.6,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_king",
+      "wide": 1,
+      "face": "cam",
+      "exprs": [
+       [
+        0,
+        "smug"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "queen",
+      "skel": 1,
+      "p": [
+       0,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_queen",
+      "wide": 1,
+      "face": "cam",
+      "exprs": [
+       [
+        0,
+        "smug"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "jack",
+      "skel": 1,
+      "p": [
+       2.7,
+       6,
+       4.4
+      ],
+      "h": 2.4,
+      "k": "p_jack",
+      "wide": 1,
+      "face": "cam",
+      "exprs": [
+       [
+        0,
+        "smug"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       -5.2,
+       4,
+       6.9
+      ],
+      "h": 1.5,
+      "k": "p_whoswho",
+      "wide": 1,
+      "face": "cam",
+      "exprs": [
+       [
+        0,
+        "smug"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "maria",
+      "skel": 1,
+      "p": [
+       -3.2,
+       4,
+       6.9
+      ],
+      "h": 2.0,
+      "k": "p_maria",
+      "wide": 1,
+      "face": "cam",
+      "exprs": [
+       [
+        0,
+        "smug"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "sasaki",
+      "skel": 1,
+      "p": [
+       -1.4,
+       4,
+       6.9
+      ],
+      "h": 1.45,
+      "k": "p_sasaki",
+      "wide": 1,
+      "face": "cam",
+      "exprs": [
+       [
+        0,
+        "smug"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "ulti",
+      "skel": 1,
+      "p": [
+       1.5,
+       4,
+       6.9
+      ],
+      "h": 1.05,
+      "k": "p_ulti",
+      "wide": 1,
+      "face": "cam",
+      "exprs": [
+       [
+        0,
+        "smug"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "pageone",
+      "skel": 1,
+      "p": [
+       3.0,
+       4,
+       6.9
+      ],
+      "h": 1.3,
+      "k": "p_pageone",
+      "wide": 1,
+      "face": "cam",
+      "exprs": [
+       [
+        0,
+        "smug"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "drake",
+      "skel": 1,
+      "p": [
+       4.7,
+       4,
+       6.9
+      ],
+      "h": 1.4,
+      "k": "p_drake",
+      "wide": 1,
+      "face": "cam",
+      "exprs": [
+       [
+        0,
+        "smug"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "holdem",
+      "skel": 1,
+      "p": [
+       -5.5,
+       2,
+       9.4
+      ],
+      "h": 1.6,
+      "k": "p_holdem",
+      "wide": 1,
+      "face": "cam",
+      "exprs": [
+       [
+        0,
+        "smug"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       5.6,
+       2,
+       9.4
+      ],
+      "h": 1.3,
+      "k": "p_hl2",
+      "wide": 1,
+      "face": "cam",
+      "exprs": [
+       [
+        0,
+        "smug"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "pleasure0",
+      "skel": 1,
+      "p": [
+       -6.5,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl0",
+      "wide": 1,
+      "face": "cam",
+      "exprs": [
+       [
+        0,
+        "smug"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "pleasure1",
+      "skel": 1,
+      "p": [
+       -4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl1",
+      "wide": 1,
+      "face": "cam",
+      "exprs": [
+       [
+        0,
+        "smug"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "gifter0",
+      "skel": 1,
+      "p": [
+       -2.0,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf0",
+      "wide": 1,
+      "face": "cam",
+      "exprs": [
+       [
+        0,
+        "smug"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "gifter1",
+      "skel": 1,
+      "p": [
+       2.1,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf1",
+      "wide": 1,
+      "face": "cam",
+      "exprs": [
+       [
+        0,
+        "smug"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "gifter2",
+      "skel": 1,
+      "p": [
+       4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf2",
+      "wide": 1,
+      "face": "cam",
+      "exprs": [
+       [
+        0,
+        "smug"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       6.4,
+       0,
+       12.6
+      ],
+      "h": 1.0,
+      "k": "p_wt0",
+      "wide": 1,
+      "face": "cam",
+      "exprs": [
+       [
+        0,
+        "smug"
+       ]
+      ]
+     }
+    ],
+    "red": 0.1
+   },
+   "cam3": {
+    "p": [
+     [
+      0,
+      4,
+      34
+     ],
+     [
+      0,
+      6,
+      28
+     ]
+    ],
+    "l": [
+     [
+      0,
+      6.5,
+      4
+     ],
+     [
+      0,
+      7.5,
+      4
+     ]
+    ],
+    "fov": 54,
+    "e": "io",
+    "hand": 0.03
+   },
+   "music": "dread"
+  },
+  {
+   "at": "N12",
+   "scene": "p3d",
+   "o": {
+    "set": "pyramid",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       8,
+       2.4
+      ],
+      "h": 2.6,
+      "k": "p_kaido",
+      "wide": 1,
+      "face": "cam",
+      "exprs": [
+       [
+        0,
+        "laugh"
+       ]
+      ],
+      "poses": [
+       [
+        0,
+        "hips"
+       ]
+      ]
+     },
+     {
+      "type": "paper",
+      "c": "king",
+      "skel": 1,
+      "p": [
+       -2.6,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_king",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "queen",
+      "skel": 1,
+      "p": [
+       0,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_queen",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "jack",
+      "skel": 1,
+      "p": [
+       2.7,
+       6,
+       4.4
+      ],
+      "h": 2.4,
+      "k": "p_jack",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       -5.2,
+       4,
+       6.9
+      ],
+      "h": 1.5,
+      "k": "p_whoswho",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "maria",
+      "skel": 1,
+      "p": [
+       -3.2,
+       4,
+       6.9
+      ],
+      "h": 2.0,
+      "k": "p_maria",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "sasaki",
+      "skel": 1,
+      "p": [
+       -1.4,
+       4,
+       6.9
+      ],
+      "h": 1.45,
+      "k": "p_sasaki",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "ulti",
+      "skel": 1,
+      "p": [
+       1.5,
+       4,
+       6.9
+      ],
+      "h": 1.05,
+      "k": "p_ulti",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pageone",
+      "skel": 1,
+      "p": [
+       3.0,
+       4,
+       6.9
+      ],
+      "h": 1.3,
+      "k": "p_pageone",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "drake",
+      "skel": 1,
+      "p": [
+       4.7,
+       4,
+       6.9
+      ],
+      "h": 1.4,
+      "k": "p_drake",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "holdem",
+      "skel": 1,
+      "p": [
+       -5.5,
+       2,
+       9.4
+      ],
+      "h": 1.6,
+      "k": "p_holdem",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       5.6,
+       2,
+       9.4
+      ],
+      "h": 1.3,
+      "k": "p_hl2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure0",
+      "skel": 1,
+      "p": [
+       -6.5,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure1",
+      "skel": 1,
+      "p": [
+       -4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter0",
+      "skel": 1,
+      "p": [
+       -2.0,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter1",
+      "skel": 1,
+      "p": [
+       2.1,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter2",
+      "skel": 1,
+      "p": [
+       4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       6.4,
+       0,
+       12.6
+      ],
+      "h": 1.0,
+      "k": "p_wt0",
+      "wide": 1,
+      "face": "cam"
+     }
+    ],
+    "words": [
+     [
+      0.08,
+      "YOU DON'T.",
+      540,
+      1440,
+      110,
+      "#ff4a36",
+      -0.05,
+      "stamp"
+     ]
+    ],
+    "wash": {
+     "col": "90,20,30",
+     "k": 0.3
+    }
+   },
+   "cam3": {
+    "p": [
+     [
+      0.0,
+      9.89,
+      5.6292
+     ],
+     [
+      0.0,
+      10.115,
+      5.1508
+     ]
+    ],
+    "l": [
+     [
+      0.0,
+      9.89,
+      2.4
+     ],
+     [
+      0.0,
+      10.34,
+      2.4
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N12.2",
+   "tr": "flash",
+   "kicks": [
+    0.05
+   ]
+  },
+  {
+   "at": "N12",
+   "scene": "p3d",
+   "o": {
+    "set": "pyramid",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       8,
+       2.4
+      ],
+      "h": 2.6,
+      "k": "p_kaido",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "king",
+      "skel": 1,
+      "p": [
+       -2.6,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_king",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "queen",
+      "skel": 1,
+      "p": [
+       0,
+       6,
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_queen",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "jack",
+      "skel": 1,
+      "p": [
+       2.7,
+       6,
+       4.4
+      ],
+      "h": 2.4,
+      "k": "p_jack",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       -5.2,
+       4,
+       6.9
+      ],
+      "h": 1.5,
+      "k": "p_whoswho",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "maria",
+      "skel": 1,
+      "p": [
+       -3.2,
+       4,
+       6.9
+      ],
+      "h": 2.0,
+      "k": "p_maria",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "sasaki",
+      "skel": 1,
+      "p": [
+       -1.4,
+       4,
+       6.9
+      ],
+      "h": 1.45,
+      "k": "p_sasaki",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "ulti",
+      "skel": 1,
+      "p": [
+       1.5,
+       4,
+       6.9
+      ],
+      "h": 1.05,
+      "k": "p_ulti",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pageone",
+      "skel": 1,
+      "p": [
+       3.0,
+       4,
+       6.9
+      ],
+      "h": 1.3,
+      "k": "p_pageone",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "drake",
+      "skel": 1,
+      "p": [
+       4.7,
+       4,
+       6.9
+      ],
+      "h": 1.4,
+      "k": "p_drake",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "holdem",
+      "skel": 1,
+      "p": [
+       -5.5,
+       2,
+       9.4
+      ],
+      "h": 1.6,
+      "k": "p_holdem",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       5.6,
+       2,
+       9.4
+      ],
+      "h": 1.3,
+      "k": "p_hl2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure0",
+      "skel": 1,
+      "p": [
+       -6.5,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure1",
+      "skel": 1,
+      "p": [
+       -4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter0",
+      "skel": 1,
+      "p": [
+       -2.0,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter1",
+      "skel": 1,
+      "p": [
+       2.1,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter2",
+      "skel": 1,
+      "p": [
+       4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       6.4,
+       0,
+       12.6
+      ],
+      "h": 1.0,
+      "k": "p_wt0",
+      "wide": 1,
+      "face": "cam"
+     }
+    ],
+    "icons": [
+     [
+      "@N12.0+3.94",
+      "crown",
+      540,
+      560,
+      100
+     ]
+    ],
+    "rays": {
+     "x": 540,
+     "y": 640,
+     "k": {
+      "k": [
+       [
+        0,
+        0
+       ],
+       [
+        1.2,
+        0.8
+       ]
+      ],
+      "e": "io"
+     }
+    }
+   },
+   "cam3": {
+    "p": [
+     [
+      0,
+      2.5,
+      22
+     ],
+     [
+      0,
+      11,
+      9
+     ]
+    ],
+    "l": [
+     [
+      0,
+      4,
+      6
+     ],
+     [
+      0,
+      9.8,
+      2.4
+     ]
+    ],
+    "fov": 46,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N12.3",
+   "sfx": [
+    [
+     "riser",
+     0
+    ]
+   ]
+  },
+  {
+   "at": "N13",
+   "scene": "p3d",
+   "o": {
+    "set": "onigashima",
+    "actors": [],
+    "serpent": {
+     "mode": "sky",
+     "style": "kaido",
+     "x": {
+      "k": [
+       [
+        0,
+        16
+       ],
+       [
+        2.5,
+        -4
+       ]
+      ],
+      "e": "lin"
+     },
+     "y": 22,
+     "z": 6,
+     "dir": -1,
+     "len": 40,
+     "r": 2.4
+    }
+   },
+   "cam3": {
+    "p": [
+     [
+      0,
+      6,
+      40
+     ],
+     [
+      -6,
+      10,
+      34
+     ]
+    ],
+    "l": [
+     [
+      0,
+      26,
+      -40
+     ],
+     [
+      -6,
+      34,
+      -40
+     ]
+    ],
+    "fov": 55,
+    "e": "io",
+    "hand": 0.03
+   },
+   "music": "hope"
+  },
+  {
+   "at": "N13",
+   "scene": "p3d",
+   "o": {
+    "set": "onigashima",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "luffy@wano",
+      "skel": 1,
+      "p": [
+       0,
+       {
+        "k": [
+         [
+          0,
+          37.4
+         ],
+         [
+          0.5,
+          38.5
+         ]
+        ],
+        "e": "io"
+       },
+       -14
+      ],
+      "h": 2.0,
+      "k": "luffy",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "up"
+       ],
+       [
+        0.5,
+        "pullback"
+       ]
+      ],
+      "exprs": [
+       [
+        0,
+        "determined"
+       ]
+      ]
+     }
+    ],
+    "names": [
+     [
+      0.05,
+      "MONKEY D. LUFFY",
+      "A RUBBER MAN",
+      540,
+      330,
+      "#ff4a36"
+     ]
+    ],
+    "speed": {
+     "k": 0.6
+    }
+   },
+   "cam3": {
+    "p": [
+     [
+      0.0,
+      38.4,
+      -10.112
+     ],
+     [
+      0.0,
+      39.0,
+      -10.687999999999999
+     ]
+    ],
+    "l": [
+     [
+      0.0,
+      40.6,
+      -14
+     ],
+     [
+      0.0,
+      39.6,
+      -14
+     ]
+    ],
+    "fov": 40,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N13.1"
+  },
+  {
+   "at": "N13",
+   "scene": "p3d",
+   "o": {
+    "set": "onigashima",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "luffy@wano",
+      "skel": 1,
+      "p": [
+       0,
+       38.5,
+       -14
+      ],
+      "h": 2.0,
+      "k": "luffy",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "pullback"
+       ],
+       [
+        0.25,
+        "straight"
+       ]
+      ],
+      "exprs": [
+       [
+        0,
+        "shout"
+       ]
+      ],
+      "flip": true
+     }
+    ],
+    "serpent": {
+     "mode": "sky",
+     "style": "kaido",
+     "x": 4.0,
+     "y": 39.2,
+     "z": -14.5,
+     "dir": -1,
+     "len": 30,
+     "r": 2.0,
+     "roar": 1
+    },
+    "hits": [
+     [
+      0.3,
+      [
+       2.2,
+       39.6,
+       -14
+      ],
+      2.5,
+      "#fff2c0"
+     ]
+    ],
+    "words": [
+     [
+      0.3,
+      "BOOM!",
+      540,
+      420,
+      160,
+      "#ff4a36",
+      -0.1,
+      "stamp"
+     ]
+    ],
+    "bloom": 0.6
+   },
+   "cam3": {
+    "p": [
+     [
+      -1.5,
+      39,
+      -8
+     ],
+     [
+      -1.6,
+      39.1,
+      -8.4
+     ]
+    ],
+    "l": [
+     [
+      1.2,
+      39.6,
+      -14
+     ],
+     [
+      1.2,
+      39.6,
+      -14
+     ]
+    ],
+    "fov": 46,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N13.2",
+   "tr": "flash",
+   "kicks": [
+    0.3,
+    0.35
+   ],
+   "sfx": [
+    [
+     "impact",
+     0.3
+    ],
+    [
+     "boom",
+     0.32
+    ]
+   ]
+  },
+  {
+   "at": "N13",
+   "scene": "p3d",
+   "o": {
+    "set": "onigashima",
+    "actors": [],
+    "serpent": {
+     "mode": "sky",
+     "style": "kaido",
+     "x": 6,
+     "y": {
+      "k": [
+       [
+        0,
+        44
+       ],
+       [
+        1.0,
+        6
+       ]
+      ],
+      "e": "i"
+     },
+     "z": -20,
+     "dir": 1,
+     "len": 36,
+     "r": 2.2,
+     "dive": {
+      "k": [
+       [
+        0,
+        0
+       ],
+       [
+        1.0,
+        -0.8
+       ]
+      ],
+      "e": "io"
+     }
+    },
+    "eyes": {
+     "k": [
+      [
+       0,
+       1
+      ],
+      [
+       1.0,
+       0.2
+      ]
+     ],
+     "e": "io"
+    },
+    "flare": {
+     "x": 540,
+     "y": 1300,
+     "k": {
+      "k": [
+       [
+        0,
+        0
+       ],
+       [
+        0.95,
+        0
+       ],
+       [
+        1.05,
+        1
+       ],
+       [
+        1.6,
+        0.3
+       ]
+      ],
+      "e": "io"
+     }
+    }
+   },
+   "cam3": {
+    "p": [
+     [
+      0,
+      6,
+      44
+     ],
+     [
+      0,
+      4,
+      40
+     ]
+    ],
+    "l": [
+     [
+      0,
+      28,
+      -40
+     ],
+     [
+      0,
+      18,
+      -40
+     ]
+    ],
+    "fov": 55,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N13.3",
+   "kicks": [
+    0.9,
+    1.0
+   ],
+   "sfx": [
+    [
+     "boom",
+     0.95
+    ]
+   ]
+  },
+  {
+   "at": "N13",
+   "scene": "p3d",
+   "o": {
+    "set": "pyramid",
+    "actors": [
+     {
+      "type": "paper",
+      "c": "kaido",
+      "skel": 1,
+      "p": [
+       0,
+       {
+        "k": [
+         [
+          0.5,
+          8
+         ],
+         [
+          0.68,
+          7.73
+         ],
+         [
+          0.85,
+          6.93
+         ],
+         [
+          1.02,
+          5.6
+         ],
+         [
+          1.2,
+          3.73
+         ],
+         [
+          1.38,
+          1.33
+         ],
+         [
+          1.55,
+          -1.6
+         ],
+         [
+          1.73,
+          -5.07
+         ],
+         [
+          1.9,
+          -7
+         ],
+         [
+          2.08,
+          -7
+         ],
+         [
+          2.25,
+          -7
+         ],
+         [
+          2.42,
+          -7
+         ],
+         [
+          2.6,
+          -7
+         ]
+        ],
+        "e": "lin"
+       },
+       2.4
+      ],
+      "h": 2.6,
+      "k": "p_kaido",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "idle"
+       ],
+       [
+        0.7,
+        "flail"
+       ]
+      ],
+      "expr": "scared"
+     },
+     {
+      "type": "paper",
+      "c": "king",
+      "skel": 1,
+      "p": [
+       -2.6,
+       {
+        "k": [
+         [
+          0.5,
+          6
+         ],
+         [
+          0.68,
+          6
+         ],
+         [
+          0.85,
+          5.95
+         ],
+         [
+          1.02,
+          5.52
+         ],
+         [
+          1.2,
+          4.67
+         ],
+         [
+          1.38,
+          3.39
+         ],
+         [
+          1.55,
+          1.68
+         ],
+         [
+          1.73,
+          -0.45
+         ],
+         [
+          1.9,
+          -3.01
+         ],
+         [
+          2.08,
+          -6
+         ],
+         [
+          2.25,
+          -6
+         ],
+         [
+          2.42,
+          -6
+         ],
+         [
+          2.6,
+          -6
+         ]
+        ],
+        "e": "lin"
+       },
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_king",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "idle"
+       ],
+       [
+        0.7,
+        "flail"
+       ]
+      ],
+      "expr": "scared"
+     },
+     {
+      "type": "paper",
+      "c": "queen",
+      "skel": 1,
+      "p": [
+       0,
+       {
+        "k": [
+         [
+          0.5,
+          6
+         ],
+         [
+          0.68,
+          6
+         ],
+         [
+          0.85,
+          5.95
+         ],
+         [
+          1.02,
+          5.52
+         ],
+         [
+          1.2,
+          4.67
+         ],
+         [
+          1.38,
+          3.39
+         ],
+         [
+          1.55,
+          1.68
+         ],
+         [
+          1.73,
+          -0.45
+         ],
+         [
+          1.9,
+          -3.01
+         ],
+         [
+          2.08,
+          -6
+         ],
+         [
+          2.25,
+          -6
+         ],
+         [
+          2.42,
+          -6
+         ],
+         [
+          2.6,
+          -6
+         ]
+        ],
+        "e": "lin"
+       },
+       4.4
+      ],
+      "h": 2.0,
+      "k": "p_queen",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "idle"
+       ],
+       [
+        0.7,
+        "flail"
+       ]
+      ],
+      "expr": "scared"
+     },
+     {
+      "type": "paper",
+      "c": "jack",
+      "skel": 1,
+      "p": [
+       2.7,
+       {
+        "k": [
+         [
+          0.5,
+          6
+         ],
+         [
+          0.68,
+          6
+         ],
+         [
+          0.85,
+          5.95
+         ],
+         [
+          1.02,
+          5.52
+         ],
+         [
+          1.2,
+          4.67
+         ],
+         [
+          1.38,
+          3.39
+         ],
+         [
+          1.55,
+          1.68
+         ],
+         [
+          1.73,
+          -0.45
+         ],
+         [
+          1.9,
+          -3.01
+         ],
+         [
+          2.08,
+          -6
+         ],
+         [
+          2.25,
+          -6
+         ],
+         [
+          2.42,
+          -6
+         ],
+         [
+          2.6,
+          -6
+         ]
+        ],
+        "e": "lin"
+       },
+       4.4
+      ],
+      "h": 2.4,
+      "k": "p_jack",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "idle"
+       ],
+       [
+        0.7,
+        "flail"
+       ]
+      ],
+      "expr": "scared"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       -5.2,
+       {
+        "k": [
+         [
+          0.5,
+          4
+         ],
+         [
+          0.68,
+          4
+         ],
+         [
+          0.85,
+          4
+         ],
+         [
+          1.02,
+          4
+         ],
+         [
+          1.2,
+          3.84
+         ],
+         [
+          1.38,
+          3.36
+         ],
+         [
+          1.55,
+          2.56
+         ],
+         [
+          1.73,
+          1.44
+         ],
+         [
+          1.9,
+          0.0
+         ],
+         [
+          2.08,
+          -1.76
+         ],
+         [
+          2.25,
+          -3.84
+         ],
+         [
+          2.42,
+          -5
+         ],
+         [
+          2.6,
+          -5
+         ]
+        ],
+        "e": "lin"
+       },
+       6.9
+      ],
+      "h": 1.5,
+      "k": "p_whoswho",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "idle"
+       ],
+       [
+        0.7,
+        "flail"
+       ]
+      ],
+      "expr": "scared"
+     },
+     {
+      "type": "paper",
+      "c": "maria",
+      "skel": 1,
+      "p": [
+       -3.2,
+       {
+        "k": [
+         [
+          0.5,
+          4
+         ],
+         [
+          0.68,
+          4
+         ],
+         [
+          0.85,
+          4
+         ],
+         [
+          1.02,
+          4
+         ],
+         [
+          1.2,
+          3.84
+         ],
+         [
+          1.38,
+          3.36
+         ],
+         [
+          1.55,
+          2.56
+         ],
+         [
+          1.73,
+          1.44
+         ],
+         [
+          1.9,
+          0.0
+         ],
+         [
+          2.08,
+          -1.76
+         ],
+         [
+          2.25,
+          -3.84
+         ],
+         [
+          2.42,
+          -5
+         ],
+         [
+          2.6,
+          -5
+         ]
+        ],
+        "e": "lin"
+       },
+       6.9
+      ],
+      "h": 2.0,
+      "k": "p_maria",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "idle"
+       ],
+       [
+        0.7,
+        "flail"
+       ]
+      ],
+      "expr": "scared"
+     },
+     {
+      "type": "paper",
+      "c": "sasaki",
+      "skel": 1,
+      "p": [
+       -1.4,
+       {
+        "k": [
+         [
+          0.5,
+          4
+         ],
+         [
+          0.68,
+          4
+         ],
+         [
+          0.85,
+          4
+         ],
+         [
+          1.02,
+          4
+         ],
+         [
+          1.2,
+          3.84
+         ],
+         [
+          1.38,
+          3.36
+         ],
+         [
+          1.55,
+          2.56
+         ],
+         [
+          1.73,
+          1.44
+         ],
+         [
+          1.9,
+          0.0
+         ],
+         [
+          2.08,
+          -1.76
+         ],
+         [
+          2.25,
+          -3.84
+         ],
+         [
+          2.42,
+          -5
+         ],
+         [
+          2.6,
+          -5
+         ]
+        ],
+        "e": "lin"
+       },
+       6.9
+      ],
+      "h": 1.45,
+      "k": "p_sasaki",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "idle"
+       ],
+       [
+        0.7,
+        "flail"
+       ]
+      ],
+      "expr": "scared"
+     },
+     {
+      "type": "paper",
+      "c": "ulti",
+      "skel": 1,
+      "p": [
+       1.5,
+       {
+        "k": [
+         [
+          0.5,
+          4
+         ],
+         [
+          0.68,
+          4
+         ],
+         [
+          0.85,
+          4
+         ],
+         [
+          1.02,
+          4
+         ],
+         [
+          1.2,
+          3.84
+         ],
+         [
+          1.38,
+          3.36
+         ],
+         [
+          1.55,
+          2.56
+         ],
+         [
+          1.73,
+          1.44
+         ],
+         [
+          1.9,
+          0.0
+         ],
+         [
+          2.08,
+          -1.76
+         ],
+         [
+          2.25,
+          -3.84
+         ],
+         [
+          2.42,
+          -5
+         ],
+         [
+          2.6,
+          -5
+         ]
+        ],
+        "e": "lin"
+       },
+       6.9
+      ],
+      "h": 1.05,
+      "k": "p_ulti",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "idle"
+       ],
+       [
+        0.7,
+        "flail"
+       ]
+      ],
+      "expr": "scared"
+     },
+     {
+      "type": "paper",
+      "c": "pageone",
+      "skel": 1,
+      "p": [
+       3.0,
+       {
+        "k": [
+         [
+          0.5,
+          4
+         ],
+         [
+          0.68,
+          4
+         ],
+         [
+          0.85,
+          4
+         ],
+         [
+          1.02,
+          4
+         ],
+         [
+          1.2,
+          3.84
+         ],
+         [
+          1.38,
+          3.36
+         ],
+         [
+          1.55,
+          2.56
+         ],
+         [
+          1.73,
+          1.44
+         ],
+         [
+          1.9,
+          0.0
+         ],
+         [
+          2.08,
+          -1.76
+         ],
+         [
+          2.25,
+          -3.84
+         ],
+         [
+          2.42,
+          -5
+         ],
+         [
+          2.6,
+          -5
+         ]
+        ],
+        "e": "lin"
+       },
+       6.9
+      ],
+      "h": 1.3,
+      "k": "p_pageone",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "idle"
+       ],
+       [
+        0.7,
+        "flail"
+       ]
+      ],
+      "expr": "scared"
+     },
+     {
+      "type": "paper",
+      "c": "drake",
+      "skel": 1,
+      "p": [
+       4.7,
+       {
+        "k": [
+         [
+          0.5,
+          4
+         ],
+         [
+          0.68,
+          4
+         ],
+         [
+          0.85,
+          4
+         ],
+         [
+          1.02,
+          4
+         ],
+         [
+          1.2,
+          3.84
+         ],
+         [
+          1.38,
+          3.36
+         ],
+         [
+          1.55,
+          2.56
+         ],
+         [
+          1.73,
+          1.44
+         ],
+         [
+          1.9,
+          0.0
+         ],
+         [
+          2.08,
+          -1.76
+         ],
+         [
+          2.25,
+          -3.84
+         ],
+         [
+          2.42,
+          -5
+         ],
+         [
+          2.6,
+          -5
+         ]
+        ],
+        "e": "lin"
+       },
+       6.9
+      ],
+      "h": 1.4,
+      "k": "p_drake",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "idle"
+       ],
+       [
+        0.7,
+        "flail"
+       ]
+      ],
+      "expr": "scared"
+     },
+     {
+      "type": "paper",
+      "c": "holdem",
+      "skel": 1,
+      "p": [
+       -5.5,
+       {
+        "k": [
+         [
+          0.5,
+          2
+         ],
+         [
+          0.68,
+          2
+         ],
+         [
+          0.85,
+          2
+         ],
+         [
+          1.02,
+          2
+         ],
+         [
+          1.2,
+          2
+         ],
+         [
+          1.38,
+          1.97
+         ],
+         [
+          1.55,
+          1.76
+         ],
+         [
+          1.73,
+          1.33
+         ],
+         [
+          1.9,
+          0.69
+         ],
+         [
+          2.08,
+          -0.16
+         ],
+         [
+          2.25,
+          -1.23
+         ],
+         [
+          2.42,
+          -2.51
+         ],
+         [
+          2.6,
+          -4
+         ]
+        ],
+        "e": "lin"
+       },
+       9.4
+      ],
+      "h": 1.6,
+      "k": "p_holdem",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "idle"
+       ],
+       [
+        0.7,
+        "flail"
+       ]
+      ],
+      "expr": "scared"
+     },
+     {
+      "type": "paper",
+      "c": "whoswho",
+      "skel": 1,
+      "p": [
+       5.6,
+       {
+        "k": [
+         [
+          0.5,
+          2
+         ],
+         [
+          0.68,
+          2
+         ],
+         [
+          0.85,
+          2
+         ],
+         [
+          1.02,
+          2
+         ],
+         [
+          1.2,
+          2
+         ],
+         [
+          1.38,
+          1.97
+         ],
+         [
+          1.55,
+          1.76
+         ],
+         [
+          1.73,
+          1.33
+         ],
+         [
+          1.9,
+          0.69
+         ],
+         [
+          2.08,
+          -0.16
+         ],
+         [
+          2.25,
+          -1.23
+         ],
+         [
+          2.42,
+          -2.51
+         ],
+         [
+          2.6,
+          -4
+         ]
+        ],
+        "e": "lin"
+       },
+       9.4
+      ],
+      "h": 1.3,
+      "k": "p_hl2",
+      "wide": 1,
+      "face": "cam",
+      "poses": [
+       [
+        0,
+        "idle"
+       ],
+       [
+        0.7,
+        "flail"
+       ]
+      ],
+      "expr": "scared"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure0",
+      "skel": 1,
+      "p": [
+       -6.5,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "pleasure1",
+      "skel": 1,
+      "p": [
+       -4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_pl1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter0",
+      "skel": 1,
+      "p": [
+       -2.0,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf0",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter1",
+      "skel": 1,
+      "p": [
+       2.1,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf1",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "gifter2",
+      "skel": 1,
+      "p": [
+       4.2,
+       0,
+       12.6
+      ],
+      "h": 1.1,
+      "k": "p_gf2",
+      "wide": 1,
+      "face": "cam"
+     },
+     {
+      "type": "paper",
+      "c": "waiter0",
+      "skel": 1,
+      "p": [
+       6.4,
+       0,
+       12.6
+      ],
+      "h": 1.0,
+      "k": "p_wt0",
+      "wide": 1,
+      "face": "cam"
+     }
+    ],
+    "fall": {
+     "k": [
+      [
+       0,
+       0
+      ],
+      [
+       0.5,
+       0
+      ],
+      [
+       2.6,
+       1
+      ]
+     ],
+     "e": "lin"
+    },
+    "words": [
+     [
+      0.6,
+      "CRACK",
+      540,
+      400,
+      110,
+      "#ff4a36",
+      -0.06,
+      "stamp"
+     ]
+    ]
+   },
+   "cam3": {
+    "p": [
+     [
+      0,
+      9.5,
+      30
+     ],
+     [
+      0,
+      8.5,
+      32
+     ]
+    ],
+    "l": [
+     [
+      0,
+      6.5,
+      4
+     ],
+     [
+      0,
+      4,
+      4
+     ]
+    ],
+    "fov": 52,
+    "e": "io",
+    "hand": 0.03
+   },
+   "atc": "@N13.4",
+   "kicks": [
+    0.6,
+    1.2
+   ],
+   "sfx": [
+    [
+     "boom",
+     0.55
+    ],
+    [
+     "impact",
+     1.2
+    ]
+   ]
+  }
+ ]
+}

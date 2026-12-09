@@ -34,6 +34,18 @@ function words(O, list, lt) { (list || []).forEach(([t0, text, x, y, size = 110,
 
 // icons: [t0, kind, x, y, size, t1, col]
 const ICON = {
+  // a Devil Fruit: a round fruit covered in swirls, a curly stem (c = body colour)
+  fruit(O, s, c) { const col = c || '#8a4ad8'; O.fillStyle = col; O.beginPath(); O.arc(0, s * .1, s * .78, 0, 7); O.fill(); O.stroke(); O.save(); O.beginPath(); O.arc(0, s * .1, s * .78, 0, 7); O.clip(); O.strokeStyle = 'rgba(30,10,50,.55)'; O.lineWidth = s * .07;
+    for (let k = 0; k < 7; k++) { const x = -s * .6 + (k % 3) * s * .6 + (k > 2 ? s * .3 : 0), y = -s * .35 + Math.floor(k / 3) * s * .5; O.beginPath(); for (let a = 0; a < 9; a += .3) O.lineTo(x + Math.cos(a) * a * s * .022, y + Math.sin(a) * a * s * .022); O.stroke(); } O.restore();
+    O.fillStyle = 'rgba(255,255,255,.4)'; O.beginPath(); O.ellipse(-s * .35, -s * .25, s * .14, s * .24, -.5, 0, 7); O.fill(); O.strokeStyle = '#120a08'; O.lineWidth = s * .1; O.beginPath(); O.moveTo(0, -s * .65); O.quadraticCurveTo(s * .1, -s * 1.0, s * .35, -s * .95); O.arc(s * .35, -s * .82, s * .13, -1.5, 3); O.stroke(); O.fillStyle = '#4ab04a'; O.beginPath(); O.ellipse(-s * .25, -s * .85, s * .25, s * .1, .4, 0, 7); O.fill(); O.lineWidth = s * .05; O.stroke(); },
+  // a SMILE: a pink fruit with a swirl and a grin carved on it
+  smileF(O, s) { ICON.fruit(O, s, '#f07ab0'); O.strokeStyle = '#120a08'; O.lineWidth = s * .09; O.beginPath(); O.arc(0, s * .15, s * .42, .3, Math.PI - .3); O.stroke(); O.fillStyle = '#120a08'; [-1, 1].forEach(d => { O.beginPath(); O.ellipse(d * s * .25, -s * .1, s * .07, s * .12, 0, 0, 7); O.fill(); }); },
+  // a gold berry coin
+  coin(O, s) { O.fillStyle = '#f2c43a'; O.beginPath(); O.arc(0, 0, s * .8, 0, 7); O.fill(); O.stroke(); O.strokeStyle = '#a8761a'; O.lineWidth = s * .08; O.beginPath(); O.arc(0, 0, s * .62, 0, 7); O.stroke();
+    O.fillStyle = '#8a5a10'; O.font = `900 ${s * .95}px Inter`; O.textAlign = 'center'; O.textBaseline = 'middle'; O.fillText('B', 0, s * .05); O.fillRect(-s * .05, -s * .62, s * .1, s * 1.24); },
+  // a crown
+  crown(O, s) { O.fillStyle = '#f2c43a'; O.beginPath(); O.moveTo(-s * .8, s * .5); O.lineTo(-s * .85, -s * .4); O.lineTo(-s * .4, 0); O.lineTo(0, -s * .6); O.lineTo(s * .4, 0); O.lineTo(s * .85, -s * .4); O.lineTo(s * .8, s * .5); O.closePath(); O.fill(); O.stroke();
+    O.fillStyle = '#e0262e'; [-.42, 0, .42].forEach(x => { O.beginPath(); O.arc(x * s, s * .28, s * .1, 0, 7); O.fill(); }); },
   brain(O, s, c) { O.fillStyle = c || '#f4a2bc'; O.beginPath(); O.ellipse(0, 0, s, s * .78, 0, 0, 7); O.fill(); O.stroke(); O.lineWidth = s * .07; O.strokeStyle = 'rgba(150,40,80,.8)'; O.beginPath(); O.moveTo(0, -s * .75); O.lineTo(0, s * .7); for (let i = -2; i <= 2; i++) { if (!i) continue; O.moveTo(i * s * .32, -s * .55); O.bezierCurveTo(i * s * .5, -s * .1, i * s * .1, 0, i * s * .4, s * .45); } O.stroke(); },
   apple(O, s) { O.fillStyle = '#e0262e'; O.beginPath(); O.arc(-s * .3, 0, s * .62, 0, 7); O.arc(s * .3, 0, s * .62, 0, 7); O.fill(); O.stroke(); O.fillStyle = '#4ab04a'; O.beginPath(); O.ellipse(s * .3, -s * .78, s * .32, s * .14, -.5, 0, 7); O.fill(); O.stroke(); O.fillStyle = 'rgba(255,255,255,.5)'; O.beginPath(); O.ellipse(-s * .5, -s * .2, s * .1, s * .2, -.4, 0, 7); O.fill(); },
   flame(O, s) { const g = O.createRadialGradient(0, s * .2, 0, 0, s * .2, s); g.addColorStop(0, '#fff6c8'); g.addColorStop(.45, '#ffb13a'); g.addColorStop(1, '#ff4a1a'); O.fillStyle = g; O.beginPath(); O.moveTo(0, -s); O.bezierCurveTo(s * .9, -s * .2, s * .8, s * .8, 0, s * .8); O.bezierCurveTo(-s * .8, s * .8, -s * .9, -s * .2, 0, -s); O.fill(); O.stroke(); },

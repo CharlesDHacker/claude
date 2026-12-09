@@ -4,6 +4,7 @@ import { M, mesh, rnd, occReset, lights, skyDome, godRays, particles, mist, clou
 import { ground, stones, sand, foam, water as waterTex, fishTex, gullTex, foliage, woodGrain, roofTiles } from './drawtex.js';
 import { SETS18 } from './kitsets18.js';
 import { EGGSETS } from './eggsets.js';
+import { BEASTSETS } from './beastsets.js';
 import { EGGCITY } from './eggcity.js';
 import { MRSETS } from './mrsets.js';
 import { QPSETS } from './qpsets.js';
@@ -164,7 +165,7 @@ function shrineSet() { occReset(); const scene = new THREE.Scene(); scene.fog = 
 }
 
 export const KITSETS = {
-  ...SETS18, ...EGGSETS, ...EGGCITY, ...OPSETS, ...MRSETS, ...QPSETS, ...HASETS, ...PAINTSETS, ...DRUMSETS,
+  ...SETS18, ...EGGSETS, ...BEASTSETS, ...EGGCITY, ...OPSETS, ...MRSETS, ...QPSETS, ...HASETS, ...PAINTSETS, ...DRUMSETS,
   hakata: hakataSet, yuan: yuanSet, bay1274: () => bay1274Set(false), bay1281: () => bay1274Set(true), night1281: night1281Set, typhoon: typhoonSet, shrine: shrineSet,
   beach: () => beachSet(false), beachLater: () => beachSet(true), ryugu: ryuguSet,
   // festival street at dusk: machiya both sides in one-point perspective, bunting and lantern strings overhead,
