@@ -2,7 +2,7 @@
 // the Lulusia Kingdom island (and what happens to it), Egghead island from outside, a town square for the broadcast, and a One Piece world globe.
 // Shot options read here (animated values like the engine's): o.brainS, o.brainPulse, o.flameK, o.steal, o.strike, o.gone, o.sink, o.holo
 import * as THREE from 'three';
-import { M, mesh, rnd, occReset, lights, skyDome, particles, mist, clouds, ctex, inst, glowTex } from './sets3d.js';
+import { M, mesh, rnd, occReset, lights, skyDome, particles, mist, clouds, ctex, inst, glowTex, roof } from './sets3d.js';
 import { ground, stones, water, roofTiles, cloud as cloudTex } from './drawtex.js';
 
 const E = { lin: x => x, io: x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2, o: x => 1 - Math.pow(1 - x, 3), i: x => x * x * x };
@@ -89,27 +89,53 @@ function recordsSet() { occReset(); const scene = new THREE.Scene(); scene.fog =
   scene.userData.occ = occReset(); return { scene, tint: 0xf0f4ff, rim: 'rgba(120,220,255,.9)', rimDir: -1, shade: 'rgba(20,20,80,.4)', noDrawn: false, update(t, sh, lt) { ups.forEach(f => f(t, sh, lt)); } }; }
 
 // ---------- the Mother Flame chamber ----------
-function flameSet() { occReset(); const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x1a0c10, 12, 50); const ups = [];
-  skyDome(scene, [[0, '#0c0608'], [.6, '#2a1012'], [1, '#5a2414']], null);
-  lights(scene, { sky: 0xffb890, ground: 0x2a1018, hemi: .7, sunCol: 0xffa060, sun: 1.0, sunP: [-6, 12, 8], box: 14 });
-  mesh(scene, new THREE.PlaneGeometry(60, 60), M(0xffffff, { map: gridTex('#2a2026', '#5a3a30', [24, 24]) }), 0, 0, 0, { rx: -Math.PI / 2, cast: false });
-  const cap = new THREE.Group(); cap.position.set(0, 0, -2.5); scene.add(cap); const metal = M(0x8a8a98);
-  mesh(cap, new THREE.CylinderGeometry(1.7, 1.9, .7, 32), metal, 0, .35, 0, { ink: 1.02 }); mesh(cap, new THREE.CylinderGeometry(1.7, 1.5, .6, 32), metal, 0, 4.4, 0, { ink: 1.02 });
-  [[1.75, .75], [1.75, 4.1]].forEach(([r, y]) => { const t = new THREE.Mesh(new THREE.TorusGeometry(r, .06, 8, 48), Emi(0xffb13a)); t.rotation.x = Math.PI / 2; t.position.y = y; cap.add(t); });
-  const glass = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 3.4, 40, 1, true), new THREE.MeshToonMaterial({ color: 0xffe8c8, transparent: true, opacity: .16, side: THREE.DoubleSide, depthWrite: false })); glass.position.y = 2.4; cap.add(glass);
-  for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2 + .4; mesh(cap, new THREE.BoxGeometry(.16, 3.6, .16), metal, Math.cos(a) * 1.5, 2.4, Math.sin(a) * 1.5); }
-  const core = new THREE.Mesh(new THREE.SphereGeometry(.55, 24, 16), Emi(0xfff2c0)); core.position.y = 2.4; cap.add(core);
-  const fl = []; for (let i = 0; i < 6; i++) { const s = new THREE.Sprite(Glow(['rgba(255,240,190,1)', 'rgba(255,170,60,1)', 'rgba(255,100,30,1)'][i % 3], .9)); s.position.y = 2.4; cap.add(s); fl.push(s); }
-  const pl = new THREE.PointLight(0xff9a40, 30, 14, 1.6); pl.position.set(0, 2.4, -1.5); scene.add(pl);
-  // the stolen piece (a small flame that drifts out)
-  const piece = new THREE.Group(); scene.add(piece); const pc = new THREE.Mesh(new THREE.SphereGeometry(.16, 14, 10), Emi(0xfff0b0)); piece.add(pc); const ps = new THREE.Sprite(Glow('rgba(255,170,60,1)', .9)); ps.scale.setScalar(1.4); piece.add(ps);
-  // pipes and machines around the walls
-  for (let i = 0; i < 7; i++) { const a = -1.2 + i * .4, x = Math.sin(a) * 9, z = -2.5 - Math.cos(a) * 9; mesh(scene, new THREE.BoxGeometry(1.6, 3 + (i % 3), 1.2), M(0x4a4048), x, (3 + (i % 3)) / 2, z, { ry: -a, ink: 1.02 });
-    const l = new THREE.Mesh(new THREE.PlaneGeometry(.8, .3), Emi(i % 2 ? 0xffb13a : 0x7ef0ff)); l.position.set(x, 2, z); l.lookAt(0, 2, -2.5); l.translateZ(.62); scene.add(l); }
-  const embers = particles(scene, 140, [-6, 6, 0, 7, -8, 3], 0xffa040, .09, 601, { rise: .9, add: true });
-  ups.push((t, sh, lt) => { const o = (sh && sh.o) || {}, k = av(o.flameK, lt, 1), st = av(o.steal, lt, 0); fl.forEach((s, i) => { const f = 1 + .25 * Math.sin(t * (7 + i) + i * 2); s.scale.setScalar((1.6 + i * .5) * f * k); });
-    core.scale.setScalar(k * (1 + .08 * Math.sin(t * 11))); pl.intensity = 30 * k * (1 + .15 * Math.sin(t * 13)); piece.visible = st > .01; piece.position.set(lerp(0, 2.6, E.io(cl(st))), 2.4 + Math.sin(st * Math.PI) * .9, lerp(-2.5, 1.2, E.io(cl(st)))); ps.scale.setScalar(1.4 * (1 + .2 * Math.sin(t * 14))); embers(t); });
-  scene.userData.occ = occReset(); return { scene, tint: 0xfff0e4, rim: 'rgba(255,170,90,.95)', rimDir: -1, shade: 'rgba(60,10,20,.42)', update(t, sh, lt) { ups.forEach(f => f(t, sh, lt)); } }; }
+// ---------- the Mother Flame reactor (from the anime still): a giant circular vault in a dark machine hall, pistons radiating from its rim,
+// a pink glass core with the small flame inside, numbered machine housings either side and a hazard-striped catwalk in front ----------
+const plateTex = (txt, base = '#c8c0d0', ink = '#3a2440') => ctex(256, 128, (x, w, h) => { x.fillStyle = base; x.fillRect(0, 0, w, h); x.strokeStyle = ink; x.lineWidth = 8; x.strokeRect(6, 6, w - 12, h - 12); x.fillStyle = ink; x.font = '900 76px Inter, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, w / 2, h / 2 + 4); [[18, 18], [w - 18, 18], [18, h - 18], [w - 18, h - 18]].forEach(([a, b]) => { x.beginPath(); x.arc(a, b, 6, 0, 7); x.fill(); }); }, null);
+const hazardTex = () => ctex(256, 64, (x, w, h) => { x.fillStyle = '#1a1420'; x.fillRect(0, 0, w, h); x.fillStyle = '#e8b432'; for (let i = -2; i < 12; i++) { x.beginPath(); x.moveTo(i * 32, h); x.lineTo(i * 32 + 16, h); x.lineTo(i * 32 + 48, 0); x.lineTo(i * 32 + 32, 0); x.fill(); } }, [6, 1]);
+const panelTex = (base, line, rep) => ctex(256, 256, (x, w, h) => { x.fillStyle = base; x.fillRect(0, 0, w, h); x.strokeStyle = line; x.lineWidth = 5; x.strokeRect(4, 4, w - 8, h - 8); x.strokeRect(4, 4, w / 2 - 4, h / 2 - 4); x.fillStyle = line; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.beginPath(); x.arc(14 + i * (w - 28) / 3, 14 + j * (h - 28) / 3, 4, 0, 7); x.fill(); } x.fillStyle = 'rgba(255,255,255,.05)'; x.fillRect(0, 0, w, h * .4); }, rep);
+const coreTex = () => ctex(512, 512, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, '#ffffff'); g.addColorStop(.25, '#ffd2f0'); g.addColorStop(.6, '#ff5ac8'); g.addColorStop(1, '#a01a78'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 6; [.62, .82].forEach(k => { x.beginPath(); x.arc(w / 2, h / 2, w / 2 * k, 0, 7); x.stroke(); }); }, null);
+function flameSet() { occReset(); const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x140c22, 14, 46); const ups = [];
+  skyDome(scene, [[0, '#06040c'], [.6, '#120a22'], [1, '#22123a']], null);
+  lights(scene, { sky: 0x8a7ac8, ground: 0x1a1028, hemi: .75, sunCol: 0xd8a8ff, sun: .7, sunP: [-6, 14, 10], box: 16 });
+  const dark = M(0x26223a), steel = M(0x4a4664), pinkM = M(0x7a4a72), brass = M(0x9a7a6a), CY = 4.6, CZ = -7.5;
+  // floor: grated deck, a hazard-striped catwalk edge, rails
+  mesh(scene, new THREE.PlaneGeometry(60, 60), M(0xffffff, { map: panelTex('#2a2438', '#191426', [30, 30]) }), 0, 0, 0, { rx: -Math.PI / 2, cast: false });
+  mesh(scene, new THREE.BoxGeometry(12, .12, .6), M(0xffffff, { map: hazardTex() }), 0, .06, -4.2, { cast: false });
+  // back wall of machinery
+  mesh(scene, new THREE.PlaneGeometry(60, 30), M(0xffffff, { map: panelTex('#2a2640', '#17121f', [12, 6]) }), 0, 15, CZ - 1.4, { cast: false });
+  // the vault: outer ring, ring plate with two bolt circles, radial clamps
+  const V = new THREE.Group(); V.position.set(0, CY, CZ); scene.add(V);
+  mesh(V, new THREE.CylinderGeometry(4.6, 4.6, .9, 64), dark, 0, 0, -.2, { rx: Math.PI / 2, ink: 1.015 });
+  mesh(V, new THREE.CylinderGeometry(4.0, 4.0, .5, 64), pinkM, 0, 0, .2, { rx: Math.PI / 2, ink: 1.015 });
+  mesh(V, new THREE.CylinderGeometry(2.6, 2.6, .5, 48), M(0x9a6a90), 0, 0, .45, { rx: Math.PI / 2, ink: 1.02 });
+  [[3.7, 24, .16], [2.25, 14, .13]].forEach(([r, n, s]) => { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; mesh(V, new THREE.CylinderGeometry(s, s, .3, 10), brass, Math.cos(a) * r, Math.sin(a) * r, .55, { rx: Math.PI / 2 }); } });
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + .13; const b = mesh(V, new THREE.BoxGeometry(.5, .8, .5), M(0x6a4a68), Math.cos(a) * 3.15, Math.sin(a) * 3.15, .6, { rz: a, ink: 1.04 }); }
+  mesh(V, new THREE.TorusGeometry(1.75, .16, 10, 48), M(0xc890b8), 0, 0, .75, { ink: 1.04 });
+  const glass = new THREE.Mesh(new THREE.CircleGeometry(1.62, 48), new THREE.MeshBasicMaterial({ map: coreTex(), toneMapped: false, fog: false })); const flame = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.3), new THREE.MeshBasicMaterial({ map: ctex(128, 160, (x, w, h) => { x.fillStyle = '#c83ad8'; x.strokeStyle = '#6a0a7a'; x.lineWidth = 6; x.beginPath(); x.moveTo(64, 8); x.bezierCurveTo(70, 40, 110, 50, 104, 100); x.bezierCurveTo(100, 140, 28, 150, 24, 104); x.bezierCurveTo(20, 70, 48, 60, 44, 30); x.bezierCurveTo(56, 50, 60, 60, 64, 8); x.fill(); x.stroke(); x.fillStyle = '#ffb8f0'; x.beginPath(); x.ellipse(64, 112, 18, 24, 0, 0, 7); x.fill(); }, null), transparent: true, toneMapped: false, fog: false })); flame.position.set(0, CY, CZ + .8); scene.add(flame); glass.position.z = .72; V.add(glass);
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(1.4, .7), M(0xffffff, { map: plateTex('S-108') })); plate.position.set(0, 4.95, -.1); V.add(plate);
+  const plate2 = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .5), M(0xffffff, { map: plateTex('A&Mu', '#e8a8d0', '#6a1a48') })); plate2.position.set(.7, 3.35, .48); V.add(plate2);
+  // pistons radiating from the rim toward the camera side, each with collars and a darker cap
+  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + .31, dx = Math.cos(a), dy = Math.sin(a), len = 6 + (i % 3) * 1.6, P = new THREE.Group(); P.position.set(dx * 4.4, dy * 4.4, -.1); P.rotation.z = a - Math.PI / 2; P.rotateX(-.35); V.add(P);
+    mesh(P, new THREE.CylinderGeometry(.55, .6, len, 20), steel, 0, len / 2, 0, { ink: 1.03 }); mesh(P, new THREE.CylinderGeometry(.85, .85, 1.0, 20), dark, 0, len - .2, 0, { ink: 1.03 });
+    [.8, len * .45, len * .7].forEach(y => mesh(P, new THREE.CylinderGeometry(.68, .68, .22, 20), i % 2 ? pinkM : brass, 0, y, 0)); }
+  // housings at the foot of the vault with number plates and gauges; pipes along the floor
+  [[-4.4, '06', 1], [4.6, '11', -1]].forEach(([x, n, s]) => { mesh(scene, new THREE.BoxGeometry(2.4, 3.2, 2.0), M(0xb8a0c8), x, 1.6, CZ + 2.4, { ink: 1.03 }); const pl = new THREE.Mesh(new THREE.PlaneGeometry(.9, .55), M(0xffffff, { map: plateTex(n) })); pl.position.set(x, 2.5, CZ + 3.42); scene.add(pl);
+    for (let k = 0; k < 3; k++) { const gg = mesh(scene, new THREE.CylinderGeometry(.22, .22, .1, 16), M(0xf2ece0), x - .6 + k * .6, 1.4, CZ + 3.42, { rx: Math.PI / 2 }); const nd = new THREE.Mesh(new THREE.CircleGeometry(.12, 12), Emi(k === 1 ? 0xff4a7a : 0x7ef0ff)); nd.position.set(x - .6 + k * .6, 1.4, CZ + 3.48); scene.add(nd); }
+    for (let k = 0; k < 3; k++) mesh(scene, new THREE.CylinderGeometry(.22, .22, 14, 12), k % 2 ? steel : dark, x + s * (1.6 + k * .55), .25 + k * .05, CZ + 6, { rx: Math.PI / 2 }); });
+  for (let i = 0; i < 6; i++) { const x = (i - 2.5) * 3.2; mesh(scene, new THREE.CylinderGeometry(.35, .35, 18, 14), i % 2 ? steel : dark, x * 1.6, 9 + (i % 3), CZ - .9, { rz: Math.PI / 2 * (i % 2), ink: 1.03 }); }
+  // the flame: a small pink flame inside the core (sprites), the pink light that fills the hall
+  const fl = []; for (let i = 0; i < 6; i++) { const s = new THREE.Sprite(Glow(['rgba(255,240,250,1)', 'rgba(255,120,220,1)', 'rgba(190,60,255,1)'][i % 3], .9)); s.position.set(0, CY, CZ + 1.0); scene.add(s); fl.push(s); }
+  const halo = new THREE.Sprite(Glow('rgba(255,90,200,1)', .35)); halo.position.set(0, CY, CZ + .9); scene.add(halo);
+  const pl = new THREE.PointLight(0xff5ac8, 14, 16, 1.8); pl.position.set(0, CY, CZ + 4.5); const pl2 = new THREE.PointLight(0xff4ab8, 6, 6, 2); pl2.position.set(0, CY, CZ + 1.4); scene.add(pl2); scene.add(pl);
+  // the stolen piece (a small pink flame that drifts out of the core)
+  const piece = new THREE.Group(); scene.add(piece); const pc = new THREE.Mesh(new THREE.SphereGeometry(.16, 14, 10), Emi(0xff6ad8)); piece.add(pc); const ps = new THREE.Sprite(Glow('rgba(255,90,220,1)', .95)); ps.scale.setScalar(1.4); piece.add(ps);
+  const motes = particles(scene, 160, [-8, 8, 0, 9, -8, 3], 0xff8ad8, .08, 601, { rise: .5, add: true });
+  ups.push((t, sh, lt) => { const o = (sh && sh.o) || {}, k = av(o.flameK, lt, 1), st = av(o.steal, lt, 0); fl.forEach((s, i) => { const f = 1 + .22 * Math.sin(t * (7 + i) + i * 2); s.scale.setScalar((.5 + i * .28) * f * (.6 + .4 * k)); s.position.y = CY + .1 * Math.sin(t * 5 + i); });
+    halo.scale.setScalar(4.2 * k * (1 + .06 * Math.sin(t * 9))); pl.intensity = 14 * k * (1 + .12 * Math.sin(t * 13)); glass.material.color.setScalar(.55 + .25 * Math.min(1.3, k)); flame.scale.set(1 + .08 * Math.sin(t * 9), 1 + .12 * Math.sin(t * 7 + 1), 1); flame.material.opacity = Math.min(1, k);
+    piece.visible = st > .01; piece.position.set(lerp(0, 2.4, E.io(cl(st))), CY + lerp(0, -2.4, E.io(cl(st))) + Math.sin(st * Math.PI) * .9, lerp(CZ + 1, 1.0, E.io(cl(st)))); ps.scale.setScalar(1.4 * (1 + .2 * Math.sin(t * 14))); motes(t); });
+  scene.userData.occ = occReset(); return { scene, tint: 0xf4ecff, rim: 'rgba(255,120,220,.95)', rimDir: -1, shade: 'rgba(40,10,50,.42)', update(t, sh, lt) { ups.forEach(f => f(t, sh, lt)); } }; }
 
 // ---------- a kingdom on an island at sea (Lulusia) ----------
 function townOn(par, r0, n, seed, castle) { const r = rnd(seed), wall = [0xf2e6d0, 0xe8d8c0, 0xf6ecdc, 0xe0d0b8], roofC = [0xc8463a, 0x3a6ab8, 0xd88a3a, 0x4a8a5a];
@@ -155,21 +181,57 @@ function eggheadSet() { occReset(); const scene = new THREE.Scene(); scene.fog =
   scene.userData.occ = occReset(); return { scene, tint: 0xffffff, rim: 'rgba(255,230,240,.8)', rimDir: -1, update(t, sh, lt) { ups.forEach(f => f(t, sh, lt)); } }; }
 
 // ---------- a town square for the worldwide broadcast ----------
-function squareSet() { occReset(); const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xe8c8b0, 30, 120); const ups = [];
-  skyDome(scene, [[0, '#3a4a8a'], [.5, '#8a7ab0'], [.85, '#f0a888'], [1, '#ffd8a8']], { p: [0, 14, -120], s: 70, col: 'rgba(255,200,150,1)' });
-  lights(scene, { sky: 0xffe0c8, ground: 0x5a4a6a, hemi: 1.15, sunCol: 0xffc898, sun: 1.8, sunP: [-10, 14, 16], box: 24 });
-  mesh(scene, new THREE.PlaneGeometry(120, 120), M(0xffffff, { map: stones('#d8c8b0', 8, [14, 14], 901) }), 0, 0, 0, { rx: -Math.PI / 2, cast: false });
-  const wall = [0xf2e0c8, 0xe8c8b0, 0xf6e8d8, 0xd8b8a0], roofC = ['#b8463a', '#4a5a9a', '#c88a3a'];
-  for (let i = 0; i < 14; i++) { const a = Math.PI * (.12 + i * .055) + Math.PI, d = 14, x = Math.cos(a) * d * 1.3, z = Math.sin(a) * d - 2, h = 4 + (i % 3) * 1.4;
-    mesh(scene, new THREE.BoxGeometry(3.2, h, 3), M(wall[i % 4]), x, h / 2, z, { ry: -a, ink: 1.02 }); mesh(scene, new THREE.ConeGeometry(2.4, 1.8, 4), M(0xffffff, { map: roofTiles(roofC[i % 3], [1, 1], 910 + i) }), x, h + .9, z, { ry: -a + .78 });
-    for (let k = 0; k < 2; k++) { const wn = new THREE.Mesh(new THREE.PlaneGeometry(.6, .8), Emi(0xffd890)); wn.position.set(x, 1.8 + k * 1.6, z); wn.lookAt(0, 1.8 + k * 1.6, 6); wn.translateZ(1.56); scene.add(wn); } }
-  // a big projection frame in the sky over the square (the broadcast plays inside it)
-  const fr = new THREE.Mesh(new THREE.TorusGeometry(1, .03, 6, 4), Emi(0x7ef0ff)); fr.rotation.z = Math.PI / 4; fr.scale.set(7.4, 9.6, 1); fr.position.set(0, 9, -12); scene.add(fr);
-  const scr = new THREE.Mesh(new THREE.PlaneGeometry(10.4, 13.4), new THREE.MeshBasicMaterial({ color: 0x3ad0ff, transparent: true, opacity: .16, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false })); scr.position.set(0, 9, -12.2); scene.add(scr);
-  const scan = new THREE.Mesh(new THREE.PlaneGeometry(10.4, .25), new THREE.MeshBasicMaterial({ color: 0xbff8ff, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false })); scan.position.set(0, 9, -12.1); scene.add(scan);
-  const dust = particles(scene, 90, [-10, 10, .5, 8, -14, 6], 0xffe0b0, .08, 920, { hover: true });
-  ups.push((t, sh, lt) => { const o = (sh && sh.o) || {}, k = av(o.holo, lt, 1); fr.visible = scr.visible = scan.visible = k > .01; scr.material.opacity = .16 * k * (1 + .2 * Math.sin(t * 17)); scan.position.y = 2.5 + ((t * 3) % 13); dust(t); });
-  scene.userData.occ = occReset(); return { scene, tint: 0xfff4ec, rim: 'rgba(255,210,170,.8)', rimDir: -1, update(t, sh, lt) { ups.forEach(f => f(t, sh, lt)); } }; }
+// ---------- a harbour-town plaza at dusk where the world watches the broadcast: real houses (gables, windows, shutters, doors, chimneys, awnings),
+// a fountain, market stalls, bunting and street lamps; a giant Den Den Mushi on a stage projects Vegapunk onto a framed screen in the sky ----------
+const facadeTex = (wall, trim, shut, seed, floors = 2) => ctex(512, 512, (x, w, h) => { const r = rnd(seed); x.fillStyle = wall; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(0,0,0,.05)'; for (let i = 0; i < 60; i++) x.fillRect(r() * w, r() * h, 20 + r() * 50, 6 + r() * 10);
+  x.strokeStyle = trim; x.lineWidth = 10; x.strokeRect(5, 5, w - 10, h - 10); const fh = h / (floors + .4);
+  for (let f = 0; f < floors; f++) for (let c = 0; c < 2; c++) { const cx = w * (.28 + c * .44), cy = h - fh * (f + 1) + fh * .2, ww = 92, hh = 120; if (f === 0 && c === 1) continue;
+    x.fillStyle = shut; x.fillRect(cx - ww / 2 - 34, cy, 30, hh); x.fillRect(cx + ww / 2 + 4, cy, 30, hh); x.fillStyle = '#ffd890'; x.fillRect(cx - ww / 2, cy, ww, hh); x.fillStyle = 'rgba(255,170,80,.5)'; x.fillRect(cx - ww / 2, cy + hh * .55, ww, hh * .45);
+    x.strokeStyle = '#3a2a22'; x.lineWidth = 8; x.strokeRect(cx - ww / 2, cy, ww, hh); x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx, cy + hh); x.moveTo(cx - ww / 2, cy + hh / 2); x.lineTo(cx + ww / 2, cy + hh / 2); x.stroke(); x.fillStyle = trim; x.fillRect(cx - ww / 2 - 10, cy + hh, ww + 20, 14);
+    x.fillStyle = '#c8463a'; for (let k = 0; k < 4; k++) { x.beginPath(); x.arc(cx - 30 + k * 20, cy + hh + 4, 9, 0, 7); x.fill(); } }
+  const dx = w * .72; x.fillStyle = '#6a4228'; x.beginPath(); x.roundRect(dx - 48, h - 190, 96, 190, [48, 48, 0, 0]); x.fill(); x.strokeStyle = '#3a2214'; x.lineWidth = 8; x.stroke(); x.fillStyle = '#e8c070'; x.beginPath(); x.arc(dx + 28, h - 95, 7, 0, 7); x.fill(); }, null);
+const screenTex2 = () => ctex(256, 512, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(40,150,220,.55)'); g.addColorStop(1, 'rgba(20,80,160,.55)'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(200,250,255,.10)'; for (let y = 0; y < h; y += 6) x.fillRect(0, y, w, 2); }, null);
+function denDen(par, x, y, z, s) { const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s); par.add(g);
+  mesh(g, new THREE.CapsuleGeometry(.55, 1.8, 8, 16), M(0x9ad05a), 0, .5, .2, { rz: Math.PI / 2, ink: 1.04 });
+  const shellT = ctex(256, 256, (c, w, h) => { c.fillStyle = '#e8a050'; c.fillRect(0, 0, w, h); c.strokeStyle = '#8a4a1a'; c.lineWidth = 12; c.beginPath(); for (let a = 0; a < 18; a += .1) { const r = 6 + a * 6.5; c.lineTo(w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r); } c.stroke(); }, null);
+  mesh(g, new THREE.SphereGeometry(1.0, 32, 20), M(0xffffff, { map: shellT }), -.3, 1.35, 0, { ink: 1.03 });
+  const head = new THREE.Group(); head.position.set(1.05, .95, .25); g.add(head); mesh(head, new THREE.SphereGeometry(.5, 20, 14), M(0x9ad05a), 0, 0, 0, { ink: 1.04 });
+  [-.18, .18].forEach(dz => { mesh(head, new THREE.CylinderGeometry(.06, .07, .7, 8), M(0x9ad05a), .1, .5, dz, { rz: -.25 }); mesh(head, new THREE.SphereGeometry(.13, 12, 10), M(0xffffff), .2, .85, dz); mesh(head, new THREE.SphereGeometry(.07, 10, 8), M(0x1a1418), .3, .87, dz); });
+  mesh(head, new THREE.TorusGeometry(.2, .05, 8, 16, Math.PI), M(0x3a2a22), .42, -.12, 0, { ry: Math.PI / 2, rx: Math.PI }); return g; }
+function squareSet() { occReset(); const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x8a6a8a, 34, 110); const ups = [];
+  skyDome(scene, [[0, '#2a3270'], [.45, '#6a5aa0'], [.8, '#e8907a'], [1, '#ffcf98']], { p: [-30, 10, -110], s: 60, col: 'rgba(255,190,140,1)' });
+  lights(scene, { sky: 0xffd8c0, ground: 0x4a3a5a, hemi: 1.05, sunCol: 0xffb888, sun: 1.7, sunP: [-12, 12, 14], box: 26 });
+  mesh(scene, new THREE.PlaneGeometry(140, 140), M(0xffffff, { map: stones('#c8b49c', 10, [18, 18], 901) }), 0, 0, 0, { rx: -Math.PI / 2, cast: false });
+  const r = rnd(940), walls = ['#f2dcc0', '#e8c4a8', '#f6e6d2', '#d8e0e8', '#f0d0d0', '#e0e8cc'], trims = ['#ffffff', '#f6ead8'], shuts = ['#3a6ab8', '#4a8a5a', '#b8463a', '#2a8a8a'], roofs = ['#b8463a', '#4a5a9a', '#c88a3a', '#7a4a6a'];
+  // two rows of houses framing the plaza, plus a back row
+  const houses = []; for (let i = 0; i < 9; i++) houses.push([-9 - (i % 2) * .4, -14 + i * 3.4, Math.PI / 2]); for (let i = 0; i < 9; i++) houses.push([9 + (i % 2) * .4, -14 + i * 3.4, -Math.PI / 2]); for (let i = 0; i < 6; i++) houses.push([-8 + i * 3.3, -17.5, 0]);
+  houses.forEach(([x, z, ry], i) => { const hgt = 4.4 + (i % 3) * 1.3, wd = 3.2, dp = 3.4, fl = hgt > 5.5 ? 3 : 2, g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
+    const fm = M(0xffffff, { map: facadeTex(walls[i % 6], trims[i % 2], shuts[i % 4], 950 + i, fl) }); mesh(g, new THREE.BoxGeometry(wd, hgt, dp), fm, 0, hgt / 2, 0, { ink: 1.015 });
+    roof(g, wd, dp, 1.6, M(0xffffff, { map: roofTiles(roofs[i % 4], [1, 1], 970 + i) }), M(new THREE.Color(walls[i % 6]).getHex()), 0, hgt, 0, Math.PI / 2);
+    if (i % 2) mesh(g, new THREE.BoxGeometry(.5, 1.4, .5), M(0xa86a4a), .8, hgt + 1.2, -.6, { ink: 1.04 });
+    if (i % 3 === 0) { const aw = ctex(128, 64, (c, w, h) => { for (let k = 0; k < 8; k++) { c.fillStyle = k % 2 ? '#ffffff' : ['#c8463a', '#3a6ab8', '#4a8a5a'][i % 3]; c.fillRect(k * 16, 0, 16, h); } }, null); mesh(g, new THREE.BoxGeometry(wd * .9, .08, 1.1), M(0xffffff, { map: aw }), 0, 2.6, dp / 2 + .5, { rx: .35 }); } });
+  // fountain in the middle-back, stalls, bunting and lamps
+  mesh(scene, new THREE.CylinderGeometry(2.4, 2.6, .7, 32), M(0xe8dcc8), 0, .35, -7, { ink: 1.02 }); const pool = mesh(scene, new THREE.CylinderGeometry(2.15, 2.15, .1, 32), M(0x5aaad8, { emissive: 0x102a3a }), 0, .66, -7, { cast: false });
+  mesh(scene, new THREE.CylinderGeometry(.3, .5, 2.2, 16), M(0xe8dcc8), 0, 1.4, -7, { ink: 1.04 }); mesh(scene, new THREE.CylinderGeometry(1.0, .6, .3, 24), M(0xe8dcc8), 0, 2.4, -7, { ink: 1.03 });
+  [[-6, -3, 0], [6.2, -4, 1], [-6.4, -10, 2], [6, -11, 0]].forEach(([x, z, c]) => { mesh(scene, new THREE.BoxGeometry(2.2, .9, 1.2), M(0xa87a4a), x, .45, z, { ink: 1.03 }); const aw = ctex(128, 64, (cc, w, h) => { for (let k = 0; k < 8; k++) { cc.fillStyle = k % 2 ? '#fff6e8' : ['#d8463a', '#3a7ab8', '#e8a030'][c]; cc.fillRect(k * 16, 0, 16, h); } }, null);
+    mesh(scene, new THREE.BoxGeometry(2.6, .1, 1.6), M(0xffffff, { map: aw }), x, 2.2, z, { rx: .12 }); [-1.1, 1.1].forEach(dx => mesh(scene, new THREE.CylinderGeometry(.05, .05, 2.2, 6), M(0x6a4a2a), x + dx, 1.1, z + .5));
+    for (let k = 0; k < 5; k++) mesh(scene, new THREE.SphereGeometry(.16, 10, 8), M([0xe84a3a, 0xf2b43a, 0x8ad05a, 0xff8a4a][k % 4]), x - .8 + k * .4, 1.0, z); });
+  for (let j = 0; j < 2; j++) { const z = -1 + j * 4, pts = []; for (let k = 0; k <= 16; k++) { const u = k / 16; pts.push(new THREE.Vector3(-8.6 + u * 17.2, 6.4 - Math.sin(u * Math.PI) * 1.0, z)); }
+    const cv = new THREE.CatmullRomCurve3(pts); scene.add(new THREE.Mesh(new THREE.TubeGeometry(cv, 32, .025, 4), M(0x3a2a22)));
+    for (let k = 1; k < 16; k++) { const p = cv.getPoint(k / 16), f = new THREE.Mesh(new THREE.ConeGeometry(.22, .45, 3), M([0xe84a3a, 0xf2d23a, 0x3a8ad8, 0x5ab04a][(k + j) % 4], { side: THREE.DoubleSide })); f.position.copy(p).add(new THREE.Vector3(0, -.22, 0)); f.rotation.x = Math.PI; scene.add(f); } }
+  [[-7.6, 1], [7.6, 1], [-7.6, -6], [7.6, -6]].forEach(([x, z]) => { mesh(scene, new THREE.CylinderGeometry(.08, .12, 3.6, 8), M(0x2a2a34), x, 1.8, z); const lp = new THREE.Mesh(new THREE.SphereGeometry(.26, 12, 10), Emi(0xffe0a0)); lp.position.set(x, 3.7, z); scene.add(lp); const gl = new THREE.Sprite(Glow('rgba(255,210,140,1)', .6)); gl.scale.setScalar(1.8); gl.position.copy(lp.position); scene.add(gl); });
+  // the broadcast: a stage with a giant Den Den Mushi projecting a beam up into a framed screen over the plaza
+  mesh(scene, new THREE.BoxGeometry(5, .8, 3), M(0x8a5a3a, { map: panelTex('#8a5a3a', '#5a3a22', [2, 1]) }), 0, .4, -12.5, { ink: 1.02 }); const snail = denDen(scene, 0, .8, -12.5, 1.15);
+  const SY = 9.4, SZ = -13.2, frame = new THREE.Group(); frame.position.set(0, SY, SZ); scene.add(frame);
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(8, 10.6), new THREE.MeshBasicMaterial({ map: screenTex2(), transparent: true, depthWrite: false, toneMapped: false, fog: false })); frame.add(scr);
+  [[0, 5.45, 8.5, .35], [0, -5.45, 8.5, .35], [-4.15, 0, .35, 11.2], [4.15, 0, .35, 11.2]].forEach(([x, y, w, h]) => mesh(frame, new THREE.BoxGeometry(w, h, .3), M(0x2a3a5a, { emissive: 0x0a2a4a }), x, y, 0, { ink: 1.03 }));
+  [[-4.15, 5.45], [4.15, 5.45], [-4.15, -5.45], [4.15, -5.45]].forEach(([x, y]) => { const c = new THREE.Mesh(new THREE.SphereGeometry(.34, 12, 10), Emi(0x7ef0ff)); c.position.set(x, y, .1); frame.add(c); });
+  const scan = new THREE.Mesh(new THREE.PlaneGeometry(8, .2), new THREE.MeshBasicMaterial({ color: 0xbff8ff, transparent: true, opacity: .45, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false })); scan.position.z = .05; frame.add(scan);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(3.4, .25, 6.2, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0x9af0ff, transparent: true, opacity: .14, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false })); beam.position.set(.9, 4.9, -12.9); scene.add(beam);
+  const dust = particles(scene, 110, [-9, 9, .5, 9, -16, 6], 0xffe0b0, .08, 920, { hover: true });
+  ups.push((t, sh, lt) => { const o = (sh && sh.o) || {}, k = av(o.holo, lt, 1); frame.visible = beam.visible = k > .01; scr.material.opacity = k * (.92 + .08 * Math.sin(t * 23)); beam.material.opacity = .14 * k * (1 + .2 * Math.sin(t * 9)); scan.position.y = -5.2 + ((t * 3.2) % 10.4); pool.material.emissive.setHex(0x102a3a); dust(t); });
+  scene.userData.occ = occReset(); return { scene, tint: 0xfff4ec, rim: 'rgba(255,200,160,.85)', rimDir: -1, screen: { y: SY, z: SZ }, update(t, sh, lt) { ups.forEach(f => f(t, sh, lt)); } }; }
+
 
 // ---------- the world (One Piece style): blue sea, the Red Line around it, the Grand Line band, islands; the sea rises over it ----------
 const worldTex = (sunk) => ctex(2048, 1024, (x, w, h) => { const r = rnd(1001); x.fillStyle = '#2a7ad0'; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.08)'; for (let i = 0; i < 200; i++) { x.beginPath(); x.arc(r() * w, r() * h, 20 + r() * 60, 0, 7); x.fill(); }
