@@ -146,3 +146,9 @@ apply to our three.js engine:
   55-66 s at about 3.7 words a second; 1-5 concrete numbers. Frame 0 is the thumbnail.
 - **Sound**: voice at -14 LUFS, one music bed under it (the kit uses about -31 LUFS; our anime reference ducks less, so pick per series),
   one quiet real sound per visible action, no whooshes or meme sounds.
+
+## Sharpness (fixed after OP04)
+The soft, hazy look in OP03/OP04 came mostly from the bloom pass: its threshold (0.86) let every white coat, wall and face
+glow, which put a haze over the whole frame. Bloom now only catches real light sources (threshold 1.0, radius 0.35);
+override per shot with `bloom` (strength) and `bloomT` (threshold). Character cards also stopped sampling blended mipmaps
+when they're near screen size (that halved the drawing's resolution); mips are used only when a character is small on screen.

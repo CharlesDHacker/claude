@@ -24,7 +24,7 @@ const R = new THREE.WebGLRenderer({ canvas: glc, antialias: true, preserveDrawin
 R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = .98; R.outputColorSpace = THREE.SRGBColorSpace;
 const cam = new THREE.PerspectiveCamera(45, W / H, .05, 600);
 const comp = new EffectComposer(R); comp.setSize(W, H); const rp = new RenderPass(new THREE.Scene(), cam); comp.addPass(rp);
-const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), .32, .5, .86); comp.addPass(bloom); comp.addPass(new OutputPass());
+const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), .32, .35, 1.0); comp.addPass(bloom); comp.addPass(new OutputPass());
 // colour grade (display space): split-tone (cool shadows, warm highlights), a gentle S-curve, a little extra saturation, soft vignette and fine grain
 const GRADE = new ShaderPass({ uniforms: { tDiffuse: { value: null }, amt: { value: 1 }, warm: { value: new THREE.Vector3(1.04, 1.0, .94) }, cool: { value: new THREE.Vector3(.94, .98, 1.06) }, sat: { value: 1.14 }, con: { value: .2 }, grain: { value: .018 }, seed: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -271,7 +271,7 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
       if (typeof fy === 'string' && fy !== 'cam') { const B = (o.actors || []).find(b => b.k === fy); fy = B ? avAll(B, lt).p : null; } if (Array.isArray(fy)) fy = Math.atan2(fy[0] - A.p[0], (fy.length > 2 ? fy[2] : fy[1]) - A.p[2]);
       A.__view = typeof fy === 'number' ? Math.atan2(Math.sin(fy - az), Math.cos(fy - az)) : 0; }
     drawCard(c, A, kind, T, set); const h = A.h || (kind === 'mio' ? 1.15 : kind === 'kon' ? .75 : 1.65), ph = h * c.K.ch / c.K.px, pw = ph * c.K.cw / c.K.ch;
-    c.m.scale.set(pw, ph, 1); c.m.position.set(A.p[0], A.p[1] + ph / 2 - h * (c.K.ch - c.K.y) / c.K.px, A.p[2]); c.m.rotation.order = 'YXZ'; c.m.rotation.set(0, Math.atan2(cam.position.x - A.p[0], cam.position.z - A.p[2]), A.roll || 0);
+    { const dz = Math.max(.1, cam.position.distanceTo(c.m.position)), spx = ph / (2 * dz * Math.tan(cam.fov * Math.PI / 360)) * H / c.K.ch, mf = spx > .5 ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter; if (c.tx.minFilter !== mf) { c.tx.minFilter = mf; c.tx.needsUpdate = true; } } c.m.scale.set(pw, ph, 1); c.m.position.set(A.p[0], A.p[1] + ph / 2 - h * (c.K.ch - c.K.y) / c.K.px, A.p[2]); c.m.rotation.order = 'YXZ'; c.m.rotation.set(0, Math.atan2(cam.position.x - A.p[0], cam.position.z - A.p[2]), A.roll || 0);
     c.mat.color.set(set.tint || 0xffffff); if (A.alpha != null) { c.mat.opacity = A.alpha; c.m.visible = A.alpha > .02; } else { c.mat.opacity = 1; c.m.visible = true; }
     if (kind === 'stick' || kind.startsWith('paper')) stickProps(c, A, scene, h);
     c.blob.scale.set(pw * .5, pw * .32, 1); c.blob.position.set(A.p[0], A.p[1] + .015, A.p[2]); c.blob.visible = c.m.visible && A.legs !== 'seat' && A.shadow !== false; scene.add(c.m); scene.add(c.blob); });
@@ -312,7 +312,7 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
     FG.m.rotateZ((sx * sy > 0 ? -.35 : .35) + Math.sin(T * 1.3) * .04); FG.m.scale.set(ww * 1.5 * k * -sx, ww * 1.5 * k * sy, 1); FG.m.visible = true; scene.add(FG.m); } else if (FG.m) FG.m.visible = false;
   if (set.bell) { const h = av(o.bellHeat ?? 0, lt), m = set.bell.userData.mat; m.emissive.setRGB(h * 1.0, h * .2, h * .04); m.emissiveIntensity = 1 + h * 1.5; if (set.heatLight) { set.heatLight.intensity = h * 40; set.heatLight.position.y = av(o.bellY ?? 2.45, lt) + 1.2; } }
   placeThings(scene, o.things, THALL);
-  bloom.strength = av(o.bloom ?? EP.bloom ?? .32, lt); GRADE.uniforms.seed.value = T * 13.1 % 100; GRADE.uniforms.amt.value = av(o.grade ?? EP.grade ?? 1, lt);
+  bloom.strength = av(o.bloom ?? EP.bloom ?? .32, lt); bloom.threshold = av(o.bloomT ?? EP.bloomT ?? 1.0, lt); GRADE.uniforms.seed.value = T * 13.1 % 100; GRADE.uniforms.amt.value = av(o.grade ?? EP.grade ?? 1, lt);
   { const dof = o.dof != null ? av(o.dof, lt) : 0; BOK.enabled = dof > .0001; if (BOK.enabled) { BOK.scene = scene; BOK.uniforms.focus.value = o.focus != null ? av(o.focus, lt) : cam.position.distanceTo(l); BOK.uniforms.aperture.value = dof; BOK.uniforms.maxblur.value = .012; } }
   DR.pass.uniforms.amt.value = av(o.drawn ?? (set.noDrawn ? 0 : EP.drawn ?? 1), lt);
   if (DR.pass.uniforms.amt.value > .01) { DR.pass.enabled = true; DR.prepass(scene, cam, [...Object.values(cards).map(c => c.m), ...Object.values(SC).map(c => c.m), ...(FG.m ? [FG.m] : []), ...SMK.list, ...BL.list], EP.shots.indexOf(sh)); } else DR.pass.enabled = false;
