@@ -163,4 +163,12 @@ function tatab(par, o = {}) { const g = new THREE.Group(); par.add(g); add(g, ne
 function kikoku(par, o = {}) { const g = new THREE.Group(); par.add(g); const blk = PM({ color: 0x1c1e22 }), wht = PM({ color: 0xf2f0ea }), red = PM({ color: 0xc8282c });
   add(g, new THREE.CylinderGeometry(.022, .026, 1.7, 14), blk, 0, -.55, 0, { ink: .004 }); for (let k = 0; k < 9; k++) { const y = -1.3 + k * .16; add(g, new THREE.BoxGeometry(.05, .012, .05), wht, 0, y, 0); add(g, new THREE.BoxGeometry(.012, .05, .05), wht, 0, y, 0); }
   add(g, new THREE.TorusGeometry(.05, .03, 10, 18), wht, 0, .33, 0, { r: [Math.PI / 2, 0, 0], ink: .003 }); add(g, new THREE.CylinderGeometry(.024, .024, .42, 12), red, 0, .55, 0, { ink: .003 }); for (let k = 0; k < 8; k++) add(g, new THREE.TorusGeometry(.026, .006, 6, 12), PM({ color: 0x8a1a1a }), 0, .37 + k * .05, 0, { r: [Math.PI / 2, 0, k * .4] }); add(g, new THREE.SphereGeometry(.028, 10, 8), wht, 0, .78, 0); return g; }
-Object.assign(PROPS3D, { mogura, donut, kabuto, tatab, kikoku });
+// Kaido's kanabo (Hassaikai): a long eight-sided black iron club thickening toward the head, rows of studs and spikes, a banded grip and a ring at the butt
+function kanabo(par, o = {}) { const g = new THREE.Group(); par.add(g); const iron = PM({ color: 0x24222a }), stud = PM({ color: 0x8a8894 }), band = PM({ color: 0xb8a060 });
+  add(g, new THREE.CylinderGeometry(.034, .03, .5, 8), iron, 0, 0, 0, { ink: .004 }); [-.2, -.05, .1].forEach(y => add(g, new THREE.CylinderGeometry(.04, .04, .03, 8), band, 0, y, 0, { ink: .003 }));
+  add(g, new THREE.TorusGeometry(.05, .014, 8, 16), band, 0, -.28, 0, { r: [Math.PI / 2, 0, 0], ink: .003 });
+  add(g, new THREE.CylinderGeometry(.085, .045, 1.35, 8), iron, 0, .92, 0, { ink: .004 }); add(g, new THREE.CylinderGeometry(.06, .085, .08, 8), iron, 0, 1.63, 0, { ink: .004 });
+  for (let r = 0; r < 7; r++) for (let k = 0; k < 8; k++) { const y = .45 + r * .18, rr = .045 + (.085 - .045) * (y - .25) / 1.35, a = k / 8 * Math.PI * 2 + (r % 2) * .4, sp = r % 2 === 0;
+    add(g, sp ? new THREE.ConeGeometry(.018, .07, 6) : new THREE.SphereGeometry(.016, 8, 6), stud, Math.cos(a) * rr, y, Math.sin(a) * rr, { r: [0, -a, -Math.PI / 2], ink: .002 }); }
+  return g; }
+Object.assign(PROPS3D, { mogura, donut, kabuto, tatab, kikoku, kanabo });

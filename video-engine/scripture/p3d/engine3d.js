@@ -279,8 +279,11 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
   chibiAll().forEach(c => { if (!live3.has(c)) c.root.visible = false; });
   // the serpent
   Object.values(serp).forEach(s => s.grp.visible = false);
-  if (o.serpent) { const s = serp[o.set] || (serp[o.set] = makeSerpent(scene)); s.grp.visible = true; const S = avAll(o.serpent, lt), pts2 = [];
-    if (S.mode === 'coil') { const turns = 7 * S.k, n = 140; for (let i = 0; i <= n; i++) { const u = i / n, a = -turns * Math.PI * 2 * (1 - u) + T * .4, y = 1.2 + u * 3.3 * Math.max(.25, S.k); pts2.push([Math.cos(a) * 1.0, y, Math.sin(a) * 1.0]); } pts2.push([0, 4.9, .3]); s.setPath(pts2, .42, .05); }
+  if (o.serpent) { const S = avAll(o.serpent, lt), sk = o.set + (S.style || ''), s = serp[sk] || (serp[sk] = makeSerpent(scene, S.style)); s.grp.visible = true; const pts2 = [];
+    // sky: a dragon swimming through the air, body trailing behind the head in big S-curves; x,y,z = head, dir = +1 flies right, len, amp, k = 0..1 how far the body is drawn in
+    if (S.mode === 'sky') { const n = 70, L = S.len || 26, dir = S.dir || 1, A = S.amp || 2.2; for (let i = 0; i <= n; i++) { const u = i / n, b = (1 - u) * L;
+        pts2.push([S.x - dir * b, S.y + Math.sin(u * 7 - T * 2.2) * A * (1 - u * .6) - b * (S.dive || 0), S.z + Math.cos(u * 5 - T * 1.6) * A * .9 * (1 - u * .5)]); } s.setPath(pts2, S.r || 1.1, .12); }
+    else if (S.mode === 'coil') { const turns = 7 * S.k, n = 140; for (let i = 0; i <= n; i++) { const u = i / n, a = -turns * Math.PI * 2 * (1 - u) + T * .4, y = 1.2 + u * 3.3 * Math.max(.25, S.k); pts2.push([Math.cos(a) * 1.0, y, Math.sin(a) * 1.0]); } pts2.push([0, 4.9, .3]); s.setPath(pts2, .42, .05); }
     else if (S.mode === 'rise') { const k = S.k; for (let i = 0; i <= 40; i++) { const u = i / 40; pts2.push([S.x - 10 + u * 10, -2.6 + Math.sin(u * 3.2) * .9 + u * (2.6 + k * 4.2) * u, S.z + Math.sin(u * 5 + T * 2) * .9]); } s.setPath(pts2, .75, .08); }
     else { const x0 = S.x, n = 60; for (let i = 0; i <= n; i++) { const u = i / n; pts2.push([x0 - 14 + u * 14, .15 + Math.sin(u * 9 - T * 4) * .25, S.z + Math.sin(u * 7 - T * 3.2) * 1.4]); } s.setPath(pts2, .62, .06); }
     s.jaw.rotation.x = S.roar ? -.35 * Math.abs(Math.sin(T * 6)) : 0; }

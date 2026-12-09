@@ -85,18 +85,38 @@ export function makeBell() { const g = new THREE.Group(); const pts = [[0, 2.3],
 // ---------- the serpent (Kiyohime transformed): a tapered scaled tube rebuilt along a path each frame, with a dragon-like head ----------
 const scaleTex = ctex(256, 256, (x, w, h) => { x.fillStyle = '#9ad8b4'; x.fillRect(0, 0, w, h); for (let j = 0; j < 9; j++) for (let i = 0; i < 9; i++) { const cx = i * 32 + (j % 2) * 16, cy = j * 32; const g = x.createLinearGradient(cx, cy - 16, cx, cy + 16); g.addColorStop(0, '#d8f6e4'); g.addColorStop(1, '#58a884');
   x.fillStyle = g; x.beginPath(); x.arc(cx, cy, 17, 0, Math.PI); x.fill(); x.strokeStyle = '#2a5a46'; x.lineWidth = 3; x.stroke(); } }, [24, 2]);
-export function makeSerpent(par) { const grp = new THREE.Group(); par.add(grp); const mat = M(0xffffff, { map: scaleTex, emissive: 0x0c2a1c }); let body = null, ink = null;
-  const head = new THREE.Group(); grp.add(head); const hm = M(0xb8ecd0);
-  mesh(head, new THREE.SphereGeometry(.55, 20, 14), hm, 0, 0, 0, { s: [1, .8, 1.5], ink: 1.06 }); mesh(head, new THREE.SphereGeometry(.38, 16, 12), hm, 0, -.12, .62, { s: [1, .6, 1.3], ink: 1.06 });
-  const jaw = mesh(head, new THREE.SphereGeometry(.34, 14, 10), M(0xc84a4a), 0, -.34, .5, { s: [1, .35, 1.3] });
-  [-1, 1].forEach(s => { mesh(head, new THREE.ConeGeometry(.08, .9, 8), M(0xf2e6c8), s * .3, .55, -.3, { rx: -.8, rz: -s * .35, ink: 1.1 }); const e = mesh(head, new THREE.SphereGeometry(.11, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffd23a }), s * .36, .18, .42, { cast: false });
-    const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('rgba(255,200,60,1)'), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })); gl.position.copy(e.position); gl.scale.setScalar(.7); head.add(gl);
-    for (let k = 0; k < 4; k++) mesh(head, new THREE.ConeGeometry(.06, .5, 5), M(0xd8323a), s * (.2 + k * .05), .25 - k * .12, -.55 - k * .18, { rx: -1.9, rz: s * .9 }); });
+// Kaido's dragon: blue scales over a gold belly band (one turn of the texture around the tube)
+const kaidoTex = ctex(256, 256, (x, w, h) => { x.fillStyle = '#2a64c8'; x.fillRect(0, 0, w, h); for (let j = 0; j < 9; j++) for (let i = 0; i < 9; i++) { const cx = i * 32 + (j % 2) * 16, cy = j * 32; const g = x.createLinearGradient(cx, cy - 16, cx, cy + 16); g.addColorStop(0, '#8ac8ff'); g.addColorStop(1, '#2a5ab8');
+  x.fillStyle = g; x.beginPath(); x.arc(cx, cy, 17, 0, Math.PI); x.fill(); x.strokeStyle = '#0e2a5a'; x.lineWidth = 3; x.stroke(); }
+  x.fillStyle = '#f2c44a'; x.fillRect(0, h * .42, w, h * .2); x.strokeStyle = '#a8761a'; x.lineWidth = 5; for (let i = 0; i < 9; i++) { x.beginPath(); x.moveTo(i * 32, h * .42); x.lineTo(i * 32, h * .62); x.stroke(); } }, [30, 1]);
+export function makeSerpent(par, style) { const KD = style === 'kaido'; const grp = new THREE.Group(); par.add(grp); const mat = M(0xffffff, { map: KD ? kaidoTex : scaleTex, emissive: KD ? 0x0a1a3a : 0x0c2a1c }); let body = null, ink = null;
+  const head = new THREE.Group(); grp.add(head); const hm = M(KD ? 0x3a7ae0 : 0xb8ecd0);
+  if (KD) { // a proper eastern dragon head: long flat snout, heavy brow ridges, open jaws lined with teeth, nostrils, a white beard
+    const skull = new THREE.Group(); head.add(skull); const bm = M(0x2a64c8), lm = M(0x8ac8ff), tm = M(0xf6f0e2), red = M(0xc83a3a);
+    mesh(skull, new THREE.SphereGeometry(.5, 20, 14), bm, 0, .08, -.1, { s: [1.05, .78, 1.1], ink: 1.06 });
+    mesh(skull, new THREE.BoxGeometry(.62, .3, 1.15), bm, 0, .02, .75, { ink: 1.04 }); mesh(skull, new THREE.SphereGeometry(.32, 14, 10), bm, 0, .05, 1.32, { s: [1, .55, .6], ink: 1.06 });
+    [-1, 1].forEach(s => { mesh(skull, new THREE.SphereGeometry(.08, 10, 8), M(0x10204a), s * .14, .18, 1.42, { cast: false });
+      mesh(skull, new THREE.SphereGeometry(.16, 10, 8), M(0x1e4aa0), s * .26, .34, .32, { s: [1, .55, 1.8], ry: s * .2, ink: 1.06 });
+      for (let k = 0; k < 6; k++) mesh(skull, new THREE.ConeGeometry(.035, .14, 6), tm, s * .26, -.18, .45 + k * .17, { rx: Math.PI, ink: 1.1 }); });
+    const jw = new THREE.Group(); jw.position.set(0, -.15, .1); head.add(jw); mesh(jw, new THREE.BoxGeometry(.54, .14, 1.2), bm, 0, -.05, .6, { ink: 1.05 }); mesh(jw, new THREE.BoxGeometry(.42, .04, 1.05), red, 0, .03, .6);
+    [-1, 1].forEach(s => { for (let k = 0; k < 5; k++) mesh(jw, new THREE.ConeGeometry(.035, .13, 6), tm, s * .22, .08, .3 + k * .18, { ink: 1.1 }); });
+    for (let k = 0; k < 6; k++) mesh(jw, new THREE.ConeGeometry(.07, .5, 6), M(0xf2eee6), (k - 2.5) * .08, -.3, .3 + Math.abs(k - 2.5) * .05, { rx: Math.PI + .5, ink: 1.08 });
+    head.userData.jaw = jw; // golden antlers, long whiskers, a purple mane of flame-fins
+    [-1, 1].forEach(s => { const ant = new THREE.Group(); ant.position.set(s * .26, .4, -.3); ant.rotation.set(-1.15, 0, -s * .35); ant.scale.setScalar(.7); head.add(ant); const gm = M(0xe8b84a);
+      mesh(ant, new THREE.CylinderGeometry(.04, .07, 1.3, 8), gm, 0, .65, 0, { ink: 1.1 }); [[.35, .7], [.65, -.6], [.95, .6]].forEach(([y, a]) => mesh(ant, new THREE.CylinderGeometry(.025, .045, .5, 6), gm, Math.sin(a) * .2, y + .2, 0, { rz: -a, ink: 1.1 }));
+      const wc = new THREE.CatmullRomCurve3([[s * .25, -.15, .95], [s * .9, -.3, .7], [s * 1.5, -.1, -.1], [s * 2.0, -.5, -.9], [s * 2.3, -.2, -1.6]].map(p => new THREE.Vector3(...p)));
+      mesh(head, new THREE.TubeGeometry(wc, 30, .03, 6, false), M(0xe8e4d8), 0, 0, 0, {}); });
+    for (let k = 0; k < 7; k++) mesh(head, new THREE.ConeGeometry(.1, .7, 6), M(0x8a5ad8, { emissive: 0x2a1060 }), 0, .35 - k * .06, -.4 - k * .22, { rx: -1.7 - k * .05, ink: 1.08 }); }
+  if (!KD) { mesh(head, new THREE.SphereGeometry(.55, 20, 14), hm, 0, 0, 0, { s: [1, .8, 1.5], ink: 1.06 }); mesh(head, new THREE.SphereGeometry(.38, 16, 12), hm, 0, -.12, .62, { s: [1, .6, 1.3], ink: 1.06 }); }
+  const jaw = KD ? head.userData.jaw : mesh(head, new THREE.SphereGeometry(.34, 14, 10), M(0xc84a4a), 0, -.34, .5, { s: [1, .35, 1.3] });
+  [-1, 1].forEach(s => { if (!KD) mesh(head, new THREE.ConeGeometry(.08, .9, 8), M(0xf2e6c8), s * .3, .55, -.3, { rx: -.8, rz: -s * .35, ink: 1.1 }); const e = mesh(head, new THREE.SphereGeometry(KD ? .08 : .11, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffd23a }), s * (KD ? .4 : .36), KD ? .24 : .18, KD ? .3 : .42, { cast: false });
+    const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('rgba(255,200,60,1)'), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })); gl.position.copy(e.position); gl.scale.setScalar(KD ? .28 : .7); head.add(gl);
+    for (let k = 0; k < 4; k++) mesh(head, new THREE.ConeGeometry(.06, .5, 5), M(KD ? 0x8a5ad8 : 0xd8323a), s * (.2 + k * .05), .25 - k * .12, -.55 - k * .18, { rx: -1.9, rz: s * .9 }); });
   const N = 220, RS = 12; function setPath(points, rMax = .55, tail = .06) { const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))); const geo = new THREE.TubeGeometry(curve, N, 1, RS, false); const pos = geo.attributes.position;
     for (let i = 0; i <= N; i++) { const u = i / N, c = curve.getPointAt(u), rr = tail + (rMax - tail) * Math.pow(Math.sin(Math.min(1, u * 1.15) * Math.PI / 2), .6) * (u > .92 ? 1 - (u - .92) * 3 : 1);
       for (let j = 0; j <= RS; j++) { const k = i * (RS + 1) + j; pos.setXYZ(k, c.x + (pos.getX(k) - c.x) * rr, c.y + (pos.getY(k) - c.y) * rr, c.z + (pos.getZ(k) - c.z) * rr); } }
     pos.needsUpdate = true; geo.computeVertexNormals(); if (body) { body.geometry.dispose(); body.geometry = geo; ink.geometry = geo; } else { body = new THREE.Mesh(geo, mat); body.castShadow = true; grp.add(body); ink = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x0e1c16, side: THREE.BackSide })); ink.scale.setScalar(1.0); grp.add(ink); }
-    const p1 = curve.getPointAt(1), p0 = curve.getPointAt(.985); head.position.copy(p1); head.lookAt(p1.clone().add(p1.clone().sub(p0))); head.scale.setScalar(rMax / .55 * 1.15); }
+    const p1 = curve.getPointAt(1), p0 = curve.getPointAt(.985); head.position.copy(p1); head.lookAt(p1.clone().add(p1.clone().sub(p0))); head.scale.setScalar(rMax / .55 * (KD ? 1.35 : 1.15)); }
   return { grp, setPath, jaw, mat }; }
 
 // ---------- sets ----------

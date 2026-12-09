@@ -342,7 +342,7 @@ const PAPER = window.PAPER = window.PAPER || {};
     if (st === 'flare') { P(g, [[hx - R * 1.0, hy - R * .1], [hx - R * .8, hy - R * .85], [hx + R * .8, hy - R * .85], [hx + R * 1.0, hy - R * .1], [hx + R * .6, hy - R * .45], [hx - R * .6, hy - R * .45]], .3); ink(g, col);
       if (S.hat2d === 'bigmom') { P(g, [[hx - R * 1.35, hy - R * .55], [hx - R * .9, hy - R * 1.35], [hx, hy - R * 1.55], [hx + R * .9, hy - R * 1.35], [hx + R * 1.35, hy - R * .55], [hx, hy - R * .85]], .3); ink(g, '#d8467a'); g.beginPath(); g.moveTo(hx - R * 1.3, hy - R * .6); g.quadraticCurveTo(hx, hy - R * .95, hx + R * 1.3, hy - R * .6); g.lineWidth = 14; g.strokeStyle = '#f2c63a'; g.stroke();
         const sx = hx, sy = hy - R * 1.12; [-1, 1].forEach(sd => { P(g, [[sx + sd * R * .2, sy - R * .1], [sx + sd * R * .48, sy - R * .42], [sx + sd * R * .34, sy - R * .02]], .2); ink(g, '#f2e6a0', 4); }); circ(g, sx, sy, R * .25); ink(g, '#fbf8f2', 5); [-1, 1].forEach(sd => { circ(g, sx + sd * R * .1, sy - R * .02, R * .06); g.fillStyle = K; g.fill(); }); g.beginPath(); g.rect(sx - R * .12, sy + R * .14, R * .24, R * .1); ink(g, '#fbf8f2', 3); }
-      return; }
+      drawHat2d(g, S, hx, hy, R); return; }
     if (st === 'curly') { const pf = []; for (let i = 0; i <= 8; i++) { const a = Math.PI * (1.1 + .8 * i / 8); pf.push([hx + Math.cos(a) * R * .92, hy + Math.sin(a) * R * .92 + R * .05, R * (.3 + (i % 2) * .06)]); }
       g.strokeStyle = K; g.lineWidth = LW * 2; pf.forEach(([x, y, r]) => { circ(g, x, y, r); g.stroke(); }); g.fillStyle = col; pf.forEach(([x, y, r]) => { circ(g, x, y, r); g.fill(); }); g.strokeStyle = shade(col, .8); g.lineWidth = 5; pf.forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r * .6, 3.6, 5.4); g.stroke(); }); return; }
     if (st === 'sanji') { sawPath(g, [...arc(Math.PI * .97, Math.PI * 2.03, R * 1.04, 18), [hx + R * 1.0, hy + R * .2], [hx + R * .7, hy - R * .45], [hx + R * .3, hy - R * .55], [hx - R * .05, hy - R * .5], [hx - R * .02, hy + R * .1], [hx - R * .25, hy + R * .42], [hx - R * .6, hy + R * .4], [hx - R * .95, hy + R * .3]], 3, 70); ink(g, col);
@@ -679,6 +679,8 @@ const PAPER = window.PAPER = window.PAPER || {};
       g.fillStyle = bp.dark; [-1, 1].forEach(sd => { g.beginPath(); g.roundRect(sd > 0 ? bw * .62 : -bw, y0 + 70, bw * .38, y1 - y0 - 140, 26); g.fill(); }); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.roundRect(-bw * .85, y0 + 20, bw * .5, 26, 13); g.fill();
       [-1, 1].forEach(sd => { circ(g, sd * bw * .8, y0 + 46, 12); ink(g, '#f8e08a', 4); }); g.restore(); };
     if (S.backpack && !BACK) pack(hipY + legH);
+    // custom pieces behind the body (wings, tails, fur capes): window.BACK2D[S.back2d](g, S, H), origin at the feet
+    if (S.back2d && window.BACK2D && window.BACK2D[S.back2d]) { g.save(); g.translate(0, hipY + legH); window.BACK2D[S.back2d](g, S, { torW, torTop, legH, t, P, ink, circ, ell, K, shade, sawPath, BACK, flip: !!o.flip }); g.restore(); }
     if (S.cape) { const cw = torW * 1.55, top = torTop - 10, bot = -legH * (S.cape.len ?? .25); g.save(); g.translate(0, hipY + legH); P(g, [[-cw * .7, top], [cw * .7, top], [cw * 1.15, bot * 0 + bot - Math.sin(t * 1.6) * 10], [cw * .3, bot + 30], [-cw * .3, bot + 30], [-cw * 1.15, bot + Math.sin(t * 1.6 + 1) * 10]], .2); ink(g, S.cape.col);
       g.strokeStyle = shade(S.cape.col, .82); g.lineWidth = 6; [-.6, -.2, .2, .6].forEach(f => { g.beginPath(); g.moveTo(cw * f * .6, top + 40); g.quadraticCurveTo(cw * f * .9, (top + bot) / 2, cw * f * 1.2, bot); g.stroke(); });
       if (S.cape.lining) [-1, 1].forEach(sd => { P(g, [[sd * cw * .7, top + 20], [sd * cw * 1.12, bot - 10], [sd * cw * .95, bot + 10]], .1); ink(g, S.cape.lining, 4); }); g.restore(); }
@@ -796,7 +798,11 @@ const PAPER = window.PAPER = window.PAPER || {};
     if (S.belly) { const top = LAY.filter(L => L.type !== 'coat').slice(-1)[0], bc = (top && top.col) || '#c8a8a0', b = S.belly; g.beginPath(); g.ellipse(torW * .1, hip - 70, torW * (.9 + .3 * b), 130 + 80 * b, 0, 0, 7); ink(g, bc, 6); g.save(); g.clip(); g.fillStyle = 'rgba(0,0,0,.16)'; g.beginPath(); g.ellipse(torW * .1, hip + 40, torW * 1.3, 90, 0, 0, 7); g.fill(); g.restore();
       g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = 8; g.beginPath(); g.ellipse(torW * .1, hip - 70, torW * (.72 + .24 * b), 100 + 66 * b, 0, 3.5, 4.7); g.stroke(); }
     if (S.belt) { const y = hip - 36; P(g, [[-torW * .98, y], [torW * .98, y], [torW * .98, y + 30], [-torW * .98, y + 30]]); ink(g, S.belt, 5); g.beginPath(); g.rect(-22, y - 2, 44, 34); ink(g, '#e8c050', 4); }
+    // custom pieces on the torso (a face on the belly, whiskers, a rope belt): window.TORSO2D[S.torso2d](g, S, H), torso frame
+    const TORSO = () => { if (S.torso2d && window.TORSO2D && window.TORSO2D[S.torso2d]) window.TORSO2D[S.torso2d](g, S, { torW, T0, hip, legH, t, P, ink, circ, ell, K, shade, sawPath, BACK, coat: CO }); };
+    let CO = 0; TORSO();
     LAY.filter(L => L.type === 'coat').forEach(drawLayer);
+    CO = 1; TORSO();
     if (S.bandolier) { g.beginPath(); g.moveTo(-torW * .7, T0 + 4); g.lineTo(torW * .95, hip - 40); g.lineWidth = 34; g.strokeStyle = K; g.stroke(); g.lineWidth = 24; g.strokeStyle = S.bandolier; g.stroke(); }
     if (S.satchel) { g.save(); g.translate(torW * 1.05, hip + 20); g.rotate(-.3); g.beginPath(); g.ellipse(0, 0, 95, 120, 0, 0, 7); ink(g, S.satchel); g.beginPath(); g.ellipse(0, -40, 92, 60, 0, Math.PI, 0); ink(g, shade(S.satchel, .85), 5); circ(g, 0, -10, 12); ink(g, '#e8c058', 3); g.restore(); }
     if (S.studSash) { const y = hip - 140; P(g, [[-torW * .55, y - 40], [torW * .55, y - 40], [torW * .62, y + 130], [-torW * .62, y + 130]], .2); ink(g, S.studSash); [-1, 1].forEach(sd => { for (let k = 0; k < 4; k++) { circ(g, sd * torW * .25, y - 10 + k * 40, 9); ink(g, '#e8c058', 3); } }); for (let k = 0; k < 9; k++) [-1, 1].forEach(sd => { circ(g, sd * torW * .6, y - 40 + k * 21, 16); ink(g, '#fbf6ee', 3); }); }
