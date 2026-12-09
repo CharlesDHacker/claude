@@ -99,7 +99,7 @@ const PAPER = window.PAPER = window.PAPER || {};
     embarrassed: 'nervous', serious: 'stern', love: 'grin', evil: 'sly', closed: 'peace', eat: 'grin', dots: 'deadpan', fierce: 'yell', bigsmile: 'grin', gloom: 'sad', glow: 'stern', horror: 'shock' };
   window.RICK_EX = RFX;
   const rickX = n => RFX[n] || RFX[RMAP[n]] || RFX.neutral;
-  function rickFace(g, F, hx, hy, R, o, t, exName, bAmt, talk, dx, ey) { const E = rickX(exName), k = R / .26 * 1.25, ink = K, M = E.mouth || {};
+  function rickFace(g, F, hx, hy, R, o, t, exName, bAmt, talk, dx, ey) { const E0 = rickX(exName), E = F.noLid ? Object.assign({}, E0, { lid: 0 }) : E0, k = R / .26 * 1.25, ink = K, M = E.mouth || {};
     const at = (x, y, fn) => { g.save(); g.translate(x, y); g.scale(k, -k); g.strokeStyle = ink; g.fillStyle = ink; g.lineCap = 'round'; g.lineJoin = 'round'; fn(); g.restore(); };
     const et = E.eye || 'dot', open = 1 - Math.min(1, bAmt), gz = (o.look ? (typeof o.look === 'number' ? o.look : o.look[0]) : 0);
     const eS = F.eyeS || 1; [-1, 1].forEach(side => at(hx + side * dx, ey, () => { g.scale(eS, eS);
@@ -134,9 +134,10 @@ const PAPER = window.PAPER = window.PAPER || {};
       g.restore(); path(); g.lineWidth = .009; g.strokeStyle = ink; g.stroke(); });
   }
   function rickBrows(g, F, hx, hy, R, o, t, exName) { const E = rickX(exName), k = R / .26 * 1.25, dx = R * (F.eyeGap || .38), ey = hy + R * .06;
-    [-1, 1].forEach(side => { g.save(); g.translate(hx + side * dx, ey - R * (.2 + .07 * (E.browRaise || 0) + (E.eye === 'wide' ? .03 : 0))); g.scale(k, -k);
+    [-1, 1].forEach(side => { g.save(); g.translate(hx + side * dx, ey - R * ((F.browY || .2) + .07 * (E.browRaise || 0) + (E.eye === 'wide' ? .03 : 0))); g.scale(k, -k);
       const inn = -side * .04, out = side * .044, wo = E.browWorry || 0, an = E.browAng || 0; g.strokeStyle = F.brow || K; g.lineWidth = .017 * (F.browW || 1); g.lineCap = 'round'; g.beginPath();
-      g.moveTo(inn, -an * .022 + wo * .02); g.quadraticCurveTo((inn + out) / 2, .012 + (E.browArc || 0) * .01 + wo * .006, out, -.004 + an * .008 - wo * .008); g.stroke(); g.restore(); });
+      const bp = () => { g.beginPath(); g.moveTo(inn, -an * .022 + wo * .02); g.quadraticCurveTo((inn + out) / 2, .012 + (E.browArc || 0) * .01 + wo * .006, out, -.004 + an * .008 - wo * .008); };
+      if (F.browInk) { g.strokeStyle = K; g.lineWidth = .017 * (F.browW || 1) + .014; bp(); g.stroke(); g.strokeStyle = F.brow; g.lineWidth = .017 * (F.browW || 1); } bp(); g.stroke(); g.restore(); });
   }
   function face(g, F, hx, hy, R, o, t, exName) { const X = EX[exName] || EX.neutral, fx = X.fx || [], talk = o.talk || 0;
     // natural blinking: irregular gaps per character (2-5 s), lids ease shut and open over ~0.16 s, sometimes a quick double blink

@@ -6,7 +6,7 @@
   const SKIN = '#f2cdb0';
   Object.assign(PAPER, {
     stella: { skin: SKIN, build: .78, headS: 1.0, legH: 700, thighW: 30, shinW: 24, armS: .82, hair: { col: '#f4f2ee', style: 'none' }, hat2d: 'stellaDome',
-      face: { iris: '#1a1418', nose: 'stella', eyeGap: .36, noBlush: true, eyeS: .72 },
+      face: { iris: '#1a1418', nose: 'stella', eyeGap: .4, noBlush: true, eyeS: 1.25, ring: true, noLid: true, brow: '#f6f4f0', browInk: true, browW: 2.3, browY: .42 },
       backpack: { col: '#e8b432', dark: '#b07a18' },
       layers: [{ type: 'shirt', col: '#f6a8c4', pat: 'polka', pat2: '#e0283e', collar: false }, { type: 'coat', col: '#f6f6f2', open: .5, len: .5, sleeve: 'long', band: '#e6e6e0', buttons: false, straps: '#e8b432' }],
       bottom: { col: '#3a3440' }, legLow: '#3a3440', shoes: '#2a2228', hands: SKIN },
@@ -35,9 +35,10 @@
     if (!side) { tuft(-1, hy - R * .15, .62); tuft(1, hy - R * .15, .62); } else tuft(-1, hy - R * .1, .6);
     // cranium: a tall rounded capsule, a touch wider at the bottom, slight lean
     g.beginPath(); g.moveTo(hx - w0, hy - R * .25); g.bezierCurveTo(hx - w0 * 1.02, hy - R * 1.6, hx - wT, top + R * .6, hx - wT * .55, top + R * .12);
-    g.quadraticCurveTo(hx, top - R * .12, hx + wT * .55, top + R * .12); g.bezierCurveTo(hx + wT, top + R * .6, hx + w0 * 1.02, hy - R * 1.6, hx + w0, hy - R * .25); g.closePath(); H.ink(g, sk, 7);
+    g.quadraticCurveTo(hx, top - R * .12, hx + wT * .55, top + R * .12); g.bezierCurveTo(hx + wT, top + R * .6, hx + w0 * 1.02, hy - R * 1.6, hx + w0, hy - R * .25);
+    g.fillStyle = sk; g.fill(); g.strokeStyle = H.K; g.lineWidth = 7; g.lineJoin = 'round'; g.stroke();
     // seam fill so the dome melts into the face circle
-    g.beginPath(); g.ellipse(hx, hy - R * .35, w0 - 5, R * .45, 0, 0, 7); g.fillStyle = sk; g.fill();
+    // (no seam patch: the dome's bottom edge is left un-inked so it melts into the face, and the eyes/brows stay clear)
     // shading down one side and a shine on the other
     g.save(); g.beginPath(); g.moveTo(hx - w0, hy - R * .25); g.bezierCurveTo(hx - w0 * 1.02, hy - R * 1.6, hx - wT, top + R * .6, hx - wT * .55, top + R * .12); g.quadraticCurveTo(hx, top - R * .12, hx + wT * .55, top + R * .12); g.bezierCurveTo(hx + wT, top + R * .6, hx + w0 * 1.02, hy - R * 1.6, hx + w0, hy - R * .25); g.closePath(); g.clip();
     g.fillStyle = 'rgba(170,90,70,.16)'; g.fillRect(hx + w0 * .45, top, w0, hy - top); g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.ellipse(hx - w0 * .45, top + R * 1.1, R * .14, R * .7, -.05, 0, 7); g.fill();
