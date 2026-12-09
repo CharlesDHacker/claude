@@ -29,7 +29,7 @@
   const HAT2D = window.HAT2D = window.HAT2D || {}, NOSE2D = window.NOSE2D = window.NOSE2D || {};
   // the tall wrinkled cranium rising out of the head circle, wild white hair at the sides, and the apple cap on top
   HAT2D.stellaDome = (g, S, hx, hy, R, H) => {
-    const side = H.side, sk = S.skin || SKIN, top = hy - R * 3.35, w0 = R * .98, wT = R * .8;
+    const side = H.side, sk = S.skin || SKIN, top = hy - R * 2.6, w0 = R * .98, wT = R * .8;
     // hair tufts behind the dome sides (wild, spiky, white)
     const tuft = (sd, y, sc) => { const pts = []; for (let k = 0; k <= 7; k++) { const a = -1.1 + k * .32, r = R * sc * (k % 2 ? .55 : 1.0); pts.push([hx + sd * (w0 * .9 + Math.cos(a) * r), y + Math.sin(a) * r * .9]); } pts.push([hx + sd * w0 * .7, y + R * .5]); pts.push([hx + sd * w0 * .75, y - R * .5]); H.P(g, pts, .15); H.ink(g, '#f6f4f0', 6); };
     if (!side) { tuft(-1, hy - R * .15, .62); tuft(1, hy - R * .15, .62); } else tuft(-1, hy - R * .1, .6);
@@ -43,12 +43,17 @@
     g.fillStyle = 'rgba(170,90,70,.16)'; g.fillRect(hx + w0 * .45, top, w0, hy - top); g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.ellipse(hx - w0 * .45, top + R * 1.1, R * .14, R * .7, -.05, 0, 7); g.fill();
     // forehead wrinkles: wavy horizontal lines stacked up the dome
     g.strokeStyle = 'rgba(150,80,60,.6)'; g.lineWidth = 5; g.lineCap = 'round';
-    for (let k = 0; k < 7; k++) { const y = hy - R * .9 - k * R * .3, ww = w0 * (.62 - k * .02); g.beginPath(); g.moveTo(hx - ww, y + 6); g.quadraticCurveTo(hx - ww * .5, y - 10, hx, y + 2); g.quadraticCurveTo(hx + ww * .5, y + 12, hx + ww, y - 4); g.stroke(); }
+    for (let k = 0; k < 5; k++) { const y = hy - R * .9 - k * R * .3, ww = w0 * (.62 - k * .02); g.beginPath(); g.moveTo(hx - ww, y + 6); g.quadraticCurveTo(hx - ww * .5, y - 10, hx, y + 2); g.quadraticCurveTo(hx + ww * .5, y + 12, hx + ww, y - 4); g.stroke(); }
     g.restore();
     // ears
     if (!side) [-1, 1].forEach(sd => { g.beginPath(); g.ellipse(hx + sd * R * 1.0, hy + R * .08, R * .17, R * .26, sd * .2, 0, 7); H.ink(g, sk, 6); });
-    // the apple cap: a red dome with a highlight, a brown stem and a green leaf
-    const ay = top + R * .22, aw = R * .74; g.beginPath(); g.moveTo(hx - aw, ay + R * .12); g.bezierCurveTo(hx - aw * 1.08, ay - R * .55, hx - aw * .3, ay - R * .72, hx, ay - R * .5); g.bezierCurveTo(hx + aw * .3, ay - R * .72, hx + aw * 1.08, ay - R * .55, hx + aw, ay + R * .12);
+    // a short metal pole rising from the crown, with a collar at the scalp and a cap under the apple
+    const ay = top - R * .78; g.lineCap = 'butt';
+    g.beginPath(); g.moveTo(hx, top + R * .06); g.lineTo(hx, ay + R * .12); g.lineWidth = R * .16 + 12; g.strokeStyle = H.K; g.stroke(); g.lineWidth = R * .16; g.strokeStyle = '#b8bcc8'; g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = R * .04; g.beginPath(); g.moveTo(hx - R * .03, top); g.lineTo(hx - R * .03, ay + R * .14); g.stroke();
+    g.beginPath(); g.ellipse(hx, top + R * .06, R * .2, R * .08, 0, 0, 7); H.ink(g, '#8a8e9a', 5); g.beginPath(); g.ellipse(hx, ay + R * .14, R * .14, R * .06, 0, 0, 7); H.ink(g, '#8a8e9a', 5);
+    // the apple: a red dome with a highlight, a brown stem and a green leaf
+    const aw = R * .74; g.beginPath(); g.moveTo(hx - aw, ay + R * .12); g.bezierCurveTo(hx - aw * 1.08, ay - R * .55, hx - aw * .3, ay - R * .72, hx, ay - R * .5); g.bezierCurveTo(hx + aw * .3, ay - R * .72, hx + aw * 1.08, ay - R * .55, hx + aw, ay + R * .12);
     g.quadraticCurveTo(hx, ay + R * .3, hx - aw, ay + R * .12); g.closePath(); H.ink(g, '#e0262e', 7);
     g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.ellipse(hx - aw * .45, ay - R * .25, R * .1, R * .17, -.5, 0, 7); g.fill();
     g.fillStyle = 'rgba(110,0,10,.25)'; g.beginPath(); g.ellipse(hx + aw * .5, ay - R * .05, R * .18, R * .2, .3, 0, 7); g.fill();

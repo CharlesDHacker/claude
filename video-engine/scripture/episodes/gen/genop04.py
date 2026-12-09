@@ -55,7 +55,7 @@ WAIST("N05", "elab", [VP(0, 0, poses=P((0, "lift"), (W("N05", 3, -.1), "chop")),
 J("@N05.1", "precords", [VP(K([0, -1.2], [1.6, -.2]), 2.5, view="side", walk=1, expr="happy")], [[-6, 1.4, 9], [-3, 3.4, 9]], [[0, 2.5, -2], [0, 4.4, -4]], 48, e="lin", o={})
 J("@N05.2", "precords", [], [[0, 3.4, 12], [0, 3.8, 10.5]], [[0, 4.6, -4], [0, 4.6, -4]], 50, tr="whip", o={"names": [[.05, "PUNK RECORDS", "THE SHARED BRAIN", 540, 1000, CYAN]], "hex": {"k": .45}, "brainS": 1.4}, sfx=[["scan", .1]])
 FACE("@N05.3", "elab", [VP(0, 0, poses=P((0, "idle"), (.2, "temple")), expr="smile")], 0, dy=.5, dz=-.2, o={})
-J("@N05.4", "elab", [VP(0, 0, poses=P((0, "temple"), (.4, "cheer")), exprs=[[0, "happy"], [.4, "laugh"]])], [[0, 1.75, 1.5], [0, 1.7, 1.25]], [[0, 1.72, 0], [0, 1.68, 0]], 38, o={"punch": [[.1, .18]], "icons": [[.1, "apple", 800, 380, 70]], "sparkles": [[.15, 380, 560, 60, "#ffffff"], [.3, 700, 520, 50, GOLD]]}, sfx=[["pop", .1]])
+J("@N05.4", "elab", [VP(0, 0, poses=P((0, "temple"), (.4, "cheer")), exprs=[[0, "happy"], [.4, "laugh"]])], [[0, 1.62, 1.5], [0, 1.6, 1.25]], [[0, 1.58, 0], [0, 1.56, 0]], 38, o={"punch": [[.1, .18]], "icons": [[.1, "apple", 800, 380, 70]], "sparkles": [[.15, 380, 560, 60, "#ffffff"], [.3, 700, 520, 50, GOLD]]}, sfx=[["pop", .1]])
 # ===== N06 six copies
 WAIST("N06", "elab", [VP(0, 0, poses=P((0, "present"), (.8, "lift")), exprs=[[0, "determined"]], aura=K([0, 0], [1.0, .3]), auraCol="#7ef0ff")], 0, o={"rays": {"x": 540, "y": 760, "k": K([0, 0], [1.2, .7])}, "bloom": .35}, sfx=[["clone", .2]])
 SATS = [("good", -2.5), ("evil", -1.5), ("think", -.5), ("wisdom", .5), ("violence", 1.5), ("greed", 2.5)]
