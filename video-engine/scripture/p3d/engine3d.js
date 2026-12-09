@@ -267,6 +267,9 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
       ch.root.rotation.y = A.ry != null ? A.ry : Math.atan2(cam.position.x - A.p[0], cam.position.z - A.p[2]) + (A.turn || 0);
       const talk = A.mute ? 0 : A.chatter ? A.chatter * Math.max(0, Math.sin(T * 8.3 + (A.ph || 0) * 3)) : voice(A.who || A.c, T); ch.update(A, T, talk); ch.root.visible = A.alpha == null || A.alpha > .02; scene.add(ch.root); return; }
     const A_ = A, kind = A.type === 'paper' ? (A.wide ? 'paperW' : 'paper') : A.type === 'stick' ? 'stick' : A.type === 'mio' ? 'mio' : A.type === 'kon' ? 'kon' : A.type === 'draw' ? (A.tall ? 'drawT' : 'draw') : A.wide ? 'toonW' : 'toon', c = card(A.k || (kind + (A.c || '')), kind); live.add(c);
+    if (kind.startsWith('paper') && (A.skel || window.SKEL3D)) { const az = Math.atan2(cam.position.x - A.p[0], cam.position.z - A.p[2]); let fy = A.face;
+      if (typeof fy === 'string' && fy !== 'cam') { const B = (o.actors || []).find(b => b.k === fy); fy = B ? avAll(B, lt).p : null; } if (Array.isArray(fy)) fy = Math.atan2(fy[0] - A.p[0], (fy.length > 2 ? fy[2] : fy[1]) - A.p[2]);
+      A.__view = typeof fy === 'number' ? Math.atan2(Math.sin(fy - az), Math.cos(fy - az)) : 0; }
     drawCard(c, A, kind, T, set); const h = A.h || (kind === 'mio' ? 1.15 : kind === 'kon' ? .75 : 1.65), ph = h * c.K.ch / c.K.px, pw = ph * c.K.cw / c.K.ch;
     c.m.scale.set(pw, ph, 1); c.m.position.set(A.p[0], A.p[1] + ph / 2 - h * (c.K.ch - c.K.y) / c.K.px, A.p[2]); c.m.rotation.order = 'YXZ'; c.m.rotation.set(0, Math.atan2(cam.position.x - A.p[0], cam.position.z - A.p[2]), A.roll || 0);
     c.mat.color.set(set.tint || 0xffffff); if (A.alpha != null) { c.mat.opacity = A.alpha; c.m.visible = A.alpha > .02; } else { c.mat.opacity = 1; c.m.visible = true; }

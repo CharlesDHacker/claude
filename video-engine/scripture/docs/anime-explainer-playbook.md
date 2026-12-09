@@ -100,3 +100,23 @@ When the stance changes, the feet step: each foot lifts in turn on its way to it
 - `bodyK` — scales the body acting (0.5 for subtler, 1.5 for bigger).
 - `noBody: 1` — switches the body layer off.
 - Setting `legs` or `legPoses` keeps your own leg choreography. The lean, twist and tilt still apply on top.
+
+## 3D skeleton mode (`skel: 1`) — our art style on the Rick-clip skeleton
+Same paper-doll characters (clothes, faces, ink), but the body is posed as a 3D skeleton and projected from the
+camera every frame, like the Rick-clip engine. Turn it on per actor with `"skel": 1` (or `window.SKEL3D = true` globally).
+- **Facing**: `face` sets which way the character points in the world: a yaw in radians (0 = toward +z / the default
+  camera, π/2 = toward +x), an actor key (`"face": "b"` turns toward actor b), a point `[x, z]`, or `"cam"`.
+  It can be keyframed (`{"k": [[0,0],[6,6.283]], "e": "lin"}` = a full turn). The engine works out the
+  view angle from the camera (`A.__view`), so an orbiting camera shows front → 3/4 → profile → back automatically.
+- **Views**: |angle| < 1.12 rad front/3-4 (torso narrows, face and ears slide, eyes squeeze together);
+  1.12–2.0 profile (hands off to the side-view drawing); ≥ 2.0 back (hair cap, hat, no face details).
+- **Arms**: each pose also has a forward pitch (`ARMF` table: punch and point reach toward where the
+  character faces, cross and hips fold in). Shoulder → elbow → wrist are 3D and projected, so a punch toward the
+  opponent foreshortens in 3/4. Arms that end up behind the body are drawn before the torso.
+- **Legs**: hips and ankles are 3D points with knee IK (`LEGZ` gives each stance its foot depth, so a lunge puts one
+  foot forward in depth, not just sideways). Walking moves the feet in depth too; the far leg is drawn first.
+- **Expressions (Rick-clip)**: changing `exprs` blends brows, lids, pupils and mouth over 0.22 s
+  instead of popping; eye shapes swap halfway through, hidden by a blink. Eyes follow the head turn (gaze).
+- Seated characters (`legs: "seat"`) stay in the old 2D mode. The six Egghead satellites (`type: "draw"`) don't use the
+  skeleton yet.
+- Test scene: `build/skq/t.json` (turnaround, facing pair with an orbiting camera, walk and run).
