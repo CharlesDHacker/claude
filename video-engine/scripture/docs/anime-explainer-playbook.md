@@ -51,3 +51,21 @@ What the reference does, and how our pipeline now does the same thing.
 - **Narration:** tight 0.1 s gaps between lines. The voice chain is a high-pass, a presence lift and light compression.
 - **Music:** the score is ducked about 5 dB under speech, and softened in sorrow or dread shots.
 - **Final stage:** a limiter, then loudnorm to -14 LUFS.
+
+## Music target for the next video (measured from the reference short, build/ref5)
+- **One track for the whole video.** It stays in the same key and never changes mood; ours changes mood every few shots.
+- **Upbeat and driving:** about 150 bpm, felt as a 76 bpm half-time groove. Ours is 96 bpm.
+- **Steady drums under everything,** including the pauses between lines.
+- **Playful, sneaky melody:** short plucked notes (pizzicato, mallet or synth) on a creeping half-step riff (F#–G–G#–A).
+- **Little sub-bass and soft hi-hats.** Most of the music sits in the mids, so it stays clear on a phone speaker.
+- **Mix:** turn the music down about 6–8 dB while someone talks, never more, so the groove is always heard. Reveals get hits and risers on top of the track instead of a different song.
+
+## Where OP04 still falls short of the reference (fix list for the next video)
+1. **Music:** see above.
+2. **Characters interacting:** in the reference, characters touch, sit together, fire at and fight each other in the same shot. Ours mostly stand alone or in lineups and present to the camera.
+3. **Illustrated props in the world:** the reference draws a crown or robe popping in beside the character, and chalk writing on a board. We use round icon badges and floating name rings.
+4. **Lighting and depth:** the reference has warm window light, sun shafts, cast shadows and background blur. Our sets look flat and evenly bright, especially the white lab.
+5. **Camera angles:** the reference shoots from behind and over the shoulder, from low angles, and has characters enter the frame. Ours is nearly always face-on.
+6. **One art style:** the reference cast shares one chibi build and line weight. Ours mixes Stella's paper doll, the satellites' separate style, and simpler Kizaru and Saturn.
+7. **Comic acting:** the reference has small gags (scratching a head, eating, double-takes). Ours relies on poses plus expressions.
+8. **Text inside the set:** the reference puts labels on the set itself (PX-1 tags, a chalkboard). Ours floats labels over the frame.
