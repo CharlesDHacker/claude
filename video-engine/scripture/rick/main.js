@@ -11,6 +11,7 @@ import { Puppet } from './lib/puppet.js';
 import { inkify, warmCool, celShading } from './lib/ink.js';
 import { U } from './lib/tex.js';
 import { TU } from './lib/toy.js';
+import { Flat } from './lib/flat.js';
 
 const W = 1080, H = 1920, FPS = 30;
 const Q = new URLSearchParams(location.search);
@@ -192,7 +193,7 @@ function getSet(key, opt) {
   if (!SETC[id]) {
     // free the biggest unused sets so long renders stay in memory
     const ids = Object.keys(SETC); if (ids.length >= 3) { const old = ids[0]; disposeSet(SETC[old]); delete SETC[old]; }
-    SETC[id] = MOD.SETS[key](renderer, opt || {}); if (MOD.PUPPET || MOD.TOY) { if (!SETC[id].noWarm) warmCool(SETC[id], SETC[id].warm || {}); if (!SETC[id].noInk) { const r = inkify(SETC[id].scene, SETC[id].ink || {}); console.log('ink', key, r.n); } } snapshot(SETC[id]);
+    SETC[id] = MOD.SETS[key](renderer, opt || {}); if (MOD.PUPPET || MOD.TOY || MOD.FLAT) { if (!SETC[id].noWarm) warmCool(SETC[id], SETC[id].warm || {}); if (!SETC[id].noInk) { const r = inkify(SETC[id].scene, SETC[id].ink || {}); console.log('ink', key, r.n); } } snapshot(SETC[id]);
   }
   return SETC[id];
 }
@@ -253,13 +254,18 @@ window.renderFrame = (i, fmt = 'jpeg') => {
     toyScene = scene; stickerPass.enabled = !Q.get('nostick'); edgeMat.uniforms.uToy.value = 1;
     if (set.stickCol) compMat.uniforms.uCol.value.setRGB(...set.stickCol); else compMat.uniforms.uCol.value.setRGB(1, .97, .93);
   }
-  for (const a of MOD.TOY ? [] : Object.values(S.actors || {})) { if (a.hidden && a.hidden(t)) continue; a.camFn = () => camera.position; a.actors = S.actors; const P = a.pose(t, ctx); P.t = t; if (a.fxAt) { poses.push(...a.fxAt(t)); continue; } P.light = set.charLight(P.pelvis, t, ctx); if (S.charLight) P.light = S.charLight(P, t, ctx) || P.light; poses.push(P); if (!a.noShadow) placeProxies(proxySet(scene, pi++), P); }
+  if (MOD.FLAT) { for (const a of Object.values(S.actors || {})) { if (a.hidden && a.hidden(t)) continue; const P = a.pose(t); P.look = a.look; P.light = set.charLight(new THREE.Vector3(P.x, 1, P.z), t, ctx); if (S.charLight) P.light = S.charLight(P, t, ctx) || P.light; poses.push(P);
+      if (!a.noShadow) { const p = proxySet(scene, pi++); const L = a.look, sc = L.scale || 1, hR = L.headR * sc; const bodyTop = (L.legL + L.bodyH) * sc + (P.y || 0);
+        p.head.position.set(P.x, bodyTop + hR * .7, P.z); p.head.scale.setScalar(hR); p.body.position.set(P.x, (L.legL * sc + bodyTop) / 2, P.z); p.body.scale.set(L.bodyW * sc * .45, Math.max(.01, L.bodyH * sc - L.bodyW * sc * .9), L.bodyW * sc * .35); p.body.quaternion.identity(); p.head.visible = p.body.visible = true;
+        p.limbs.forEach((m, j) => { if (j > 3) { m.visible = false; return; } const sd = j % 2 ? 1 : -1; m.position.set(P.x + sd * L.bodyW * sc * .22, 0, P.z); m.scale.set(1.4, L.legL * sc, 1.4); m.quaternion.identity(); m.visible = j < 2; }); } }
+    hideProxies(pi); }
+  for (const a of (MOD.TOY || MOD.FLAT) ? [] : Object.values(S.actors || {})) { if (a.hidden && a.hidden(t)) continue; a.camFn = () => camera.position; a.actors = S.actors; const P = a.pose(t, ctx); P.t = t; if (a.fxAt) { poses.push(...a.fxAt(t)); continue; } P.light = set.charLight(P.pelvis, t, ctx); if (S.charLight) P.light = S.charLight(P, t, ctx) || P.light; poses.push(P); if (!a.noShadow) placeProxies(proxySet(scene, pi++), P); }
   hideProxies(pi);
   if (S.after) S.after(t, ctx, poses);
   // shadows follow the action
   if (set.sun && set.followSun !== false) { const f = c.shadowAt || c.tgt; const d = set.sunDir; set.sun.position.copy(f).addScaledVector(d, 40); set.sun.target.position.copy(f); set.sun.target.updateMatrixWorld(); }
   toggle.list = [...(set.noDepth || []), ...(S.noDepth || []), ...(MOD.TOY ? [] : proxyPool).filter(Boolean).flatMap(p => [p.head, p.body, ...p.limbs]).filter(m => m.visible)];
-  bokeh.uniforms.focus.value = c.focus || c.pos.distanceTo(c.tgt); bokeh.uniforms.aperture.value = c.aperture ?? set.aperture ?? .0006; bokeh.uniforms.maxblur.value = (MOD.PUPPET || MOD.TOY) ? Math.min(c.maxblur ?? .006, .0018) : (c.maxblur ?? .006);
+  bokeh.uniforms.focus.value = c.focus || c.pos.distanceTo(c.tgt); bokeh.uniforms.aperture.value = c.aperture ?? set.aperture ?? .0006; bokeh.uniforms.maxblur.value = (MOD.PUPPET || MOD.TOY || MOD.FLAT) ? Math.min(c.maxblur ?? .006, .0018) : (c.maxblur ?? .006);
   bloom.strength = S.bloom ?? set.bloom ?? .3; bloom.threshold = set.bloomThr ?? .9; bloom.enabled = bloom.strength > 0;
   renderer.toneMappingExposure = (S.exposure ? S.exposure(t) : null) ?? set.exposure ?? 1;
   // characters
@@ -329,6 +335,7 @@ window.analyze = (i) => {
     EP = await (await fetch(`/build/${EPN}.timed.json`)).json();
     MOD = await import(`./${EPN}.js`);
     if (MOD.TOY) celShading();
+    if (MOD.FLAT) { celShading(); drawer = new Flat(W, H); tCol.image = drawer.A; tDep.image = drawer.D; tCol.needsUpdate = tDep.needsUpdate = true; }
     if (MOD.PUPPET) { celShading(); drawer = new Puppet(W, H); tCol.image = drawer.A; tDep.image = drawer.D; tCol.needsUpdate = tDep.needsUpdate = true; }
     if (MOD.init) await MOD.init(renderer);
     window.TOTAL = EP.total; window.FPS = FPS; window.__ready = true;
