@@ -13,6 +13,7 @@ import { KITSETS } from './kitsets.js';
 import { fgLeafTex } from './kit.js';
 import { puff } from './drawtex.js';
 import { chibiActor, chibiAll, PROPS } from './chibi3d.js';
+import { heroActor, heroAll } from './hero3d.js'; const liveH = new Set();
 import './opcast.js';
 import { PROPS3D, setPropEnv } from './props3d.js';
 import { fx2, camFx } from './fx2.js';
@@ -263,7 +264,11 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
   const CF = camFx(sh, lt, dur); if (CF.rot) cam.rotateY(CF.rot);
   cam.fov = av(C.fov ?? 42, lt) * CF.f; cam.updateProjectionMatrix();
   // characters
-  const live = new Set(), live3 = new Set(); (o.actors || []).forEach((a0, ai) => { const A = avAll(a0, lt); if (set.block && A.p && !A.noBlock && A.p[1] < .3) { const q = [A.p[0], A.p[1], A.p[2]]; set.block.forEach(([bx, bz, br]) => { const dx = q[0] - bx, dz = q[2] - bz, d = Math.hypot(dx, dz); if (d < br) { const k = br / (d || 1e-3); q[0] = bx + dx * k; q[2] = bz + (d ? dz * k : br); } }); A.p = q; } if (A.poses) { const P = A.poses; let i = 0; while (i < P.length - 1 && lt >= P[i + 1][0]) i++; const nx = P[i + 1]; A.arms = P[i][1]; A.hands = null; if (nx && lt > nx[0] - .35) { A.arms2 = nx[1]; A.mix = (lt - (nx[0] - .35)) / .35; } else { A.arms2 = null; A.mix = null; } } A.__lt = lt; if ((A.walk || A.run) && Array.isArray(a0.p) && a0.p.some(v => v && typeof v === 'object')) { let d = 0, q = a0.p.map(v => av(v, 0)); for (let u = 1 / 30; u <= lt + 1e-6; u += 1 / 30) { const r = a0.p.map(v => av(v, u)); d += Math.hypot(r[0] - q[0], r[2] - q[2]); q = r; } A.__dist = d; } if (A.lean == null) A.lean = .014 * Math.sin(T * .9 + ai * 1.7); if (A.tilt == null) A.tilt = .025 * Math.sin(T * .6 + ai * 2.1); if (A.type === 'c3d') { const ch = chibiActor(A.k || A.c, A.c); live3.add(ch); ch.root.scale.setScalar((A.h || 1.3) / 1.3); ch.root.position.set(A.p[0], A.p[1], A.p[2]);
+  const live = new Set(), live3 = new Set(); (o.actors || []).forEach((a0, ai) => { const A = avAll(a0, lt); if (set.block && A.p && !A.noBlock && A.p[1] < .3) { const q = [A.p[0], A.p[1], A.p[2]]; set.block.forEach(([bx, bz, br]) => { const dx = q[0] - bx, dz = q[2] - bz, d = Math.hypot(dx, dz); if (d < br) { const k = br / (d || 1e-3); q[0] = bx + dx * k; q[2] = bz + (d ? dz * k : br); } }); A.p = q; } if (A.poses) { const P = A.poses; let i = 0; while (i < P.length - 1 && lt >= P[i + 1][0]) i++; const nx = P[i + 1]; A.arms = P[i][1]; A.hands = null; if (nx && lt > nx[0] - .35) { A.arms2 = nx[1]; A.mix = (lt - (nx[0] - .35)) / .35; } else { A.arms2 = null; A.mix = null; } } A.__lt = lt; if ((A.walk || A.run) && Array.isArray(a0.p) && a0.p.some(v => v && typeof v === 'object')) { let d = 0, q = a0.p.map(v => av(v, 0)); for (let u = 1 / 30; u <= lt + 1e-6; u += 1 / 30) { const r = a0.p.map(v => av(v, u)); d += Math.hypot(r[0] - q[0], r[2] - q[2]); q = r; } A.__dist = d; } if (A.lean == null) A.lean = .014 * Math.sin(T * .9 + ai * 1.7); if (A.tilt == null) A.tilt = .025 * Math.sin(T * .6 + ai * 2.1); if (A.type === 'hero') { const ch = heroActor(A.k || A.c, A.c); liveH.add(ch); ch.root.scale.setScalar(A.h || 2); ch.root.position.set(A.p[0], A.p[1], A.p[2]);
+      let fy = A.face; if (typeof fy === 'string' && fy !== 'cam') { const B = (o.actors || []).find(b => b.k === fy); fy = B ? avAll(B, lt).p : null; } if (Array.isArray(fy)) fy = Math.atan2(fy[0] - A.p[0], (fy.length > 2 ? fy[2] : fy[1]) - A.p[2]);
+      ch.root.rotation.set(0, A.ry != null ? A.ry : typeof fy === 'number' ? fy : Math.atan2(cam.position.x - A.p[0], cam.position.z - A.p[2]) + (A.turn || 0), A.roll || 0);
+      const talk = A.mute ? 0 : A.chatter ? A.chatter * Math.max(0, Math.sin(T * 8.3 + (A.ph || 0) * 3)) : voice(A.who || A.c, T); ch.update(A, T, talk); ch.root.visible = A.alpha == null || A.alpha > .02; scene.add(ch.root); return; }
+    if (A.type === 'c3d') { const ch = chibiActor(A.k || A.c, A.c); live3.add(ch); ch.root.scale.setScalar((A.h || 1.3) / 1.3); ch.root.position.set(A.p[0], A.p[1], A.p[2]);
       ch.root.rotation.y = A.ry != null ? A.ry : Math.atan2(cam.position.x - A.p[0], cam.position.z - A.p[2]) + (A.turn || 0);
       const talk = A.mute ? 0 : A.chatter ? A.chatter * Math.max(0, Math.sin(T * 8.3 + (A.ph || 0) * 3)) : voice(A.who || A.c, T); ch.update(A, T, talk); ch.root.visible = A.alpha == null || A.alpha > .02; scene.add(ch.root); return; }
     const A_ = A, kind = A.type === 'paper' ? (A.wide ? 'paperW' : 'paper') : A.type === 'stick' ? 'stick' : A.type === 'mio' ? 'mio' : A.type === 'kon' ? 'kon' : A.type === 'draw' ? (A.tall ? 'drawT' : 'draw') : A.wide ? 'toonW' : 'toon', c = card(A.k || (kind + (A.c || '')), kind); live.add(c);
@@ -276,7 +281,7 @@ function frame(T) { const sh = EP.shots.find(s => T >= s.t0 && T < s.t1) || EP.s
     if (kind === 'stick' || kind.startsWith('paper')) stickProps(c, A, scene, h);
     c.blob.scale.set(pw * .5, pw * .32, 1); c.blob.position.set(A.p[0], A.p[1] + .015, A.p[2]); c.blob.visible = c.m.visible && A.legs !== 'seat' && A.shadow !== false; scene.add(c.m); scene.add(c.blob); });
   Object.values(cards).forEach(c => { if (!live.has(c)) { c.m.visible = false; c.blob.visible = false; if (c.props) Object.values(c.props).forEach(p => p && (p.g.visible = false)); if (c.front) c.front.m.visible = false; } });
-  chibiAll().forEach(c => { if (!live3.has(c)) c.root.visible = false; });
+  chibiAll().forEach(c => { if (!live3.has(c)) c.root.visible = false; }); heroAll().forEach(c => { if (!liveH.has(c)) c.root.visible = false; }); liveH.clear();
   // the serpent
   Object.values(serp).forEach(s => s.grp.visible = false);
   if (o.serpent) { const S = avAll(o.serpent, lt), sk = o.set + (S.style || ''), s = serp[sk] || (serp[sk] = makeSerpent(scene, S.style)); s.grp.visible = true; const pts2 = [];
