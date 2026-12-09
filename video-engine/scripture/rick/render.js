@@ -11,7 +11,7 @@ srv.listen(0, '127.0.0.1', async () => {
   const pg = await b.newPage({ viewport: { width: 1080, height: 1920 } });
   pg.on('pageerror', e => console.error('ERR', e.message)); pg.on('console', m => { const t = m.text(); if (!t.includes('GPU stall')) console.log('C', t); });
   const t0 = Date.now();
-  await pg.goto(`http://127.0.0.1:${srv.address().port}/rick/index.html?ep=${ep}${process.env.NOCAP ? '&nocap=1' : ''}${process.env.NOEDGE ? '&noedge=1' : ''}`);
+  await pg.goto(`http://127.0.0.1:${srv.address().port}/rick/index.html?ep=${ep}${process.env.NOCAP ? '&nocap=1' : ''}${process.env.NOEDGE ? '&noedge=1' : ''}${process.env.Q ? '&' + process.env.Q : ''}`);
   await pg.waitForFunction(() => window.__ready || window.__err, null, { timeout: 600000 });
   const err = await pg.evaluate(() => window.__err); if (err) { console.error('init failed', err); process.exit(1); }
   console.log('ready', (Date.now() - t0) / 1000);

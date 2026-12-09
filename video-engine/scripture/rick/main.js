@@ -10,6 +10,7 @@ import { Drawer, cl, ss, mix } from './lib/char.js';
 import { Puppet } from './lib/puppet.js';
 import { inkify, warmCool, celShading } from './lib/ink.js';
 import { U } from './lib/tex.js';
+import { TU } from './lib/toy.js';
 
 const W = 1080, H = 1920, FPS = 30;
 const Q = new URLSearchParams(location.search);
@@ -24,6 +25,45 @@ const dummy = new THREE.Scene();
 const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });
 const composer = new EffectComposer(renderer, rt);
 const renderPass = new RenderPass(dummy, camera); composer.addPass(renderPass);
+// ---- TOY mode: white paper-sticker border around every character, occluded by the set ----
+const MW = W / 2, MH = H / 2;
+const maskRT = new THREE.WebGLRenderTarget(MW, MH, { type: THREE.HalfFloatType, depthBuffer: true });
+const stickRT = new THREE.WebGLRenderTarget(MW, MH, { type: THREE.HalfFloatType, depthBuffer: false });
+const envDepthMat = new THREE.ShaderMaterial({ vertexShader: 'varying float vz; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); vz=-mv.z; gl_Position=projectionMatrix*mv; }', fragmentShader: 'varying float vz; void main(){ gl_FragColor=vec4(0.,vz,0.,1.); }', side: THREE.DoubleSide });
+const charDepthMat = new THREE.ShaderMaterial({ uniforms: { uFocal: TU.focal }, vertexShader: `uniform float uFocal; varying float vz; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); vz=-mv.z; gl_Position=projectionMatrix*mv; }`, fragmentShader: 'varying float vz; void main(){ gl_FragColor=vec4(1.,vz,0.,1.); }', side: THREE.DoubleSide });
+const hullMaskMat = new THREE.ShaderMaterial({ uniforms: { uFocal: TU.focal }, vertexShader: `uniform float uFocal; varying float vz; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); vec3 n=normalize(normalMatrix*normal); float d=-mv.z; float px=clamp(10.5*pow(max(d,.2)/1.6,-.55),3.2,13.); mv.xyz+=n*px*d/uFocal; vz=d; gl_Position=projectionMatrix*mv; }`, fragmentShader: 'varying float vz; void main(){ gl_FragColor=vec4(1.,vz,0.,1.); }', side: THREE.BackSide });
+const stickMat = new THREE.ShaderMaterial({ uniforms: { tM: { value: maskRT.texture }, uPx: { value: new THREE.Vector2(1 / MW, 1 / MH) }, uK: { value: 1 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
+  fragmentShader: `uniform sampler2D tM; uniform vec2 uPx; uniform float uK; varying vec2 vUv;
+  void main(){ vec4 m=texture2D(tM,vUv); if(m.r>.5){ gl_FragColor=vec4(0.,0.,1.,1.); return; }
+    float envZ=m.g; float best=0.; float sh=0.;
+    for(int a=0;a<20;a++){ float an=float(a)*0.314159; vec2 d=vec2(cos(an),sin(an));
+      for(int k=1;k<=7;k++){ float r=float(k)*1.35; vec4 q=texture2D(tM,vUv+d*r*uPx); if(q.r>.5){ float cz=q.g; float allow=clamp(7.2*pow(1.6/max(cz,.3),.6),2.4,10.)*uK; if(r<=allow+.5 && envZ>cz-.03){ best=max(best,clamp(allow+.6-r,0.,1.)); } } } }
+    // soft lift shadow just outside the sticker (down-right)
+    for(int k=1;k<=4;k++){ vec4 q=texture2D(tM,vUv+vec2(-1.,1.6)*float(k)*1.6*uPx); if(q.r>.5 && envZ>q.g-.03) sh=max(sh,.32*(1.-float(k)/5.)); }
+    gl_FragColor=vec4(best,sh*(1.-best),0.,1.); }`, depthTest: false, depthWrite: false });
+const stickQuad = new FullScreenQuad(stickMat);
+const compMat = new THREE.ShaderMaterial({ uniforms: { tDiffuse: { value: null }, tS: { value: stickRT.texture }, uCol: { value: new THREE.Color(1, .98, .94) } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
+  fragmentShader: `uniform sampler2D tDiffuse, tS; uniform vec3 uCol; varying vec2 vUv; void main(){ vec3 c=texture2D(tDiffuse,vUv).rgb; vec4 s=texture2D(tS,vUv); float a=s.r*(1.-s.b);
+    c*=1.-s.g; c=mix(c, mix(uCol, uCol*c*1.4, .12), smoothstep(.15,.65,a)); gl_FragColor=vec4(c,1.); }`, depthTest: false, depthWrite: false });
+const compQuad = new FullScreenQuad(compMat);
+let toyScene = null; const maskHideCache = new WeakMap();
+function maskHideList(scene) { let l = maskHideCache.get(scene); if (l) return l; l = []; scene.traverse(o => { if (o.userData.toyPart) return; const m = o.material && [].concat(o.material)[0]; if (o.isPoints || o.isSprite || o.isLineSegments2 || o.isLine2 || o.isLine || (m && (m.transparent || m.blending === THREE.AdditiveBlending))) l.push(o); }); maskHideCache.set(scene, l); return l; }
+class StickerPass extends Pass { constructor() { super(); this.needsSwap = true; this.enabled = false; }
+  render(r, wb, rb) { const scene = toyScene; if (!scene) return;
+    const roots = scene.children.filter(o => o.userData.toy && o.visible); const hide = maskHideList(scene).filter(o => o.visible);
+    const bg = scene.background, fog = scene.fog; scene.background = null; scene.fog = null; const ac = r.autoClear;
+    for (const o of hide) o.visible = false; for (const o of roots) o.visible = false;
+    r.setRenderTarget(maskRT); r.setClearColor(new THREE.Color(0, 1, 0), 1); r.clear(); scene.overrideMaterial = envDepthMat; r.render(scene, camera);
+    const vis = scene.children.map(o => o.visible); scene.children.forEach(o => { o.visible = !!o.userData.toy && roots.includes(o); });
+    scene.overrideMaterial = null; const sw = []; for (const ro of roots) ro.traverse(o => { if (o.isMesh) { sw.push([o, o.material]); o.material = o.userData.hull ? hullMaskMat : charDepthMat; } });
+    r.autoClear = false; r.render(scene, camera); r.autoClear = ac; for (const [o, m] of sw) o.material = m;
+    scene.children.forEach((o, i) => o.visible = vis[i]); for (const o of roots) o.visible = true; for (const o of hide) o.visible = true;
+    scene.overrideMaterial = null; scene.background = bg; scene.fog = fog; r.setClearColor(0x000000, 1);
+    r.setRenderTarget(stickRT); stickQuad.render(r);
+    compMat.uniforms.tDiffuse.value = rb.texture; r.setRenderTarget(wb); compQuad.render(r); } }
+const stickerPass = new StickerPass(); composer.addPass(stickerPass);
 // hide shadow proxies + glass/particles before the depth pass so they never hide a character
 class TogglePass extends Pass { constructor() { super(); this.needsSwap = false; this.list = []; } render() { for (const o of this.list) o.visible = false; } }
 class RestorePass extends Pass { constructor(tp) { super(); this.needsSwap = false; this.tp = tp; } render() { for (const o of this.tp.list) o.visible = true; } }
@@ -33,10 +73,10 @@ composer.addPass(new RestorePass(toggle));
 
 // ---- ink + cel pass on the 3D stage: depth-edge ink lines (fading with distance) and soft cel banding ----
 const edgeMat = new THREE.ShaderMaterial({
-  uniforms: { tDiffuse: { value: null }, tD: { value: null }, cNear: { value: .05 }, cFar: { value: 900 }, uInk: { value: new THREE.Color(.07, .045, .04) }, uPx: { value: new THREE.Vector2(1 / W, 1 / H) } },
+  uniforms: { tDiffuse: { value: null }, tD: { value: null }, cNear: { value: .05 }, cFar: { value: 900 }, uInk: { value: new THREE.Color(.07, .045, .04) }, uPx: { value: new THREE.Vector2(1 / W, 1 / H) }, tS: { value: stickRT.texture }, uToy: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
   fragmentShader: `#include <packing>
-  uniform sampler2D tDiffuse, tD; uniform float cNear, cFar; uniform vec3 uInk; uniform vec2 uPx; varying vec2 vUv;
+  uniform sampler2D tDiffuse, tD, tS; uniform float cNear, cFar, uToy; uniform vec3 uInk; uniform vec2 uPx; varying vec2 vUv;
   float Z(vec2 u){ float d=unpackRGBAToDepth(texture2D(tD,u)); return d>.9999? 400. : -perspectiveDepthToViewZ(d,cNear,cFar); }
   void main(){ vec3 c=texture2D(tDiffuse,vUv).rgb; float z0=Z(vUv);
     float e=0.; float rad=2.2;
@@ -44,10 +84,10 @@ const edgeMat = new THREE.ShaderMaterial({
     float lap=0.; for(int i=0;i<4;i++){ float zi=Z(vUv+o[i]*uPx); lap+=zi-z0; }
     // silhouette where a neighbour is much nearer than the centre (outline drawn on the far side of a gap, plus creases)
     float rel=lap/(z0*.18+.05); e=smoothstep(.55,1.5,abs(rel));
-    float far=smoothstep(14.,70.,z0);
+    float far=smoothstep(14.,70.,z0); if(uToy>.5){ vec4 st=texture2D(tS,vUv); e*=1.-clamp(st.r*3.+st.b,0.,1.); }
     float l=dot(c,vec3(.299,.587,.114)); float N=5.; float q=(floor(l*N)+.5)/N; float k=smoothstep(0.,1.,fract(l*N)); 
     float qs=mix(floor(l*N)/N+.5/N, l, .55); float f=clamp(qs/max(l,.02),.7,1.35);
-    vec3 cel=mix(c,c*f,.65*(1.-far)); cel=mix(vec3(dot(cel,vec3(.333))),cel,1.14);
+    vec3 cel=mix(c,c*f,.65*(1.-far)*(1.-uToy)); cel=mix(vec3(dot(cel,vec3(.333))),cel,1.14);
     vec3 ink=mix(uInk,c*.55,far*.8);
     c=mix(cel,ink,e*(1.-far*.7)*.92);
     gl_FragColor=vec4(c,1.); }`,
@@ -76,7 +116,7 @@ const charMat = new THREE.ShaderMaterial({
   transparent: true, depthTest: false, depthWrite: false, blending: THREE.NormalBlending,
 });
 const charQuad = new FullScreenQuad(charMat);
-class CharPass extends Pass { constructor() { super(); this.needsSwap = false; } render(r, wb, rb) { r.setRenderTarget(rb); const ac = r.autoClear; r.autoClear = false; charQuad.render(r); r.autoClear = ac; } }
+class CharPass extends Pass { constructor() { super(); this.needsSwap = false; } render(r, wb, rb) { if (MOD && MOD.TOY) return; r.setRenderTarget(rb); const ac = r.autoClear; r.autoClear = false; charQuad.render(r); r.autoClear = ac; } }
 composer.addPass(new CharPass());
 
 // ---- final grade: vignette, grain, tint, flashes, captions ----
@@ -152,7 +192,7 @@ function getSet(key, opt) {
   if (!SETC[id]) {
     // free the biggest unused sets so long renders stay in memory
     const ids = Object.keys(SETC); if (ids.length >= 3) { const old = ids[0]; disposeSet(SETC[old]); delete SETC[old]; }
-    SETC[id] = MOD.SETS[key](renderer, opt || {}); if (MOD.PUPPET) { if (!SETC[id].noWarm) warmCool(SETC[id], SETC[id].warm || {}); if (!SETC[id].noInk) { const r = inkify(SETC[id].scene, SETC[id].ink || {}); console.log('ink', key, r.n); } } snapshot(SETC[id]);
+    SETC[id] = MOD.SETS[key](renderer, opt || {}); if (MOD.PUPPET || MOD.TOY) { if (!SETC[id].noWarm) warmCool(SETC[id], SETC[id].warm || {}); if (!SETC[id].noInk) { const r = inkify(SETC[id].scene, SETC[id].ink || {}); console.log('ink', key, r.n); } } snapshot(SETC[id]);
   }
   return SETC[id];
 }
@@ -205,18 +245,26 @@ window.renderFrame = (i, fmt = 'jpeg') => {
   if (S.update) S.update(t, ctx);
   const poses = [];
   let pi = 0;
-  for (const a of Object.values(S.actors || {})) { if (a.hidden && a.hidden(t)) continue; a.camFn = () => camera.position; a.actors = S.actors; const P = a.pose(t, ctx); P.t = t; if (a.fxAt) { poses.push(...a.fxAt(t)); continue; } P.light = set.charLight(P.pelvis, t, ctx); if (S.charLight) P.light = S.charLight(P, t, ctx) || P.light; poses.push(P); if (!a.noShadow) placeProxies(proxySet(scene, pi++), P); }
+  if (MOD.TOY) {
+    TU.focal.value = (H / 2) / Math.tan(camera.fov * Math.PI / 360);
+    for (const a of Object.values(S.actors || {})) { if (a.hidden && a.hidden(t)) { a.toy.root.visible = false; continue; } a.toy.root.visible = true; a.update(t, ctx); }
+    const rc = S.rim || set.toyRim || [.9, .8, .7]; TU.rim.value.setRGB(...rc);
+    const ld = (S.rimDir || set.sunDir || new THREE.Vector3(0, 1, 0)).clone().transformDirection(camera.matrixWorldInverse); TU.rimDir.value.copy(ld);
+    toyScene = scene; stickerPass.enabled = !Q.get('nostick'); edgeMat.uniforms.uToy.value = 1;
+    if (set.stickCol) compMat.uniforms.uCol.value.setRGB(...set.stickCol); else compMat.uniforms.uCol.value.setRGB(1, .97, .93);
+  }
+  for (const a of MOD.TOY ? [] : Object.values(S.actors || {})) { if (a.hidden && a.hidden(t)) continue; a.camFn = () => camera.position; a.actors = S.actors; const P = a.pose(t, ctx); P.t = t; if (a.fxAt) { poses.push(...a.fxAt(t)); continue; } P.light = set.charLight(P.pelvis, t, ctx); if (S.charLight) P.light = S.charLight(P, t, ctx) || P.light; poses.push(P); if (!a.noShadow) placeProxies(proxySet(scene, pi++), P); }
   hideProxies(pi);
   if (S.after) S.after(t, ctx, poses);
   // shadows follow the action
   if (set.sun && set.followSun !== false) { const f = c.shadowAt || c.tgt; const d = set.sunDir; set.sun.position.copy(f).addScaledVector(d, 40); set.sun.target.position.copy(f); set.sun.target.updateMatrixWorld(); }
-  toggle.list = [...(set.noDepth || []), ...(S.noDepth || []), ...proxyPool.filter(Boolean).flatMap(p => [p.head, p.body, ...p.limbs]).filter(m => m.visible)];
-  bokeh.uniforms.focus.value = c.focus || c.pos.distanceTo(c.tgt); bokeh.uniforms.aperture.value = c.aperture ?? set.aperture ?? .0006; bokeh.uniforms.maxblur.value = MOD.PUPPET ? Math.min(c.maxblur ?? .006, .0018) : (c.maxblur ?? .006);
+  toggle.list = [...(set.noDepth || []), ...(S.noDepth || []), ...(MOD.TOY ? [] : proxyPool).filter(Boolean).flatMap(p => [p.head, p.body, ...p.limbs]).filter(m => m.visible)];
+  bokeh.uniforms.focus.value = c.focus || c.pos.distanceTo(c.tgt); bokeh.uniforms.aperture.value = c.aperture ?? set.aperture ?? .0006; bokeh.uniforms.maxblur.value = (MOD.PUPPET || MOD.TOY) ? Math.min(c.maxblur ?? .006, .0018) : (c.maxblur ?? .006);
   bloom.strength = S.bloom ?? set.bloom ?? .3; bloom.threshold = set.bloomThr ?? .9; bloom.enabled = bloom.strength > 0;
   renderer.toneMappingExposure = (S.exposure ? S.exposure(t) : null) ?? set.exposure ?? 1;
   // characters
-  drawer.setCam(camera); drawer.begin(i); drawer.drawAll(poses);
-  tCol.needsUpdate = true; tDep.needsUpdate = true;
+  if (!MOD.TOY) { drawer.setCam(camera); drawer.begin(i); drawer.drawAll(poses);
+  tCol.needsUpdate = true; tDep.needsUpdate = true; }
   charMat.uniforms.zN.value = drawer.zN; charMat.uniforms.zF.value = drawer.zF; charMat.uniforms.cNear.value = camera.near; charMat.uniforms.cFar.value = camera.far;
   // grade + captions
   const G = Object.assign({ vig: .35, grain: .035, flash: 0, flashCol: [1, 1, 1], fade: 0, tint: [1, 1, 1, 0], sat: 1, lift: [0, 0, 0] }, set.grade || {}, S.grade ? S.grade(t) : {});
@@ -280,6 +328,7 @@ window.analyze = (i) => {
     await document.fonts.load(FONT_C); await document.fonts.load("900 70px Nunito");
     EP = await (await fetch(`/build/${EPN}.timed.json`)).json();
     MOD = await import(`./${EPN}.js`);
+    if (MOD.TOY) celShading();
     if (MOD.PUPPET) { celShading(); drawer = new Puppet(W, H); tCol.image = drawer.A; tDep.image = drawer.D; tCol.needsUpdate = tDep.needsUpdate = true; }
     if (MOD.init) await MOD.init(renderer);
     window.TOTAL = EP.total; window.FPS = FPS; window.__ready = true;
