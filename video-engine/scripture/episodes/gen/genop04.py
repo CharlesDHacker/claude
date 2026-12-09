@@ -36,7 +36,7 @@ J("@N01.3", "mflame", [], [[-2.5, 1.2, 5.5], [-.8, 1.4, 4.4]], [[0, 1.3, -2.5], 
 FULL("@N01.4", "elab", [VP(0, 0, arms="straps", poses=P((0, "straps"), (.5, "present")), exprs=[[0, "smile"], [.6, "happy"]])], 0, dz=-1.2, tr="whip",
      o={"sparkles": [[.3, 300, 560, 50], [.45, 790, 500, 44, GOLD], [.6, 620, 380, 36]], "twinkle": 2})
 # ===== N02 who he is
-SH("N02", "elab", [VP(K([0, -3.2], [1.6, -.5]), .2, walk=K([0, 1], [1.5, 1], [1.6, 0]), view="side", expr="happy")], -1.6, 1.6, 7.0, tx=-1.8, ty=1.35, dx=1.4, dz=-.4, o={})
+SH("N02", "elab", [VP(K([0, -2.0], [1.2, -.6]), .2, walk=K([0, 1], [1.1, 1], [1.2, 0]), view="side", expr="happy")], -1.6, 1.6, 7.0, tx=-1.8, ty=1.35, dx=1.4, dz=-.4, o={})
 WAIST("@N02.1", "elab", [VP(0, 0, poses=P((0, "straps"), (.35, "present")), exprs=[[0, "excited"]])], 0, dz=-.7, o={"punch": [[.05, .12]], "names": [[.05, "DR. VEGAPUNK", "WORLD'S GREATEST SCIENTIST", 540, 300, GOLD]], "rays": {"x": 540, "y": 700, "k": K([0, 0], [.4, .8])}}, sfx=[["chime", .05]])
 FACE("@N02.2", "elab", [VP(0, 0, poses=P((0, "present"), (.2, "temple")), exprs=[[0, "smug"]])], 0, o={"icons": [[W("N02", 6), "brain", 230, 430, 80, 99, "#f4a2bc"]], "hex": {"k": K([0, 0], [.3, .5])}})
 J("@N02.3", "egghead", [VP(0, 6, h=2.1, arms="present", expr="happy")], [[0, 2.2, 15], [0, 3.0, 12.5]], [[0, 3.2, -6], [0, 4.4, -6]], 46, o={"twinkle": 4, "words": [[.1, "#1", 540, 380, 170, GOLD, -.1, "pop"]]}, sfx=[["sparkle", .1]])
@@ -46,17 +46,17 @@ FACE("@N03.1", "elab", [VP(0, 0, arms="eat", poses=P((0, "eat"), (.7, "cheer")),
 J("@N03.2", "precords", [VP(0, 1.5, h=2.1, arms="temple", poses=P((0, "temple"), (.8, "lift")), expr="think")], [[0, 1.2, 7.5], [0, 2.4, 6.6]], [[0, 1.5, 0], [0, 3.6, -3]], 46, o={"hex": {"k": .55}, "brainS": .8})
 J("@N03.3", "elab", [], [[-4, 2.4, 3.5], [3.5, 2.6, 3.5]], [[-4, 2.5, -6], [3.5, 2.5, -6]], 46, e="lin", o={"twinkle": 5, "icons": [[.1, "eye", 230, 380, 60, 99], [.35, "bolt", 540, 330, 60, 99], [.6, "globe", 850, 380, 60, 99]], "rays": {"x": 540, "y": 900, "k": .5}}, sfx=[["scan", .05]])
 # ===== N04 it kept growing
-J("N04", "precords", [], [[0, 2.2, 9], [0, 2.6, 7.8]], [[0, 4.2, -4], [0, 4.4, -4]], 46, o={"brainS": K([0, .8], [2.2, 1.6]), "hex": {"k": .3}}, sfx=[["riser", 0]])
-J("@N04.1", "precords", [], [[0, 1.2, 10.5], [0, 1.0, 9.5]], [[0, 4.5, -4], [0, 5.0, -4]], 54, kicks=[.4], o={"brainS": K([0, 1.6], [.8, 2.4]), "punch": [[.4, .12]], "red": .5}, sfx=[["boom", .4]])
+J("N04", "precords", [], [[0, 2.2, 13], [0, 2.6, 11.5]], [[0, 4.2, -4], [0, 4.4, -4]], 46, o={"brainS": K([0, .8], [2.2, 1.6]), "hex": {"k": .3}}, sfx=[["riser", 0]])
+J("@N04.1", "precords", [], [[0, 1.4, 17], [0, 1.2, 15.5]], [[0, 4.5, -4], [0, 5.0, -4]], 54, kicks=[.4], o={"brainS": K([0, 1.6], [.8, 2.4]), "punch": [[.4, .12]], "red": .5}, sfx=[["boom", .4]])
 FACE("@N04.2", "elab", [VP(0, 0, arms="temple", poses=P((0, "cheeks"), (.5, "temple")), exprs=[[0, "shock"], [.5, "pain"]], shake=.35)], 0, kicks=[.1], o={"words": [[.1, "TOO BIG!", 540, 330, 120, RED, .08, "pop"]]}, sfx=[["pop", .1]])
 # ===== N05 he cut it out; Punk Records; the apple
 WAIST("N05", "elab", [VP(0, 0, poses=P((0, "lift"), (W("N05", 3, -.1), "chop")), exprs=[[0, "determined"]])], 0, dz=-.5, kicks=[W("N05", 3)], o={"icons": [[.1, "knife", 790, 420, 70]], "words": [[W("N05", 3), "SNIP!", 300, 380, 120, "#ffffff", -.12, "pop"]]}, sfx=[["whip", W("N05", 3)]])
 J("@N05.1", "precords", [VP(K([0, -1.2], [1.6, -.2]), 2.5, view="side", walk=1, expr="happy")], [[-6, 1.4, 9], [-3, 3.4, 9]], [[0, 2.5, -2], [0, 4.4, -4]], 48, e="lin", o={})
-J("@N05.2", "precords", [], [[0, 3.6, 4.2], [0, 4.2, 3.0]], [[0, 4.6, -4], [0, 4.6, -4]], 50, tr="whip", o={"names": [[.05, "PUNK RECORDS", "THE SHARED BRAIN", 540, 1000, CYAN]], "hex": {"k": .45}, "brainS": 1.4}, sfx=[["scan", .1]])
+J("@N05.2", "precords", [], [[0, 3.4, 12], [0, 3.8, 10.5]], [[0, 4.6, -4], [0, 4.6, -4]], 50, tr="whip", o={"names": [[.05, "PUNK RECORDS", "THE SHARED BRAIN", 540, 1000, CYAN]], "hex": {"k": .45}, "brainS": 1.4}, sfx=[["scan", .1]])
 FACE("@N05.3", "elab", [VP(0, 0, poses=P((0, "idle"), (.2, "temple")), expr="smile")], 0, dy=.5, dz=-.2, o={})
 J("@N05.4", "elab", [VP(0, 0, poses=P((0, "temple"), (.4, "cheer")), exprs=[[0, "happy"], [.4, "laugh"]])], [[0, 2.1, 1.9], [0, 2.0, 1.6]], [[0, 2.05, 0], [0, 2.0, 0]], 38, o={"punch": [[.1, .18]], "icons": [[.1, "apple", 800, 380, 70]], "sparkles": [[.15, 380, 560, 60, "#ffffff"], [.3, 700, 520, 50, GOLD]]}, sfx=[["pop", .1]])
 # ===== N06 six copies
-WAIST("N06", "elab", [VP(0, 0, poses=P((0, "present"), (.8, "lift")), exprs=[[0, "determined"]], aura=K([0, 0], [1.0, .5]), auraCol="#bff8ff")], 0, o={"rays": {"x": 540, "y": 760, "k": K([0, 0], [1.2, 1])}, "bloom": .6}, sfx=[["clone", .2]])
+WAIST("N06", "elab", [VP(0, 0, poses=P((0, "present"), (.8, "lift")), exprs=[[0, "determined"]], aura=K([0, 0], [1.0, .3]), auraCol="#7ef0ff")], 0, o={"rays": {"x": 540, "y": 760, "k": K([0, 0], [1.2, .7])}, "bloom": .35}, sfx=[["clone", .2]])
 SATS = [("good", -2.5), ("evil", -1.5), ("think", -.5), ("wisdom", .5), ("violence", 1.5), ("greed", 2.5)]
 J("@N06.1", "elab", [SAT(n, x, -.5 if i % 2 else 0, arms=["present", "cross", "temple", "chin", "fists", "hips"][i], expr=["happy", "evil", "think", "smile", "fierce", "smug"][i], alpha=K([0, 0], [.12 + i * .07, 0], [.3 + i * .07, 1])) for i, (n, x) in enumerate(SATS)],
   [[0, 1.7, 12.5], [0, 1.8, 11.2]], [[0, 1.5, 0], [0, 1.6, 0]], 46, tr="flash", o={"words": [[.1, "x6", 540, 330, 180, CYAN, -.1, "pop"]], "sparkles": [[.12 + i * .07, 540 + (x * 130), 820, 50] for i, (n, x) in enumerate(SATS)]}, sfx=[["clone", .05]])
@@ -90,7 +90,7 @@ J("@N10.2", "lulusia", [], [[0, 10, 26], [0, 16, 32]], [[0, 0, 0], [0, 0, 0]], 4
 WAIST("N11", "elab", [VP(0, 0, poses=P((0, "sad"), (.8, "face")), exprs=[[0, "sad"]])], 0, dz=-.3, music="sorrow", o={"gray": .55})
 FACE("@N11.1", "elab", [VP(0, 0, arms="face", poses=P((0, "face"), (.6, "clutch")), exprs=[[0, "cry"]], tears=1)], 0, dz=-.25, o={"gray": .6, "words": [[.25, "FIRST SIN", 540, 330, 110, RED, -.05, "stamp"]]})
 # ===== N12 he knew too much: an Admiral and an Elder are sent
-J("N12", "precords", [], [[0, 3.6, 9.5], [0, 4.0, 8.2]], [[0, 4.6, -4], [0, 4.6, -4]], 46, music="dread", tr="whip", o={"brainS": 1.3, "icons": [[.1, "eye", 540, 330, 70]], "red": .3, "glitch": [[.4, .25]]}, sfx=[["glitch", .4]])
+J("N12", "precords", [], [[0, 3.4, 14], [0, 3.8, 12.5]], [[0, 4.6, -4], [0, 4.6, -4]], 46, music="dread", tr="whip", o={"brainS": 1.3, "icons": [[.1, "eye", 540, 330, 70]], "red": .3, "glitch": [[.4, .25]]}, sfx=[["glitch", .4]])
 J("@N12.1", "egghead", [KZ(-1.0, 4, walk=1, view="side", flip=True, expr="smug"), SA(1.0, 3.4, walk=1, view="side", flip=True, expr="evil", aura=.5, auraCol="#120a10")], [[0, 1.6, 12], [0, 1.6, 10.5]], [[0, 1.4, 0], [0, 1.6, 0]], 44, o={})
 FACE("@N12.2", "egghead", [KZ(0, 4, h=2.3, poses=P((0, "hips"), (.3, "point")), expr="smug")], 0, z=4, tr="whip", o={"names": [[.05, "ADMIRAL KIZARU", None, 540, 330, GOLD]], "flare": {"x": 760, "y": 620, "k": .7}}, sfx=[["laser", .3]])
 FACE("@N12.3", "egghead", [SA(0, 4, h=2.3, poses=P((0, "cross"), (.3, "hips")), expr="evil", aura=.25, auraCol="#120a10")], 0, z=4, kicks=[.05], o={"names": [[.05, "SAINT SATURN", "ONE OF THE FIVE ELDERS", 540, 330, RED]], "red": .05}, sfx=[["braam", .05]])
