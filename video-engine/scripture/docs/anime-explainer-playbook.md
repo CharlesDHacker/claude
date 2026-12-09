@@ -78,3 +78,25 @@ What the reference does, and how our pipeline now does the same thing.
      - squash and stretch on anticipation and impact
      - three-quarter and back views
    - **Shot needs:** every pose keyframe sets the legs and torso as well as the arms.
+
+## Whole-body rig (paper2d.js)
+Every arm pose now drives the whole body through `BODYP`. Each pose sets:
+- a stance;
+- a hip shift, which puts the weight on one leg; the other knee bends and that hip drops;
+- a torso lean, with the shoulders counter-tilted against the hips;
+- a twist: the chest narrows and slides, the face turns, and the far shoulder tucks in;
+- a head tilt;
+- squash and stretch: the body squashes into a new pose, stretches out of it, and squashes a little on each beat.
+
+When the stance changes, the feet step: each foot lifts in turn on its way to its new spot. In calm poses the weight rolls from leg to leg every few seconds.
+
+**Shot options**
+- `views: [[t, 'front'|'back'|'side'], ...]` — turn the character around mid-shot. The card squeezes through edge-on at each switch.
+  - In the back view the arms are drawn behind the body.
+  - The head shows the back of the hair, or the hat for bald characters.
+  - Front details are hidden (buttons, ties, open coats).
+  - A backpack is drawn on top.
+- `twist` (-1..1) and `turn` — extra torso twist and extra head turn.
+- `bodyK` — scales the body acting (0.5 for subtler, 1.5 for bigger).
+- `noBody: 1` — switches the body layer off.
+- Setting `legs` or `legPoses` keeps your own leg choreography. The lean, twist and tilt still apply on top.
