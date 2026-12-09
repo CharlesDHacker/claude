@@ -108,15 +108,41 @@ camera every frame, like the Rick-clip engine. Turn it on per actor with `"skel"
   camera, π/2 = toward +x), an actor key (`"face": "b"` turns toward actor b), a point `[x, z]`, or `"cam"`.
   It can be keyframed (`{"k": [[0,0],[6,6.283]], "e": "lin"}` = a full turn). The engine works out the
   view angle from the camera (`A.__view`), so an orbiting camera shows front → 3/4 → profile → back automatically.
-- **Views**: |angle| < 1.12 rad front/3-4 (torso narrows, face and ears slide, eyes squeeze together);
-  1.12–2.0 profile (hands off to the side-view drawing); ≥ 2.0 back (hair cap, hat, no face details).
+- **Views (Rick rule: the body turns, the face never does)**: the face always stays front-on and centred; only the
+  pupils look toward where the body points. The body narrows as it turns (capped at `turnMax`, default 1.0 rad). A
+  character seen from behind is mirrored to the front at the same screen direction, so no back-of-head views. The old
+  profile drawing is used only if the actor sets `sideOK: 1`.
 - **Arms**: each pose also has a forward pitch (`ARMF` table: punch and point reach toward where the
   character faces, cross and hips fold in). Shoulder → elbow → wrist are 3D and projected, so a punch toward the
   opponent foreshortens in 3/4. Arms that end up behind the body are drawn before the torso.
 - **Legs**: hips and ankles are 3D points with knee IK (`LEGZ` gives each stance its foot depth, so a lunge puts one
   foot forward in depth, not just sideways). Walking moves the feet in depth too; the far leg is drawn first.
-- **Expressions (Rick-clip)**: changing `exprs` blends brows, lids, pupils and mouth over 0.22 s
-  instead of popping; eye shapes swap halfway through, hidden by a blink. Eyes follow the head turn (gaze).
+- **Expressions (Rick-clip)**: changing `exprs` snaps over about 0.09 s (2-3 frames), the way Rick's faces swap;
+  longer melts read as choppy. Eyes follow the head turn (gaze).
 - Seated characters (`legs: "seat"`) stay in the old 2D mode. The six Egghead satellites (`type: "draw"`) don't use the
   skeleton yet.
 - Test scene: `build/skq/t.json` (turnaround, facing pair with an orbiting camera, walk and run).
+
+## Rules taken from the user's "Cartoon Shorts" kit (docs/ref/rick-style-short)
+The full notes are in `docs/ref/rick-style-short/` (system, research, camera, animation, characters, world). The parts that
+apply to our three.js engine:
+- **Faces stay front-on and centred, always.** Bodies and legs can turn; turning is never a visible rotation of the face.
+- **Expressions snap** over the last 2-3 frames before a key. Mouths change every 2-3 frames while talking.
+- **Never a dead frame**: breathing 1-2 %, sway, head drift 1-3°, blinks every 2-5 s (never in sync between characters).
+- **Poses**: one key pose per idea, landing 2-4 frames before the stressed word, held at least 0.5 s. Changes take 6-12
+  frames with an anticipation the other way (10-30 % of the move). Overlap: head 2 f, hat 4 f, loose parts 6 f behind the body.
+  No more than 3 pose changes a second. Arms never cross more than 40 % of the body width.
+- **Takes**: 4 f anticipation (squash down) → 7 f accent (stretch, eyes huge) → 7 f settle, then hold the reaction 0.75-1.5 s.
+- **Gags**: setup held at least 1 s, 6-12 f pause, payoff in 4-10 f, reaction held 18-36 f. Subject is 25-50 % of frame height.
+  The camera has landed before the payoff and does not move during it.
+- **Walks**: the step phase comes from distance travelled, not time, so feet never slide; a stop ends on a contact pose.
+- **Camera: move, land, hold.** Typical travel 0.04-0.08 frame widths a second, normal moves at most 0.3, swoops at most
+  0.6. Ease at least 12 frames, land 6-12 frames before the word, hold at least 1 s. One continuous path per beat, eye level
+  or slightly above, never a low look-up. Framings average about 2 s. Pushes end on a readable size (MS / insert / MCU).
+- **Transitions**: clean cuts on the voice beat, or a 1-2 frame push through a texture (eye, window, screen). Time passing
+  = one locked shot relit day → night. No whip smears.
+- **Story**: a true story about a real person doing one strange physical thing; open on the act (about 12 words in 3 s,
+  speech from frame 0); mockery; "You see," + stakes; escalation; reveal; the last word is the payoff, hold about 0.6 s, no outro.
+  55-66 s at about 3.7 words a second; 1-5 concrete numbers. Frame 0 is the thumbnail.
+- **Sound**: voice at -14 LUFS, one music bed under it (the kit uses about -31 LUFS; our anime reference ducks less, so pick per series),
+  one quiet real sound per visible action, no whooshes or meme sounds.

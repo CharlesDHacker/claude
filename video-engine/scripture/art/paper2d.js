@@ -100,7 +100,7 @@ const PAPER = window.PAPER = window.PAPER || {};
   window.RICK_EX = RFX;
   const rickX = n => RFX[n] || RFX[RMAP[n]] || RFX.neutral;
   const RNUM = ['lid', 'lidAng', 'browRaise', 'browArc', 'browAng', 'browWorry', 'pupil', 'tears', 'sweat'], RMN = ['smile', 'open', 'teeth', 'round', 'wavy', 'w'];
-  const rickE = (o, n) => { const cur = rickX(n), pn = o.__exPrev, ag = o.__exAge; if (!pn || ag == null || ag >= .22 || pn === n) return cur; const prv = rickX(pn), w = Math.max(0, ag) / .22, k = w * w * (3 - 2 * w);
+  const rickE = (o, n) => { const cur = rickX(n), pn = o.__exPrev, ag = o.__exAge; if (!pn || ag == null || ag >= .09 || pn === n) return cur; const prv = rickX(pn), w = Math.max(0, ag) / .09, k = w * w * (3 - 2 * w);
     const dflt = (f) => f === 'pupil' || f === 'w' ? 1 : 0, E = { eye: k > .5 ? cur.eye : prv.eye, mouth: {} }; RNUM.forEach(f => { const v = lerp(prv[f] ?? dflt(f), cur[f] ?? dflt(f), k); if (v) E[f] = v; });
     RMN.forEach(f => { const v = lerp((prv.mouth || {})[f] ?? dflt(f), (cur.mouth || {})[f] ?? dflt(f), k); E.mouth[f] = f === 'teeth' ? (k > .5 ? (cur.mouth || {}).teeth : (prv.mouth || {}).teeth) : v; }); return E; };
   function rickFace(g, F, hx, hy, R, o, t, exName, bAmt, talk, dx, ey) { const E0 = rickE(o, exName), E = F.noLid ? Object.assign({}, E0, { lid: 0 }) : E0, k = R / .26 * 1.25, ink = K, M = E.mouth || {};
@@ -146,7 +146,6 @@ const PAPER = window.PAPER = window.PAPER || {};
   function face(g, F, hx, hy, R, o, t, exName) { const X = EX[exName] || EX.neutral, fx = X.fx || [], talk = o.talk || 0;
     // natural blinking: irregular gaps per character (2-5 s), lids ease shut and open over ~0.16 s, sometimes a quick double blink
     let bAmt = 0; { const seed = (o.ph || 0) * 13.7 + (o.k ? o.k.length * 3.1 : 0); let tt = 0, n = 0; const ti = t + 50; while (tt <= ti && n < 400) { const gap = 2 + hsh(seed + n) * 3; if (ti < tt + gap) { const u = ti - tt; const b = (x) => x >= 0 && x < .16 ? Math.sin(x / .16 * Math.PI) : 0; bAmt = Math.max(b(u), hsh(seed + n + .5) < .25 ? b(u - .22) : 0); break; } tt += gap; n++; } }
-    if (o.__exAge != null && o.__exAge >= 0 && o.__exAge < .16) bAmt = Math.max(bAmt, Math.sin(o.__exAge / .16 * Math.PI));
     const blink = bAmt > .82 && ['open', 'wide', 'sparkle', 'tiny'].includes(X.eye);
     // eyes dart a little between holds; the expression's own look direction wins
     const sc = Math.floor(t * .9 + (o.ph || 0)), dart = [(hsh(sc) - .5) * 8, (hsh(sc + 7) - .5) * 5], look = X.look || (typeof o.look === 'number' ? [o.look, 0] : o.look) || [0, 0], lx = look[0] * 12 + dart[0], ly = look[1] * 8 + dart[1];
@@ -427,7 +426,7 @@ const PAPER = window.PAPER = window.PAPER || {};
     ell(g, 16, -18, 12, 7); g.fillStyle = 'rgba(255,255,255,.45)'; g.fill(); g.restore(); return e; }
   function paperSide(g, o, S) { const t = o.t || 0, ph = o.ph || 0, skin = S.skin || '#f4e2cc', R = 136 * (S.headS || 1), legH = S.legH || 470, torTop = -(legH + 255 * (S.torsoS || 1)), Wd = 168 * (S.build || 1) * .88;
     const LAY = S.layers || [{ type: 'jacket', col: (S.top || {}).col || '#2a3048' }], outer = LAY[LAY.length - 1], inner = LAY.length > 1 ? LAY[LAY.length - 2] : null, bc = (S.bottom && S.bottom.col) || '#24243a', legC = S.legCol || bc;
-    const run = !!o.run, rate = o.walkRate || (run ? 12 : 7.5), wk = (o.walk || o.run) ? t * rate : null, sw = run ? .75 : .48, L1 = legH * .5, L2 = legH * .5;
+    const run = !!o.run, rate = o.walkRate || (run ? 12 : 7.5), wk = (o.walk || o.run) ? (o.__dist != null && !o.walkRate ? o.__dist / ((run ? 1.5 : .78) * (o.h || 1.7) / 1.7) * Math.PI * 2 : t * rate) : null, sw = run ? .75 : .48, L1 = legH * .5, L2 = legH * .5;
     const LT = o.__lt ?? t, bOut = x => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }, cl1 = x => Math.max(0, Math.min(1, x));
     const SA = nm => { const v = SIDEARM[nm] || SIDEARM.idle; return Array.isArray(v[0]) ? v : [v, v]; };
     const track = (L, tt, look, dur) => { let i = 0; while (i < L.length - 1 && tt >= L[i + 1][0] - .06) i++; const cur = look(L[i][1]); if (i === 0) return { Q: cur, name: L[0][1], age: tt - L[0][0] + 9 };
@@ -601,8 +600,8 @@ const PAPER = window.PAPER = window.PAPER || {};
       [[3, '#ffd0d6'], [8, '#ff2a3a'], [20, '#120408']].forEach(([lw, c]) => { g.beginPath(); pts.forEach((q, j) => j ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.lineWidth = lw; g.strokeStyle = c; g.lineJoin = 'miter'; g.stroke(); }); } }
   window.paper2D = function (g, o) {
     let S0 = typeof o.c === 'string' ? PAPER[o.c] : o.c; ({ S: S0, o } = applyForm(S0, o)); CUR_O = o;
-    const SK0 = !!(o.skel || window.SKEL3D), TH0 = SK0 ? Math.atan2(Math.sin((o.__view || 0) + (o.yaw3 || 0)), Math.cos((o.__view || 0) + (o.yaw3 || 0))) : 0;
-    if (SK0 && !o.views && Math.abs(TH0) > 1.12 && Math.abs(TH0) < 2.0 && o.legs !== 'seat') return paperSide(g, Object.assign({}, o, { view: 'side', flip: TH0 < 0 ? !o.flip : !!o.flip }), S0);
+    const SK0 = !!(o.skel || window.SKEL3D), THR = SK0 ? Math.atan2(Math.sin((o.__view || 0) + (o.yaw3 || 0)), Math.cos((o.__view || 0) + (o.yaw3 || 0))) : 0, THM = Math.abs(THR) > Math.PI / 2 ? Math.sign(THR) * (Math.PI - Math.abs(THR)) : THR, TH0 = Math.sign(THM) * Math.min(Math.abs(THM), o.turnMax ?? 1.0);
+    if (SK0 && o.sideOK && !o.views && Math.abs(THR) > 1.12 && Math.abs(THR) < 2.0 && o.legs !== 'seat') return paperSide(g, Object.assign({}, o, { view: 'side', flip: TH0 < 0 ? !o.flip : !!o.flip }), S0);
     if ((o.views ? (() => { const L0 = o.__lt ?? o.t ?? 0; let i = 0; while (i < o.views.length - 1 && L0 >= o.views[i + 1][0]) i++; return o.views[i][1]; })() : o.view) === 'side') return paperSide(g, Object.assign({}, o, { view: 'side' }), S0); const S = S0, t = o.t || 0, ph = o.ph || 0, skin = S.skin || '#f4e2cc';
     const R = 136 * (S.headS || 1), legH = S.legH || 470, torTop = -(legH + 255 * (S.torsoS || 1)), torW = 168 * (S.build || 1), coatHem = S.coat ? -legH * (S.coatLen ?? .32) : -legH + 14;
     const pa = POSE[o.arms] || POSE.idle, pb = o.arms2 ? POSE[o.arms2] || POSE.idle : null, k = pb && o.mix != null ? eio(Math.min(1, Math.max(0, o.mix))) : 0;
@@ -625,7 +624,7 @@ const PAPER = window.PAPER = window.PAPER || {};
     if (exName === 'laugh' || exName === 'excited') xBob -= Math.abs(Math.sin(t * 10)) * 12; if ((exName === 'shock' || exName === 'scared' || exName === 'surprised') && exAge < .8) { xLean -= .07 * Math.exp(-exAge * 3); xBob -= 30 * Math.sin(Math.min(1, exAge * 4) * Math.PI); }
     if (exName === 'sad' || exName === 'cry' || exName === 'tired') xLean += .05; if (exName === 'furious' || exName === 'strain') xLean += Math.sin(t * 40) * .006;
     const pop = exAge < .45 ? Math.sin(exAge * 24) * Math.exp(-exAge * 7) * .07 : 0, headDown = (exName === 'sad' || exName === 'cry') ? .08 : exName === 'think' ? -.06 : 0;
-    const wk = o.walk || o.run ? t * (o.walkRate || (o.run ? 13 : 8)) : null, sw = wk != null ? Math.sin(wk) : 0, bob = wk != null ? -Math.abs(Math.cos(wk)) * 14 : Math.sin(t * 1.9 + ph) * 2.5, hop = o.hop ? -Math.abs(Math.sin(t * 9)) * 50 * o.hop : 0;
+    const wk = o.walk || o.run ? (o.__dist != null && !o.walkRate ? o.__dist / ((o.run ? 1.5 : .78) * (o.h || 1.7) / 1.7) * Math.PI * 2 : t * (o.walkRate || (o.run ? 13 : 8))) : null, sw = wk != null ? Math.sin(wk) : 0, bob = wk != null ? -Math.abs(Math.cos(wk)) * 14 : Math.sin(t * 1.9 + ph) * 2.5, hop = o.hop ? -Math.abs(Math.sin(t * 9)) * 50 * o.hop : 0;
     // ---- whole body: stance, weight shift, hip tilt, torso lean and twist, head tilt, squash and stretch ----
     const Ba = bodyOf(P1.pn), Bb = bodyOf(P1.cn), be = P1.e, BD = {}; ['hip', 'lean', 'tw', 'tilt', 'sq', 'hop'].forEach(f => BD[f] = lerp(Ba[f], Bb[f], be));
     const autoLegs = !o.legs && !o.legPoses && wk == null && !o.jump && !o.noBody, autoBody = !o.noBody;
@@ -635,7 +634,7 @@ const PAPER = window.PAPER = window.PAPER || {};
     // squash into a new pose, stretch out of it; a small squash on every beat
     const vU = P1.u, sqA = autoBody ? BD.sq : 0, SS = (vU < 1 ? sqA * (vU < .28 ? -.06 * Math.sin(Math.PI * vU / .28) : .045 * Math.sin(Math.PI * (vU - .28) / .72) * (1 - (vU - .28) * .6)) : 0) - .028 * beatP * sqA;
     const SKON = SK0 && o.legs !== 'seat', TH = SKON ? TH0 : 0;
-    const VW = o.views ? (() => { let i = 0; while (i < o.views.length - 1 && LT >= o.views[i + 1][0]) i++; return o.views[i][1]; })() : (o.view || 'front'), BACK = VW === 'back' || (SKON && !o.views && Math.abs(TH) >= 2.0);
+    const VW = o.views ? (() => { let i = 0; while (i < o.views.length - 1 && LT >= o.views[i + 1][0]) i++; return o.views[i][1]; })() : (o.view || 'front'), BACK = VW === 'back';
     let SQX = 1; if (o.views) o.views.slice(1).forEach(v => { const d = Math.abs(LT - v[0]); if (d < .14) SQX = Math.min(SQX, Math.max(.06, d / .14)); });
     const THS = TH + (SKON ? TW * .5 : 0), cY = (p3, a) => [p3[0] * Math.cos(a) + p3[2] * Math.sin(a), p3[1], -p3[0] * Math.sin(a) + p3[2] * Math.cos(a)];
     const fA = (n, j) => (ARMF[n] || ARMF0)[j], armF = j => { const A0 = fA(P1.pn, j), B0 = fA(P1.cn, j), swg = wk != null ? (j ? -sw : sw) * (o.run ? .95 : .55) : 0; return [lerp(A0[0], B0[0], be) + swg, lerp(A0[1], B0[1], be) + swg * (o.run ? 1.6 : 1.1)]; };
@@ -808,7 +807,7 @@ const PAPER = window.PAPER = window.PAPER || {};
     if (BACK && S.backpack) pack(0);
     g.restore();
     // head: hair behind, round head, ears, face, hair cap
-    const HY = SKON ? THS + (o.turn || 0) * .5 : 0, hx = SKON ? Math.sin(HY) * R * .1 : TW * R * .14 + (o.turn || 0) * R * .05, FO = (SKON ? Math.sin(HY) * .62 : TW * .32 + (o.turn || 0) * .3) * R * (BACK ? 0 : 1), hy = torTop - R * .92, tilt = (o.tilt || 0) + (autoBody ? BD.tilt * (o.bodyK ?? 1) : 0) + (o.look ? o.look[0] * .05 : 0) + .035 + .03 * Math.sin(t * .6 + ph * 1.3) + (o.talk || 0) * .05 * Math.sin(t * 6.2) + (o.__beat || 0) * .07 + .025 * Math.sin(t * 1.1 + ph * 2) + (exName === 'confused' || exName === 'think' ? .12 : 0);
+    const HY = SKON ? THS + (o.turn || 0) * .5 : 0, hx = SKON ? Math.sin(HY) * R * .05 : TW * R * .14 + (o.turn || 0) * R * .05, FO = (SKON ? Math.sin(HY) * .06 : TW * .32 + (o.turn || 0) * .3) * R * (BACK ? 0 : 1), hy = torTop - R * .92, tilt = (o.tilt || 0) + (autoBody ? BD.tilt * (o.bodyK ?? 1) : 0) + (o.look ? o.look[0] * .05 : 0) + .035 + .03 * Math.sin(t * .6 + ph * 1.3) + (o.talk || 0) * .05 * Math.sin(t * 6.2) + (o.__beat || 0) * .07 + .025 * Math.sin(t * 1.1 + ph * 2) + (exName === 'confused' || exName === 'think' ? .12 : 0);
     g.save(); g.translate(hx, hy + R); g.rotate(tilt); g.scale(1 + pop, 1 - pop); g.translate(0, headDown * R); g.translate(-hx, -hy - R);
     hair(g, S, hx, hy, R, true);
     [-1, 1].forEach(sd => { ell(g, hx + R * .98 * Math.sin(sd * Math.PI / 2 + FO / R * 1.2), hy + R * .12, 20, 30); ink(g, skin, 7); if (S.earrings) { g.beginPath(); g.rect(hx + sd * R * .98 - 12, hy + R * .3, 24, 40); ink(g, S.earrings, 5); } });
@@ -816,7 +815,7 @@ const PAPER = window.PAPER = window.PAPER || {};
     if (S.furHead) { const FH = S.furHead; g.save(); circ(g, hx, hy, R - 3); g.clip(); g.beginPath(); g.ellipse(hx, hy + R * .32, R * .62, R * .5, 0, 0, 7); g.fillStyle = FH.muzzle; g.fill(); g.restore();
       [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(hx + sd * R * .9, hy + R * .2); g.lineTo(hx + sd * R * 1.08, hy + R * .36); g.lineTo(hx + sd * R * .92, hy + R * .42); g.lineTo(hx + sd * R * 1.02, hy + R * .58); g.lineTo(hx + sd * R * .78, hy + R * .62); g.fillStyle = skin; g.fill(); g.lineWidth = LW; g.strokeStyle = K; g.stroke(); }); }
     if (BACK) { const HC = S.hair || {}, hst = HC.style || 'short'; if (hst !== 'none' && hst !== 'bald') { g.save(); circ(g, hx, hy, R); g.clip(); g.fillStyle = HC.col || '#1a141c'; g.fillRect(hx - R, hy - R, R * 2, R * (hst === 'buzz' ? 1.45 : 1.72)); g.strokeStyle = shade(HC.col || '#1a141c', .75); g.lineWidth = 5; for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(hx + k * R * .3, hy - R); g.quadraticCurveTo(hx + k * R * .36, hy, hx + k * R * .3, hy + R * .7); g.stroke(); } g.restore(); circ(g, hx, hy, R); g.lineWidth = LW + 2; g.strokeStyle = K; g.stroke(); } drawHat2d(g, S, hx, hy, R); }
-    else { const FF = Object.assign({ skinC: skin }, S.face || {}); if (SKON) { FF.eyeGap = (FF.eyeGap || .38) * Math.max(.5, Math.cos(HY)); o.__gz = Math.sin(HY) * .9; } face(g, FF, hx + FO, hy, R, o, t, exName); }
+    else { const FF = Object.assign({ skinC: skin }, S.face || {}); if (SKON) o.__gz = Math.sin(HY) * .8; face(g, FF, hx + FO, hy, R, o, t, exName); }
     if (S.scarf && !o.unmask && !BACK) { const sc = S.scarf, top = hy + R * .38, bot = hy + R * 1.12, Wsc = R * 1.16, puffs = [];
       for (let k = 0; k <= 9; k++) { const u = k / 9 - .5; puffs.push([hx + u * Wsc * 2, top + Math.abs(u) * R * .25, R * (.24 + (k % 2) * .05)]); }
       for (let k = 0; k <= 5; k++) { const u = k / 5; [-1, 1].forEach(sd => puffs.push([hx + sd * Wsc * (1.0 + Math.sin(u * 3) * .05), top + u * (bot - top), R * (.26 + (k % 2) * .05)])); }
@@ -827,7 +826,7 @@ const PAPER = window.PAPER = window.PAPER || {};
       g.strokeStyle = shade(sc, .8); g.lineWidth = 5; for (let k = 0; k < 3; k++) { const y0 = top + R * (.22 + k * .22); g.beginPath(); g.moveTo(hx - Wsc * .85, y0 + R * .06); g.bezierCurveTo(hx - Wsc * .3, y0 - R * .08, hx + Wsc * .3, y0 + R * .14, hx + Wsc * .85, y0 - R * .02); g.stroke(); }
       g.fillStyle = 'rgba(255,255,255,.35)'; puffs.slice(0, 10).forEach(([x, y, r]) => { ell(g, x - r * .2, y - r * .3, r * .45, r * .25); g.fill(); }); }
     if (o.observe) g.globalAlpha = Math.min(1, o.observe), [-1, 1].forEach(sd => { const ex = hx + sd * R * .38, ey = hy + R * .06; const gr = g.createRadialGradient(ex, ey, 2, ex, ey, 60); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(.3, 'rgba(255,80,110,.75)'); gr.addColorStop(1, 'rgba(255,40,80,0)'); g.fillStyle = gr; g.beginPath(); g.arc(ex, ey, 60, 0, 7); g.fill(); }); g.globalAlpha = 1;
-    if (!BACK) { hair(g, S, hx, hy, R, false); const FB = Object.assign({}, S.face || {}); if (SKON) FB.eyeGap = (FB.eyeGap || .38) * Math.max(.5, Math.cos(HY)); brows(g, FB, hx + FO, hy, R, o, t, exName); }
+    if (!BACK) { hair(g, S, hx, hy, R, false); const FB = Object.assign({}, S.face || {}); brows(g, FB, hx + FO, hy, R, o, t, exName); }
     if (S.mark) { g.save(); circ(g, hx, hy, R - 4); g.clip(); g.fillStyle = S.mark; g.beginPath(); g.moveTo(hx - R * .5, hy - R * .55); g.quadraticCurveTo(hx - R * .2, hy - R * .7, hx - R * .1, hy - R * .3); g.quadraticCurveTo(hx - R * .35, hy - R * .35, hx - R * .5, hy - R * .55); g.fill(); g.restore(); }
     g.restore();
     if (!behind[1]) hL = arm(1); if (!behind[0]) hR = arm(0);
