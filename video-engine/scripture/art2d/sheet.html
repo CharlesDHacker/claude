@@ -1,9 +1,11 @@
 <!doctype html><html><body style="margin:0;background:#222"><canvas id="c" width="1080" height="1920"></canvas>
 <script type="module">
-import { drawLuffy } from './luffy2d.js';
+const q = new URLSearchParams(location.search);
+const { drawLuffy } = await import('./' + (q.get('m') || 'luffy') + '.js');
 const c = document.getElementById('c'), g = c.getContext('2d');
-const q = new URLSearchParams(location.search), yaw = +(q.get('yaw') || 0), expr = q.get('expr') || 'neutral', s = +(q.get('s') || 1.25), y = +(q.get('y') || 1700);
-const gr = g.createLinearGradient(0, 0, 0, 1920); gr.addColorStop(0, '#ecc6d0'); gr.addColorStop(1, '#9a7aa6'); g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920);
+const yaw = +(q.get('yaw') || 0), expr = q.get('expr') || undefined, s = +(q.get('s') || 1.4), y = +(q.get('y') || 1780);
+g.fillStyle = q.get('bg') || '#f8c6c4'; g.fillRect(0, 0, 1080, 1920);
+const gr = g.createRadialGradient(540, 900, 100, 540, 900, 1300); gr.addColorStop(0, 'rgba(255,230,228,.6)'); gr.addColorStop(1, 'rgba(240,170,170,0)'); g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920);
 drawLuffy(g, { yaw, expr, s, y });
 window.DONE = true;
 </script></body></html>
