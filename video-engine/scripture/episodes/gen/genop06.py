@@ -93,7 +93,7 @@ FACE("@N07.4", "sorbet", [PR(acts=[["@years", "nod"]], expr="smile")], .2, 0, -2
 J("N08", "sorbet", [PR(z=-3.4, arms="hold", hold="bible", expr="smile", acts=[["@sorbet", "glint", {"at": "head"}]])], [[0, 2.4, 9.5], [0, 2.4, 9.1]], [[.6, 3.6, -6], [.6, 3.6, -6]], 48,
   o={"establish": 1, "names": [[.3, "SORBET KINGDOM", "YEARS EARLIER", 540, 300, GOLD]]})
 WAIST("@N08.2", "sorbet", [PR(hold="bible", acts=[["@gentle", "showoff", {"len": 1.2}]], expr="smile")], .2, 0, -2.4, PH, dy=-.2)
-WAIST("@N08.3", "sorbet", [EL(1, -.7, 0, acts=[["@elderly", "enter", {"from": "L", "d": 1.6}]], expr="hurt"), EL(2, .4, -.3, acts=[["@came", "enter", {"from": "R", "d": 1.6}]], expr="sad"), EL(3, 1.3, .2, expr="hurt")], .2, 0, 0, 1.6, dy=-.05)
+WAIST("@N08.3", "sorbet", [EL(1, -.7, 0, acts=[["@elderly", "enter", {"from": "L", "d": 1.6}]], expr="hurt"), EL(2, .4, -.3, acts=[["@elderly+0.35", "enter", {"from": "R", "d": 1.6}]], expr="sad"), EL(3, 1.3, .2, expr="hurt")], .2, 0, 0, 1.6, dy=-.05)
 FACE("@N08.4", "sorbet", [EL(3, 0, 0, acts=[["@pain", "stagger", {"len": 1.1}]], expr="hurt")], 0, 0, 0, 1.5, dy=-.05)
 
 # ===== N09 he pulls their pain out as bubbles, and takes it into his own body
