@@ -9,19 +9,19 @@ const R = 'REST';
 const side = o => (o.side === 'L' ? 1 : 0);   // index 0 = the character's right limb (screen left when facing the camera)
 export const ACTS = {
   // front kick: crouch and guard, snap the leg up with a smear, impact at the foot, settle back
-  kick: o => { const f = side(o); return { dur: 1.0,
+  kick: o => { const f = side(o); return { dur: 1.0, cyc: .5,
     poses: [[0, 'guard', .14], [.2, 'balance', .09], [.78, R, .3]],
     legs: [[0, 'crouch', .14], [.2, f ? 'kickL' : 'kickR', .09], [.78, 'stand', .32]],
     exprs: [[0, 'determined'], [.2, 'fierce'], [.85, R]],
-    fx: [{ type: 'smear', limb: 'foot' + f, t0: .17, t1: .36, w: 70 }, { type: 'ring', at: 'foot' + f, t: .29, size: 1.2 }], shake: [[.29, .5]] }; },
+    fx: [{ type: 'smear', limb: 'foot' + f, t0: .17, t1: .36, w: 70 }, { type: 'hit', at: 'foot' + f, t: .29, size: 1.2 }], shake: [[.29, .5]] }; },
   // straight punch: pull the fist back, lunge and fire, impact at the fist
-  punch: o => { const f = side(o); return { dur: .95,
+  punch: o => { const f = side(o); return { dur: .95, cyc: .4,
     poses: [[0, 'windup', .15], [.22, f ? 'punchL' : 'punch', .07], [.78, R, .3]],
     legs: [[0, 'ready', .15], [.22, f ? 'lungeR' : 'lunge', .08], [.78, 'stand', .34]],
     exprs: [[0, 'grit'], [.22, 'battlecry'], [.88, R]],
-    fx: [{ type: 'smear', limb: f ? 'handL' : 'hand', t0: .19, t1: .34, w: 56 }, { type: 'ring', at: f ? 'handL' : 'hand', t: .29, size: 1 }], shake: [[.29, .4]] }; },
+    fx: [{ type: 'smear', limb: f ? 'handL' : 'hand', t0: .19, t1: .34, w: 56 }, { type: 'hit', at: f ? 'handL' : 'hand', t: .29, size: 1 }], shake: [[.29, .4]] }; },
   // jump: squash down, launch with arms up, land in a squash, stand
-  jump: o => { const H = o.h ?? .8; return { dur: 1.0,
+  jump: o => { const H = o.h ?? .8; return { dur: 1.0, cyc: .85,
     poses: [[0, 'fists', .1], [.15, o.arms || 'up', .1], [.78, R, .3]],
     legs: [[0, 'crouch', .1], [.15, 'jump', .1], [.6, 'crouch', .07], [.8, 'stand', .25]],
     exprs: o.expr ? [[0, o.expr], [.9, R]] : null,
@@ -29,7 +29,7 @@ export const ACTS = {
     fx: [{ type: 'ring', at: 'ground', t: .61, size: .9, flat: 1 }] }; },
   cheer: o => Object.assign(ACTS.jump({ arms: 'cheer', expr: 'excited', h: o.h ?? .55 }), {}),
   // stomp: lift a leg, slam it down, the ground rings and the body shakes
-  stomp: o => { const f = side(o); return { dur: .95,
+  stomp: o => { const f = side(o); return { dur: .95, cyc: .62,
     poses: [[0, 'fists', .12], [.26, 'fists', .06], [.8, R, .3]],
     legs: [[0, f ? 'stepL' : 'stepR', .14], [.26, 'brace', .06], [.8, 'stand', .3]],
     exprs: [[0, 'grit'], [.26, 'battlecry'], [.85, R]],
@@ -57,9 +57,9 @@ export const ACTS = {
     poses: [[0, 'recoil', .05], [.8, R, .35]],
     legs: [[0, 'knock', .05], [.8, 'stand', .35]],
     exprs: [[0, 'pain'], [.9, R]],
-    fx: [{ type: 'ring', at: 'head', t: .02, size: .9 }, { type: 'wiggle', at: 'body', t0: .05, t1: .6 }], shake: [[0, .8]] }),
+    fx: [{ type: 'hit', at: 'head', t: .02, size: .7, col: '#ffffff' }, { type: 'wiggle', at: 'body', t0: .05, t1: .6 }], shake: [[0, .8]] }),
   // slam: both fists overhead, smash down, ground rings
-  slam: o => ({ dur: 1.0,
+  slam: o => ({ dur: 1.0, cyc: .85,
     poses: [[0, 'hammer', .15], [.3, 'knees', .06], [.8, R, .32]],
     legs: [[0, 'tiptoe', .15], [.3, 'squat', .06], [.8, 'stand', .32]],
     exprs: [[0, 'battlecry'], [.9, R]],
@@ -85,10 +85,35 @@ export const ACTS = {
   chomp: o => { const n = o.n ?? 3, P = [], E = [[0, 'happy']]; for (let i = 0; i < n; i++) { P.push([i * .3, 'eat', .07], [i * .3 + .15, 'cheeks', .07]); } P.push([n * .3 + .1, R, .3]); E.push([n * .3 + .2, R]);
     return { dur: n * .3 + .3, poses: P, exprs: E, beats: Array.from({ length: n }, (_, i) => i * .3 + .02) }; },
   nod: o => ({ dur: .6, beats: [0, .28] }),
+  // ---- acting: reacting to what is being said, turning the body ----
+  // embarrassed / mocked: shrink, cross the arms, turn the head and body away from the camera
+  turnaway: o => { const L = o.len ?? 1.4, d = o.dir ?? 1; return { dur: L,
+    poses: [[0, o.arms || 'cross', .16], [L - .25, R, .3]], legs: [[0, 'slump', .2], [L - .25, 'stand', .3]],
+    exprs: [[0, o.expr || 'awkward'], [L - .15, R]], yaw: [[0, .95 * d, .22], [L - .25, R, .3]], beats: [.05] }; },
+  // sheepish: hand to the back of the head, little head bob, slight turn
+  sheepish: o => { const L = o.len ?? 1.3; return { dur: L,
+    poses: [[0, 'temple', .15], [L - .25, R, .3]], exprs: [[0, o.expr || 'awkward'], [L - .15, R]], yaw: [[0, .35 * (o.dir ?? 1), .2], [L - .25, R, .3]], beats: [.2, .55] }; },
+  // look: snap the body toward a direction (radians, + = character's left), hold or return
+  look: o => { const L = o.len ?? 1.0; return { dur: L, yaw: [[0, o.yaw ?? .8, .14], [L - .2, R, .25]], exprs: o.expr ? [[0, o.expr], [L - .1, R]] : null, beats: [.02] }; },
+  // turn and face another way for the rest of the shot (fighters squaring up in profile: yaw ~ +-1.5 with sideOK)
+  turn: o => ({ dur: .3, yaw: [[0, o.yaw ?? 1.5, o.mv ?? .2]], hold: 1 }),
+  // entrance: walk (or run) in from off-mark; from = 'L' | 'R' (world x), d = distance in metres
+  enter: o => { const s = o.from === 'L' ? -1 : 1, d = o.d ?? 2.4, run = !!o.run, D = d / (run ? 3.2 : 1.5);
+    return { dur: D + .3, pre: 1, move: [[0, [s * d, 0, 0], 0], [0, [0, 0, 0], D, 'lin']], walk: [0, D], flip: s > 0 ? [0, D] : null, views: [[0, 'side'], [D, o.end || 'front']],
+      legs: [[D, 'crouch', .06], [D + .12, 'stand', .2]], beats: [D] }; },
+  // drop in from above: fall, squash on landing, ground ring, dust
+  drop: o => { const H = o.h ?? 3; return { dur: .9, pre: 1, move: [[0, [0, H, 0], 0], [0, [0, 0, 0], .32, 'i']],
+    poses: [[0, 'up', .05], [.32, 'fists', .06], [.75, R, .25]], legs: [[0, 'jump', .05], [.32, 'squat', .05], [.75, 'stand', .25]],
+    fx: [{ type: 'ring', at: 'ground', t: .33, size: 1.4, flat: 1 }], shake: [[.33, .6]] }; },
+  // walk off: the reverse of enter
+  exit: o => { const s = o.to === 'L' ? -1 : 1, d = o.d ?? 2.6, run = !!o.run, D = d / (run ? 3.2 : 1.5);
+    return { dur: D + .1, move: [[0, [s * d, 0, 0], D, 'lin']], walk: [0, D + .1], flip: s < 0 ? [0, D + .1] : null, views: [[0, 'side']], hold: 1 }; },
 };
 
 const restAt = (track, t) => { let r = track[0][1]; for (const k of track) if (k[0] <= t + 1e-6) r = k[1]; return r; };
 const CACHE = new WeakMap();
+// keyed numeric track from turn keys: each key [t, value, moveTime] eases from the previous value to this one over moveTime
+const keyed = (base, keys, e) => { let v = base; const K = [[0, base]]; keys.sort((x, y) => x[0] - y[0]).forEach(([t, val, mv]) => { K.push([t, v], [t + (mv || .2), val, e]); v = val; }); return { k: K, e: 'io' }; };
 export function expandActs(a0) {
   if (!a0 || !a0.acts || !a0.acts.length) return a0;
   if (CACHE.has(a0)) return CACHE.get(a0);
@@ -96,20 +121,33 @@ export function expandActs(a0) {
   let poses = a0.poses ? a0.poses.map(k => k.slice()) : [[0, a0.arms || 'idle']];
   let legs = a0.legPoses ? a0.legPoses.map(k => k.slice()) : [[0, a0.legs || 'stand']];
   let exprs = a0.exprs ? a0.exprs.map(k => k.slice()) : [[0, a0.expr && a0.expr !== 'auto' ? a0.expr : null]];
-  const jumpK = [], shakeK = [], fx = [], beats = (a0.beats || []).slice(); let usedLegs = false, usedEx = false;
-  const merge = (track, keys, t0, t1, hold) => {
-    const rest = restAt(track, t0), after = restAt(track, t1 - 1e-6);
+  const jumpK = [], shakeK = [], fx = [], beats = (a0.beats || []).slice(), yawK = [], movK = [], walkW = [], views = [], flipW = []; let usedLegs = false, usedEx = false, preMove = null;
+  const merge = (track, keys, t0, t1, hold, rest0) => {
+    const rest = rest0 ?? restAt(track, t0), after = restAt(track, t1 - 1e-6);
     const out = track.filter(k => k[0] < t0 - 1e-6 || k[0] >= t1).concat(keys.filter(k => !(hold && k[1] === R)).map(k => [t0 + k[0], k[1] === R ? rest : k[1], k[2]]));
     if (!hold && after !== rest) out.push([t1, after, .3]);
     return out.sort((x, y) => x[0] - y[0]); };
-  a0.acts.slice().sort((x, y) => x[0] - y[0]).forEach(([t0, name, opt]) => {
-    const mk = ACTS[name]; if (!mk) return; const D = mk(opt || {}), t1 = t0 + D.dur, hold = !!(D.hold || (opt && opt.hold));
-    if (D.poses) poses = merge(poses, D.poses, t0, t1, hold);
-    if (D.legs) { legs = merge(legs, D.legs, t0, t1, hold); usedLegs = true; }
-    if (D.exprs) { exprs = merge(exprs, D.exprs, t0, t1, hold); usedEx = true; }
+  // repeats: {n: 3} or {until: t} fires the action again every cycle (a kick flurry, a chewing loop); the rest pose is the one before the first
+  const list = [];
+  a0.acts.slice().sort((x, y) => x[0] - y[0]).forEach(([t0, name, opt]) => { const mk = ACTS[name]; if (!mk) return; opt = opt || {}; const D = mk(opt), cyc = opt.every ?? D.cyc ?? D.dur;
+    const n = opt.n ?? (opt.until != null ? Math.max(1, Math.floor((opt.until - t0 - D.dur) / cyc) + 1) : 1);
+    for (let i = 0; i < n; i++) list.push({ t0: t0 + i * cyc, D, opt, first: i === 0, grp: t0 }); });
+  const rests = {};
+  list.forEach(({ t0, D, opt, first, grp }) => {
+    const t1 = t0 + D.dur, hold = !!(D.hold || opt.hold);
+    if (first) rests[grp] = { p: restAt(poses, t0), l: restAt(legs, t0), e: restAt(exprs, t0) };
+    const rs = rests[grp];
+    if (D.poses) poses = merge(poses, D.poses, t0, t1, hold, rs.p);
+    if (D.legs) { legs = merge(legs, D.legs, t0, t1, hold, rs.l); usedLegs = true; }
+    if (D.exprs) { exprs = merge(exprs, D.exprs, t0, t1, hold, rs.e); usedEx = true; }
     if (D.jump) D.jump.forEach(([dt, v]) => jumpK.push([t0 + dt, v]));
     if (D.shake) D.shake.forEach(([dt, v]) => shakeK.push([t0 + dt, v]));
     if (D.beats) D.beats.forEach(dt => beats.push(t0 + dt));
+    if (D.yaw) D.yaw.filter(k => !(hold && k[1] === R)).forEach(([dt, v, mv]) => yawK.push([t0 + dt, v === R ? 0 : v, mv]));
+    if (D.move) { D.move.forEach(([dt, v, mv, e]) => movK.push([t0 + dt, v, mv, e])); if (D.pre && preMove == null) preMove = D.move[0][1]; }
+    if (D.walk) walkW.push([t0 + D.walk[0], t0 + D.walk[1]]);
+    if (D.flip) flipW.push([t0 + D.flip[0], t0 + D.flip[1]]);
+    if (D.views) D.views.forEach(([dt, v]) => views.push([t0 + dt, v]));
     (D.fx || []).forEach(f => fx.push(Object.assign({}, f, f.t != null ? { t: t0 + f.t } : {}, f.t0 != null ? { t0: t0 + f.t0, t1: t0 + f.t1 } : {})));
   });
   a.poses = poses; delete a.arms;
@@ -118,6 +156,15 @@ export function expandActs(a0) {
   if (beats.length) a.beats = beats.sort((x, y) => x - y);
   if (jumpK.length) { const K = [[0, 0]]; jumpK.sort((x, y) => x[0] - y[0]).forEach(k => K.push(k)); a.jump = { k: K, e: 'io' }; }
   if (shakeK.length) { const K = [[0, 0]]; shakeK.sort((x, y) => x[0] - y[0]).forEach(([t, v]) => { K.push([t - .001, 0], [t, v], [t + .3, 0]); }); a.shake = { k: K, e: 'o' }; }
+  if (yawK.length) { const b = typeof a0.yaw3 === 'number' ? a0.yaw3 : 0; a.yaw3 = keyed(b, yawK.map(([t, v, mv]) => [t, b + v, mv]), 'o'); }
+  // moves are offsets from the actor's own position; an entrance starts off-mark from the top of the shot
+  if (movK.length && Array.isArray(a0.p) && a0.p.every(v => typeof v === 'number')) { const P0 = a0.p;
+    a.p = [0, 1, 2].map(j => { let v = preMove ? preMove[j] : 0; const K = [[0, P0[j] + v]]; movK.sort((x, y) => x[0] - y[0]).forEach(([t, d, mv, e]) => { if (!mv) { if (d[j] !== v) K.push([t, P0[j] + d[j]]); v = d[j]; return; } K.push([t, P0[j] + v], [t + mv, P0[j] + d[j], e]); v = d[j]; }); return { k: K, e: 'io' }; }); }
+  const win = W => ({ k: [[0, 0]].concat(...W.sort((x, y) => x[0] - y[0]).map(([s, e]) => s <= 0 ? [[0, 1], [e, 1], [e + .001, 0]] : [[s - .001, 0], [s, 1], [e, 1], [e + .001, 0]])).filter((k, i, A) => !(i === 0 && A[1] && A[1][0] === 0)), e: 'io' });
+  if (walkW.length) a.walk = win(walkW);
+  if (flipW.length) a.flip = win(flipW);
+  if (views.length) { const V = [[0, a0.view || 'front']]; views.sort((x, y) => x[0] - y[0]).forEach(k => { if (k[0] <= 1e-6) V[0] = [0, k[1]]; else V.push(k); }); a.views = V; }
+  if (a.lively == null) a.lively = 1;
   a.__actfx = fx;
   CACHE.set(a0, a); return a;
 }
@@ -153,13 +200,15 @@ function wiggle(g, p, R, T, k) {
     g.beginPath(); g.arc(x - sd * h * 1.4, y, h * 1.6, -Math.PI / 5 + (sd < 0 ? Math.PI : 0), Math.PI / 5 + (sd < 0 ? Math.PI : 0)); g.lineWidth = 16; g.strokeStyle = INK; g.globalAlpha = k; g.stroke(); g.lineWidth = 8; g.strokeStyle = '#ffffff'; g.stroke(); } });
   g.restore(); }
 
-// past(dt) -> { an, feet } evaluated dt seconds ago (only called while a smear is live)
+// past(dt) -> { an, feet } evaluated dt seconds ago (only called while an effect needs it)
+// returns screen-size impact bursts as [[t, [x, y] card px, size, colour]]; the engine places them in the scene and draws them over everything
 export function actFx(g, A, lt, T, an, feet, past) {
-  const fx = A.__actfx; if (!fx || !fx.length) return;
+  const fx = A.__actfx, hits = []; if (!fx || !fx.length) return hits;
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
   fx.forEach(f => {
     if (f.type === 'smear' && lt >= f.t0 && lt <= f.t1 + .05) { const pts = []; for (let k = 6; k >= 1; k--) { const P = past(k * .022); const q = P && where(f.limb, P.an, P.feet); if (q) pts.push(q); } const q0 = where(f.limb, an, feet); if (q0) pts.push(q0); smear(g, pts, f.w || 50); }
-    if (f.type === 'ring' && lt >= f.t && lt <= f.t + .32) { const p = where(f.at, an, feet); if (p) ring(g, p, lt - f.t, f.size || 1, f.flat); }
+    if (f.type === 'ring' && lt >= f.t && lt <= f.t + .32) { const p = where(f.at, an, feet); if (p) ring(g, p, lt - f.t, (f.size || 1) * 1.35, f.flat); }
+    if (f.type === 'hit' && lt >= f.t && lt <= f.t + .7) { const d = lt - f.t, P = d > .005 ? past(d) : { an, feet }, p = P && where(f.at, P.an, P.feet); if (p) hits.push([f.t, p, f.size || 1, f.col]); }
     if (f.type === 'wiggle' && lt >= f.t0 && lt <= f.t1) { const p = where(f.at, an, feet), R = (an && an.headR) || 120, k = Math.min(1, (lt - f.t0) / .06, (f.t1 - lt) / .1); if (p) wiggle(g, p, f.at === 'body' ? R * 1.6 : R, T, k); }
   });
-  g.restore(); }
+  g.restore(); return hits; }

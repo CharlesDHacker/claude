@@ -42,3 +42,19 @@ the same length of OP05. Sheet: `motion_theirs_vs_ours.jpg`.
 - Ring size scaled to the character (1.5x height), gold tint, crack burst on target.
 - Constant idle: breathing, sway, head bob.
 - Shot grammar: camera holds still while a character acts; cut instead of whip-pan.
+
+## Vegapunk reference (c31efe5e) vs our OP04, same story beats
+
+Sheet: `vegapunk_theirs_vs_ours.jpg`.
+
+9. **The character fills the frame.** Vegapunk is 60-80% of frame height almost the whole
+   video; the set is backdrop. Ours: often a small figure in the middle of a big set.
+10. **Props are acted with.** He holds the fruit, lifts it, bites, chews, with the other hand
+    on his hip, head bobbing. Ours: an icon bubble and a static close-up.
+11. **The body changes on the beat.** "made it bigger" = his head stretches taller in steps,
+    a ring and spark at the top each time, knees dip. The story is shown on the body.
+12. **Things land on characters.** "capped his head" = the apple drops on him: stars, ring,
+    he squashes down with eyes popped and mouth open, then recovers into a flex and points at it.
+13. **Glints on the thing being named** (sparkle and ring on the antenna on "antenna").
+14. **Angle changes inside one scene every ~1 s** (wide, then low close, then medium),
+    each angle mostly still.
