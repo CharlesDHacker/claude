@@ -47,7 +47,7 @@ function tbSet(o = {}) { occReset(); const scene = new THREE.Scene(); scene.fog 
   const S = [[-4.6, -2.4, 2.2, 1.6, .5, .25], [4.4, -2.8, 2.6, 1.8, .6, -.3], [-7.4, -.6, 3, 2, .7, .15], [7.6, -1, 2.4, 2.2, .5, -.2], [-2.4, -5.6, 2.8, 1.8, .6, .1], [2.8, -6.2, 3.2, 2, .7, -.12],
     [-9.6, -4.6, 3.6, 2.2, .8, .3], [10, -5, 3, 2.4, .7, -.25], [-5.8, 2.6, 1.6, 1.2, .4, .2], [6.2, 2.8, 1.8, 1.3, .45, -.25], [0, -9, 3.6, 2.4, .9, .05], [-13, -1.5, 3, 2.2, .8, .2], [13.4, -1.6, 3, 2, .8, -.2]];
   S.forEach(([x, z, w, d, h, t], i) => slab(scene, x, z, w, d, h, 860 + i, t));
-  const L = []; for (let i = 0; i < 260; i++) { const x = (r() - .5) * 40, z = -14 + r() * 20; if (Math.hypot(x, z) < 2.2) continue; const s = .12 + r() * .45; L.push([x, s * .3, z, r() * 6, r(), [s * 1.4, s * .7, s], 0, [0xd0d4dc, 0xb8bcc6, 0xa4a8b4][i % 3]]); }
+  const L = []; for (let i = 0; i < 260; i++) { const x = (r() - .5) * 40, z = -14 + r() * 20; if (Math.hypot(x, z) < 2.2 || (Math.abs(x) < 3.5 && z > -1)) continue; const s = (z > 0 ? .08 + r() * .14 : .12 + r() * .45); L.push([x, s * .3, z, r() * 6, r(), [s * 1.4, s * .7, s], 0, [0xd0d4dc, 0xb8bcc6, 0xa4a8b4][i % 3]]); }
   inst(scene, new THREE.DodecahedronGeometry(1, 0), M(0xffffff, { map: rockTex('#c4c8d0', [1, 1], 880) }), L, { cast: true });
   if (o.blood) { mesh(scene, new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMaterial({ map: bloodTex, transparent: true, depthWrite: false, opacity: o.blood }), 0, .02, 0, { rx: -Math.PI / 2, cast: false });
     mesh(scene, new THREE.PlaneGeometry(6, 6), new THREE.MeshBasicMaterial({ map: bloodTex, transparent: true, depthWrite: false, opacity: o.blood * .7 }), -4, .025, -3, { rx: -Math.PI / 2, rz: 1.3, cast: false }); }

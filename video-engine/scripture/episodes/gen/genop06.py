@@ -39,7 +39,7 @@ EL = lambda n, x, z, **k: A("elder%d" % n, x, z, k.pop("h", [1.62, 1.55, 1.5][n 
 # ===== N01 hook: Zoro in the blood, then the test, then the priest who passed it first
 WAIST("N01", "tbblood", [ZO(c="zoro@hurt", acts=[[0.1, "cross", {"expr": "determined"}], ["@famous", "glint", {"at": "head"}]])], 0, 0, 0, ZH, dy=-.15, music="emotional")
 FACE("@N01.1", "thrillerbark", [KU(acts=[["@test", "point"]], expr="neutral")], 1.7, 0, -.7, KH, dy=-.4, ly=.1,
-     o={"words": [[W("N01", WI("N01", "test"), -.05), "A TEST", 540, 400, 140, GOLD, -.08, "stamp"]]})
+     o={"words": [[W("N01", WI("N01", "test"), -.05), "A TEST", 540, 560, 140, GOLD, -.08, "stamp"]]})
 WAIST("@N01.2", "thrillerbark", [KU(x=0, z=0, acts=[["@chose", "showoff", {"len": 1.0}]], expr="neutral")], 0, 0, 0, KH, dy=-.3)
 WAIST("@N01.3", "sorbet", [PR(acts=[["@already", "nod"], ["@himself", "glint", {"at": "head"}]], expr="smile")], .2, 0, -2.4, PH, dy=-.2)
 
@@ -93,7 +93,7 @@ FACE("@N07.4", "sorbet", [PR(acts=[["@years", "nod"]], expr="smile")], .2, 0, -2
 J("N08", "sorbet", [PR(z=-3.4, arms="hold", hold="bible", expr="smile", acts=[["@sorbet", "glint", {"at": "head"}]])], [[0, 2.4, 9.5], [0, 2.4, 9.1]], [[.6, 3.6, -6], [.6, 3.6, -6]], 48,
   o={"establish": 1, "names": [[.3, "SORBET KINGDOM", "YEARS EARLIER", 540, 300, GOLD]]})
 WAIST("@N08.2", "sorbet", [PR(hold="bible", acts=[["@gentle", "showoff", {"len": 1.2}]], expr="smile")], .2, 0, -2.4, PH, dy=-.2)
-WAIST("@N08.3", "sorbet", [EL(1, -.7, 0, acts=[["@elderly", "enter", {"from": "L", "d": 1.6}]], expr="hurt"), EL(2, .4, -.3, acts=[["@elderly+0.35", "enter", {"from": "R", "d": 1.6}]], expr="sad"), EL(3, 1.3, .2, expr="hurt")], .2, 0, 0, 1.6, dy=-.05)
+FULL("@N08.3", "sorbet", [EL(1, -.6, 0, acts=[["@elderly", "enter", {"from": "L", "d": 1.4}]], expr="hurt"), EL(2, .05, -.3, acts=[["@elderly+0.35", "enter", {"from": "R", "d": 1.4}]], expr="sad"), EL(3, .65, .2, expr="hurt")], .05, 0, 0, 1.6, dy=-.05)
 FACE("@N08.4", "sorbet", [EL(3, 0, 0, acts=[["@pain", "stagger", {"len": 1.1}]], expr="hurt")], 0, 0, 0, 1.5, dy=-.05)
 
 # ===== N09 he pulls their pain out as bubbles, and takes it into his own body
@@ -108,7 +108,7 @@ WAIST("@N09.5", "sorbet", [PR(hold=None, acts=[["@body", "stagger", {"len": 1.3}
 
 # ===== N10 he kept it secret; nobody knew what it cost him
 WAIST("N10", "sorbet", [PR(acts=[["@kept", "nod", {"n": 3}]], expr="smile"), EL(2, 1.4, -1.2, expr="happy")], .4, 0, -2.0, PH, dy=-.2)
-WAIST("@N10.1", "sorbet", [EL(1, -.8, 0, acts=[["@nobody", "cheer"]], expr="happy"), EL(2, .3, -.2, acts=[["@knew", "laugh", {"len": 1.0}]]), EL(3, 1.3, .2, acts=[["@nobody", "nod", {"n": 2}]], expr="happy")], .2, 0, 0, 1.6, dy=-.05)
+FULL("@N10.1", "sorbet", [EL(1, -.6, 0, acts=[["@nobody", "cheer"]], expr="happy"), EL(2, .05, -.2, acts=[["@knew", "laugh", {"len": 1.0}]]), EL(3, .65, .2, acts=[["@nobody", "nod", {"n": 2}]], expr="happy")], .05, 0, 0, 1.6, dy=-.05)
 FACE("@N10.2", "sorbet", [PR(acts=[["@cost", "turnaway", {"expr": "sad", "arms": "strain", "len": 1.6}]])], .2, 0, -2.4, PH, dy=-.4, ly=.1)
 
 # ===== N11 that's why he tested Zoro: he knew the agony, so Zoro's standing proved the loyalty
