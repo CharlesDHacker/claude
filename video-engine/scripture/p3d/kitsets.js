@@ -12,6 +12,7 @@ import { OPSETS } from './opsets.js';
 import { HASETS } from './hasets.js';
 import { DRUMSETS } from './drumsets.js';
 import { KUMASETS } from './kumasets.js';
+import { LABOONSETS } from './laboonsets.js';
 import { PAINTSETS } from './paintsets.js';
 import { street, torii, pagoda, nobori, crate, barrel, sack, rubble, lightPool, shimenawa, machiya, hut, funaya, fishingBoat, netRack, dryingLine, stall, tamatebako, coral, kelpForest, palaceGate, archBridge, lanternString, bunting, lattice, plaster, junk, fleet, stoneWall, lampPost, bench, vending, parasol, skyline, bigWave, throne } from './kit.js';
 
@@ -166,7 +167,7 @@ function shrineSet() { occReset(); const scene = new THREE.Scene(); scene.fog = 
 }
 
 export const KITSETS = {
-  ...SETS18, ...EGGSETS, ...BEASTSETS, ...EGGCITY, ...OPSETS, ...MRSETS, ...QPSETS, ...HASETS, ...PAINTSETS, ...DRUMSETS, ...KUMASETS,
+  ...SETS18, ...EGGSETS, ...BEASTSETS, ...EGGCITY, ...OPSETS, ...MRSETS, ...QPSETS, ...HASETS, ...PAINTSETS, ...DRUMSETS, ...KUMASETS, ...LABOONSETS,
   hakata: hakataSet, yuan: yuanSet, bay1274: () => bay1274Set(false), bay1281: () => bay1274Set(true), night1281: night1281Set, typhoon: typhoonSet, shrine: shrineSet,
   beach: () => beachSet(false), beachLater: () => beachSet(true), ryugu: ryuguSet,
   // festival street at dusk: machiya both sides in one-point perspective, bunting and lantern strings overhead,

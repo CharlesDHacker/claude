@@ -197,3 +197,19 @@ function bible(par, o = {}) { const g = new THREE.Group(); par.add(g); const W =
   add(g, new THREE.BoxGeometry(.014, .08, .004), gold, 0, H * .55, D / 2 + .001); add(g, new THREE.BoxGeometry(.05, .014, .004), gold, 0, H * .6, D / 2 + .001);
   add(g, new THREE.BoxGeometry(.008, .05, .002), PM({ color: 0xb02028 }), .03, -.018, 0); return g; }
 Object.assign(PROPS3D, { bible });
+// OP07: Brook's violin (body, neck, scroll, strings), the Tone Dial shell that holds the Rumbar Pirates' last song,
+// and Luffy's paint brush for the Jolly Roger on Laboon's head.
+function violin(par, o = {}) { const g = new THREE.Group(); par.add(g); const wood = PM({ color: 0xb8541e, roughness: .35, clearcoat: .6 }), dark = PM({ color: 0x1a1214, roughness: .5 });
+  const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.bezierCurveTo(.09, 0, .1, .1, .06, .13); sh.bezierCurveTo(.05, .15, .05, .17, .065, .19); sh.bezierCurveTo(.09, .24, .05, .3, 0, .3); sh.bezierCurveTo(-.05, .3, -.09, .24, -.065, .19); sh.bezierCurveTo(-.05, .17, -.05, .15, -.06, .13); sh.bezierCurveTo(-.1, .1, -.09, 0, 0, 0);
+  add(g, new THREE.ExtrudeGeometry(sh, { depth: .04, bevelEnabled: true, bevelSize: .008, bevelThickness: .006, bevelSegments: 2 }), wood, 0, 0, -.02, { ink: .003 });
+  add(g, new THREE.BoxGeometry(.022, .17, .016), dark, 0, .38, .025, { ink: .002 }); add(g, new THREE.CylinderGeometry(.022, .022, .03, 12), wood, 0, .48, .02, { r: [0, 0, Math.PI / 2], ink: .002 });
+  add(g, new THREE.BoxGeometry(.03, .14, .01), dark, 0, .08, .03); add(g, new THREE.BoxGeometry(.04, .006, .012), PM({ color: 0xe8d8b0 }), 0, .14, .035);
+  for (let k = -1.5; k <= 1.5; k++) add(g, new THREE.BoxGeometry(.0015, .36, .0015), PM({ color: 0xe8e4dc, metalness: .8 }), k * .005, .27, .042);
+  if (o.bow !== false) { const bw = new THREE.Group(); bw.position.set(.03, .12, .07); bw.rotation.z = -1.1; g.add(bw); add(bw, new THREE.CylinderGeometry(.005, .005, .6, 6), PM({ color: 0x5a2a16 }), 0, 0, 0); add(bw, new THREE.BoxGeometry(.002, .58, .006), PM({ color: 0xf2eee4 }), .012, 0, 0); }
+  return g; }
+function toneDial(par, o = {}) { const g = new THREE.Group(); par.add(g); const shell = PM({ color: 0xf0d8b8, roughness: .5, clearcoat: .4 }), rim = PM({ color: 0xd8907a, roughness: .5 });
+  for (let k = 0; k < 7; k++) { const r = .06 - k * .007; add(g, new THREE.TorusGeometry(r, .022 - k * .002, 10, 20), k % 2 ? rim : shell, 0, .05 + k * .012, 0, { r: [Math.PI / 2, 0, 0], ink: .002 }); }
+  add(g, new THREE.ConeGeometry(.018, .05, 10), shell, 0, .14, 0, { ink: .002 }); add(g, new THREE.CylinderGeometry(.014, .014, .03, 10), PM({ color: 0x3a3a44, metalness: .6 }), 0, .02, .06, { r: [Math.PI / 2, 0, 0] }); return g; }
+function paintBrush(par, o = {}) { const g = new THREE.Group(); par.add(g); add(g, new THREE.CylinderGeometry(.03, .03, 1.1, 8), PM({ color: 0x8a5a2e }), 0, .3, 0, { ink: .003 });
+  add(g, new THREE.CylinderGeometry(.05, .04, .1, 10), PM({ color: 0x9a9a9e, metalness: .7 }), 0, .88, 0); add(g, new THREE.ConeGeometry(.08, .28, 12), PM({ color: 0xf6f2ea }), 0, 1.06, 0, { ink: .003 }); return g; }
+Object.assign(PROPS3D, { violin, toneDial, paintBrush });
