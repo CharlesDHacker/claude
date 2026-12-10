@@ -34,6 +34,6 @@ contact sheet of motion (every 2nd frame over ~1.3 s of a key beat) before a ful
 - Final encode under 100 MB: `ffmpeg -c:v libx264 -crf 20 -preset slow -pix_fmt yuv420p -movflags +faststart -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:a aac -b:a 192k`.
 - Music: generate the bed with `python3 tools/beatgen.py build/X.music.wav <secs> <seed>` (reference vibe, no clap) and lay it
   under the narration with `python3 tools/musicbed.py voice.wav music.wav mix.wav` (music 15 dB under the voice, ducked while talking).
-- Narration: no `[long pause]` tags; keep it continuous, fast and conversational (see docs/motion-analysis.md is for motion;
-  the narrator was measured as pausing ~5x/10 s vs almost never in the reference).
+- Narration: no `[long pause]` tags; keep it continuous, fast and conversational, with asides and reactions
+  (our narrator was measured pausing ~5 times per 10 s; the reference narrator almost never pauses).
 - ElevenLabs credits are scarce: never repeat a generation to retry.
