@@ -72,9 +72,10 @@ function capesSet(o = {}) { occReset(); const scene = new THREE.Scene(); scene.f
   lights(scene, { sky: 0xf2f8ff, ground: 0x7a8ab0, hemi: 1.15, sunCol: 0xfff4dc, sun: 1.9, sunP: [-14, 22, 12], box: 30 });
   const wt = sea(scene, '#2a7ac8'); clouds(scene, [[-120, 60, -330, 110], [40, 95, -360, 130], [170, 70, -320, 100], [-30, 40, -200, 60]], '#ffffff', '#cfe0f2');
   // the flat pink rock everyone stands on
-  mesh(scene, new THREE.CylinderGeometry(7.5, 9, 2.4, 28), rockM(0, 3), 0, -1.2, -2, { ink: 1.004, s: [1.25, 1, .8] }); mesh(scene, new THREE.CircleGeometry(7.4, 28), M(0xffffff, { map: ground('#eaa6a2', { patches: 30, pebbles: 80, scribbles: 30 }, [4, 4], 761) }), 0, .005, -2, { rx: -Math.PI / 2, s: [1.25, .8, 1], cast: false });
-  islet(scene, -8.5, -1, 1.1, 1, -.4); islet(scene, 9, -3, 1.0, 2, -.4); islet(scene, -6, -9, 1.3, 3, -.2);
-  lighthouse(scene, -4.6, -5.4, .9); deckChair(scene, 4.2, -4.2, -.5);
+  // the pink rock ledge everyone stands on: shifted left, so open water starts to the right of x = 4 and beyond z = -8
+  if (!o.noRock) { mesh(scene, new THREE.CylinderGeometry(7.5, 9, 2.4, 28), rockM(0, 3), -5, -1.2, -2, { ink: 1.004, s: [1.25, 1, .8] }); mesh(scene, new THREE.CircleGeometry(7.4, 28), M(0xffffff, { map: ground('#eaa6a2', { patches: 30, pebbles: 80, scribbles: 30 }, [4, 4], 761) }), -5, .005, -2, { rx: -Math.PI / 2, s: [1.25, .8, 1], cast: false });
+    islet(scene, -15, -1, 1.1, 1, -.4); islet(scene, 11, -9, 1.0, 2, -.4); islet(scene, -9, -10, 1.3, 3, -.2); lighthouse(scene, -6.6, -5.4, .9); deckChair(scene, 1.6, -5.2, -.3); }
+  else { islet(scene, -14, -18, 3.2, 11, -.6); lighthouse(scene, -14, -18, .9); islet(scene, 12, -12, 1.2, 2, -.4); }
   // far islets, then the Red Line across the back with the canal pouring down it
   islet(scene, -40, -60, 4, 4); islet(scene, 30, -70, 5, 5); islet(scene, 70, -90, 4, 6); islet(scene, -80, -95, 6, 7);
   redWall(scene, { axis: 'z', z0: -430, len: 1100, h: 120, rad: 13, n: 900, seed: 762 }); const wf = waterfall(scene, 60, -1.2, -418, 30, 123, 0);
@@ -129,7 +130,7 @@ function seaSet(o = {}) { occReset(); const kind = o.ship || 'rumbar', night = k
   scene.userData.occ = occReset(); return { scene, tint: night ? 0xd8d4f0 : 0xfffaf4, rim: 'rgba(255,246,226,.8)', rimDir: -1, shade: 'rgba(60,70,130,.35)', update(t) { wt.offset.set(t * .012, t * .02); ups.forEach(f => f(t)); } }; }
 
 export const LABOONSETS = {
-  capes: () => capesSet({}), capesShip: () => capesSet({ ship: 'rumbar', shipX: 6, shipZ: -30, drift: 2.4, shipRy: -.1 }), redline: () => redlineSet({}),
+  capes: () => capesSet({}), capesShip: () => capesSet({ ship: 'rumbar', shipX: 6, shipZ: -30, shipRy: -.1, noRock: 1 }), redline: () => redlineSet({}),
   rumbardeck: () => deckSet({ mode: 'rumbar' }), florian: () => deckSet({ mode: 'florian' }), sunnydeck: () => deckSet({ mode: 'sunny' }),
   searumbar: () => seaSet({ ship: 'rumbar', drift: 1.2 }), seaghost: () => seaSet({ ship: 'ghost', drift: .3 }), seasunny: () => seaSet({ ship: 'sunny', drift: 1.0, redline: 1, ry: .35 }),
 };

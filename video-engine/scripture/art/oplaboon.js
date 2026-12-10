@@ -133,11 +133,22 @@
     g.fillStyle = '#ffffff'; g.beginPath(); g.arc(ex - er * .35, ey - er * .35, er * .3, 0, 7); g.fill();
     if (o.cry) { g.globalAlpha = o.cry; g.fillStyle = 'rgba(140,210,255,.95)'; for (let k = 0; k < 3; k++) { const q = (t * .9 + k / 3) % 1; g.beginPath(); g.ellipse(ex - er * .2, ey + er * 1.4 + q * Hh * .45, er * .28, er * .5, 0, 0, 7); g.fill(); } g.globalAlpha = 1; }
     // blowhole spout
-    const sp = o.spout || 0; if (sp > 0) { const bx = X(.42), by = Y(.98), H2 = Hh * 1.3 * sp; g.save(); g.globalAlpha = .85;
-      // a tapering plume that splits and falls back, with droplets
-      [-1, 1].forEach(sd => { g.beginPath(); g.moveTo(bx - 14, by); g.quadraticCurveTo(bx - 10, by - H2 * .8, bx + sd * 30, by - H2); g.quadraticCurveTo(bx + sd * H2 * .22, by - H2 * 1.08, bx + sd * H2 * .3, by - H2 * .6);
-        g.quadraticCurveTo(bx + sd * H2 * .18, by - H2 * .88, bx + 10 * sd, by - H2 * .72); g.quadraticCurveTo(bx + 8, by - H2 * .3, bx + 14, by); g.closePath(); g.fillStyle = 'rgba(245,252,255,.95)'; g.fill(); g.lineWidth = 4; g.strokeStyle = 'rgba(150,200,235,.9)'; g.stroke(); });
-      g.fillStyle = 'rgba(235,248,255,.9)'; for (let k = 0; k < 16; k++) { const q = (t * 1.2 + k / 16) % 1, sd = k % 2 ? 1 : -1; g.beginPath(); g.arc(bx + sd * (H2 * .2 + q * H2 * .4), by - H2 * (1 - q * q * .9) + 20, 7 + (k % 3) * 4, 0, 7); g.fill(); } g.restore(); }
+    const sp = o.spout || 0; if (sp > 0) { const bx = X(.42), by = Y(.96), H2 = Hh * 1.25 * sp, wob = Math.sin(t * 9) * 4, top = by - H2;
+      const OUT = '#2f7fc4', MID = '#8fd2ff', HI = '#e6f7ff'; g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+      // the falling fountain arcs (drawn first so the column sits on top): dark outline pass, then light water pass
+      const arcs = [-1, -.62, -.28, .28, .62, 1].map(a => [a, H2 * (.38 + Math.abs(a) * .3)]);
+      [[OUT, 30], [MID, 20], [HI, 6]].forEach(([c, w]) => { g.strokeStyle = c; g.lineWidth = w * Math.max(.5, sp);
+        arcs.forEach(([a, r]) => { g.beginPath(); g.moveTo(bx + a * 8, top + 6); g.quadraticCurveTo(bx + a * r * .75, top - H2 * .2, bx + a * r, top + H2 * .42 + wob); g.stroke(); }); });
+      // the column: a tapering jet that widens towards the top
+      const col2 = () => { g.beginPath(); g.moveTo(bx - 16, by + 8); g.quadraticCurveTo(bx - 10 + wob, by - H2 * .5, bx - 34, top); g.quadraticCurveTo(bx, top - 26, bx + 34, top);
+        g.quadraticCurveTo(bx + 10 - wob, by - H2 * .5, bx + 16, by + 8); g.closePath(); };
+      col2(); g.fillStyle = MID; g.fill(); g.lineWidth = 6; g.strokeStyle = OUT; g.stroke();
+      g.strokeStyle = HI; g.lineWidth = 7; g.beginPath(); g.moveTo(bx - 4, by - 10); g.quadraticCurveTo(bx - 6 + wob, by - H2 * .5, bx - 16, top + 10); g.stroke();
+      // droplets falling off the arc ends
+      for (let k = 0; k < 14; k++) { const q = (t * 1.1 + k / 14) % 1, [a, r] = arcs[k % 6], dx = bx + a * r * (1 + q * .25), dy = top + H2 * .42 + q * H2 * .45, rr = (9 + (k % 3) * 4) * Math.max(.5, sp);
+        g.beginPath(); g.moveTo(dx, dy - rr * 1.8); g.quadraticCurveTo(dx + rr, dy - rr * .2, dx, dy + rr); g.quadraticCurveTo(dx - rr, dy - rr * .2, dx, dy - rr * 1.8);
+        g.fillStyle = MID; g.fill(); g.lineWidth = 4; g.strokeStyle = OUT; g.stroke(); }
+      g.restore(); }
     g.restore();
     // splash at the waterline
     if (o.foam !== 0) { const fy = o.y - 30 + (o.foamY || 0); g.fillStyle = 'rgba(255,255,255,.92)'; for (let k = 0; k < 16; k++) { const u = k / 15, px = x - L * .52 + u * L * 1.02, ph = Math.sin(t * 3 + k * 1.7); g.beginPath(); g.ellipse(px, fy + ph * 6, 34 + (k % 3) * 14, 14 + (k % 2) * 6, 0, 0, 7); g.fill(); } }
