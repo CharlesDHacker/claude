@@ -1,0 +1,23 @@
+---
+title: "Motion rules"
+date: 2026-12-10
+tags: [pipeline, motion, rules]
+---
+
+# Motion rules
+
+The user's bar: characters must move as fluidly and actively as the reference creator's. "We can keep our artstyle, the issue is character movements." The rules live in `video-engine/scripture/CLAUDE.md` and `docs/motion-analysis.md`; enforced by `tools/motioncheck.py`.
+
+1. **Act out the narration on the word**: `acts: [["@kicked", "kick"]]`. A new action every 0.5-1 s on screen.
+2. **Repeat for as long as the phrase lasts**: `{"n": 3}` or `{"until": 2.4}`.
+3. **Characters fill 60-80% of frame height.** Wides only as `establish` shots, at most 25% of shots.
+4. **Turn and enter**: `turn`, `look`, `turnaway`, `enter`, `drop`, `exit`. Fighters square up in profile (`sideOK: 1`, `face: "<other actor>"`).
+5. **Act with props and the body**: hold, lift, bite, offer; stretch, grow, squash.
+6. **Big impacts**: screen-size gold and white bursts, smears, wobble lines.
+7. **Camera holds still during an action, then cuts** about every 1-2 s. At most 2 whip pans per video.
+8. **Paper characters always use `skel: 1`**, or bent knees splay like a frog.
+9. **Something always moves** (`lively` is on by default).
+
+Acts available (`p3d/acts.js`): kick punch jump cheer stomp flex point doubletake hit slam laugh scared shrug cross facepalm think present chomp nod eat grow bonk glint showoff turnaway sheepish look turn enter drop exit bow grab stagger.
+
+Related: [QA gates](qa-gates.md), [engine](engine-p3d.md)

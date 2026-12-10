@@ -1,0 +1,23 @@
+---
+title: "One Piece Explained"
+date: 2026-12-10
+tags: [index, series]
+---
+
+# One Piece Explained
+
+Anime explainers in the reference creator's style, single narrator.
+
+| Episode | Title | Status | Length |
+|---|---|---|---|
+| [op01-katakuri](op01-katakuri.md) | HE STABBED HIMSELF | published | 96 s |
+| [op02-usopp](op02-usopp.md) | GOD USOPP | published | 86 s |
+| [op03-chopper](op03-chopper.md) | TONY TONY CHOPPER | published | 129 s |
+| [op04-vegapunk](op04-vegapunk.md) | DR. VEGAPUNK | published | 78 s |
+| [op05-beasts](op05-beasts.md) | THE BEASTS PIRATES | published | 74 s |
+| [op06-kuma](op06-kuma.md) | NOTHING HAPPENED… TWICE?! | published | 64 s |
+| [op07-laboon](op07-laboon.md) | 50 YEARS FOR A PROMISE?! | in-progress |  |
+
+Read an episode note for its script, cast, sets, files and production notes.
+
+Related: [all videos](../INDEX.md), [series bible](../../Pipeline/series-and-cast.md)

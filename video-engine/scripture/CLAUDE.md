@@ -40,3 +40,12 @@ contact sheet of motion (every 2nd frame over ~1.3 s of a key beat) before a ful
   card, one question answered as a so/but/then chain, ~195 words at ~3 words/s, no pause tags or "..." breaks, hard
   numbers, a turn phrase at the twist, and a two-line callback ending that flips the hook. Dry and quick, not trailer voice.
 - ElevenLabs credits are scarce: never repeat a generation to retry.
+
+## Obsidian vault (keep it current with every video)
+`vault/` is the user's Obsidian vault for these videos (home: `vault/INDEX.md`). For every new or re-rendered video:
+1. Run `python3 tools/vault_build.py` (regenerates `vault/Videos/<series>/<ep>.md` from lines, shots and videos;
+   text under each note's "## Production notes" heading is kept).
+2. Write that video's production notes there: what was built, fixes, QA results, audio, render time, user feedback.
+3. Log new user feedback in `vault/Log/feedback-and-decisions.md`, update `vault/Log/ideas-backlog.md`, and update
+   `vault/Pipeline/*` when a rule, tool or credit balance changes.
+4. Lint: `python3 <obsidian-notes skill>/scripts/vault_lint.py vault` must show 0 errors.

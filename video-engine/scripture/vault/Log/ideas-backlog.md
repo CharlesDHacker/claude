@@ -1,0 +1,27 @@
+---
+title: "Ideas backlog"
+date: 2026-12-10
+tags: [log, ideas]
+---
+
+# Ideas backlog
+
+## In progress
+
+- [OP07 Laboon](../Videos/one-piece/op07-laboon.md): script, voice and music done; waiting for reference images (Laboon with scars and Luffy's painting, Brook, Crocus, Twin Capes lighthouse and Red Line, optionally the Rumbar Pirates).
+
+## Pitched, not picked yet (One Piece)
+
+- Kaido's suicide attempts and his debut (ch. 795): the man who can't die.
+- The straw hat's lineage: Roger to Shanks to Luffy.
+- More "why did X do Y" paradox topics in the OP06 format.
+
+## Unfinished work
+
+- [MR04 Final Destination](../Videos/movie-recaps/mr04-final.md): script written, shots and render to do.
+- [OP03 Chopper](../Videos/one-piece/op03-chopper.md): overhaul to the new motion rules.
+- [OP05 Beasts Pirates](../Videos/one-piece/op05-beasts.md): fixes the user asked for.
+- [OP02 Usopp](../Videos/one-piece/op02-usopp.md): a video exists; rework still open.
+- Motion overhaul: re-render older One Piece videos to the new [motion rules](../Pipeline/motion-rules.md) if the user wants.
+
+Related: [feedback and decisions](feedback-and-decisions.md), [videos](../Videos/INDEX.md)
