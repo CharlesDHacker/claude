@@ -9,21 +9,20 @@ What the reference does, and how our pipeline now does the same thing.
 - **A turn at about 60%.** The story flips from wonder to threat ("But York…").
 - **The ending calls back the hook,** reversed ("the man whose invention erased a kingdom spent his last breath trying to save the world").
 
-## Camera
-- **It never stops.** Every shot dollies, trucks or cranes (`SH(..., dx, dz, dy)`), with handheld drift (`hand`).
-- **Cuts land every 1–2.5 s,** on caption chunks (`"@N05.2"`).
-- **Shot sizes alternate:** wide → waist → face. Wide shots set a new place; face shots land the emotion.
-- **Transitions:**
-  - `tr: "whip"` for a change of topic;
-  - `tr: "flash"` for an impact or a reveal;
-  - `o.punch` for a snap zoom on the key word;
-  - `trOut: "whip"` to whip out of a shot.
+## Camera (revised 2026-12 after a frame-by-frame study, docs/motion-analysis.md)
+- **The characters move, not the camera.** While someone acts, the camera holds still (a slight push at most). The old rule ("every shot dollies") made our videos feel like a slideshow with a moving camera.
+- **Cut to a new angle about every 1–2 s** inside a scene (wide, then low close-up, then medium), on caption chunks (`"@N05.2"`). Every angle mostly still.
+- **Characters fill 60–80% of frame height.** Wides are `o.establish` shots only (max 25%).
+- **Transitions:** hard cuts by default. `tr: "flash"` for an impact or a reveal. `o.punch` for a snap zoom on the key word. `tr: "whip"` at most twice per video.
 
-## Motion
-- **No held idle poses.** Each actor has keyed poses (`poses`) that change on the words. Pose changes ease over 0.6 s (softOut).
-- **The post pass adds `beats`** on every stressed word: a forearm flick, a body bob and a head nod.
-- **Bodies keep moving:** weight-shift sway, breathing, head-tilt drift, and two-harmonic arm drift (never random flapping).
-- **Hands flap with the voice only when the speaker is on screen** (`talkHands`).
+## Motion (revised 2026-12; enforced by tools/motioncheck.py)
+- **Act out every phrase on its word** with `acts` (p3d/acts.js): `["@ate", "chomp"]`, `["@kicked", "kick", {"n": 3}]`. One new action every 0.5–1 s; density gate 0.8 acts/s, reference 1–2.
+- **Actions repeat for the length of the phrase** (kick flurries, chewing, stretching).
+- **Snap timing:** a wind-up the other way, a fast move (0.07–0.15 s) with overshoot, a hold, a settle. Never the old 0.6 s ease.
+- **Turns, entrances and exits:** `turn`, `look`, `turnaway`, `sheepish`, `enter`, `drop`, `exit`. Fighters in profile facing each other.
+- **Props and the body tell the story:** hold, lift, bite, offer; stretch, grow, squash. Things that land on a character make it squash, with stars and a ring.
+- **Effects at the reference's scale:** screen-size gold and white impact bursts, smears as long as the limb, wobble lines on strain and laughing, glints on named objects.
+- **Something always moves:** breathing, sway, bob (`lively`, default on), `beats` on stressed words, and hands with the voice (`talkHands`).
 
 ## VFX (p3d/fx2.js)
 - `o.names` — label with shockwave rings, a held ellipse and twinkles

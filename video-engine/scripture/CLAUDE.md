@@ -1,0 +1,33 @@
+# Video engine: standing rules
+
+## Character motion (applies to every new video and every re-render)
+The user's bar: characters must move as fluidly and actively as the reference creator's
+(One Piece explainer shorts in docs/ref + the uploads studied in docs/motion-analysis.md).
+Read `docs/motion-analysis.md` before writing shots. In short:
+
+1. **Act out the narration, on the word.** Every phrase gets a physical action that matches
+   it, timed to the spoken word: `acts: [["@kicked", "kick"], ["@laughed", "laugh"]]`
+   (p3d/acts.js). Aim for a new action every 0.5-1 s on screen.
+2. **Repeat actions for as long as the phrase lasts.** "every kick" = a flurry:
+   `["@every", "kick", {"n": 3}]` or `{"until": 2.4}`. Chewing, stretching and straining loop.
+3. **Characters fill the frame**: 60-80% of frame height. Wides only as `o.establish` shots
+   (max 25% of shots).
+4. **Characters turn and enter.** Use `turn`, `look`, `turnaway`, `enter`, `drop`, `exit`.
+   Fighters square up in profile (`sideOK: 1`, `face: "<other actor key>"`).
+5. **Act with props and the body.** Hold, lift, bite, offer things. Show changes on the body
+   (stretch, grow, squash). Things that land on a character make it squash, with stars and a ring.
+6. **Big impacts.** Kicks, punches and landings make screen-size gold and white bursts.
+   Smears on fast limbs. Wobble lines on strain, laughing and shaking.
+7. **The camera holds still while someone acts, then cuts to a new angle** about every
+   1-2 s. No whip pans (max 2 per video). No camera travel during an action.
+8. **Something is always moving**: breathing, sway, bobbing (`lively`, on by default).
+
+**Gate:** `python3 tools/motioncheck.py build/X.timed.json` must report 0 fails before any
+full render. Also run `tools/framecheck.py` and `tools/stagecheck.py`. Show the user a
+contact sheet of motion (every 2nd frame over ~1.3 s of a key beat) before a full render.
+
+## Pipeline reminders
+- p3d episodes render with `node p3d/render3d.js build/X.timed.json out.mp4 --audio mix.wav --workers 2 --dir build/X_frames`
+  (`--dir` makes a crashed render resumable; a full render takes ~10 s per frame per worker).
+- Final encode under 100 MB: `ffmpeg -c:v libx264 -crf 20 -preset slow -pix_fmt yuv420p -movflags +faststart -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:a aac -b:a 192k`.
+- ElevenLabs credits are scarce: never repeat a generation to retry.
