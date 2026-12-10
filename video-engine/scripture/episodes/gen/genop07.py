@@ -62,7 +62,7 @@ J("@N01.2", "redline", [ram([("N01", "mountain", .1)], h=9, scars=1)[0]], [[24, 
 FACE("@N01.3", "capes", [CR(acts=[["@fifty", "nod", {"n": 2}], ["@years", "think", {"len": 1.0}]], expr="sad")], 0, 0, 0, CH, dy=-.1,
      o={"words": [[WT("N01", "fifty", -.05), "50 YEARS", 540, 520, 150, GOLD, -.06, "stamp"]]})
 J("@N01.4", "redline", [LB(.6, None, -6, 7.5, scars=1, cry=K([0, 0], [.6, .8]), mouth=.05)], [[1.0, 2.2, 3.6], [.9, 2.2, 3.4]], [[-1.2, 2.0, -6], [-1.2, 2.0, -6]], 40)
-FACE("@N01.5", "capes", [BR(hold="violin", arms="hold", acts=[["@still", "nod"], ["@promise", "glint", {"at": "head"}]], expr="smile")], 0, 0, 0, BH, dy=-.3,
+FACE("@N01.5", "capes", [BR(hold="violin", arms="hold", acts=[["@still", "nod"], ["@promise", "glint", {"at": "head"}]], expr="smile")], 0, 0, 0, BH, dy=-.1, ly=.12,
      o={"words": [[WT("N01", "promise", -.05), "A PROMISE", 540, 560, 130, GOLD, -.08, "stamp"]]})
 
 # ===== N02 as a baby, Laboon followed the Rumbar Pirates into the Grand Line
@@ -78,7 +78,7 @@ J("@N03.2", "capesShip", [LB(-1.2, None, 2.5, 3.6, baby=1, cry=K([0, 0], [.8, .9
 J("@N03.3", "capes", [CR(x=2.6, z=.3, arms="wave", acts=[["@twin", "look", {"yaw": -.6, "len": 1.0}]], expr="neutral"), LB(6.2, None, -3.5, 3.0, baby=1, mouth=K([0, .1], [.6, .5], [1.2, .2]), k="lb2")],
   [[3.4, 2.2, 9.5], [3.4, 2.2, 9.1]], [[4.3, 1.2, -2], [4.3, 1.2, -2]], 48, o={"establish": 1, "names": [[.1, "TWIN CAPES", "ENTRANCE TO THE GRAND LINE", 540, 300, GOLD]]})
 WAIST("@N03.4", "rumbardeck", [YO(acts=[["@promised", "point"], ["@back", "flex"]], expr="confident"), RB(1, .85, -1.2, acts=[["@come", "cheer"]], expr="happy")], .2, 0, 0, YH, dy=-.2, fov=48)
-FACE("@N03.5", "rumbardeck", [YBK(hold="violin", arms="hold", acts=[["@two", "nod", {"n": 3}]], expr="smile")], 0, 0, 0, YB, dy=-.3,
+FACE("@N03.5", "rumbardeck", [YBK(hold="violin", arms="hold", acts=[["@two", "nod", {"n": 3}]], expr="smile")], 0, 0, 0, YB, dy=-.1, ly=.12,
      o={"words": [[WT("N03", "two", -.05), "2-3 YEARS", 540, 560, 140, GOLD, -.06, "stamp"]]})
 
 # ===== N04 they never came; so Laboon started ramming the Red Line, trying to break through and find them himself
@@ -92,7 +92,7 @@ J("@N04.3", "redline", [lab], [[-.5, 2.6, 4.5], [-.6, 2.6, 4.2]], [[-4.2, 1.0, -
 J("@N04.4", "redline", [LB(1.2, None, -6, 7.5, scars=1, cry=K([0, .2], [.6, .9]), spout=K([0, 0], [.5, 1]), mouth=.05)], [[3.0, 2.4, 5.5], [2.9, 2.4, 5.2]], [[-.4, 2.6, -6], [-.4, 2.6, -6]], 44)
 
 # ===== N05 the twist: they didn't abandon him; the crew was wiped out in the Florian Triangle by poisoned weapons
-FACE("N05", "florian", [BR(acts=[["@twist", "doubletake"]], expr="shock")], 0, 0, 0, BH, dy=-.3,
+FACE("N05", "florian", [BR(acts=[["@twist", "doubletake"]], expr="shock")], 0, 0, 0, BH, dy=-.1, ly=.12,
      o={"words": [[WT("N05", "twist", -.05), "THE TWIST", 540, 540, 130, ORNG, -.06, "stamp"]]})
 WAIST("@N05.1", "rumbardeck", [YO(acts=[["@didn't", "look", {"yaw": .8, "len": 1.2, "expr": "sad"}]]), YBK(x=.8, z=-.6, hold="violin", arms="hold", acts=[["@abandon", "turnaway", {"expr": "sad", "len": 1.0}]])],
       .2, 0, -.2, YH, dy=-.2, fov=48, o={"words": [[WT("N05", "abandon", -.1), "NOT ABANDONED", 540, 360, 100, GOLD, -.03, "stamp"]]})
@@ -105,9 +105,9 @@ FACE("@N05.4", "florian", [YO(acts=[["@poisoned", "stagger", {"len": 1.0}], ["@w
 # ===== N06 only Brook came back, with the Revive-Revive Fruit, as a skeleton, and drifted alone for fifty years
 FULL("N06", "florian", [BR(acts=[["@brook", "enter", {"from": "R", "d": 2.2}], ["@back", "turn", {"yaw": 0}]], expr="neutral")], 0, 0, 0, BH, dy=-.3,
      o={"names": [[.2, "BROOK", "THE CREW'S MUSICIAN", 540, 300, GOLD]]})
-FACE("@N06.1", "florian", [YBK(hold="fruit", arms="hold", acts=[["@revive", "present"], ["@fruit", "chomp", {"n": 2}]], expr="determined")], 0, 0, 0, YB, dy=-.3,
+FACE("@N06.1", "florian", [YBK(hold="fruit", arms="hold", acts=[["@revive", "present"], ["@fruit", "chomp", {"n": 2}]], expr="determined")], 0, 0, 0, YB, dy=-.1, ly=.12,
      o={"words": [[WT("N06", "revive", -.05), "REVIVE-REVIVE FRUIT", 540, 520, 84, "#c8a8ff", -.04, "stamp"]]})
-FACE("@N06.2", "florian", [BR(acts=[["@skeleton", "laugh", {"len": 1.0}]], expr="laugh")], 0, 0, 0, BH, dy=-.3, kicks=[.05], tr="flash",
+FACE("@N06.2", "florian", [BR(acts=[["@skeleton", "laugh", {"len": 1.0}]], expr="laugh")], 0, 0, 0, BH, dy=-.1, ly=.12, kicks=[.05], tr="flash",
      o={"words": [[WT("N06", "skeleton", 0), "A SKELETON", 540, 560, 130, WHITE, -.06, "stamp"]]})
 J("@N06.3", "seaghost", [], [[-8, 2.5, 13], [-7.7, 2.5, 12.6]], [[0, 3.2, -6], [0, 3.2, -6]], 44)
 WAIST("@N06.4", "florian", [BR(hold="violin", arms="hold", acts=[["@fifty", "turnaway", {"expr": "sad", "len": 1.4}]], expr="sad")], 0, 0, 0, BH, dy=-.3,
@@ -116,18 +116,18 @@ WAIST("@N06.4", "florian", [BR(hold="violin", arms="hold", acts=[["@fifty", "tur
 # ===== N07 before they died, they recorded one last song for Laboon, so it could still reach him
 WAIST("N07", "florian", [YO(x=-.5, hold="toneDial", arms="hold", acts=[["@recorded", "present"]], expr="smile"), RB(1, .6, -1.2, acts=[["@before", "nod", {"n": 3}]], expr="smile"), RB(3, -1.1, -2.0, acts=[["@they", "laugh", {"len": 1.2}]], expr="happy")],
       -.15, 0, -.3, YH, dy=-.2, fov=50)
-FACE("@N07.2", "florian", [YBK(hold="violin", arms="hold", acts=[["@one", "nod", {"n": 3}], ["@song", "glint", {"at": "hand"}]], expr="closed")], 0, 0, 0, YB, dy=-.3,
+FACE("@N07.2", "florian", [YBK(hold="violin", arms="hold", acts=[["@one", "nod", {"n": 3}], ["@song", "glint", {"at": "hand"}]], expr="closed")], 0, 0, 0, YB, dy=-.1, ly=.12,
      o={"words": [[WT("N07", "one", -.05), "ONE LAST SONG", 540, 520, 120, GOLD, -.06, "stamp"]]})
 FACE("@N07.3", "sunnydeck", [BR(hold="toneDial", arms="hold", acts=[["@for", "present", {"len": 1.0}]], expr="smile")], 0, 0, 0, BH, dy=-.4, ly=-.25)
-J("@N07.4", "capes", [LB(5.5, None, -18, 12, scars=1, mouth=.05, spout=K([0, 0], [.6, .8]), cry=.5)], [[0, 1.6, 8], [.1, 1.6, 7.6]], [[5.0, 1.2, -18], [5.0, 1.2, -18]], 44)
+J("@N07.4", "capes", [LB(12.0, None, -12, 12, scars=1, mouth=.05, spout=K([0, 0], [.6, .8]), cry=.5)], [[6.0, 1.6, 8], [6.1, 1.6, 7.6]], [[6.5, 1.4, -12], [6.5, 1.4, -12]], 44)
 
 # ===== N08 then Luffy fought Laboon and painted a Jolly Roger on his head, promising a rematch, so Laboon finally stopped hitting the wall
 WAIST("N08", "capes", [LU(acts=[["@luffy", "punch"], ["@fought", "punch", {"n": 2}]], expr="fierce")], 0, 0, 0, LH, dy=-.1, kicks=[.6, 1.0],
       o={"hits": [[WT("N08", "fought", .1), [540, 820], 2.2, GOLD], [WT("N08", "fought", .45), [540, 820], 1.6, WHITE]]})
-J("@N08.1", "capes", [LB(4.0, None, -14, 11, scars=1, jolly=K([0, 0], [WT("N08", "painted", .05), 0], [WT("N08", "roger", .3), 1], e="lin"), mouth=.05),
-                      LU(x=-.9, z=3.6, hold="paintBrush", arms="hold", acts=[["@painted", "point", {"n": 3}]], expr="excited")], [[-1.0, 1.5, 6.6], [-.95, 1.5, 6.4]], [[.6, 1.5, -6], [.6, 1.5, -6]], 44)
-J("@N08.2", "capes", [LB(4.0, None, -14, 11, scars=1, jolly=1, mouth=K([0, .05], [.5, .4]), spout=K([0, 0], [.3, 1])), LU(x=1.2, z=2.0, hold="paintBrush", arms="hold", acts=[["@head", "cheer"]], expr="laugh")],
-  [[1.5, 1.8, 9], [1.4, 1.8, 8.6]], [[2.8, 1.6, -8], [2.8, 1.6, -8]], 46, o={"establish": 1})
+J("@N08.1", "capes", [LB(11.3, None, -10, 11, scars=1, jolly=K([0, 0], [WT("N08", "painted", .05), 0], [WT("N08", "roger", .3), 1], e="lin"), mouth=.05),
+                      LU(x=1.2, z=2.0, face="lab", sideOK=1, hold="paintBrush", arms="hold", acts=[["@painted", "point", {"n": 3}]], expr="excited")], [[.2, 1.4, 6.6], [.25, 1.4, 6.4]], [[4.5, 1.3, -8], [4.5, 1.3, -8]], 44)
+J("@N08.2", "capes", [LB(11.3, None, -10, 11, scars=1, jolly=1, mouth=K([0, .05], [.5, .4]), spout=K([0, 0], [.3, 1])), LU(x=1.6, z=1.0, hold="paintBrush", arms="hold", acts=[["@head", "cheer"]], expr="laugh")],
+  [[.6, 1.8, 8.5], [.65, 1.8, 8.2]], [[5.0, 1.4, -8], [5.0, 1.4, -8]], 46, o={"establish": 1})
 FACE("@N08.3", "capes", [LU(acts=[["@promising", "point"], ["@rematch", "flex"]], expr="excited")], 0, 0, 0, LH, dy=-.05,
      o={"words": [[WT("N08", "rematch", -.05), "REMATCH!", 540, 540, 150, GOLD, -.08, "stamp"]]})
 J("@N08.4", "redline", [LB(1.6, None, -6, 7.5, scars=1, jolly=1, mouth=K([0, .05], [1.0, .3]), spout=K([0, 0], [.9, 0], [1.3, 1]), squash=0)], [[3.2, 2.6, 6.5], [3.1, 2.6, 6.1]], [[-.2, 2.6, -6], [-.2, 2.6, -6]], 46,
@@ -140,15 +140,15 @@ FULL("@N09.1", "sunnydeck", [LU(c="luffy@tb", x=-.65, z=.5, acts=[["@same", "che
                               A("sanji@tb", .4, -.4, 1.8, k="sanji", acts=[["@crew", "point"]], expr="smile"), BR(x=.85, z=-.9, hold="violin", arms="hold", acts=[["@same", "laugh", {"len": 1.0}]], expr="laugh")],
       .1, 0, -.3, 1.8, dy=-.1, fov=52, o={"words": [[WT("N09", "same", -.05), "SAME CREW", 540, 330, 110, GOLD, -.05, "stamp"]]})
 J("@N09.2", "seasunny", [], [[12, 4, 16], [11.6, 4, 15.4]], [[0, 3.5, -6], [0, 3.5, -6]], 46)
-J("@N09.3", "capes", [LB(5.5, None, -18, 12, scars=1, jolly=1, mouth=K([0, .05], [.8, .35]), spout=K([0, 0], [.4, .9]))], [[-1.0, 1.6, 8], [-.9, 1.6, 7.6]], [[5.0, 1.4, -18], [5.0, 1.4, -18]], 44,
+J("@N09.3", "capes", [LB(12.0, None, -12, 12, scars=1, jolly=1, mouth=K([0, .05], [.8, .35]), spout=K([0, 0], [.4, .9]))], [[7.0, 1.6, 8], [6.9, 1.6, 7.6]], [[7.5, 1.6, -12], [7.5, 1.6, -12]], 44,
   o={"words": [[WT("N09", "laboon", -.05), "BACK TO LABOON", 540, 330, 96, BLUE, -.04, "stamp"]]})
-FACE("@N09.4", "sunnydeck", [BR(hold="violin", arms="hold", acts=[["@carrying", "showoff", {"len": .9}], ["@man", "glint", {"at": "head"}]], expr="smile")], 0, 0, 0, BH, dy=-.3)
+FACE("@N09.4", "sunnydeck", [BR(hold="violin", arms="hold", acts=[["@carrying", "showoff", {"len": .9}], ["@man", "glint", {"at": "head"}]], expr="smile")], 0, 0, 0, BH, dy=-.1, ly=.12)
 J("@N09.5", "capes", [YBK(x=3.0, z=.2, arms="wave", acts=[["@made", "nod", {"n": 2}], ["@promise", "cheer"]], expr="smile"), LB(7.0, None, -3.0, 3.6, baby=1, mouth=K([0, .2], [.4, .6], [.8, .3]), k="lb2")],
   [[2.4, 1.8, 7.6], [2.5, 1.8, 7.3]], [[4.4, 1.3, -1.5], [4.4, 1.3, -1.5]], 44, o={"words": [[WT("N09", "promise", -.05), "THAT PROMISE", 540, 330, 110, GOLD, -.05, "stamp"]]})
 
 # ===== N10 / N11 the callback: Laboon waited fifty years for one crew to come back; now one ship is bringing both promises home
-WAIST("N10", "capes", [CR(x=-.3, acts=[["@waited", "look", {"yaw": .8, "len": 1.2}], ["@years", "nod"]], expr="sad"), LB(5.0, None, -14, 11, scars=1, jolly=1, mouth=.05, cry=.6)],
-      -.3, 0, 0, CH, dy=-.1, sx=-.4, o={"words": [[WT("N10", "fifty", -.05), "50 YEARS", 540, 330, 130, GOLD, -.06, "stamp"]]})
+J("N10", "capes", [CR(x=2.3, z=1.0, acts=[["@waited", "look", {"yaw": .8, "len": 1.2}], ["@years", "nod"]], expr="sad"), LB(11.3, None, -10, 11, scars=1, jolly=1, mouth=.05, cry=.6)],
+  [[1.4, 1.5, 5.6], [1.45, 1.5, 5.4]], [[5.0, 1.4, -8], [5.0, 1.4, -8]], 44, o={"words": [[WT("N10", "fifty", -.05), "50 YEARS", 540, 330, 130, GOLD, -.06, "stamp"]]})
 WAIST("@N10.1", "rumbardeck", [YO(x=-.35, z=.2, arms="wave", acts=[["@one", "cheer"], ["@back", "cheer"]], expr="happy"), YBK(x=.6, z=-.5, arms="wave", acts=[["@crew", "laugh", {"len": .9}]], expr="happy")] + CREW(a1={"acts": [["@come", "cheer"]], "expr": "happy"}),
       .15, 0, -.2, YH, dy=-.2, fov=50)
 J("N11", "seasunny", [], [[-10, 3.5, 12], [-9.7, 3.5, 11.6]], [[0, 3.5, -6], [0, 3.5, -6]], 44, o={"words": [[WT("N11", "one", -.05), "ONE SHIP", 540, 330, 130, GOLD, -.06, "stamp"]]})
@@ -156,8 +156,8 @@ WAIST("@N11.2", "sunnydeck", [LU(c="luffy@tb", x=-.55, z=.4, acts=[["@both", "ch
       0, 0, 0, BH, dy=-.4, fov=44, o={"words": [[WT("N11", "both", -.05), "BOTH PROMISES", 540, 330, 110, GOLD, -.05, "stamp"]]})
 
 # ===== N12 outro card: Brook on the rock, Laboon behind with the Jolly Roger
-J("N12", "capes", [BR(x=-.6, z=.8, hold="violin", arms="hold", acts=[[0.1, "nod", {"n": 2}], ["@anime", "glint", {"at": "head"}]], expr="smile"), LB(5.0, None, -14, 11, scars=1, jolly=1, mouth=.3, spout=.8)],
-  [[-.6, 2.0, 7.5], [-.5, 2.0, 7.2]], [[1.0, 2.8, -4], [1.0, 2.8, -4]], 46,
+J("N12", "capes", [BR(x=2.0, z=1.0, hold="violin", arms="hold", acts=[[0.1, "nod", {"n": 2}], ["@anime", "glint", {"at": "head"}]], expr="smile"), LB(11.3, None, -10, 11, scars=1, jolly=1, mouth=.3, spout=.8)],
+  [[1.0, 2.0, 7.8], [1.05, 2.0, 7.5]], [[5.0, 2.4, -8], [5.0, 2.4, -8]], 46,
   o={"words": [[.1, "50 YEARS", 540, 300, 110, WHITE, -.03, "stamp"], [.45, "FOR A PROMISE?!", 540, 420, 96, GOLD, -.06, "stamp"]]})
 
 CAPN = {"N01": 6, "N02": 4, "N03": 6, "N04": 5, "N05": 5, "N06": 5, "N07": 5, "N08": 6, "N09": 6, "N10": 3, "N11": 3, "N12": 2}

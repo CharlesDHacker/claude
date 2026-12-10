@@ -133,10 +133,10 @@
     g.fillStyle = '#ffffff'; g.beginPath(); g.arc(ex - er * .35, ey - er * .35, er * .3, 0, 7); g.fill();
     if (o.cry) { g.globalAlpha = o.cry; g.fillStyle = 'rgba(140,210,255,.95)'; for (let k = 0; k < 3; k++) { const q = (t * .9 + k / 3) % 1; g.beginPath(); g.ellipse(ex - er * .2, ey + er * 1.4 + q * Hh * .45, er * .28, er * .5, 0, 0, 7); g.fill(); } g.globalAlpha = 1; }
     // blowhole spout
-    const sp = o.spout || 0; if (sp > 0) { const bx = X(.42), by = Y(.96), H2 = Hh * 1.25 * sp, wob = Math.sin(t * 9) * 4, top = by - H2;
+    const sp = o.spout || 0; if (sp > 0) { const bx = X(.42), by = Y(.96), H2 = Hh * .7 * sp, wob = Math.sin(t * 9) * 4, top = by - H2;
       const OUT = '#2f7fc4', MID = '#8fd2ff', HI = '#e6f7ff'; g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
       // the falling fountain arcs (drawn first so the column sits on top): dark outline pass, then light water pass
-      const arcs = [-1, -.62, -.28, .28, .62, 1].map(a => [a, H2 * (.38 + Math.abs(a) * .3)]);
+      const arcs = [-1, -.62, -.28, .28, .62, 1].map(a => [a, H2 * (.3 + Math.abs(a) * .22)]);
       [[OUT, 30], [MID, 20], [HI, 6]].forEach(([c, w]) => { g.strokeStyle = c; g.lineWidth = w * Math.max(.5, sp);
         arcs.forEach(([a, r]) => { g.beginPath(); g.moveTo(bx + a * 8, top + 6); g.quadraticCurveTo(bx + a * r * .75, top - H2 * .2, bx + a * r, top + H2 * .42 + wob); g.stroke(); }); });
       // the column: a tapering jet that widens towards the top
