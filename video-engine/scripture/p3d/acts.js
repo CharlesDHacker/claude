@@ -11,7 +11,7 @@ export const ACTS = {
   // front kick: crouch and guard, snap the leg up with a smear, impact at the foot, settle back
   kick: o => { const f = side(o); return { dur: 1.0, cyc: .5,
     poses: [[0, 'guard', .14], [.2, 'balance', .09], [.78, R, .3]],
-    legs: [[0, 'crouch', .14], [.2, f ? 'kickL' : 'kickR', .09], [.78, 'stand', .32]],
+    legs: [[0, 'dip', .14], [.2, f ? 'kickL' : 'kickR', .09], [.78, 'stand', .32]],
     exprs: [[0, 'determined'], [.2, 'fierce'], [.85, R]],
     fx: [{ type: 'smear', limb: 'foot' + f, t0: .17, t1: .36, w: 70 }, { type: 'hit', at: 'foot' + f, t: .29, size: 1.2 }], shake: [[.29, .5]] }; },
   // straight punch: pull the fist back, lunge and fire, impact at the fist
@@ -23,7 +23,7 @@ export const ACTS = {
   // jump: squash down, launch with arms up, land in a squash, stand
   jump: o => { const H = o.h ?? .8; return { dur: 1.0, cyc: .85,
     poses: [[0, 'fists', .1], [.15, o.arms || 'up', .1], [.78, R, .3]],
-    legs: [[0, 'crouch', .1], [.15, 'jump', .1], [.6, 'crouch', .07], [.8, 'stand', .25]],
+    legs: [[0, 'dip', .1], [.15, 'jump', .1], [.6, 'dip', .07], [.8, 'stand', .25]],
     exprs: o.expr ? [[0, o.expr], [.9, R]] : null,
     jump: [[.15, 0], [.36, H], [.6, 0]],
     fx: [{ type: 'ring', at: 'ground', t: .61, size: .9, flat: 1 }] }; },
@@ -37,7 +37,7 @@ export const ACTS = {
   // flex: dip, pop into a double-bicep flex, strain wobble lines, hold
   flex: o => ({ dur: o.len ?? 1.4,
     poses: [[0, 'fists', .1], [.15, 'flex', .08], [(o.len ?? 1.4) - .3, R, .3]],
-    legs: [[0, 'crouch', .1], [.15, 'wide', .08], [(o.len ?? 1.4) - .3, 'stand', .3]],
+    legs: [[0, 'dip', .1], [.15, o.wide ? 'wide' : 'stand', .1], [(o.len ?? 1.4) - .3, 'stand', .3]],
     exprs: [[0, 'grit'], [.15, 'confident'], [(o.len ?? 1.4) - .2, R]],
     fx: [{ type: 'wiggle', at: 'body', t0: .16, t1: (o.len ?? 1.4) - .35 }] }),
   // point: pull back, then jab a finger at the target
@@ -85,6 +85,21 @@ export const ACTS = {
   chomp: o => { const n = o.n ?? 3, P = [], E = [[0, 'happy']]; for (let i = 0; i < n; i++) { P.push([i * .3, 'eat', .07], [i * .3 + .15, 'cheeks', .07]); } P.push([n * .3 + .1, R, .3]); E.push([n * .3 + .2, R]);
     return { dur: n * .3 + .3, poses: P, exprs: E, beats: Array.from({ length: n }, (_, i) => i * .3 + .02) }; },
   nod: o => ({ dur: .6, beats: [0, .28] }),
+  // ---- props and the body ----
+  // eat: lift the held item to the mouth and bite, n times, chewing (cheeks) in between; o.item puts a prop in the hand for the shot
+  eat: o => { const n = o.n ?? 3, P = [[0, 'hold', .12]], E = [[0, 'happy']], B = []; for (let i = 0; i < n; i++) { const t = .25 + i * .42; P.push([t, 'eat', .09], [t + .2, 'hold', .12]); B.push(t + .08); E.push([t + .02, 'laugh'], [t + .22, 'happy']); }
+    const L = .25 + n * .42 + .2; P.push([L - .1, R, .3]); E.push([L, R]); return { dur: L, poses: P, exprs: E, beats: B, item: o.item, fx: [{ type: 'wiggle', at: 'head', t0: .3, t1: L - .2 }] }; },
+  // grow: the character gets bigger in steps (each with a knee dip, a ring at the head and a spark); o.to = final scale, o.n = steps
+  grow: o => { const n = o.n ?? 3, to = o.to ?? 1.5, S = [], L = [], F = []; for (let i = 0; i < n; i++) { const t = i * .45; S.push([t, 1 + (to - 1) * (i + 1) / n, .14]); L.push([t, 'dip', .06], [t + .14, 'stand', .2]); F.push({ type: 'ring', at: 'head', t: t + .1, size: .7 }, { type: 'glint', at: 'head', t: t + .12 }); }
+    return { dur: n * .45 + .2, scale: S, legs: L, exprs: [[0, o.expr || 'excited']], fx: F, hold: 1 }; },
+  // bonk: something lands on the head: squash down, eyes pop, stars spin round the head, recover
+  bonk: o => ({ dur: 1.3, poses: [[0, 'cheeks', .05], [.9, R, .3]], legs: [[0, 'dip', .05], [.3, 'stand', .2]], exprs: [[0, 'shock'], [1.1, R]], squash: [[0, .72, .05], [.25, 1, .25]],
+    fx: [{ type: 'hit', at: 'head', t: 0, size: .8, col: '#fff3a0' }, { type: 'stars', at: 'head', t0: .05, t1: 1.1 }], shake: [[0, .6]] }),
+  // glint: a sparkle and ring on something being named (at: 'hand' | 'handL' | 'head')
+  glint: o => ({ dur: .5, fx: [{ type: 'glint', at: o.at || 'hand', t: 0 }, { type: 'ring', at: o.at || 'hand', t: .02, size: .45 }] }),
+  // show: hold the item up and present it, with a glint on it
+  showoff: o => ({ dur: o.len ?? 1.2, poses: [[0, 'offer', .12], [(o.len ?? 1.2) - .25, R, .3]], exprs: [[0, 'excited'], [(o.len ?? 1.2) - .15, R]], item: o.item, beats: [.12],
+    fx: [{ type: 'glint', at: 'hand', t: .14 }, { type: 'ring', at: 'hand', t: .16, size: .45 }] }),
   // ---- acting: reacting to what is being said, turning the body ----
   // embarrassed / mocked: shrink, cross the arms, turn the head and body away from the camera
   turnaway: o => { const L = o.len ?? 1.4, d = o.dir ?? 1; return { dur: L,
@@ -100,7 +115,7 @@ export const ACTS = {
   // entrance: walk (or run) in from off-mark; from = 'L' | 'R' (world x), d = distance in metres
   enter: o => { const s = o.from === 'L' ? -1 : 1, d = o.d ?? 2.4, run = !!o.run, D = d / (run ? 3.2 : 1.5);
     return { dur: D + .3, pre: 1, move: [[0, [s * d, 0, 0], 0], [0, [0, 0, 0], D, 'lin']], walk: [0, D], flip: s > 0 ? [0, D] : null, views: [[0, 'side'], [D, o.end || 'front']],
-      legs: [[D, 'crouch', .06], [D + .12, 'stand', .2]], beats: [D] }; },
+      legs: [[D, 'dip', .06], [D + .12, 'stand', .2]], beats: [D] }; },
   // drop in from above: fall, squash on landing, ground ring, dust
   drop: o => { const H = o.h ?? 3; return { dur: .9, pre: 1, move: [[0, [0, H, 0], 0], [0, [0, 0, 0], .32, 'i']],
     poses: [[0, 'up', .05], [.32, 'fists', .06], [.75, R, .25]], legs: [[0, 'jump', .05], [.32, 'squat', .05], [.75, 'stand', .25]],
@@ -121,7 +136,7 @@ export function expandActs(a0) {
   let poses = a0.poses ? a0.poses.map(k => k.slice()) : [[0, a0.arms || 'idle']];
   let legs = a0.legPoses ? a0.legPoses.map(k => k.slice()) : [[0, a0.legs || 'stand']];
   let exprs = a0.exprs ? a0.exprs.map(k => k.slice()) : [[0, a0.expr && a0.expr !== 'auto' ? a0.expr : null]];
-  const jumpK = [], shakeK = [], fx = [], beats = (a0.beats || []).slice(), yawK = [], movK = [], walkW = [], views = [], flipW = []; let usedLegs = false, usedEx = false, preMove = null;
+  const scaleK = [], squashK = [], jumpK = [], shakeK = [], fx = [], beats = (a0.beats || []).slice(), yawK = [], movK = [], walkW = [], views = [], flipW = []; let usedLegs = false, usedEx = false, preMove = null;
   const merge = (track, keys, t0, t1, hold, rest0) => {
     const rest = rest0 ?? restAt(track, t0), after = restAt(track, t1 - 1e-6);
     const out = track.filter(k => k[0] < t0 - 1e-6 || k[0] >= t1).concat(keys.filter(k => !(hold && k[1] === R)).map(k => [t0 + k[0], k[1] === R ? rest : k[1], k[2]]));
@@ -145,6 +160,9 @@ export function expandActs(a0) {
     if (D.beats) D.beats.forEach(dt => beats.push(t0 + dt));
     if (D.yaw) D.yaw.filter(k => !(hold && k[1] === R)).forEach(([dt, v, mv]) => yawK.push([t0 + dt, v === R ? 0 : v, mv]));
     if (D.move) { D.move.forEach(([dt, v, mv, e]) => movK.push([t0 + dt, v, mv, e])); if (D.pre && preMove == null) preMove = D.move[0][1]; }
+    if (D.item && !a.hold) a.hold = D.item;
+    if (D.scale) D.scale.forEach(([dt, v, mv]) => scaleK.push([t0 + dt, v, mv]));
+    if (D.squash) D.squash.forEach(([dt, v, mv]) => squashK.push([t0 + dt, v, mv]));
     if (D.walk) walkW.push([t0 + D.walk[0], t0 + D.walk[1]]);
     if (D.flip) flipW.push([t0 + D.flip[0], t0 + D.flip[1]]);
     if (D.views) D.views.forEach(([dt, v]) => views.push([t0 + dt, v]));
@@ -164,6 +182,8 @@ export function expandActs(a0) {
   if (walkW.length) a.walk = win(walkW);
   if (flipW.length) a.flip = win(flipW);
   if (views.length) { const V = [[0, a0.view || 'front']]; views.sort((x, y) => x[0] - y[0]).forEach(k => { if (k[0] <= 1e-6) V[0] = [0, k[1]]; else V.push(k); }); a.views = V; }
+  if (scaleK.length && typeof a0.h === 'number') a.h = keyed(a0.h, scaleK.map(([t, v, mv]) => [t, a0.h * v, mv]), 'o');
+  if (squashK.length) a.sqY = keyed(1, squashK, 'o');
   if (a.lively == null) a.lively = 1;
   a.__actfx = fx;
   CACHE.set(a0, a); return a;
@@ -200,6 +220,15 @@ function wiggle(g, p, R, T, k) {
     g.beginPath(); g.arc(x - sd * h * 1.4, y, h * 1.6, -Math.PI / 5 + (sd < 0 ? Math.PI : 0), Math.PI / 5 + (sd < 0 ? Math.PI : 0)); g.lineWidth = 16; g.strokeStyle = INK; g.globalAlpha = k; g.stroke(); g.lineWidth = 8; g.strokeStyle = '#ffffff'; g.stroke(); } });
   g.restore(); }
 
+// glint: a four-point sparkle that pops and spins away
+function glint(g, p, age, R) { const k = age / .45; if (k < 0 || k > 1) return; const s = R * (k < .2 ? k / .2 : 1 - (k - .2) / .8 * .6) * .9, a = 1 - Math.max(0, (k - .6) / .4);
+  g.save(); g.translate(p[0] + R * .4, p[1] - R * .9); g.rotate(k * 1.2); g.globalAlpha = a; g.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? s * .18 : s, an = i / 8 * Math.PI * 2; g.lineTo(Math.cos(an) * r, Math.sin(an) * r); } g.closePath();
+  g.lineWidth = 10; g.strokeStyle = INK; g.stroke(); g.fillStyle = '#fffbe0'; g.fill(); g.beginPath(); g.arc(0, 0, s * .16, 0, 7); g.fillStyle = '#ffffff'; g.fill(); g.restore(); }
+// stars: little yellow stars orbiting the head (dizzy after a bonk)
+function stars(g, p, R, T, k) { g.save(); for (let i = 0; i < 5; i++) { const an = T * 7 + i / 5 * Math.PI * 2, x = p[0] + Math.cos(an) * R * 1.3, y = p[1] - R * .55 + Math.sin(an) * R * .35, s = R * .2 * (Math.sin(an) > 0 ? 1 : .7);
+    g.save(); g.translate(x, y); g.rotate(an); g.globalAlpha = k; g.beginPath(); for (let j = 0; j < 10; j++) { const r = j % 2 ? s * .45 : s, a2 = j / 10 * Math.PI * 2 - Math.PI / 2; g.lineTo(Math.cos(a2) * r, Math.sin(a2) * r); } g.closePath();
+    g.lineWidth = 7; g.strokeStyle = INK; g.stroke(); g.fillStyle = '#ffd83a'; g.fill(); g.restore(); } g.restore(); }
+
 // past(dt) -> { an, feet } evaluated dt seconds ago (only called while an effect needs it)
 // returns screen-size impact bursts as [[t, [x, y] card px, size, colour]]; the engine places them in the scene and draws them over everything
 export function actFx(g, A, lt, T, an, feet, past) {
@@ -209,6 +238,8 @@ export function actFx(g, A, lt, T, an, feet, past) {
     if (f.type === 'smear' && lt >= f.t0 && lt <= f.t1 + .05) { const pts = []; for (let k = 6; k >= 1; k--) { const P = past(k * .022); const q = P && where(f.limb, P.an, P.feet); if (q) pts.push(q); } const q0 = where(f.limb, an, feet); if (q0) pts.push(q0); smear(g, pts, f.w || 50); }
     if (f.type === 'ring' && lt >= f.t && lt <= f.t + .32) { const p = where(f.at, an, feet); if (p) ring(g, p, lt - f.t, (f.size || 1) * 1.35, f.flat); }
     if (f.type === 'hit' && lt >= f.t && lt <= f.t + .7) { const d = lt - f.t, P = d > .005 ? past(d) : { an, feet }, p = P && where(f.at, P.an, P.feet); if (p) hits.push([f.t, p, f.size || 1, f.col]); }
+    if (f.type === 'glint' && lt >= f.t && lt <= f.t + .45) { const p = where(f.at, an, feet); if (p) glint(g, p, lt - f.t, (an && an.headR) || 120); }
+    if (f.type === 'stars' && lt >= f.t0 && lt <= f.t1) { const p = where('head', an, feet), k = Math.min(1, (lt - f.t0) / .08, (f.t1 - lt) / .15); if (p) stars(g, p, (an && an.headR) || 120, T, k); }
     if (f.type === 'wiggle' && lt >= f.t0 && lt <= f.t1) { const p = where(f.at, an, feet), R = (an && an.headR) || 120, k = Math.min(1, (lt - f.t0) / .06, (f.t1 - lt) / .1); if (p) wiggle(g, p, f.at === 'body' ? R * 1.6 : R, T, k); }
   });
   g.restore(); return hits; }

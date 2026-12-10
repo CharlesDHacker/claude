@@ -20,7 +20,9 @@ Read `docs/motion-analysis.md` before writing shots. In short:
    Smears on fast limbs. Wobble lines on strain, laughing and shaking.
 7. **The camera holds still while someone acts, then cuts to a new angle** about every
    1-2 s. No whip pans (max 2 per video). No camera travel during an action.
-8. **Something is always moving**: breathing, sway, bobbing (`lively`, on by default).
+8. **Paper characters always use `skel: 1`** (3D-skeleton legs). Without it, any knee bend
+   splays the legs out like a frog.
+9. **Something is always moving**: breathing, sway, bobbing (`lively`, on by default).
 
 **Gate:** `python3 tools/motioncheck.py build/X.timed.json` must report 0 fails before any
 full render. Also run `tools/framecheck.py` and `tools/stagecheck.py`. Show the user a

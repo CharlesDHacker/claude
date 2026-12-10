@@ -171,4 +171,9 @@ function kanabo(par, o = {}) { const g = new THREE.Group(); par.add(g); const ir
   for (let r = 0; r < 7; r++) for (let k = 0; k < 8; k++) { const y = .45 + r * .18, rr = .045 + (.085 - .045) * (y - .25) / 1.35, a = k / 8 * Math.PI * 2 + (r % 2) * .4, sp = r % 2 === 0;
     add(g, sp ? new THREE.ConeGeometry(.018, .07, 6) : new THREE.SphereGeometry(.016, 8, 6), stud, Math.cos(a) * rr, y, Math.sin(a) * rr, { r: [0, -a, -Math.PI / 2], ink: .002 }); }
   return g; }
-Object.assign(PROPS3D, { mogura, donut, kabuto, tatab, kikoku, kanabo });
+// a round fruit with swirl marks (devil fruits, apples): o.col, o.swirl
+function fruit(par, o = {}) { const g = new THREE.Group(); par.add(g); const c = PM({ color: new THREE.Color(o.col || '#e45c96') }), d = PM({ color: new THREE.Color(o.swirl || '#a8306a') });
+  add(g, new THREE.SphereGeometry(.085, 24, 18), c, 0, .085, 0, { ink: .004 });
+  [[0, .1, .07, .03], [.045, .06, .055, .022], [-.045, .065, .055, .02]].forEach(([x, y, z, r]) => add(g, new THREE.TorusGeometry(r, .006, 8, 20), d, x, y, z, { r: [0, Math.atan2(x, z), 0] }));
+  add(g, new THREE.CylinderGeometry(.007, .009, .05, 8), PM({ color: 0x3a5a24 }), 0, .18, 0, { r: [0, 0, .3] }); add(g, new THREE.SphereGeometry(.03, 10, 6), PM({ color: 0x5aa03a }), .03, .19, 0, { s: [1.4, .4, .8], r: [0, 0, -.4] }); return g; }
+Object.assign(PROPS3D, { mogura, donut, kabuto, tatab, kikoku, kanabo, fruit });

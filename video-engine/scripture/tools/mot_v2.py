@@ -13,7 +13,7 @@ def hold_cam(i):  # camera holds still while they act; keep the end framing
 acts(0, 'kaido', [0.05, 'drop', {'h': 4}])
 for c, d in (('king', .25), ('queen', .3), ('jack', .2)): acts(0, c, [d + .1, 'look', {'yaw': 0, 'len': .6, 'expr': 'shock'}])
 # 1 "Kaido himself." close: pop into a flex on his name, strain lines
-acts(1, 'kaido', ['@kaido', 'flex', {'len': 1.2}])
+acts(1, 'kaido', ['@kaido', 'flex', {'len': 1.2, 'wide': 1}])
 # 2 "A man who turns": stomp on "man", whips round on "turns"
 acts(2, 'kaido', ['@man', 'stomp'], ['@turns', 'look', {'yaw': 1.3, 'len': .5, 'expr': 'shout'}])
 # 4 "and cannot die.": takes a hit on "cannot", laughs it off on "die"
@@ -28,9 +28,9 @@ acts(7, 'king', [0, 'drop', {'h': 2.5}])
 # 8 "Queen.": belly-bounce jump and a laugh
 acts(8, 'queen', ['@queen', 'jump', {'h': .4, 'expr': 'laugh'}])
 # 9 "Jack.": double stomp, then flex
-acts(9, 'jack', ['@jack', 'stomp', {'n': 2}], [1.3, 'flex', {'len': .55}])
+acts(9, 'jack', ['@jack', 'stomp', {'n': 2}], [1.3, 'flex', {'len': .55, 'wide': 1}])
 # 10 "Each worth a billion berries or more.": everyone moving
-acts(10, 'jack', ['@each', 'flex', {'len': 1.0}]); acts(10, 'queen', ['@billion', 'cheer'])
+acts(10, 'jack', ['@each', 'flex', {'len': 1.0, 'wide': 1}]); acts(10, 'queen', ['@billion', 'cheer'])
 acts(10, 'king', [0.2, 'punch', {'n': 3}]); acts(10, 'kaido', ['@more', 'laugh', {'len': 1.2}])
 json.dump(E, open('build/mot_v2.timed.json', 'w'))
 print('ok', len(S))
