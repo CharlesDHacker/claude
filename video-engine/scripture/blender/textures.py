@@ -99,3 +99,50 @@ def luffy_vest():
 
 if __name__ == '__main__':
     luffy_face('neutral'); luffy_face('happy'); luffy_vest(); print('ok')
+
+
+def luffy_face2(expr='neutral', name=None):
+    W, H = 1024, 900; im = canvas(W, H); d = ImageDraw.Draw(im); S = SS; rnd = random.Random(4)
+    X = lambda u: u * W * S; Y = lambda v: v * H * S
+    bl = Image.new('RGBA', im.size, (0, 0, 0, 0)); bd = ImageDraw.Draw(bl)
+    for s in (-1, 1): bd.ellipse([X(.5 + s * .3) - 80 * S, Y(.71) - 34 * S, X(.5 + s * .3) + 80 * S, Y(.71) + 34 * S], fill=(240, 110, 110, 150))
+    im.alpha_composite(bl.filter(ImageFilter.GaussianBlur(22 * S)))
+    # bangs
+    tips = [(.0, .5), (.05, .33), (.1, .47), (.16, .3), (.22, .44), (.28, .29), (.34, .42), (.41, .27), (.47, .4), (.53, .27), (.59, .41), (.66, .28), (.72, .44), (.78, .29), (.85, .46), (.9, .32), (.95, .5), (1, .34)]
+    poly = [(X(-.02), Y(0)), (X(1.02), Y(0)), (X(1.02), Y(.36))] + [(X(u), Y(v + (.03 if i % 2 else 0))) for i, (u, v) in reversed(list(enumerate(tips)))] + [(X(-.02), Y(.4))]
+    d.polygon(wobble_poly(poly, 2 * S, rnd), fill=INK)
+    ex, ey = .19, .58; ew, eh = .085 * W * S, .115 * H * S
+    for s in (-1, 1):
+        cx, cy = X(.5 + s * ex), Y(ey)
+        if expr == 'happy':
+            stroke(d, quad((cx - ew, cy + 10 * S), (cx, cy - eh * 1.5), (cx + ew, cy + 10 * S)), 16 * S, INK); continue
+        # eye: big dark shape, the top edge flat and slanting down toward the nose (determined)
+        inner_top, outer_top = cy - eh * .55, cy - eh * .95
+        top_in = (cx - s * ew, inner_top); top_out = (cx + s * ew, outer_top)
+        pts = [top_in] + [(cx + s * ew * math.cos(t), cy + eh * .1 + eh * .9 * math.sin(t)) for t in [i / 20 * math.pi for i in range(21)]][::(1 if s < 0 else 1)]
+        eye = [top_in, top_out] + [(cx + s * ew * math.cos(t), cy + eh * .05 + eh * .85 * math.sin(t)) for t in [i / 24 * math.pi for i in range(25)]]
+        d.polygon(eye, fill=(20, 16, 30, 255))
+        # iris glint: dark blue-grey lower half, then highlights
+        gl = Image.new('RGBA', im.size, (0, 0, 0, 0)); gd = ImageDraw.Draw(gl); gd.ellipse([cx - ew * .6, cy + eh * .1, cx + ew * .6, cy + eh * .85], fill=(70, 72, 110, 255))
+        mk = Image.new('L', im.size, 0); ImageDraw.Draw(mk).polygon(eye, fill=255); im.paste(Image.alpha_composite(im, gl.filter(ImageFilter.GaussianBlur(8 * S))), (0, 0), mk); d = ImageDraw.Draw(im)
+        d.ellipse([cx - s * ew * .55 - ew * .28, cy - eh * .45, cx - s * ew * .55 + ew * .28, cy - eh * .45 + ew * .56], fill=(255, 255, 255, 255))
+        d.ellipse([cx + s * ew * .3 - ew * .13, cy + eh * .35, cx + s * ew * .3 + ew * .13, cy + eh * .35 + ew * .26], fill=(255, 255, 255, 255))
+        # heavy upper lash with an outer flick, short lower lash
+        stroke(d, [(top_in[0] - s * 6 * S, top_in[1] + 4 * S), (top_out[0] + s * 14 * S, top_out[1] - 2 * S), (top_out[0] + s * 30 * S, top_out[1] - 16 * S)], 15 * S, INK)
+        stroke(d, quad((cx + s * ew * .2, cy + eh * 1.05), (cx + s * ew * .75, cy + eh * 1.0), (cx + s * ew * 1.05, cy + eh * .7)), 6 * S, INK)
+        # brow: thick wedge, inner end pulled down
+        bi, bo = (cx - s * ew * 1.0, Y(ey - .14)), (cx + s * ew * 1.25, Y(ey - .21))
+        d.polygon(wobble_poly([(bi[0], bi[1] - 6 * S), (bo[0], bo[1] - 12 * S), (bo[0] + s * 10 * S, bo[1] + 4 * S), (bi[0], bi[1] + 14 * S)], 1 * S, rnd), fill=INK)
+    # scar under his left eye (viewer's right)
+    sx, sy = X(.5 + ex + .02), Y(.74)
+    stroke(d, quad((sx - 40 * S, sy + 6 * S), (sx, sy - 10 * S), (sx + 40 * S, sy + 2 * S)), 7 * S, (178, 36, 40, 255))
+    for k in (-1, 1): stroke(d, [(sx + k * 15 * S - 5 * S, sy - 18 * S), (sx + k * 15 * S + 5 * S, sy + 16 * S)], 6 * S, (178, 36, 40, 255))
+    my = Y(.85)
+    if expr == 'happy': stroke(d, quad((X(.43), my - 8 * S), (X(.5), my + 26 * S), (X(.57), my - 8 * S)), 10 * S, INK)
+    else:
+        stroke(d, quad((X(.45), my + 6 * S), (X(.5), my - 8 * S), (X(.55), my + 6 * S)), 10 * S, INK)
+        stroke(d, [(X(.485), my + 20 * S), (X(.515), my + 20 * S)], 6 * S, INK)
+    return done(im, name or f'luffy2_face_{expr}.png')
+
+if __name__ == '__main__':
+    luffy_face2('neutral'); luffy_face2('happy')
