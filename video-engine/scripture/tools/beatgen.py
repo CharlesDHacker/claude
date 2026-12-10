@@ -4,13 +4,28 @@ soft sustained pad under the voice, a bell line around C6-E6, light trap drums w
 Original composition: only the genre traits are shared, not their melody. User notes: no clap/snare; the bed always
 sits well under the narrator (mix it with tools/musicbed.py, which measures and enforces the gap).
 
-usage: python3 tools/beatgen.py out.wav [seconds=72] [seed=1] [bpm=108]
+usage: python3 tools/beatgen.py out.wav [seconds=72] [seed=1] [bpm=0 (mood default)] [mood=chill|emotional|hype|mystery]
+Pick the mood that fits the video's story (Kuma backstory = emotional, a fight = hype, a secret/lore reveal = mystery).
 Sections: 4-bar intro (pad, keys, bells), main with drums, a 4-bar breakdown every 16 bars, main again; fades out.
 """
 import sys, numpy as np, wave
 
 out = sys.argv[1]; SECS = float(sys.argv[2]) if len(sys.argv) > 2 else 72; SEED = int(sys.argv[3]) if len(sys.argv) > 3 else 1
-BPM = float(sys.argv[4]) if len(sys.argv) > 4 else 108
+MOOD = sys.argv[5] if len(sys.argv) > 5 else 'chill'
+# mood presets: tempo, harmony (bass root, pad chord, keys voicing per bar), how busy the drums are, which lead plays
+MOODS = {
+  'chill':     dict(bpm=108, drums=1.0, lead='bell', bass='808', keysg=1.0, padg=1.0),
+  'emotional': dict(bpm=80, drums=.35, lead='piano', bass='sub', keysg=1.4, padg=1.35,
+                    prog=[(33, [57, 60, 64, 71]), (29, [57, 60, 64, 65]), (36, [55, 60, 64, 62]), (40, [56, 59, 62, 64])],
+                    keys=[[57, 64, 67, 71], [57, 60, 64, 65], [55, 60, 62, 67], [56, 59, 64, 62]]),
+  'hype':      dict(bpm=128, drums=1.6, lead='bell', bass='808', keysg=.7, padg=.8,
+                    prog=[(33, [57, 60, 64, 69]), (29, [57, 60, 65, 69]), (31, [55, 59, 62, 67]), (40, [56, 59, 62, 64])],
+                    keys=[[57, 60, 64, 69], [57, 60, 65, 69], [55, 59, 62, 67], [56, 59, 64, 68]]),
+  'mystery':   dict(bpm=96, drums=.6, lead='bell', bass='808', keysg=.8, padg=1.2,
+                    prog=[(33, [57, 60, 64, 71]), (34, [58, 62, 65, 69]), (33, [57, 60, 64, 67]), (40, [56, 59, 62, 65])],
+                    keys=[[57, 60, 64, 71], [58, 62, 65, 69], [57, 60, 64, 67], [56, 59, 62, 65]])}
+MD = MOODS[MOOD]
+BPM = float(sys.argv[4]) if len(sys.argv) > 4 and float(sys.argv[4]) > 0 else MD['bpm']
 SR = 44100; rng = np.random.default_rng(SEED); BEAT = 60 / BPM; BAR = 4 * BEAT; S16 = BEAT / 4
 N = int(SECS * SR); L = np.zeros(N); R = np.zeros(N)
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
@@ -87,25 +102,46 @@ THEME = [[[(0, 76), (4, 74), (6, 76), (8, 79)], [(0, 76), (4, 72), (8, 71), (10,
          [[(0, 79), (4, 76), (8, 74), (12, 76)], [(0, 72), (6, 76), (8, 74), (12, 72)], [(0, 77), (4, 74), (8, 72), (10, 71)], [(0, 71), (6, 68), (8, 64)]]]
 KEYHITS = [[0, 6, 12], [0, 6, 10], [0, 6, 12], [0, 4, 10, 14]]
 
+if 'prog' in MD: PROG, KEYS = MD['prog'], MD['keys']
+def gen_theme(seed):  # chord-tone melody for the non-chill moods: rhythm cells + mostly stepwise motion between chord tones
+    r = np.random.default_rng(seed); cells = [[0, 4, 8], [0, 6, 8, 12], [0, 3, 6, 10], [0, 8], [0, 4, 6, 12]]; out = []; last = 76
+    for root, ch in PROG:
+        tones = sorted({m + 12 * k for m in ch for k in (0, 1) if 69 <= m + 12 * k <= 83}) or [76]; bar = []
+        for st in cells[r.integers(len(cells))]:
+            near = sorted(tones, key=lambda m: abs(m - last) + r.random() * 3); last = near[0] if r.random() < .75 else near[min(1, len(near) - 1)]; bar.append((st, last))
+        out.append(bar)
+    return out
+if MOOD != 'chill': THEME = [gen_theme(SEED), gen_theme(SEED + 7)]
+def piano(m, dur=2.2):  # felt-piano lead: a few decaying partials, soft hammer
+    n = int(dur * SR); t = np.arange(n) / SR; f = hz(m); x = np.zeros(n)
+    for k, a in enumerate([1, .45, .22, .1]): x += a * np.sin(2 * np.pi * f * (k + 1) * (1 + .0004 * k * k) * t) * np.exp(-t / (1.1 / (1 + k * .7)))
+    return lp(x, 3000) * env(n, .006, 99, 1, .2)
+def sub(m, dur):
+    n = int(dur * SR); t = np.arange(n) / SR; return np.sin(2 * np.pi * hz(m) * t) * env(n, .08, 99, 1, .3)
+DR = MD['drums']
 bars = int(np.ceil(SECS / BAR)); last_root = None
 for b in range(bars):
     t0 = b * BAR; root, ch = PROG[b % 4]; cyc = b // 4
     intro = b < 4; breakdown = (b % 16) >= 12 and b > 4; drums = not intro and not breakdown
-    put(pad(ch, BAR + 1.2, .7 if not drums else 1), t0, g=.2)
-    for st in KEYHITS[b % 4]: put(keys(KEYS[b % 4], 1.4), t0 + st * S16, -.15, .09 if drums else .11)
-    if not intro:
+    put(pad(ch, BAR + 1.2, .7 if not drums else 1), t0, g=.2 * MD['padg'])
+    for st in KEYHITS[b % 4]: put(keys(KEYS[b % 4], 1.4), t0 + st * S16, -.15, (.09 if drums else .11) * MD['keysg'])
+    if not intro and MD['bass'] == 'sub': put(sub(root + 12, BAR + .2), t0, 0, .22)
+    elif not intro:
         put(bass808(root, BEAT * 2.4, glide_from=last_root), t0, 0, .3)
         put(bass808(root, BEAT * .9), t0 + 2.5 * BEAT, 0, .21)
         if b % 2 == 1: put(bass808(root + 12, BEAT * .5, glide_from=root), t0 + 3.5 * BEAT, 0, .16)
     last_root = root
     if not intro or b >= 2:   # the theme enters halfway through the intro
-        for st, m in THEME[cyc % 2][b % 4]: put(bell(m + 12, 1.8), t0 + st * S16, .25 if st % 8 else -.2, .1)
-    if drums:
-        for st in (0, 10): put(kick(), t0 + st * S16, 0, .5)
+        for st, m in THEME[cyc % 2][b % 4]: put(piano(m, 2.4) if MD['lead'] == 'piano' else bell(m + 12, 1.8), t0 + st * S16, .25 if st % 8 else -.2, .16 if MD['lead'] == 'piano' else .1)
+    if drums and DR < .5:   # sparse: a soft kick on 1 and quiet off-beat hats
+        put(kick(), t0, 0, .35)
+        for st in (4, 12): put(hat(), t0 + st * S16, .3, .07)
+    elif drums:
+        for st in ((0, 6, 10) if DR > 1.2 else (0, 10)): put(kick(), t0 + st * S16, 0, .5)
         if b % 4 == 3: put(kick(), t0 + 14 * S16, 0, .35)
         roll = b % 4 == 3
         for st in range(16):
-            if st % 2 == 0: put(hat(), t0 + st * S16, .3, .17 if st % 4 == 0 else .11)
+            if st % 2 == 0 or DR > 1.2: put(hat(), t0 + st * S16, .3, (.17 if st % 4 == 0 else .11) * (.8 if DR < 1 else 1))
             elif roll and st >= 12: put(hat(), t0 + st * S16, .3, .09)
             if st % 4 == 2: put(shaker(), t0 + st * S16, -.35, .1)
         if roll:
@@ -122,4 +158,4 @@ fade = np.ones(N); fi = int(2 * SR); fade[:int(.05 * SR)] = np.linspace(0, 1, in
 st = np.stack([L, R], 1) * fade[:, None]; st = np.tanh(1.2 * st / np.max(np.abs(st))); st /= np.max(np.abs(st)) * 1.12
 with wave.open(out, 'wb') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((st * 32767).astype('<i2').tobytes())
-print(f'{out}: {SECS:.0f}s, {BPM:.0f} BPM, A minor, Cmaj7-Am9-Bm7b5-E7, seed {SEED}')
+print(f'{out}: {SECS:.0f}s, {BPM:.0f} BPM, mood {MOOD}, seed {SEED}')

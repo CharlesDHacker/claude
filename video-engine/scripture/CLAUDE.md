@@ -32,8 +32,10 @@ contact sheet of motion (every 2nd frame over ~1.3 s of a key beat) before a ful
 - p3d episodes render with `node p3d/render3d.js build/X.timed.json out.mp4 --audio mix.wav --workers 2 --dir build/X_frames`
   (`--dir` makes a crashed render resumable; a full render takes ~10 s per frame per worker).
 - Final encode under 100 MB: `ffmpeg -c:v libx264 -crf 20 -preset slow -pix_fmt yuv420p -movflags +faststart -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:a aac -b:a 192k`.
-- Music: generate the bed with `python3 tools/beatgen.py build/X.music.wav <secs> <seed>` (reference vibe, no clap) and lay it
-  under the narration with `python3 tools/musicbed.py voice.wav music.wav mix.wav` (music 15 dB under the voice, ducked while talking).
+- Music: generate the bed with `python3 tools/beatgen.py build/X.music.wav <secs> <seed> 0 <mood>` (reference vibe, no clap;
+  mood = emotional / hype / mystery / chill, matched to the story) and lay it
+  under the narration with `python3 tools/musicbed.py voice.wav music.wav mix.wav` (music 9 dB under the voice: clearly
+  audible but the voice always on top).
 - Narration: no `[long pause]` tags; keep it continuous, fast and conversational, with asides and reactions
   (our narrator was measured pausing ~5 times per 10 s; the reference narrator almost never pauses).
 - ElevenLabs credits are scarce: never repeat a generation to retry.
