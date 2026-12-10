@@ -32,7 +32,7 @@ const steelTex = () => once('steel', () => tex(64, 256, (g, w, h) => { const gr 
 const rayskin = () => once('ray', () => tex(128, 128, (g, w, h) => { g.fillStyle = '#efe8da'; g.fillRect(0, 0, w, h); const r = rnd(11); for (let i = 0; i < 260; i++) { const x = r() * w, y = r() * h, s = 2 + r() * 3; g.fillStyle = `rgba(255,255,250,${.6 + r() * .4})`; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); g.strokeStyle = 'rgba(150,140,120,.4)'; g.lineWidth = 1; g.stroke(); } }, { rep: [2, 4] }));
 const lacq = (col, fleck) => once('lq' + col, () => tex(128, 512, (g, w, h) => { g.fillStyle = col; g.fillRect(0, 0, w, h); const r = rnd(3); g.fillStyle = fleck || 'rgba(255,230,180,.08)'; for (let i = 0; i < 300; i++) g.fillRect(r() * w, r() * h, 1.5, 1.5); }));
 
-const diamondWrap = () => once('dw', () => tex(128, 256, (g, w, h) => { g.fillStyle = '#16141c'; g.fillRect(0, 0, w, h); g.fillStyle = '#f2ece0'; for (let y = 0; y < h; y += 64) { g.beginPath(); g.moveTo(w / 2, y + 8); g.lineTo(w - 10, y + 32); g.lineTo(w / 2, y + 56); g.lineTo(10, y + 32); g.closePath(); g.fill(); } }, { rep: [2, 2] }));
+const diamondWrap = (bg = '#16141c', fg = '#f2ece0') => once('dw' + bg + fg, () => tex(128, 256, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; for (let y = 0; y < h; y += 64) { g.beginPath(); g.moveTo(w / 2, y + 8); g.lineTo(w - 10, y + 32); g.lineTo(w / 2, y + 56); g.lineTo(10, y + 32); g.closePath(); g.fill(); } }, { rep: [2, 2] }));
 // blade: a sectioned sweep. Each facet strip gets its own vertices so ridges stay crisp; groups: 0 = ha/hira with temper line, 1 = shinogi-ji, 2 = mune
 function bladeGeo(L, o = {}) { const N = 72, pos = [], uv = [], idx = [[], [], []], sori = o.sori ?? .028, W0 = o.w ?? .031, T0 = o.t ?? .0075;
   const at = u => { let w = W0 * (1 - .28 * u), t = T0 * (1 - .4 * u), cx = -sori * Math.pow(u, 1.5), shift = 0; const ky = .9; if (u > ky) { const k = (u - ky) / (1 - ky); const f = Math.sqrt(Math.max(0, 1 - k * k)); w *= Math.max(.02, f); t *= Math.max(.05, f); shift = W0 * .3 * k * k; } return { w, t, cx: cx - shift, y: u * L }; };
@@ -53,17 +53,31 @@ function tsubaGeo(R = .043) { const sh = new THREE.Shape(); for (let i = 0; i <=
   [-1, 1].forEach(s => { const p = new THREE.Path(); p.absellipse(s * .019, 0, .0045, .008, 0, Math.PI * 2); sh.holes.push(p); });
   [-1, 1].forEach(s => { const p = new THREE.Path(); p.moveTo(s * .025, .018); p.quadraticCurveTo(s * .035, .026, s * .032, .008); p.quadraticCurveTo(s * .029, .016, s * .025, .018); sh.holes.push(p); const p2 = new THREE.Path(); p2.moveTo(s * .025, -.018); p2.quadraticCurveTo(s * .035, -.026, s * .032, -.008); p2.quadraticCurveTo(s * .029, -.016, s * .025, -.018); sh.holes.push(p2); });
   const g = new THREE.ExtrudeGeometry(sh, { depth: .004, bevelEnabled: true, bevelThickness: .0015, bevelSize: .0012, bevelSegments: 3, curveSegments: 24 }); g.translate(0, 0, -.002); g.rotateX(-Math.PI / 2); g.rotateY(Math.PI / 2); return g; }
+// round tsuba (Wado-style): a disc with a raised rim and a ring of small petal openings
+function roundTsubaGeo(R = .04) { const sh = new THREE.Shape(); sh.absarc(0, 0, R, 0, Math.PI * 2, false);
+  const hole = new THREE.Path(); [[-.011, -.004], [.013, -.004], [.016, 0], [.013, .004], [-.011, .004]].forEach((q, i) => i ? hole.lineTo(...q) : hole.moveTo(...q)); hole.closePath(); sh.holes.push(hole);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + Math.PI / 8, p = new THREE.Path(); p.absellipse(Math.cos(a) * R * .68, Math.sin(a) * R * .68, .0042, .0075, 0, Math.PI * 2, false, a); sh.holes.push(p); }
+  const g = new THREE.ExtrudeGeometry(sh, { depth: .004, bevelEnabled: true, bevelThickness: .0018, bevelSize: .0015, bevelSegments: 3, curveSegments: 40 }); g.translate(0, 0, -.002); g.rotateX(-Math.PI / 2); g.rotateY(Math.PI / 2); return g; }
+// cross tsuba (Shusui-style): four rounded lobes in an X
+function crossTsubaGeo(R = .046) { const sh = new THREE.Shape(); for (let i = 0; i <= 160; i++) { const a = i / 160 * Math.PI * 2, r = R * (.62 + .38 * Math.pow(Math.abs(Math.cos(2 * a + Math.PI / 2)), .6)); const x = Math.cos(a) * r, y = Math.sin(a) * r * .9; i ? sh.lineTo(x, y) : sh.moveTo(x, y); }
+  const hole = new THREE.Path(); [[-.011, -.004], [.013, -.004], [.016, 0], [.013, .004], [-.011, .004]].forEach((q, i) => i ? hole.lineTo(...q) : hole.moveTo(...q)); hole.closePath(); sh.holes.push(hole);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: .005, bevelEnabled: true, bevelThickness: .0018, bevelSize: .0015, bevelSegments: 3, curveSegments: 40 }); g.translate(0, 0, -.0025); g.rotateX(-Math.PI / 2); g.rotateY(Math.PI / 2); return g; }
+// Zoro's three swords (Thriller Bark era). Colours are first-pass and get tuned against reference images.
+const ZSW = { wado: { wrap: '#f4f2ec', wrapFg: '#c8c4bc', cord: '#f6f4ee', tsuba: 'round', tsubaCol: '#d8b048', saya: '#f2efe8', sageo: '#e8e4da' },
+  kitetsu: { wrap: '#7a1418', wrapFg: '#e2b24a', cord: '#9a1c20', tsuba: 'oval', tsubaCol: '#c8a050', saya: '#8a1a1c', sageo: '#c8a050' },
+  shusui: { wrap: '#1c1418', wrapFg: '#8a2026', cord: '#2a1a1e', tsuba: 'cross', tsubaCol: '#2a2228', saya: '#141016', sageo: '#8a2026', blade: 'black' } };
+const zsword = k => (p, o = {}) => katana(p, Object.assign({}, ZSW[k], o));
 function katana(par, o = {}) { const g = new THREE.Group(); par.add(g); const L = .66 * (o.len || 1);
   const steelEdge = PM({ map: hamonTex(), metalness: .7, roughness: .3, clearcoat: .4, clearcoatRoughness: .15, envMapIntensity: 1.3 }), steelJi = PM({ map: steelTex(), color: 0xc8d0dc, metalness: .85, roughness: .3, envMapIntensity: 1.4 }), steelMune = PM({ color: 0xd0d6e0, metalness: .85, roughness: .32, envMapIntensity: 1.4 });
   const copper = PM({ color: 0xd89a58, metalness: 1, roughness: .32 }), brass = PM({ color: 0xc8a050, metalness: 1, roughness: .38 }), iron = PM({ color: 0x3a3230, metalness: .7, roughness: .6 }), silk = PM({ color: new THREE.Color(o.cord || '#1c1a26'), roughness: .7, sheen: 1, sheenColor: new THREE.Color('#5a5a7a') });
   // grip (tsuka): oval core of rayskin, crossing cord, menuki, fuchi and kashira
-  const gl = .25, rx = .0165, rz = .012, core = new THREE.CylinderGeometry(1, 1, gl, 28); core.scale(rx, 1, rz); add(g, core, PM({ map: diamondWrap() }), 0, .045 - gl / 2, 0, { ink: .003 });
+  const gl = .25, rx = .0165, rz = .012, core = new THREE.CylinderGeometry(1, 1, gl, 28); core.scale(rx, 1, rz); add(g, core, PM({ map: diamondWrap(o.wrap || '#16141c', o.wrapFg || '#f2ece0') }), 0, .045 - gl / 2, 0, { ink: .003 });
   [-1, 1].forEach(s => add(g, new THREE.SphereGeometry(.009, 14, 10), PM({ color: 0xe0b44a, metalness: 1, roughness: .3 }), 0, -.07, s * rz * 1.05, { s: [1.4, 2.2, .45] }));
   add(g, lathe([[rx * 1.1, 0], [rx * 1.15, .014], [rx * 1.05, .018]], 28), brass, 0, .03, 0, { s: [1, 1, rz / rx] });
   add(g, lathe([[0, -.012], [rx * .7, -.011], [rx * 1.08, -.004], [rx * 1.12, .006], [rx * 1.06, .01]], 28), brass, 0, .045 - gl, 0, { s: [1, 1, rz / rx], ink: .0015 });
   // seppa + tsuba + seppa, habaki
   [.05, .059].forEach(y => add(g, new THREE.CylinderGeometry(.024, .024, .0025, 28), brass, 0, y, 0, { s: [1, 1, .62] }));
-  add(g, tsubaGeo(), iron, 0, .0545, 0, { ink: .0015 });
+  const tsuM = o.tsubaCol ? PM({ color: new THREE.Color(o.tsubaCol) }) : iron; add(g, o.tsuba === 'cross' ? crossTsubaGeo() : o.tsuba === 'round' ? roundTsubaGeo() : o.tsuba === 'oval' ? tsubaGeo(.038) : tsubaGeo(), tsuM, 0, .0545, 0, { ink: .0015 });
   const hb = new THREE.CylinderGeometry(.018, .02, .03, 6, 1); hb.scale(1, 1, .45); add(g, hb, copper, -.002, .076, 0, { ink: .0012 });
   if (o.sheathed) { // saya: clear-lacquered scabbard following the blade's curve, horn mouth, kurikata knob with the sageo cord, end cap
     const pts = []; for (let i = 0; i <= 24; i++) { const u = i / 24; pts.push(new THREE.Vector3(-.028 * Math.pow(u, 1.5) * (o.len || 1), .062 + u * (L + .04), 0)); }
@@ -73,7 +87,7 @@ function katana(par, o = {}) { const g = new THREE.Group(); par.add(g); const L 
     add(g, new THREE.TorusGeometry(.009, .004, 8, 16), PM({ color: 0x1a1414, roughness: .3 }), .0, .14, .012, { r: [0, Math.PI / 2, 0] });
     const cord = []; for (let i = 0; i <= 20; i++) { const u = i / 20; cord.push(new THREE.Vector3(Math.sin(u * 3) * .03, .14 - u * .18, .016 + Math.sin(u * 6) * .01)); } add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cord), 60, .0035, 6), PM({ color: new THREE.Color(o.sageo || '#2a4aa8'), roughness: .6, sheen: 1 }), 0, 0, 0);
     return g; }
-  const bg = bladeGeo(L, o); const blade = new THREE.Mesh(bg, [steelEdge, steelJi, steelMune]); blade.position.y = .062; blade.castShadow = true; g.add(blade); blade.add(new THREE.Mesh(bg, ink(.0025)));
+  const bg = bladeGeo(L, o); const blk = o.blade === 'black' ? [PM({ map: hamonTex(), color: 0x4a4650 }), PM({ color: 0x1a1820 }), PM({ color: 0x24222a })] : null; const blade = new THREE.Mesh(bg, blk || [steelEdge, steelJi, steelMune]); blade.position.y = .062; blade.castShadow = true; g.add(blade); blade.add(new THREE.Mesh(bg, ink(.0025)));
   return g; }
 
 // ================= POLEARMS / AXE / PISTOL (same PBR treatment) =================
@@ -139,7 +153,7 @@ function cowboyHat(par, o = {}) { const g = new THREE.Group(); par.add(g); const
   add(g, lathe([[0, 0], [.17, 0], [.26, .02], [.33, .07], [.34, .08], [.32, .07], [.25, .012], [.17, -.006]], 48), m, 0, 0, 0, { s: [1, 1, .82], ink: .004 });
   add(g, lathe([[.17, 0], [.165, .09], [.14, .17], [.07, .18], [0, .16]], 40), m, 0, 0, 0, { s: [1, 1, .82], ink: .004 }); add(g, new THREE.CylinderGeometry(.168, .17, .035, 40, 1, true), TM(0x2a1a14, { side: THREE.DoubleSide }), 0, .02, 0, { s: [1, 1, .82] }); return g; }
 
-export const PROPS3D = { katana, sword: katana, sheathed: (p, o) => katana(p, Object.assign({}, o, { sheathed: true })), spear, axe, foxMask, tenguMask, oniMask, strawHat, cowboyHat };
+export const PROPS3D = { wado: zsword('wado'), kitetsu: zsword('kitetsu'), shusui: zsword('shusui'), wadoS: (p, o) => zsword('wado')(p, Object.assign({ sheathed: true }, o)), kitetsuS: (p, o) => zsword('kitetsu')(p, Object.assign({ sheathed: true }, o)), shusuiS: (p, o) => zsword('shusui')(p, Object.assign({ sheathed: true }, o)), katana, sword: katana, sheathed: (p, o) => katana(p, Object.assign({}, o, { sheathed: true })), spear, axe, foxMask, tenguMask, oniMask, strawHat, cowboyHat };
 
 // ================= ONE PIECE props (toon) =================
 // Mogura: Katakuri's trident, a long black shaft with a gold collar and three thick prongs
