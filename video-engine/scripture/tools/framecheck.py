@@ -43,7 +43,7 @@ for si, sh in enumerate(d["shots"]):
         t = dur * frac; p, l, fov = cam(sh, t); boxes = []
         for a in sh["o"].get("actors", []):
             if av(a.get("alpha", 1), t) is not None and isinstance(av(a.get("alpha", 1), t), (int, float)) and av(a.get("alpha", 1), t) < .1: continue
-            P = [av(q, t) for q in a["p"]]; h = a.get("h", 1.65); kind = a.get("type", "toon"); w = h * WID.get(kind, .3)
+            P = [av(q, t) for q in a["p"]]; h = av(a.get("h", 1.65), t); kind = a.get("type", "toon"); w = h * WID.get(kind, .3)
             if a.get("fn") == "griever2D": w = h * 1.0
             if a.get("fn") == "kernel2D": w = h * .7
             if a.get("roll") and abs(av(a["roll"], t)) > .8: w, h = h * .5, w * 1.2

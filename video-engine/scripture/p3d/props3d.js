@@ -191,3 +191,9 @@ function fruit(par, o = {}) { const g = new THREE.Group(); par.add(g); const c =
   [[0, .1, .07, .03], [.045, .06, .055, .022], [-.045, .065, .055, .02]].forEach(([x, y, z, r]) => add(g, new THREE.TorusGeometry(r, .006, 8, 20), d, x, y, z, { r: [0, Math.atan2(x, z), 0] }));
   add(g, new THREE.CylinderGeometry(.007, .009, .05, 8), PM({ color: 0x3a5a24 }), 0, .18, 0, { r: [0, 0, .3] }); add(g, new THREE.SphereGeometry(.03, 10, 6), PM({ color: 0x5aa03a }), .03, .19, 0, { s: [1.4, .4, .8], r: [0, 0, -.4] }); return g; }
 Object.assign(PROPS3D, { mogura, donut, kabuto, tatab, kikoku, kanabo, fruit });
+// Kuma's Bible: a thick black hardback with cream page edges, a gold cross on the cover and a red ribbon marker
+function bible(par, o = {}) { const g = new THREE.Group(); par.add(g); const W = .13, H = .18, D = .045, cov = PM({ color: new THREE.Color(o.col || '#1a1618'), roughness: .55, clearcoat: .3 }), pg = PM({ color: 0xf0e6cc, roughness: .9 }), gold = PM({ color: 0xe0b44a, metalness: 1, roughness: .3 });
+  add(g, new THREE.BoxGeometry(W, H, D), cov, 0, H / 2, 0, { ink: .003 }); add(g, new THREE.BoxGeometry(W * .96, H * .96, D * .8), pg, .006, H / 2, 0);
+  add(g, new THREE.BoxGeometry(.014, .08, .004), gold, 0, H * .55, D / 2 + .001); add(g, new THREE.BoxGeometry(.05, .014, .004), gold, 0, H * .6, D / 2 + .001);
+  add(g, new THREE.BoxGeometry(.008, .05, .002), PM({ color: 0xb02028 }), .03, -.018, 0); return g; }
+Object.assign(PROPS3D, { bible });

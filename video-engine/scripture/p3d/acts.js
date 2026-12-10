@@ -108,6 +108,16 @@ export const ACTS = {
   // sheepish: hand to the back of the head, little head bob, slight turn
   sheepish: o => { const L = o.len ?? 1.3; return { dur: L,
     poses: [[0, 'temple', .15], [L - .25, R, .3]], exprs: [[0, o.expr || 'awkward'], [L - .15, R]], yaw: [[0, .35 * (o.dir ?? 1), .2], [L - .25, R, .3]], beats: [.2, .55] }; },
+  // bow: a deep bow from the waist, eyes closed, held (o.len), then straighten (o.hold keeps the bow)
+  bow: o => { const L = o.len ?? 1.4; return { dur: L, poses: [[0, 'idle', .2]], legs: [[0, 'dip', .2], [.3, 'stand', .3]], lean: [[0, o.deg ?? .5, .3], [L - .3, R, .35]],
+    exprs: [[0, o.expr || 'closed'], [L - .2, R]], beats: [.25], hold: o.hold }; },
+  // grab: reach out and clamp onto something, a flash at the hand, then the jolt goes through the body
+  grab: o => ({ dur: o.len ?? 1.3, poses: [[0, 'reach', .12], [.18, 'grab', .05], [.32, 'strain', .08]], legs: [[0, 'stepR', .12], [.32, 'brace', .08]], lean: [[.32, -.12, .06], [.5, .05, .2]],
+    exprs: [[0, 'determined'], [.32, 'hurt']], fx: [{ type: 'hit', at: 'hand', t: .2, size: 1.1, col: '#ff8aa8' }, { type: 'wiggle', at: 'body', t0: .32, t1: (o.len ?? 1.3) - .1 }], shake: [[.3, .9]], hold: 1 }),
+  // stagger: rocked by a blow nobody sees: snap back, buckle, shudder, stay on the feet
+  stagger: o => { const L = o.len ?? 1.5; return { dur: L, poses: [[0, 'strain', .05], [.5, 'fists', .2]], legs: [[0, 'brace', .05], [.35, 'dip', .15], [.8, 'brace', .3]],
+    lean: [[0, -.22, .06], [.3, .18, .2], [.8, .04, .4]], exprs: [[0, 'hurt'], [.6, 'strain']], squash: [[.3, .9, .1], [.6, 1, .3]],
+    fx: [{ type: 'hit', at: 'head', t: 0, size: 1.4, col: '#ffffff' }, { type: 'wiggle', at: 'body', t0: .05, t1: L - .1 }], shake: [[0, 1.0], [.35, .6]], hold: o.hold }; },
   // look: snap the body toward a direction (radians, + = character's left), hold or return
   look: o => { const L = o.len ?? 1.0; return { dur: L, yaw: [[0, o.yaw ?? .8, .14], [L - .2, R, .25]], exprs: o.expr ? [[0, o.expr], [L - .1, R]] : null, beats: [.02] }; },
   // turn and face another way for the rest of the shot (fighters squaring up in profile: yaw ~ +-1.5 with sideOK)
@@ -136,7 +146,7 @@ export function expandActs(a0) {
   let poses = a0.poses ? a0.poses.map(k => k.slice()) : [[0, a0.arms || 'idle']];
   let legs = a0.legPoses ? a0.legPoses.map(k => k.slice()) : [[0, a0.legs || 'stand']];
   let exprs = a0.exprs ? a0.exprs.map(k => k.slice()) : [[0, a0.expr && a0.expr !== 'auto' ? a0.expr : null]];
-  const scaleK = [], squashK = [], jumpK = [], shakeK = [], fx = [], beats = (a0.beats || []).slice(), yawK = [], movK = [], walkW = [], views = [], flipW = []; let usedLegs = false, usedEx = false, preMove = null;
+  const leanK = [], scaleK = [], squashK = [], jumpK = [], shakeK = [], fx = [], beats = (a0.beats || []).slice(), yawK = [], movK = [], walkW = [], views = [], flipW = []; let usedLegs = false, usedEx = false, preMove = null;
   const merge = (track, keys, t0, t1, hold, rest0) => {
     const rest = rest0 ?? restAt(track, t0), after = restAt(track, t1 - 1e-6);
     const out = track.filter(k => k[0] < t0 - 1e-6 || k[0] >= t1).concat(keys.filter(k => !(hold && k[1] === R)).map(k => [t0 + k[0], k[1] === R ? rest : k[1], k[2]]));
@@ -163,6 +173,7 @@ export function expandActs(a0) {
     if (D.item && !a.hold) a.hold = D.item;
     if (D.scale) D.scale.forEach(([dt, v, mv]) => scaleK.push([t0 + dt, v, mv]));
     if (D.squash) D.squash.forEach(([dt, v, mv]) => squashK.push([t0 + dt, v, mv]));
+    if (D.lean) D.lean.filter(k => !(hold && k[1] === R)).forEach(([dt, v, mv]) => leanK.push([t0 + dt, v === R ? 0 : v, mv]));
     if (D.walk) walkW.push([t0 + D.walk[0], t0 + D.walk[1]]);
     if (D.flip) flipW.push([t0 + D.flip[0], t0 + D.flip[1]]);
     if (D.views) D.views.forEach(([dt, v]) => views.push([t0 + dt, v]));
@@ -184,6 +195,7 @@ export function expandActs(a0) {
   if (views.length) { const V = [[0, a0.view || 'front']]; views.sort((x, y) => x[0] - y[0]).forEach(k => { if (k[0] <= 1e-6) V[0] = [0, k[1]]; else V.push(k); }); a.views = V; }
   if (scaleK.length && typeof a0.h === 'number') a.h = keyed(a0.h, scaleK.map(([t, v, mv]) => [t, a0.h * v, mv]), 'o');
   if (squashK.length) a.sqY = keyed(1, squashK, 'o');
+  if (leanK.length) { const b = typeof a0.lean === 'number' ? a0.lean : 0; a.lean = keyed(b, leanK.map(([t, v, mv]) => [t, b + v, mv]), 'o'); }
   if (a.lively == null) a.lively = 1;
   a.__actfx = fx;
   CACHE.set(a0, a); return a;
