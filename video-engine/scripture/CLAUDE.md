@@ -36,6 +36,7 @@ contact sheet of motion (every 2nd frame over ~1.3 s of a key beat) before a ful
   mood = emotional / hype / mystery / chill, matched to the story) and lay it
   under the narration with `python3 tools/musicbed.py voice.wav music.wav mix.wav` (music 9 dB under the voice: clearly
   audible but the voice always on top).
-- Narration: no `[long pause]` tags; keep it continuous, fast and conversational, with asides and reactions
-  (our narrator was measured pausing ~5 times per 10 s; the reference narrator almost never pauses).
+- Narration: follow `docs/narration-analysis.md` (measured from the reference creator): paradox hook + matching "?!" title
+  card, one question answered as a so/but/then chain, ~195 words at ~3 words/s, no pause tags or "..." breaks, hard
+  numbers, a turn phrase at the twist, and a two-line callback ending that flips the hook. Dry and quick, not trailer voice.
 - ElevenLabs credits are scarce: never repeat a generation to retry.
