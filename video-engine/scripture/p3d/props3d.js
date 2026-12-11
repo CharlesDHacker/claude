@@ -213,8 +213,8 @@ function toneDial(par, o = {}) { const g = new THREE.Group(); par.add(g); const 
 function paintBrush(par, o = {}) { const g = new THREE.Group(); par.add(g); add(g, new THREE.CylinderGeometry(.03, .03, 1.1, 8), PM({ color: 0x8a5a2e }), 0, .3, 0, { ink: .003 });
   add(g, new THREE.CylinderGeometry(.05, .04, .1, 10), PM({ color: 0x9a9a9e, metalness: .7 }), 0, .88, 0); add(g, new THREE.ConeGeometry(.08, .28, 12), PM({ color: 0xf6f2ea }), 0, 1.06, 0, { ink: .003 }); return g; }
 Object.assign(PROPS3D, { violin, toneDial, paintBrush });
-// OP08: Whitebeard's bisento (a long black pole with gold fittings and a broad curved blade)
-function bisento(par, o = {}) { const g = new THREE.Group(); par.add(g); const pole = PM({ color: 0x1e1a20, roughness: .4, clearcoat: .5 }), gold = PM({ color: 0xd8b04a, metalness: 1, roughness: .3 }), steel = PM({ color: 0xd8dee8, metalness: 1, roughness: .18 });
+// a long pole weapon: a red-brown spiral-wrapped shaft with gold fittings and a broad curved blade
+function bisento(par, o = {}) { const g = new THREE.Group(); par.add(g); const pole = PM({ color: 0x7a3422, roughness: .5, clearcoat: .3 }), gold = PM({ color: 0xd8b04a, metalness: 1, roughness: .3 }), steel = PM({ color: 0xd8dee8, metalness: 1, roughness: .18 });
   add(g, new THREE.CylinderGeometry(.03, .03, 1.9, 10), pole, 0, .45, 0, { ink: .003 }); [-.48, 1.3, 1.38].forEach(y => add(g, new THREE.CylinderGeometry(.04, .04, .05, 10), gold, 0, y, 0, { ink: .002 }));
   const sh = new THREE.Shape(); sh.moveTo(-.03, 0); sh.lineTo(.05, 0); sh.quadraticCurveTo(.2, .2, .16, .5); sh.quadraticCurveTo(.1, .68, -.02, .78); sh.quadraticCurveTo(.04, .45, -.03, .2); sh.closePath();
   add(g, new THREE.ExtrudeGeometry(sh, { depth: .012, bevelEnabled: true, bevelThickness: .006, bevelSize: .006, bevelSegments: 1 }), steel, 0, 1.4, -.009, { ink: .003 });

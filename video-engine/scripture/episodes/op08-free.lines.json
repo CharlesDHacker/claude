@@ -17,8 +17,8 @@
    "who": "nar",
    "say": "[excited] Ace was already free at Marineford, his chains off and the escape wide open, and he still died, because one insult made him turn around.",
    "cap": [
-    "{y:Ace} was already {o:free}",
-    "at {y:Marineford,}",
+    "{y:He} was already {o:free}",
+    "at {y:headquarters,}",
     "his {r:chains off}",
     "and the escape {o:wide open,}",
     "and he {r:still died,}",
@@ -31,10 +31,10 @@
    "who": "nar",
    "say": "Ace was the second commander of the Whitebeard Pirates, until Blackbeard captured him and traded him to the Navy for a Warlord seat.",
    "cap": [
-    "{y:Ace} was the",
+    "{y:He} was the",
     "{o:second commander}",
-    "of the {y:Whitebeard Pirates,}",
-    "until {y:Blackbeard}",
+    "of the {y:giant's crew,}",
+    "until {y:a traitor}",
     "{r:captured him}",
     "and {r:traded him} to the Navy",
     "for a {o:Warlord seat.}"
@@ -48,7 +48,7 @@
     "So the Navy announced",
     "his {r:public execution,}",
     "because his {o:real father}",
-    "was {y:Gol D. Roger,}",
+    "was {y:a dead outlaw,}",
     "the {o:Pirate King.}"
    ]
   },
@@ -57,7 +57,7 @@
    "who": "nar",
    "say": "Whitebeard brought forty-three ships to take his son back, and the Navy answered with a hundred thousand marines, three admirals and the Seven Warlords.",
    "cap": [
-    "{y:Whitebeard} brought",
+    "{y:The giant} brought",
     "{o:forty-three ships}",
     "to take {r:his son} back,",
     "and the Navy answered",
@@ -71,12 +71,12 @@
    "who": "nar",
    "say": "Then Luffy fell out of the sky on a battleship, with an army of prisoners he had just broken out of Impel Down.",
    "cap": [
-    "Then {y:Luffy}",
+    "Then {y:his brother}",
     "{r:fell out of the sky}",
     "on a {o:battleship,}",
     "with an {o:army of prisoners}",
     "he had just {r:broken out}",
-    "of {y:Impel Down.}"
+    "of {y:the prison.}"
    ]
   },
   {
@@ -88,7 +88,7 @@
     "across the {o:whole plaza,}",
     "{r:climbed} the execution platform,",
     "and finally {o:unlocked}",
-    "{y:Ace's} {o:handcuffs.}"
+    "{y:his} {o:handcuffs.}"
    ]
   },
   {
@@ -96,10 +96,10 @@
    "who": "nar",
    "say": "Ace was free, so the brothers ran for the ships side by side, and Whitebeard ordered everyone home while he stayed behind.",
    "cap": [
-    "{y:Ace} was {o:free,}",
+    "{y:He} was {o:free,}",
     "so the brothers {r:ran} for the ships",
     "{o:side by side,}",
-    "and {y:Whitebeard} ordered",
+    "and {y:the giant} ordered",
     "{o:everyone home}",
     "while he {r:stayed behind.}"
    ]
@@ -119,8 +119,8 @@
    "say": "Then the twist: Admiral Akainu called Whitebeard a loser from a dead era, a relic who would never be anything more.",
    "cap": [
     "Then the {o:twist:}",
-    "Admiral {y:Akainu}",
-    "called {y:Whitebeard}",
+    "{y:the admiral}",
+    "called {y:the giant}",
     "a {r:loser}",
     "from a {r:dead era,}",
     "a relic who would never",
@@ -132,7 +132,7 @@
    "who": "nar",
    "say": "And Ace, who had been running, stopped, turned around, and went back to fight a man made of magma.",
    "cap": [
-    "And {y:Ace,}",
+    "And {y:he,}",
     "who had been {r:running,}",
     "{r:stopped,}",
     "{r:turned around,}",
@@ -147,7 +147,7 @@
    "cap": [
     "But {r:magma}",
     "burns {o:hotter than fire,}",
-    "so {y:Ace's} flames",
+    "so {y:his} flames",
     "could {r:not even touch him.}"
    ]
   },
@@ -156,9 +156,9 @@
    "who": "nar",
    "say": "Then Akainu went for Luffy instead, and Ace threw himself in front, taking a magma fist straight through his chest.",
    "cap": [
-    "Then {y:Akainu}",
-    "went for {y:Luffy} instead,",
-    "and {y:Ace} {r:threw himself} in front,",
+    "Then {y:the admiral}",
+    "went for {y:his brother} instead,",
+    "and {y:he} {r:threw himself} in front,",
     "taking a {r:magma fist}",
     "{r:straight through his chest.}"
    ]
@@ -181,7 +181,7 @@
    "who": "nar",
    "say": "So Whitebeard fought on alone, and he died standing, with two hundred sixty-seven sword cuts and not one wound on his back.",
    "cap": [
-    "So {y:Whitebeard}",
+    "So {y:the giant}",
     "{r:fought on alone,}",
     "and he {r:died standing,}",
     "with {o:two hundred sixty-seven}",
@@ -195,7 +195,7 @@
    "who": "nar",
    "say": "Akainu could not catch Ace with a hundred thousand marines, so he caught him with one sentence.",
    "cap": [
-    "{y:Akainu} could not catch {y:Ace}",
+    "{y:The admiral} could not catch {y:him}",
     "with {o:a hundred thousand} marines,",
     "so he caught him",
     "with {r:one sentence.}"
@@ -206,7 +206,7 @@
    "who": "nar",
    "say": "Ace could run from the whole Navy, but he could not run while someone insulted the father he chose.",
    "cap": [
-    "{y:Ace} could {r:run}",
+    "{y:He} could {r:run}",
     "from the {o:whole Navy,}",
     "but he could not run",
     "while someone {r:insulted}",

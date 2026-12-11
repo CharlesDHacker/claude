@@ -26,6 +26,7 @@ function names(O, list, lt) { (list || []).forEach(([t0, text, sub, x = 540, y =
 // popped words (stamps, chalk words): [t0, TEXT, x, y, size, col, rot, style, t1]; style 'stamp' slams with a box, 'pop' bounces, 'chalk' writes on letter by letter
 function words(O, list, lt) { (list || []).forEach(([t0, text, x, y, size = 110, col = '#ff4a36', rot = -.08, style = 'pop', t1 = 99]) => { const a = lt - t0; if (a < 0 || lt > t1 + .2) return; const out = cl((t1 + .2 - lt) / .2);
   O.save(); O.globalAlpha = out; O.translate(x, y); O.rotate(rot); O.textAlign = 'center'; O.textBaseline = 'middle';
+  O.font = `900 ${size}px 'Inter Display', Inter`; const fit = Math.min(1, 1000 / (O.measureText(text).width + 100)); O.scale(fit, fit);
   if (style === 'stamp') { const k = cl(a / .14), sc = 2.4 - 1.4 * eo(k); O.scale(sc, sc); O.globalAlpha = out * cl(k * 2); O.font = `900 ${size}px 'Inter Display', Inter`; const w = O.measureText(text).width; O.lineWidth = 12; O.strokeStyle = col; O.strokeRect(-w / 2 - 30, -size * .66, w + 60, size * 1.3);
     O.lineWidth = 4; O.strokeRect(-w / 2 - 44, -size * .8, w + 88, size * 1.58); O.fillStyle = col; O.fillText(text, 0, 4); }
   else if (style === 'chalk') { const n = Math.floor(cl(a / Math.max(.3, text.length * .05)) * text.length); O.font = `700 ${size}px 'Comic Sans MS', Nunito`; O.fillStyle = col; O.shadowColor = 'rgba(255,255,255,.4)'; O.shadowBlur = 6; O.fillText(text.slice(0, n), 0, 0); }

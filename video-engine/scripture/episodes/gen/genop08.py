@@ -1,12 +1,12 @@
 import json, sys
 # OP08 "He Was Free?!" — the fire warrior's last stand at the great naval battle.
 # Original character visual keys only — no copyrighted character names in this file.
-# Characters: fireYouth (young fire warrior), grandFleet (massive elder captain),
-#             magmaOfficer (navy antagonist), youngRescuer (compact fighter/rescuer),
+# Characters: fireHat (young fire warrior), crescentGiant (massive elder captain),
+#             magmaSuit (navy antagonist), strawKid (compact fighter/rescuer),
 #             marine1/2/3 (generic navy grunts), con1/2/3 (generic escaped prisoners).
 # ElevenLabs narration uses the actual character names — only code is name-free.
-# Sets from acesets.js: plazaWar, plazaGrim, plazaEmpty, top, bay, bayWar, banaro, skyfall.
-# Effects from opace.js: fireFist, flames, magma, quake, fallShip.
+# Sets from op08sets.js: plazaWar, plazaGrim, plazaEmpty, top, bay, bayWar, banaro, skyfall.
+# Effects from op08cast.js: fireBlast, flames, magma, quake, fallShip.
 # Motion rules: 1 act every 0.5-1s, 60-80% frame height, max 25% wides, skel:1 always.
 # Gates: python3 tools/motioncheck.py build/op08.timed.json  → 0 fails required.
 
@@ -25,6 +25,9 @@ def K(*kv, e="io"): return {"k": [list(x) for x in kv], "e": e}
 S = []
 
 def J(at, set_, actors, p, l, fov=40, hand=.015, **kw):
+    for a in actors:  # a bare line id ("N14") as an act time means "at the cut"
+        for ac in a.get("acts", []):
+            if isinstance(ac[0], str) and not ac[0].startswith("@"): ac[0] = 0.0
     o = {"set": set_, "actors": actors}; o.update(kw.pop("o", {}))
     d = {"at": at, "scene": "p3d", "o": o,
          "cam3": {"p": p, "l": l, "fov": fov, "e": kw.pop("e", "io"), "hand": hand}}
@@ -55,16 +58,16 @@ def DFX(fn, x, y, z, h, **k):
 FY_H, GF_H, MO_H, YR_H, MN_H = 1.85, 3.1, 2.0, 1.65, 1.78
 
 def FY(**k):
-    c = k.pop("c","fireYouth")
+    c = k.pop("c","fireHat")
     return A(c, k.pop("x",0), k.pop("z",0), FY_H, k=k.pop("k","fy"), **k)
 def GF(**k):
-    c = k.pop("c","grandFleet")
+    c = k.pop("c","crescentGiant")
     return A(c, k.pop("x",0), k.pop("z",0), GF_H, k=k.pop("k","gf"), **k)
 def MO(**k):
-    c = k.pop("c","magmaOfficer")
+    c = k.pop("c","magmaSuit")
     return A(c, k.pop("x",0), k.pop("z",0), MO_H, k=k.pop("k","mo"), **k)
 def YR(**k):
-    c = k.pop("c","youngRescuer")
+    c = k.pop("c","strawKid")
     return A(c, k.pop("x",0), k.pop("z",0), YR_H, k=k.pop("k","yr"), **k)
 def MA(n, x, z, **k):
     return A("marine%d"%n, x, z, MN_H, k=k.pop("k","ma%d%d"%(n,abs(int(x*10))%9)), **k)
@@ -85,19 +88,19 @@ J("N01", "bayWar", [],
 
 # Top set: the fire warrior in shackles on the execution platform
 FULL(WT("N01","already",-.8), "top",
-     [FY(c="fireYouth@cuffed", arms="knees", expr="defiant"),
+     [FY(c="fireHat@cuffed", arms="knees", expr="defiant"),
       MA(1,-1.9,0.6,arms="guard",expr="stern"), MA(2,1.9,0.6,arms="guard",expr="stern")],
      0, 0, 0, FY_H, fov=44)
 
 # Top: face close-up — the cuffed warrior, resolve in his eyes
 FACE(WT("N01","already",-.25), "top",
-     [FY(c="fireYouth@cuffed", acts=[[WT("N01","already"),  "look",{"yaw":.5}]],
+     [FY(c="fireHat@cuffed", acts=[[WT("N01","already"),  "look",{"yaw":.5}]],
          expr="defiant")],
      0, 0, 0, FY_H)
 
 # Top: cuffs breaking — bright flash hit
 FACE(WT("N01","free",-.05), "top",
-     [FY(c="fireYouth@cuffed",
+     [FY(c="fireHat@cuffed",
          acts=[[WT("N01","free"), "doubletake"]],
          expr="shock"),
       YR(x=.6, z=.3, arms="fists", expr="excited")],
@@ -119,7 +122,7 @@ FACE(WT("N01","chains",-.0), "top",
      [FY(arms="run", acts=[[WT("N01","chains"),"laugh",{"len":.6}]], expr="happy")],
      0, 0, 0, FY_H)
 
-# plaza face: youngRescuer sprinting ahead
+# plaza face: strawKid sprinting ahead
 FACE(WT("N01","open",-.0), "plaza",
      [YR(arms="run", acts=[[WT("N01","open"),"cheer",{"len":.6}]], expr="excited")],
      0, 0, 2, YR_H)
@@ -146,7 +149,7 @@ FACE(WT("N01","turn",-.05), "plazaWar",
 # ===== N02: captured by a villain, handed over to the navy =====
 # banaro — aftermath: the fire warrior on the ground (no captor shown)
 FULL("N02", "banaro",
-     [FY(c="fireYouth@cuffed", arms="knees", y=-.05,
+     [FY(c="fireHat@cuffed", arms="knees", y=-.05,
          acts=[["N02","scared",{"len":1.2}]],
          expr="scared")],
      0, 0, 1.5, FY_H, fov=44,
@@ -154,13 +157,13 @@ FULL("N02", "banaro",
 
 # banaro face: the fire warrior looking up, defiant
 FACE(WT("N02","captured",-.1), "banaro",
-     [FY(c="fireYouth@cuffed", acts=[[WT("N02","captured"),"cross",{"expr":"anger"}]],
+     [FY(c="fireHat@cuffed", acts=[["@captured","cross",{"expr":"anger"}]],
          expr="anger")],
      0, 0, 1.5, FY_H)
 
 # plazaWar: the prisoner marched in by marines
 WAIST(WT("N02","traded",-.4), "plazaWar",
-      [FY(c="fireYouth@cuffed", arms="knees",
+      [FY(c="fireHat@cuffed", arms="knees",
           acts=[[WT("N02","traded",-.3),"stagger",{"len":.8}]],
           expr="defiant"),
        MA(1,-1.5,.5,arms="guard",expr="stern"),
@@ -171,15 +174,15 @@ WAIST(WT("N02","traded",-.4), "plazaWar",
 # plazaWar wide: the naval assembly
 J(WT("N02","Navy",-.2), "plazaWar",
   [MA(1,-2.5,2,arms="guard",acts=[[WT("N02","Navy"),"stomp"]]),
-   MA(2,0,3,arms="sword",acts=[[WT("N02","Navy",.3),"guard"]]),
+   MA(2,0,3,arms="sword",acts=[[WT("N02","Navy",.3),"flex"]]),
    MA(3,2.5,2,arms="guard",acts=[[WT("N02","Navy",.5),"flex"]]),
-   FY(c="fireYouth@cuffed",x=0,z=0,arms="knees",expr="defiant")],
+   FY(c="fireHat@cuffed",x=0,z=0,arms="knees",expr="defiant")],
   [[0,4.5,16],[0,4.5,15.4]],[[0,1.5,-20],[0,1.5,-20]], 46,
   o={"establish":1})
 
 # plazaWar: fire warrior re-chained on the platform (looking straight ahead)
 WAIST(WT("N02","seat",-.05), "top",
-      [FY(c="fireYouth@cuffed", arms="knees",
+      [FY(c="fireHat@cuffed", arms="knees",
           acts=[[WT("N02","seat",-.05),"nod",{"expr":"defiant"}]],
           expr="defiant"),
        MA(1,-1.8,.5,arms="guard")],
@@ -188,7 +191,7 @@ WAIST(WT("N02","seat",-.05), "top",
 # ===== N03: the public execution is announced =====
 # Top: fire warrior on the platform under heavy guard
 FULL("N03", "top",
-     [FY(c="fireYouth@cuffed", arms="knees", expr="defiant"),
+     [FY(c="fireHat@cuffed", arms="knees", expr="defiant"),
       MA(1,-2,.5,arms="guard",expr="stern"), MA(2,2,.5,arms="guard",expr="stern"),
       MA(3,0,-1.5,arms="guard",expr="stern")],
      0, 0, 1, FY_H, fov=44)
@@ -196,14 +199,14 @@ FULL("N03", "top",
 # plazaWar wide: the naval announcement — tens of thousands assembled
 J(WT("N03","announced",-.05), "plazaWar",
   [MA(1,-1.5,1,arms="guard"), MA(2,0,1.5,arms="guard"), MA(3,1.5,1,arms="guard"),
-   FY(c="fireYouth@cuffed",x=0,z=-3,arms="knees")],
+   FY(c="fireHat@cuffed",x=0,z=-3,arms="knees")],
   [[0,8,18],[0,8,17.4]], [[0,2,-28],[0,2,-28]], 50,
   o={"establish":1,
      "words":[[WT("N03","execution"),  "PUBLIC EXECUTION",540,460,145,RED,0,"stamp"]]})
 
 # Top face: the fire warrior receives the news
 FACE(WT("N03","execution",-.1), "top",
-     [FY(c="fireYouth@cuffed",
+     [FY(c="fireHat@cuffed",
          acts=[[WT("N03","execution"),"scared",{"len":.8}],
                [WT("N03","execution",.85),"cross",{"expr":"defiant"}]],
          expr="defiant")],
@@ -211,7 +214,7 @@ FACE(WT("N03","execution",-.1), "top",
 
 # plazaWar: a wash shot — brief sepia for the father's legacy
 J(WT("N03","father",-.15), "plazaWar",
-  [FY(c="fireYouth@cuffed",x=0,z=-2,arms="knees",expr="defiant",
+  [FY(c="fireHat@cuffed",x=0,z=-2,arms="knees",expr="defiant",
       acts=[[WT("N03","father"),"nod"]])],
   [[0,4,10],[0,4,9.5]],[[0,2,-6],[0,2,-6]], 46,
   o={"establish":1,
@@ -220,7 +223,7 @@ J(WT("N03","father",-.15), "plazaWar",
 
 # Top: the fire warrior looking up — unbroken
 FACE(WT("N03","father",.5), "top",
-     [FY(c="fireYouth@cuffed",
+     [FY(c="fireHat@cuffed",
          acts=[[WT("N03","father",.5),"look",{"yaw":-.4,"expr":"defiant"}]],
          expr="defiant")],
      0, 0, 0, FY_H)
@@ -232,7 +235,7 @@ J("N04", "bayWar", [],
   o={"establish":1,
      "words":[[0,"43 SHIPS",540,440,160,GOLD,0,"stamp"]]})
 
-# bayWar: grandFleet commanding from the deck
+# bayWar: crescentGiant commanding from the deck
 WAIST(WT("N04","ships",-.05), "bayWar",
       [GF(x=0, z=-5, arms="cheer",
           acts=[[WT("N04","ships"),"point",{"yaw":-.3}]],
@@ -244,7 +247,7 @@ J(WT("N04","Navy",-.1), "plazaWar",
   [MA(1,-2.5,2,acts=[[WT("N04","Navy"),"stomp",{"n":2}]]),
    MA(2,0,3,acts=[[WT("N04","Navy",.2),"flex"]]),
    MA(3,2.5,2,acts=[[WT("N04","Navy",.4),"stomp",{"n":2}]]),
-   MA(1,-2.5,-1,k="ma1b",acts=[[WT("N04","Navy",.1),"guard"]]),
+   MA(1,-2.5,-1,k="ma1b",acts=[[WT("N04","Navy",.1),"flex"]]),
    MA(2,0,-1,k="ma2b"), MA(3,2.5,-1,k="ma3b")],
   [[0,6,16],[0,6,15.4]], [[0,2,-28],[0,2,-28]], 50,
   o={"establish":1,
@@ -252,15 +255,15 @@ J(WT("N04","Navy",-.1), "plazaWar",
 
 # plazaWar: WAIST of two marine generals
 WAIST(WT("N04","marines",-.05), "plazaWar",
-      [MA(2,-1,.5, arms="guard",
+      [MA(2,-.42,.5, arms="guard",
           acts=[[WT("N04","marines"),"flex"]],
           expr="stern"),
-       MA(1,1,.5, arms="guard",
+       MA(1,.42,.3, arms="guard",
           acts=[[WT("N04","marines",.3),"stomp"]],
           expr="stern")],
       0, 0, .5, MN_H)
 
-# bayWar: grandFleet face — determined
+# bayWar: crescentGiant face — determined
 FACE(WT("N04","admirals",-.2), "bayWar",
      [GF(x=0, z=-5,
          acts=[[WT("N04","admirals"),"stagger",{"len":.4}],
@@ -284,14 +287,14 @@ J("N05", "skyfall",
      "words":[[0,"FELL FROM THE SKY",540,420,145,BLUE,0,"stamp"]]},
   kicks=[.3,.85])
 
-# skyfall face: the youngRescuer falling in
+# skyfall face: the strawKid falling in
 FULL(WT("N05","sky",-.05), "skyfall",
      [YR(x=0, y=5,
          acts=[[WT("N05","sky"),"drop",{"h":4.5}]],
          expr="excited")],
      0, .5, -5, YR_H, fov=48)
 
-# plazaWar: youngRescuer crashes in with prisoners
+# plazaWar: strawKid crashes in with prisoners
 J(WT("N05","battleship",-.1), "plazaWar",
   [YR(x=0, z=1,
       acts=[[WT("N05","battleship"),"slam"]],
@@ -302,7 +305,7 @@ J(WT("N05","battleship",-.1), "plazaWar",
   [[0,4,14],[0,4,13.4]], [[0,2,-12],[0,2,-12]], 48,
   o={"establish":1,
      "hits":[[WT("N05","battleship"),[0,YR_H*.5,0],1.4,GOLD]],
-     "names":[[.05,"AN ARMY OF PRISONERS","Impel Down breakout",540,300,BLUE]]},
+     "names":[[.05,"AN ARMY OF PRISONERS","the great prison breakout",540,300,BLUE]]},
   kicks=[0])
 
 # plazaWar: prisoners charging
@@ -318,7 +321,7 @@ WAIST(WT("N05","prisoners",-.05), "plazaWar",
           expr="excited")],
       0, 0, .4, MN_H)
 
-# plazaWar: youngRescuer punching through marines
+# plazaWar: strawKid punching through marines
 WAIST(WT("N05","broken",-.3), "plazaWar",
       [YR(x=0,
           acts=[[WT("N05","broken",-.3),"punch",{"n":2}]],
@@ -330,7 +333,7 @@ WAIST(WT("N05","broken",-.3), "plazaWar",
                  [WT("N05","broken",-.1),[.8,YR_H*.7,.5],.8,WHITE,"soft"]]})
 
 # ===== N06: punched across the plaza, climbed, unlocked the cuffs =====
-# plazaWar: youngRescuer sprinting across
+# plazaWar: strawKid sprinting across
 FULL("N06", "plazaWar",
      [YR(x=-1.5, z=1,
          acts=[["N06","enter",{"from":"L","run":True,"d":3}]],
@@ -344,7 +347,7 @@ FULL("N06", "plazaWar",
      0, 0, 1, YR_H, fov=48,
      o={"hits":[["N06",[.5,YR_H*.7,1],.9,WHITE,"soft"]]})
 
-# plazaWar: youngRescuer full sprint — camera follows
+# plazaWar: strawKid full sprint — camera follows
 WAIST(WT("N06","punched",-.0), "plazaWar",
       [YR(x=0, arms="run",
           acts=[[WT("N06","punched"),"punch",{"n":3}]],
@@ -354,25 +357,25 @@ WAIST(WT("N06","punched",-.0), "plazaWar",
           expr="shock")],
       0, 0, 1, YR_H)
 
-# top: youngRescuer climbs the execution platform
+# top: strawKid climbs the execution platform
 FULL(WT("N06","climbed",-.1), "top",
      [YR(x=0, y=0,
          acts=[[WT("N06","climbed"),"jump"],
                [WT("N06","climbed",.55),"nod",{"expr":"excited"}]],
          expr="excited"),
-      FY(c="fireYouth@cuffed",x=.5,z=.5,arms="knees",expr="hope")],
+      FY(c="fireHat@cuffed",x=.5,z=.5,arms="knees",expr="hope")],
      0, 0, 2, YR_H, fov=46)
 
 # top face: fire warrior looking at the rescuer — hope
 FACE(WT("N06","platform",-.05), "top",
-     [FY(c="fireYouth@cuffed",
+     [FY(c="fireHat@cuffed",
          acts=[[WT("N06","platform"),"doubletake"]],
          expr="excited")],
      0, 0, 0, FY_H)
 
 # top: the cuffs unlocking — big impact
 WAIST(WT("N06","unlocked",-.05), "top",
-      [FY(c="fireYouth@cuffed",
+      [FY(c="fireHat@cuffed",
           acts=[[WT("N06","unlocked"),"bonk"]],
           expr="shock"),
        YR(x=.55, z=.3, arms="grab",
@@ -401,37 +404,37 @@ FACE(WT("N07","free",.15), "plaza",
          expr="happy")],
      0, 0, 3, FY_H)
 
-# plazaWar: grandFleet pointing everyone home — sync to "ran"
+# plazaWar: crescentGiant pointing everyone home — sync to "ran"
 WAIST(WT("N07","brothers",-.1), "plazaWar",
       [GF(x=0, z=-5,
           acts=[[WT("N07","brothers"),"point",{"yaw":-.4,"until":1.8}],
-                [WT("N07","ran"),"stagger",{"len":.3}],
+                [WT("N07","ran"),"nod",{"n":2}],
                 [WT("N07","ships"),"present",{"len":.8}]],
           expr="confident")],
       0, 0, -5, GF_H, fov=38)
 
-# plazaWar: grandFleet face close-up — a moment of peace
+# plazaWar: crescentGiant face close-up — a moment of peace
 FACE(WT("N07","side",-.05), "plazaWar",
      [GF(x=0, z=-5,
          acts=[[WT("N07","side"),"nod",{"n":3}]],
          expr="smile")],
      0, 0, -5, GF_H, fov=35)
 
-# plazaWar: grandFleet face — calm and proud
+# plazaWar: crescentGiant face — calm and proud
 FACE(WT("N07","home",-.05), "plazaWar",
      [GF(x=0, z=-5,
          acts=[[WT("N07","home"),"bow",{"len":.6}]],
          expr="smile")],
      0, 0, -5, GF_H, fov=35)
 
-# plazaWar: grandFleet stays behind — turns to face the enemy
+# plazaWar: crescentGiant stays behind — turns to face the enemy
 WAIST(WT("N07","stayed",-.2), "plazaWar",
       [GF(x=0, z=-4,
           acts=[[WT("N07","stayed",-.1),"turnaway",{"dir":-1,"len":1.0}]],
           expr="confident")],
       0, 0, -4, GF_H, fov=36)
 
-# plazaWar: grandFleet from behind — back to us, facing the battle
+# plazaWar: crescentGiant from behind — back to us, facing the battle
 J(WT("N07","behind",-.1), "plazaWar",
   [GF(x=0, z=-5, face="away",
       acts=[[WT("N07","behind"),"flex",{"len":.7}]],
@@ -456,7 +459,7 @@ J("N08", "plazaWar", [],
   o={"establish":1,
      "words":[[.1,"THAT SHOULD HAVE BEEN THE ENDING.",540,520,100,WHITE,0]]})
 
-# grandFleet face — calm and proud
+# crescentGiant face — calm and proud
 FACE(WT("N08","ending",-.05), "plazaWar",
      [GF(x=0, z=-5,
          acts=[[WT("N08","ending"),"bow",{"len":.9}]],
@@ -464,22 +467,22 @@ FACE(WT("N08","ending",-.05), "plazaWar",
      0, 0, -5, GF_H, fov=35)
 
 # ===== N09: the insult — "loser from a dead era" =====
-# plazaGrim: magmaOfficer enters
+# plazaGrim: magmaSuit enters
 FULL("N09", "plazaGrim",
      [MO(x=0, z=1,
-         acts=[["N09","enter",{"from":"R","d":1.8}]],
+         acts=[["N09","enter",{"from":"R","d":1.0}]],
          expr="contemptuous")],
      0, 0, 1.5, MO_H, fov=44,
      o={"names":[[.2,"THE MAGMA ADMIRAL","Navy's most feared weapon",540,300,RED]]})
 
-# plazaGrim: "THEN THE TWIST" — magmaOfficer face close-up
+# plazaGrim: "THEN THE TWIST" — magmaSuit face close-up
 FACE(WT("N09","twist",-.05), "plazaGrim",
      [MO(x=0, z=1,
          acts=[[WT("N09","twist"),"doubletake"]],
          expr="contemptuous")],
      0, 0, 1.5, MO_H)
 
-# plazaGrim: magmaOfficer speaking — point at grandFleet
+# plazaGrim: magmaSuit speaking — point at crescentGiant
 WAIST(WT("N09","loser",-.1), "plazaGrim",
       [MO(x=0, z=1,
           acts=[[WT("N09","loser",-.1),"point",{"yaw":-.3}],
@@ -497,7 +500,7 @@ J(WT("N09","loser"), "plazaGrim",
   o={"establish":1,"words":[[WT("N09","loser"),"A LOSER FROM A DEAD ERA",540,480,118,RED,0,"stamp"]]},
   kicks=[0])
 
-# plazaGrim: grandFleet reacts — doubletake
+# plazaGrim: crescentGiant reacts — doubletake
 WAIST(WT("N09","era",-.05), "plazaGrim",
       [GF(x=0, z=-5,
           acts=[[WT("N09","era"),"doubletake"],
@@ -505,7 +508,7 @@ WAIST(WT("N09","era",-.05), "plazaGrim",
           expr="anger")],
       0, 0, -5, GF_H, fov=36)
 
-# plazaGrim: grandFleet face — jaw tight
+# plazaGrim: crescentGiant face — jaw tight
 FACE(WT("N09","relic",-.05), "plazaGrim",
      [GF(x=0, z=-5,
          acts=[[WT("N09","relic"),"stagger",{"len":.4}],
@@ -513,7 +516,7 @@ FACE(WT("N09","relic",-.05), "plazaGrim",
          expr="anger")],
      0, 0, -5, GF_H, fov=34)
 
-# plazaGrim: magmaOfficer contemptuous laugh
+# plazaGrim: magmaSuit contemptuous laugh
 FACE(WT("N09","more",-.1), "plazaGrim",
      [MO(x=0, z=1,
          acts=[[WT("N09","more",-.1),"laugh",{"len":.8}]],
@@ -548,7 +551,7 @@ FACE(WT("N10","turned",-.05), "plazaGrim",
 WAIST(WT("N10","back",-.05), "plazaGrim",
       [FY(x=0, z=1, arms="fists",
           acts=[[WT("N10","back"),"enter",{"from":"R","d":1.5}],
-                [WT("N10","back",.7),"flex",{"len":.5}]],
+                [WT("N10","fight"),"punch"]],
           expr="anger"),
        MO(x=0, z=-3, arms="cross", expr="contemptuous")],
       0, 0, 1, FY_H, fov=44)
@@ -580,17 +583,17 @@ FULL(WT("N11","burns",-.5), "plazaGrim",
          expr="contemptuous")],
      .0, 0, .5, FY_H, fov=44)
 
-# plazaGrim: fire warrior launches fireFist
+# plazaGrim: fire warrior launches fireBlast
 WAIST(WT("N11","fire",-.05), "plazaGrim",
       [FY(x=-.9, z=.5, sideOK=1, face="mo", arms="windup",
           acts=[[WT("N11","fire"),"punch"]],
           expr="anger"),
-       DFX("fireFist", -.9, 0, .5, 2.4, amt=K([0,.0],[WT("N11","fire"),.0],[WT("N11","fire",.05),1],[WT("N11","fire",.7),.8],[WT("N11","flames",-.05),.0],e="io"), k="ff1")],
+       DFX("fireBlast", -.9, 0, .5, 2.4, amt=K([0,.0],[WT("N11","fire"),.0],[WT("N11","fire",.05),1],[WT("N11","fire",.7),.8],[WT("N11","flames",-.05),.0],e="io"), k="ff1")],
       -.4, 0, .5, FY_H, fov=44)
 
-# plazaGrim: magmaOfficer untouched — fire washes off
+# plazaGrim: magmaSuit untouched — fire washes off
 WAIST(WT("N11","flames",-.05), "plazaGrim",
-      [MO(c="magmaOfficer@magma", x=.9, z=.5, sideOK=1, face="fy",
+      [MO(c="magmaSuit@magma", x=.9, z=.5, sideOK=1, face="fy",
           acts=[[WT("N11","flames"),"shrug",{"expr":"contemptuous"}]],
           expr="contemptuous")],
       .9, 0, .5, MO_H)
@@ -603,9 +606,9 @@ FACE(WT("N11","touch",-.1), "plazaGrim",
          expr="scared")],
      0, 0, .5, FY_H)
 
-# plazaGrim: magmaOfficer arm grows magma
+# plazaGrim: magmaSuit arm grows magma
 WAIST(WT("N11","touch",.2), "plazaGrim",
-      [MO(c="magmaOfficer@magma", x=.5, z=1,
+      [MO(c="magmaSuit@magma", x=.5, z=1,
           acts=[[WT("N11","touch",.2),"flex",{"len":.7}]],
           expr="contemptuous"),
        DFX("magma", .5, 0, 1, 2.4,
@@ -615,9 +618,9 @@ WAIST(WT("N11","touch",.2), "plazaGrim",
       .5, 0, 1, MO_H, fov=44)
 
 # ===== N12: the sacrifice =====
-# plazaGrim: magmaOfficer lunges toward youngRescuer
+# plazaGrim: magmaSuit lunges toward strawKid
 FULL(WT("N12","went",-.05), "plazaGrim",
-     [MO(c="magmaOfficer@magma", x=.5, z=1,
+     [MO(c="magmaSuit@magma", x=.5, z=1,
          acts=[[WT("N12","went"),"enter",{"from":"R","d":2,"run":True}]],
          expr="anger"),
       YR(x=-1, z=.5, arms="scared",
@@ -625,91 +628,92 @@ FULL(WT("N12","went",-.05), "plazaGrim",
          expr="scared")],
      -.3, 0, .8, MO_H, fov=46)
 
-# plazaGrim: youngRescuer backing away
+# plazaGrim: strawKid backing away
 WAIST(WT("N12","instead",-.05), "plazaGrim",
       [YR(x=0, z=1, arms="scared",
           acts=[[WT("N12","instead"),"stagger",{"len":.5}]],
           expr="scared")],
       0, 0, 1, YR_H)
 
-# plazaGrim face: fire warrior's decision
-FACE(WT("N12","threw",-.1), "plazaGrim",
-     [FY(x=0, z=1,
-         acts=[[WT("N12","threw",-.1),"doubletake"],
-               [WT("N12","threw",.0),"jump"]],
-         expr="anger")],
-     0, 0, 1, FY_H)
+# plazaGrim: the fire youth dashes in from the left to cover his brother
+WAIST(WT("N12","ace",-.1), "plazaGrim",
+      [FY(x=0, z=1, arms="run",
+          acts=[[WT("N12","ace",-.1),"enter",{"from":"L","run":True,"d":.45}],
+                [WT("N12","threw"),"doubletake"],
+                [WT("N12","himself"),"flex"]],
+          expr="anger")],
+      0, 0, 1, FY_H)
 
-# plazaGrim: fire warrior throws himself in front
+# plazaGrim three-shot: brother cowering left, fire youth bracing in the middle, admiral punching from the right;
+# the lava arm comes in at chest height on "taking a magma fist" and goes straight through
 FULL(WT("N12","front",-.05), "plazaGrim",
-     [FY(x=-.3, z=1,
-         acts=[[WT("N12","front"),"slam"]],
+     [YR(x=-.95, z=.7, arms="scared",
+         acts=[[WT("N12","front"),"scared",{"len":.7}],
+               [WT("N12","fist"),"doubletake"]],
+         expr="scared"),
+      FY(x=-.25, z=1,
+         acts=[[WT("N12","front"),"flex"],
+               [WT("N12","fist"),"hit",{"at":"body","size":1.0}],
+               [WT("N12","straight"),"stagger",{"len":.5,"size":0}]],
          expr="anger"),
-      MO(c="magmaOfficer@magma", x=1.0, z=.5, sideOK=1, face="fy", k="mo",
-         acts=[[WT("N12","front",.05),"punch"]],
+      MO(c="magmaSuit@magma", x=.85, z=.8, sideOK=1, face="fy", k="mo",
+         acts=[[WT("N12","taking"),"punch"],
+               [WT("N12","through"),"flex",{"len":.4}]],
          expr="anger"),
-      DFX("magma", .8, 0, .5, 2.4,
-          mode="fist", flip=True,
-          amt=K([0,.5],[WT("N12","front",.05),1],[WT("N12","chest",.2),.2],e="io"),
+      DFX("magma", .27, .5, 1.12, 1.0,
+          mode="fist", flip=True, yo=-80,
+          amt=K([0,0],[WT("N12","taking",.05),0],[WT("N12","magma",.1),1],[WT("N12","chest",.3),1],e="io"),
           k="mg2")],
-     .3, 0, .8, FY_H, fov=44,
-     o={"hits":[[WT("N12","fist"),[-.3,FY_H*.5,.9],1.8,ORNG],
-                [WT("N12","fist",.06),[-.3,FY_H*.5,.9],1.1,WHITE]]},
+     .1, 0, .9, FY_H, fov=46,
+     o={"hits":[[WT("N12","fist"),[-.18,1.1,1.15],1.8,ORNG],
+                [WT("N12","fist",.06),[-.18,1.1,1.15],1.1,WHITE]]},
      kicks=[0])
 
-# plazaGrim: the impact — huge hit
-J(WT("N12","chest",-.05), "plazaGrim",
-  [FY(c="fireYouth@hurt", x=0, z=1, arms="scared",
-      acts=[[WT("N12","chest"),"hit"]],
-      expr="scared")],
-  [[0,4,10],[0,4,9.5]], [[0,2,-5],[0,2,-5]], 44,
-  o={"establish":1,
-     "hits":[[WT("N12","chest"),[0,FY_H*.5,1],2.0,ORNG,"soft"],
-             [WT("N12","chest",.08),[0,FY_H*.5,1],1.2,WHITE,"soft"]]},
-  kicks=[0,.12])
-
-# plazaGrim face: fire warrior@hurt — still standing
-FACE(WT("N12","chest",.2), "plazaGrim",
-     [FY(c="fireYouth@hurt", x=0, z=1,
-         acts=[[WT("N12","chest",.25),"stagger",{"len":.7}]],
-         expr="scared")],
-     0, 0, 1, FY_H)
+# plazaGrim: the impact — the burned hole, close
+WAIST(WT("N12","chest",-.05), "plazaGrim",
+      [FY(c="fireHat@hurt", x=0, z=1, arms="scared",
+          acts=[[WT("N12","chest"),"hit",{"size":0}],[WT("N12","chest",.4),"stagger",{"len":.6,"size":0}]],
+          expr="scared")],
+      0, 0, 1, FY_H,
+      o={"hits":[[WT("N12","chest"),[520,1130],2.0,ORNG,"soft"],
+                 [WT("N12","chest",.08),[520,1130],1.2,WHITE,"soft"]]},
+      kicks=[0,.12])
 
 # ===== N13: the death — in his brother's arms =====
 # plazaGrim: fire warrior falling back
 FULL(WT("N13","died",-.1), "plazaGrim",
-     [FY(c="fireYouth@hurt", x=0, z=1,
-         acts=[[WT("N13","died"),"stagger",{"len":.8}],
-               [WT("N13","died",.8),"drop",{"h":FY_H*.5}]],
+     [FY(c="fireHat@hurt", x=0, z=1,
+         acts=[[WT("N13","died"),"bow",{"len":.8}],
+               [WT("N13","died",.8),"stagger",{"len":.9,"size":0}]],
          expr="scared"),
       YR(x=.6, z=1.2,
          acts=[[WT("N13","died",.1),"scared",{"len":.7}]],
          expr="scared")],
      .2, 0, 1, FY_H, fov=44)
 
-# plazaGrim: youngRescuer catches the fire warrior
+# plazaGrim: strawKid catches the fire warrior
 WAIST(WT("N13","little",-.0), "plazaGrim",
       [YR(x=.3, z=1,
-          acts=[[WT("N13","little"),"grab",{"len":.8}]],
+          acts=[[WT("N13","little"),"bow",{"len":.8}]],
           expr="scared"),
-       FY(c="fireYouth@hurt", x=-.2, z=1.2, arms="knees",
-          acts=[[WT("N13","little",.1),"stagger",{"len":.5}]],
+       FY(c="fireHat@hurt", x=-.2, z=1.2, arms="knees",
+          acts=[[WT("N13","little",.1),"bow",{"len":.5}]],
           expr="scared")],
       0, 0, 1.1, YR_H)
 
-# plazaGrim: youngRescuer holds the fire warrior — the hug
+# plazaGrim: strawKid holds the fire warrior — the hug
 WAIST(WT("N13","arms",-.05), "plazaGrim",
       [YR(x=.1, z=1, arms="hug",
           acts=[[WT("N13","arms"),"bow",{"deg":.4,"len":.8}]],
           expr="scared"),
-       FY(c="fireYouth@hurt", x=-.3, z=1.3, arms="knees",
-          acts=[[WT("N13","arms",.1),"stagger",{"len":.5}]],
+       FY(c="fireHat@hurt", x=-.3, z=1.3, arms="knees",
+          acts=[[WT("N13","arms",.1),"bow",{"len":.5}]],
           expr="sad")],
       -.1, 0, 1.2, YR_H)
 
 # plazaGrim face: fire warrior dying
 FACE(WT("N13","words",-.1), "plazaGrim",
-     [FY(c="fireYouth@hurt", x=0, z=1,
+     [FY(c="fireHat@hurt", x=0, z=1,
          acts=[[WT("N13","words"),"nod",{"expr":"sad"}]],
          expr="sad")],
      0, 0, 1, FY_H)
@@ -720,7 +724,7 @@ J(WT("N13","thank",-.05), "plazaGrim",
       acts=[[WT("N13","thank"),"bow",{"deg":.3,"len":.7}],
             [WT("N13","loving"),"nod"]],
       expr="scared"),
-   FY(c="fireYouth@hurt", x=-.3, z=1.3, arms="knees", expr="sad")],
+   FY(c="fireHat@hurt", x=-.3, z=1.3, arms="knees", expr="sad")],
   [[0,2.5,10],[0,2.5,9.5]], [[0,1.5,-8],[0,1.5,-8]], 44,
   o={"establish":1,
      "words":[[WT("N13","thank"),"THANK YOU FOR LOVING ME",540,480,112,WHITE,0,"stamp"],
@@ -728,17 +732,17 @@ J(WT("N13","thank",-.05), "plazaGrim",
      "wash":[WT("N13","thank"),[.95,.88,.95],.2]},
   kicks=[0])
 
-# plazaGrim wide: youngRescuer cradling, desolate
+# plazaGrim wide: strawKid cradling, desolate
 J(WT("N13","loving",.4), "plazaGrim",
   [YR(x=0, z=1, arms="hug", expr="scared"),
-   FY(c="fireYouth@hurt", x=-.4, z=1.3, y=-.3, arms="knees", expr="sad")],
+   FY(c="fireHat@hurt", x=-.4, z=1.3, y=-.3, arms="knees", expr="sad")],
   [[0,4,14],[0,4,13.5]], [[0,1.5,-20],[0,1.5,-20]], 46,
   o={"establish":1})
 
 # ===== N14: the elder fights on alone, dies standing =====
-# plazaGrim: grandFleet@hurt wading through marines — quake effect
+# plazaGrim: crescentGiant@hurt wading through marines — quake effect
 FULL("N14", "plazaGrim",
-     [GF(c="grandFleet@hurt", x=0, z=-3,
+     [GF(c="crescentGiant@hurt", x=0, z=-3,
          acts=[["N14","enter",{"from":"L","d":2,"run":False}],
                [WT("N14","fought",.1),"slam"]],
          expr="anger"),
@@ -748,19 +752,19 @@ FULL("N14", "plazaGrim",
           k="qk1")],
      0, 0, -3, GF_H, fov=40,
      o={"hits":[["N14",[0,GF_H*.4,-3],1.6,GOLD]],
-        "words":[["N14","WHITEBEARD FOUGHT ALONE",540,420,118,WHITE,0]]})
+        "words":[["N14","HE FOUGHT ON ALONE",540,420,118,WHITE,0]]})
 
-# plazaGrim: grandFleet@hurt face — still defiant
+# plazaGrim: crescentGiant@hurt face — still defiant
 FACE(WT("N14","alone",-.05), "plazaGrim",
-     [GF(c="grandFleet@hurt", x=0, z=-3,
+     [GF(c="crescentGiant@hurt", x=0, z=-3,
          acts=[[WT("N14","alone"),"flex",{"len":.7}],
                [WT("N14","alone",.75),"stagger",{"len":.4}]],
          expr="anger")],
      0, 0, -3, GF_H, fov=34)
 
-# plazaGrim: marines swarming grandFleet@hurt
+# plazaGrim: marines swarming crescentGiant@hurt
 WAIST(WT("N14","standing",-.2), "plazaGrim",
-      [GF(c="grandFleet@hurt", x=0, z=-3,
+      [GF(c="crescentGiant@hurt", x=0, z=-3,
           acts=[[WT("N14","standing",-.2),"slam"],
                 [WT("N14","standing",.4),"flex",{"len":.6}]],
           expr="anger"),
@@ -774,7 +778,7 @@ WAIST(WT("N14","standing",-.2), "plazaGrim",
 
 # stamp: "267 SWORD CUTS"
 J(WT("N14","sword",-.05), "plazaGrim",
-  [GF(c="grandFleet@hurt", x=0, z=-3, arms="fists",
+  [GF(c="crescentGiant@hurt", x=0, z=-3, arms="fists",
       acts=[[WT("N14","sword"),"slam"],
             [WT("N14","cuts"),"flex",{"len":.7}],
             [WT("N14","wound",-.1),"stagger",{"len":.4}]],
@@ -785,24 +789,24 @@ J(WT("N14","sword",-.05), "plazaGrim",
               [WT("N14","wound"),"NOT ONE WOUND ON HIS BACK",540,650,90,WHITE,0,"stamp"]]},
   kicks=[0,.08])
 
-# plazaGrim: grandFleet@hurt face — unbroken
+# plazaGrim: crescentGiant@hurt face — unbroken
 FACE(WT("N14","wound",-.1), "plazaGrim",
-     [GF(c="grandFleet@hurt", x=0, z=-3,
+     [GF(c="crescentGiant@hurt", x=0, z=-3,
          acts=[[WT("N14","wound",-.1),"flex",{"len":.7}],
                [WT("N14","wound",.6),"nod"]],
          expr="anger")],
      0, 0, -3, GF_H, fov=34)
 
-# plazaGrim: grandFleet from BEHIND — no wound on the back (the great reveal)
+# plazaGrim: crescentGiant from BEHIND — no wound on the back (the great reveal)
 J(WT("N14","back",-.1), "plazaGrim",
-  [GF(c="grandFleet@hurt", x=0, z=-3, face="away", arms="fists",
+  [GF(c="crescentGiant@hurt", x=0, z=-3, face="away", arms="fists",
       acts=[[WT("N14","back",-.05),"bow",{"deg":.2}]],
       expr="anger")],
   [[0,3,4],[0,3,3.5]], [[0,2,-30],[0,2,-30]], 46)
 
-# plazaGrim: grandFleet@hurt — final stand, dies standing
+# plazaGrim: crescentGiant@hurt — final stand, dies standing
 J(WT("N14","back",.7), "plazaGrim",
-  [GF(c="grandFleet@hurt", x=0, z=-3, arms="fists",
+  [GF(c="crescentGiant@hurt", x=0, z=-3, arms="fists",
       acts=[[WT("N14","back",.7),"stagger",{"len":.6}],
             [WT("N14","back",1.3),"flex",{"len":.4}]],
       expr="anger")],
@@ -810,14 +814,14 @@ J(WT("N14","back",.7), "plazaGrim",
   o={"establish":1})
 
 # ===== N15: could not catch him with 100,000 marines =====
-# plazaEmpty: magmaOfficer walking alone through the aftermath
+# plazaEmpty: magmaSuit walking alone through the aftermath
 FULL("N15", "plazaEmpty",
      [MO(x=0, z=1,
          acts=[["N15","enter",{"from":"R","d":1.5}]],
          expr="contemptuous")],
      0, 0, 1, MO_H, fov=44)
 
-# plazaEmpty: magmaOfficer face — cold
+# plazaEmpty: magmaSuit face — cold
 FACE(WT("N15","catch",-.05), "plazaEmpty",
      [MO(x=0, z=1,
          acts=[[WT("N15","catch"),"look",{"yaw":-.3,"len":.6}],
@@ -854,7 +858,10 @@ J(WT("N15","caught",-.1), "plazaGrim",
 # plaza callback: memory of running free
 FULL("N16", "plaza",
      [FY(x=0, z=2, arms="run",
-         acts=[["N16","enter",{"from":"L","run":True,"d":2}]],
+         acts=[["N16","enter",{"from":"L","run":True,"d":.35}],
+               [WT("N16","run"),"cheer",{"len":.6}],
+               [WT("N16","navy"),"laugh",{"len":.7}],
+               [WT("N16","run",-.05,1),"stagger",{"len":.4}]],
          expr="happy")],
      0, 0, 2, FY_H, fov=46,
      o={"wash":[0,[.95,.92,.85],.2]})
@@ -874,7 +881,7 @@ J(WT("N16","insulted",-.1), "plazaEmpty", [],
 
 # stamp: "THE FATHER HE CHOSE"
 J(WT("N16","father",-.05), "plazaEmpty",
-  [FY(c="fireYouth@hurt", x=0, z=1, arms="knees",
+  [FY(c="fireHat@hurt", x=0, z=1, arms="knees",
       acts=[[WT("N16","father",-.05),"nod",{"expr":"sad"}],
             [WT("N16","chose",-.1),"bow",{"deg":.2,"len":.6}]],
       expr="sad")],
@@ -884,7 +891,7 @@ J(WT("N16","father",-.05), "plazaEmpty",
 
 # plazaGrim face: fire warrior@hurt — his last look
 FACE(WT("N16","chose",-.1), "plazaGrim",
-     [FY(c="fireYouth@hurt", x=0, z=1,
+     [FY(c="fireHat@hurt", x=0, z=1,
          acts=[[WT("N16","chose",-.1),"nod",{"expr":"sad"}]],
          expr="sad")],
      0, 0, 1, FY_H,

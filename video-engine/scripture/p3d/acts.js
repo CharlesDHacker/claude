@@ -57,7 +57,7 @@ export const ACTS = {
     poses: [[0, 'recoil', .05], [.8, R, .35]],
     legs: [[0, 'knock', .05], [.8, 'stand', .35]],
     exprs: [[0, 'pain'], [.9, R]],
-    fx: [{ type: 'hit', at: 'head', t: .02, size: .7, col: '#ffffff' }, { type: 'wiggle', at: 'body', t0: .05, t1: .6 }], shake: [[0, .8]] }),
+    fx: [{ type: 'hit', at: o.at || 'head', t: .02, size: o.size ?? .7, col: '#ffffff' }, { type: 'wiggle', at: 'body', t0: .05, t1: .6 }], shake: [[0, .8]] }),
   // slam: both fists overhead, smash down, ground rings
   slam: o => ({ dur: 1.0, cyc: .85,
     poses: [[0, 'hammer', .15], [.3, 'knees', .06], [.8, R, .32]],
@@ -117,7 +117,7 @@ export const ACTS = {
   // stagger: rocked by a blow nobody sees: snap back, buckle, shudder, stay on the feet
   stagger: o => { const L = o.len ?? 1.5; return { dur: L, poses: [[0, 'strain', .05], [.5, 'fists', .2]], legs: [[0, 'brace', .05], [.35, 'dip', .15], [.8, 'brace', .3]],
     lean: [[0, -.22, .06], [.3, .18, .2], [.8, .04, .4]], exprs: [[0, 'hurt'], [.6, 'strain']], squash: [[.3, .9, .1], [.6, 1, .3]],
-    fx: [{ type: 'hit', at: 'head', t: 0, size: 1.4, col: '#ffffff' }, { type: 'wiggle', at: 'body', t0: .05, t1: L - .1 }], shake: [[0, 1.0], [.35, .6]], hold: o.hold }; },
+    fx: [{ type: 'hit', at: o.at || 'head', t: 0, size: o.size ?? 1.4, col: '#ffffff' }, { type: 'wiggle', at: 'body', t0: .05, t1: L - .1 }], shake: [[0, 1.0], [.35, .6]], hold: o.hold }; },
   // look: snap the body toward a direction (radians, + = character's left), hold or return
   look: o => { const L = o.len ?? 1.0; return { dur: L, yaw: [[0, o.yaw ?? .8, .14], [L - .2, R, .25]], exprs: o.expr ? [[0, o.expr], [L - .1, R]] : null, beats: [.02] }; },
   // turn and face another way for the rest of the shot (fighters squaring up in profile: yaw ~ +-1.5 with sideOK)
@@ -249,7 +249,7 @@ export function actFx(g, A, lt, T, an, feet, past) {
   fx.forEach(f => {
     if (f.type === 'smear' && lt >= f.t0 && lt <= f.t1 + .05) { const pts = []; for (let k = 6; k >= 1; k--) { const P = past(k * .022); const q = P && where(f.limb, P.an, P.feet); if (q) pts.push(q); } const q0 = where(f.limb, an, feet); if (q0) pts.push(q0); smear(g, pts, f.w || 50); }
     if (f.type === 'ring' && lt >= f.t && lt <= f.t + .32) { const p = where(f.at, an, feet); if (p) ring(g, p, lt - f.t, (f.size || 1) * 1.35, f.flat); }
-    if (f.type === 'hit' && lt >= f.t && lt <= f.t + .7) { const d = lt - f.t, P = d > .005 ? past(d) : { an, feet }, p = P && where(f.at, P.an, P.feet); if (p) hits.push([f.t, p, f.size || 1, f.col]); }
+    if (f.type === 'hit' && lt >= f.t && lt <= f.t + .7) { const d = lt - f.t, P = d > .005 ? past(d) : { an, feet }, p = P && where(f.at, P.an, P.feet); if (p) hits.push([f.t, p, f.size ?? 1, f.col]); }
     if (f.type === 'glint' && lt >= f.t && lt <= f.t + .45) { const p = where(f.at, an, feet); if (p) glint(g, p, lt - f.t, (an && an.headR) || 120); }
     if (f.type === 'stars' && lt >= f.t0 && lt <= f.t1) { const p = where('head', an, feet), k = Math.min(1, (lt - f.t0) / .08, (f.t1 - lt) / .15); if (p) stars(g, p, (an && an.headR) || 120, T, k); }
     if (f.type === 'wiggle' && lt >= f.t0 && lt <= f.t1) { const p = where(f.at, an, feet), R = (an && an.headR) || 120, k = Math.min(1, (lt - f.t0) / .06, (f.t1 - lt) / .1); if (p) wiggle(g, p, f.at === 'body' ? R * 1.6 : R, T, k); }
