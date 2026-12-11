@@ -10,6 +10,8 @@ Newest first. Add an entry whenever the user asks for or corrects something.
 
 ## 2026-12
 
+- **OP08 naming rule**: no character, series or move names anywhere except the ElevenLabs narration script. Code, keys, file names, effect names, prompts and burned-in captions use visual descriptions instead. Applied in OP08: files renamed (`art/op08cast.js`, `p3d/op08sets.js`, `episodes/op08-free.lines.json`) and captions say "he", "the giant", "the admiral", "his brother".
+- **OP08 cast must look like the real characters** ("who tf are those guys"): the first stand-in designs were rejected. The user sent 6 reference images (crescent fortress island, white castle HQ with kanji, the giant captain, the sacrifice, the magma admiral, the kneeling fire youth). The cast and fortress were rebuilt to match them ([op08-free](../Videos/one-piece/op08-free.md)).
 - **OP08 brief**: "an amazing video, something that would take all night to finish while being in exceptional quality". Picked: Ace's death at Marineford, 2-minute epic (about 110 shots, new cast, battle VFX, 60 fps).
 - **OP07 Laboon must be in the water** (on the test sheet, baby Laboon sat on the pink rock: "Isnt on land / In water*"). Fix: whales now always swim with about a third of the body under the waterline and a splash ring at the water; the rock ledge moved left so no whale overlaps it; the spout was redrawn as a blue water fountain.
 - **OP07 references sent**: Twin Capes lighthouse, the Red Line and canal, the Rumbar Pirates on deck, Crocus, Brook with violin, baby Laboon, scarred Laboon with Luffy's Jolly Roger. Saved in `docs/ref/op07/`.

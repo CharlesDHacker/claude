@@ -28,6 +28,12 @@ Read `docs/motion-analysis.md` before writing shots. In short:
 full render. Also run `tools/framecheck.py` and `tools/stagecheck.py`. Show the user a
 contact sheet of motion (every 2nd frame over ~1.3 s of a key beat) before a full render.
 
+## Naming rule (anime and other franchise videos)
+Real character, series and signature-move names are allowed **only** in the ElevenLabs narration script (the
+`text` sent to TTS). Everywhere else (code, PAPER keys, file names, effect names, comments, image or video prompts,
+overlay words and burned-in captions) use consistent visual descriptions instead (for example "fireHat", "the giant").
+Captions transcribe the audio, so swap names one word for one word (he, the giant, the admiral) to keep caption timing.
+
 ## Pipeline reminders
 - p3d episodes render with `node p3d/render3d.js build/X.timed.json out.mp4 --audio mix.wav --workers 2 --dir build/X_frames`
   (`--dir` makes a crashed render resumable; a full render takes ~10 s per frame per worker).

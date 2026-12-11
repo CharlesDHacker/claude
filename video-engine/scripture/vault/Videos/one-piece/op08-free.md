@@ -40,6 +40,22 @@ aliases: ["HE WAS FREE?!"]
 
 ## Production notes
 
-_Nothing logged yet. Add notes here; the build script keeps this section._
+- **Built:** 94 shots, 98.9 s, rendered at 60 fps. Paper-doll cast on 3D cards (`art/op08cast.js`) and fortress sets (`p3d/op08sets.js`): plaza, war plaza, grim plaza, execution platform, bay, desert island, sky.
+- **Cast rebuilt from the user's reference images.** The first stand-in cast was unrecognisable ("who are those guys"). The new looks: fire youth with an orange hat with two face badges, red beads and a lettered belt buckle; a giant captain with a white crescent moustache, black bandana, gold epaulettes and chest scars; a magma admiral with a teal-banded cap, maroon suit, black gloves and a rose; a straw-hat kid in a yellow vest and red shorts.
+- **Fortress restyled from the references:** a tiered white castle with dark upturned roofs, a brush-kanji sign, and rocky peaks with red lookouts.
+- **Naming rule:** no character names in code, keys, file names, effect names or burned-in captions. Captions use "he", "the giant", "the admiral" and "his brother", swapped one word for one word where possible so caption timing holds. The narration audio (ElevenLabs) keeps the real names.
+- **Fixes:**
+  - Sacrifice shot restaged: he shields his brother facing the camera, and the lava fist lands on his chest.
+  - `hit` and `stagger` acts take `at` and `size` options. `size: 0` gives the jolt with no burst, so bursts no longer cover faces.
+  - Card bursts carry across cuts, so a burst in one shot can land in the next one's frame.
+  - Dropped a 0.25 s near-duplicate close-up (jump cut).
+  - Overlay words auto-fit to 1000 px.
+  - Two off-frame shots fixed (the marines pair and the giant's burst).
+- **QA:**
+  - motioncheck: 0 fails, 1.56 acts/s.
+  - framecheck: 114 advisory.
+  - stagecheck: 2 advisory FIGHT notes on the N10 turn-back shots.
+  - Motion contact sheet of the sacrifice beat reviewed before the full render.
+- **Render:** 3 workers, about 47 frames/min, about 2.1 h for 5,931 frames.
 
 Related: [series index](INDEX.md), [previous: op07-laboon](op07-laboon.md), [pipeline](../../Pipeline/pipeline-overview.md)

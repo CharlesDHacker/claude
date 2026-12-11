@@ -8,7 +8,7 @@ tags: [log, ideas]
 
 ## In progress
 
-- OP08 Ace at Marineford ("HE WAS FREE?!"): the user asked for an all-night, exceptional-quality video; picked Ace's death, 2-minute epic. Script and narration done.
+- [OP08 He Was Free](../Videos/one-piece/op08-free.md): cast and fortress rebuilt from the user's references, captions name-free; 60 fps full render running.
 
 ## Done recently
 
