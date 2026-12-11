@@ -63,5 +63,6 @@ aliases: ["HE WAS FREE?!"]
   - the admiral's punch no longer flashes a burst over the fire youth's face (`punch` `size: 0`).
 - **Render:** 3 workers at 60 fps, 5,931 frames in 1 h 56 min (one browser crash on frame 1815, retried automatically).
 - **Post-render fix:** the 0.5 s close-up of the straw-hat kid falling (29.75-30.24 s) was empty: he was placed behind the camera. Moved him to the camera target with a timed drop and landing ring, re-rendered only those 30 frames and spliced them in during the final encode.
+- **Encode:** the standard CRF 20 encode came out at 125 MB at 60 fps, so the final is a two-pass encode at 7.4 Mbps video: 90 MB, -14.6 LUFS. For future 60 fps videos over about 90 s, use two-pass with a bitrate target instead of CRF 20.
 
 Related: [series index](INDEX.md), [previous: op07-laboon](op07-laboon.md), [pipeline](../../Pipeline/pipeline-overview.md)
