@@ -129,6 +129,7 @@ function seaSet(o = {}) { occReset(); const kind = o.ship || 'rumbar', night = k
   if (o.redline) { redWall(scene, { axis: 'z', z0: -430, len: 1100, h: 120, rad: 13, n: 900, seed: 762 }); }
   scene.userData.occ = occReset(); return { scene, tint: night ? 0xd8d4f0 : 0xfffaf4, rim: 'rgba(255,246,226,.8)', rimDir: -1, shade: 'rgba(60,70,130,.35)', update(t) { wt.offset.set(t * .012, t * .02); ups.forEach(f => f(t)); } }; }
 
+export { ship, sea, sky, islet, sailTex };
 export const LABOONSETS = {
   capes: () => capesSet({}), capesShip: () => capesSet({ ship: 'rumbar', shipX: 6, shipZ: -30, shipRy: -.1, noRock: 1 }), redline: () => redlineSet({}),
   rumbardeck: () => deckSet({ mode: 'rumbar' }), florian: () => deckSet({ mode: 'florian' }), sunnydeck: () => deckSet({ mode: 'sunny' }),

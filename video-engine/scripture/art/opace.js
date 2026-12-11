@@ -105,7 +105,7 @@
     bottom: { col: '#2a2a44' }, legLow: '#eec8a0', cuffs: '#2a2a44', cuffAt: .6, shoes: '#6a4a2a', sandals: '#6a4a2a', necklace: '#3a2a6a' };
   H2.blackbeard = (g, S, hx, hy, R, H) => { g.beginPath(); g.moveTo(hx - R * .98, hy - R * .1); g.bezierCurveTo(hx - R * 1.05, hy - R * 1.12, hx + R * 1.05, hy - R * 1.12, hx + R * .98, hy - R * .1); g.quadraticCurveTo(hx, hy - R * .4, hx - R * .98, hy - R * .1); H.ink(g, '#d84a3a', 6);
     g.fillStyle = '#f4f2ec'; [-.5, .1, .6].forEach(u => { g.beginPath(); g.arc(hx + u * R, hy - R * .55, R * .07, 0, 7); g.fill(); }); };
-  PAPER.blackbeard = { skin: '#d8a880', build: 1.45, belly: 1.2, armS: 1.15, legH: 480, hair: { col: '#16121a', style: 'curly' }, hat2d: 'blackbeard',
+  PAPER.blackbeard = { skin: '#d8a880', build: 1.45, belly: 1.2, armS: 1.15, legH: 480, headS: 1.1, hair: { col: '#16121a', style: 'none' }, hat2d: 'blackbeard',
     face: { iris: '#1a1410', brow: '#16121a', beard: '#16121a', noBlush: true, nose: 'long' },
     layers: [{ type: 'shirt', col: '#f0ece0', sleeve: 'long', open: .3 }, { type: 'coat', col: '#16141e', open: .55, len: .85, sleeve: 'long', cuffCol: '#16141e', buttons: false }],
     sash: '#c8a040', bottom: { col: '#3a2a1e' }, shoes: '#16121a' };
@@ -118,18 +118,18 @@
   // ================= Navy grunts and Impel Down prisoners =================
   H2.marineCap = (g, S, hx, hy, R, H) => marineCap(g, hx, hy, R, H);
   const GRUNT = (skin, hair, x) => Object.assign({ skin, build: 1.0, legH: 520, hair: { col: hair, style: 'none' }, hat2d: 'marineCap', face: { iris: '#1a1410', noBlush: true, brow: hair },
-    layers: [{ type: 'shirt', col: '#f4f2ec', sleeve: 'long' }], scarf: '#2a5ab0', bottom: { col: '#f4f2ec' }, shoes: '#1e1a20', hold: 'sword' }, x || {});
+    layers: [{ type: 'shirt', col: '#f4f2ec', sleeve: 'long' }], necklace: '#2a5ab0', bottom: { col: '#f4f2ec' }, shoes: '#1e1a20', hold: 'sword' }, x || {});
   PAPER.marine1 = GRUNT('#e8bc94', '#3a2a1e'); PAPER.marine2 = GRUNT('#c8946a', '#16121a', { build: 1.2 }); PAPER.marine3 = GRUNT('#f0c8a2', '#8a5a2a', { build: .9 });
   const CON = (skin, hair, style, x) => Object.assign({ skin, build: 1.1, legH: 500, hair: { col: hair, style }, face: { iris: '#1a1410', noBlush: true, brow: hair },
     layers: [{ type: 'shirt', col: '#e8e0c8', sleeve: 'short', pat: 'stripes', pat2: '#2a2a2a' }], bottom: { col: '#e8e0c8', pat: 'stripes', pat2: '#2a2a2a' }, shoes: '#6a5a4a' }, x || {});
   PAPER.con1 = CON('#e0b088', '#2a6ad8', 'wild'); PAPER.con2 = CON('#c8946a', '#16121a', 'curly', { build: 1.5 }); PAPER.con3 = CON('#f0c8a2', '#e8a030', 'spiky');
 
   // ================= drawn effect cards ({type:'draw', tall:1, fn, p, h, k}) =================
-  // all keyed: o.k (0..1 growth), o.flip faces left; the card's origin (o.x, o.y) is the bottom centre
+  // all keyed: o.amt (0..1 growth), o.flip faces left; the card's origin (o.x, o.y) is the bottom centre
   const grad = (g, x0, y0, x1, y1, stops) => { const gr = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(([u, c]) => gr.addColorStop(u, c)); return gr; };
   const flick = (t, k) => Math.sin(t * 23 + k * 1.7) * .5 + Math.sin(t * 37 + k * 2.3) * .3;
-  // Ace's Fire Fist: a roaring cone of fire from the fist, pointing right, o.k grows it, o.len stretches it
-  window.fireFist = (g, o) => { const k = o.k ?? 1, t = o.t || 0; if (k <= .01) return; const x = o.x - 600, y = o.y - 500, L = 1200 * k * (o.len || 1), W = 300 * Math.min(1, k * 1.6);
+  // Ace's Fire Fist: a roaring cone of fire from the fist, pointing right, o.amt grows it, o.len stretches it
+  window.fireFist = (g, o) => { const k = o.amt ?? 1, t = o.t || 0; if (k <= .01) return; const x = o.x - 600, y = o.y - 500, L = 1200 * k * (o.len || 1), W = 300 * Math.min(1, k * 1.6);
     g.save(); if (o.flip) { g.translate(o.x, 0); g.scale(-1, 1); g.translate(-o.x, 0); } g.globalCompositeOperation = 'source-over';
     const lobe = (r, col, ox) => { g.beginPath(); g.moveTo(x, y); for (let i = 0; i <= 20; i++) { const u = i / 20, w = W * r * Math.sin(Math.min(1, u * 1.3) * Math.PI * .5) * (1 - u * .25) + flick(t, i) * 18;
         g.lineTo(x + u * L * r + ox, y - w); } for (let i = 20; i >= 0; i--) { const u = i / 20, w = W * r * Math.sin(Math.min(1, u * 1.3) * Math.PI * .5) * (1 - u * .25) + flick(t, i + 9) * 18; g.lineTo(x + u * L * r + ox, y + w); }
@@ -139,18 +139,18 @@
     for (let i = 0; i < 9; i++) { const u = (i / 9 + t * 1.6) % 1, px = x + u * L, w = W * Math.sin(Math.min(1, u * 1.3) * Math.PI * .5) * (1 - u * .25), sd = i % 2 ? 1 : -1;
       g.beginPath(); g.moveTo(px - 40, y + sd * w * .9); g.quadraticCurveTo(px + 10, y + sd * (w + 90 * (1 - u)), px + 60, y + sd * (w + 40)); g.quadraticCurveTo(px + 20, y + sd * w, px + 40, y + sd * w * .8); g.fillStyle = i % 3 ? '#ff8a1a' : '#ffd23f'; g.fill(); }
     g.restore(); };
-  // flames licking up around a body (Ace's Logia), o.k intensity
-  window.flames = (g, o) => { const k = o.k ?? 1, t = o.t || 0; if (k <= .01) return; const n = 9; g.save();
+  // flames licking up around a body (Ace's Logia), o.amt intensity
+  window.flames = (g, o) => { const k = o.amt ?? 1, t = o.t || 0; if (k <= .01) return; const n = 9; g.save();
     for (let i = 0; i < n; i++) { const u = i / (n - 1) - .5, h = (380 + 220 * Math.sin(t * 7 + i * 2.1)) * k, x = o.x + u * 420, y = o.y - 40;
       [[K, 1.12], ['#e8381a', 1], ['#ff8a1a', .75], ['#ffd23f', .45]].forEach(([c, s]) => { g.beginPath(); g.moveTo(x - 70 * s, y); g.quadraticCurveTo(x - 60 * s, y - h * s * .6, x + flick(t, i) * 40, y - h * s);
         g.quadraticCurveTo(x + 60 * s, y - h * s * .6, x + 70 * s, y); g.closePath(); g.fillStyle = c; g.fill(); }); }
     g.restore(); };
-  // Akainu's magma: o.mode 'fist' (a huge glowing fist on a lava arm, pointing right) or 'pool' (a spreading lava puddle); o.k growth
-  window.magma = (g, o) => { const k = o.k ?? 1, t = o.t || 0; if (k <= .01) return; g.save(); if (o.flip) { g.translate(o.x, 0); g.scale(-1, 1); g.translate(-o.x, 0); }
+  // Akainu's magma: o.mode 'fist' (a huge glowing fist on a lava arm, pointing right) or 'pool' (a spreading lava puddle); o.amt growth
+  window.magma = (g, o) => { const k = o.amt ?? 1, t = o.t || 0; if (k <= .01) return; g.save(); if (o.flip) { g.translate(o.x, 0); g.scale(-1, 1); g.translate(-o.x, 0); }
     const rock = '#2a1210', hot = '#ff5a14', glow = '#ffd23f';
     if (o.mode === 'pool') { const w = 620 * k; g.beginPath(); g.ellipse(o.x, o.y - 30, w, w * .16, 0, 0, 7); g.fillStyle = hot; g.fill(); g.lineWidth = 10; g.strokeStyle = rock; g.stroke();
       for (let i = 0; i < 7; i++) { const a = i * .9 + t * .4, r = w * (.2 + (i % 3) * .2); g.beginPath(); g.ellipse(o.x + Math.cos(a) * r, o.y - 30 + Math.sin(a) * r * .14, 60, 12, 0, 0, 7); g.fillStyle = glow; g.fill(); }
-      for (let i = 0; i < 5; i++) { const u = ((t * .6 + i / 5) % 1), x = o.x + (i - 2) * w * .3, y = o.y - 60 - u * 500; g.globalAlpha = (1 - u) * .7; g.beginPath(); g.arc(x, y, 40 + u * 80, 0, 7); g.fillStyle = '#5a4a48'; g.fill(); }
+      for (let i = 0; i < 5; i++) { const u = ((t * .6 + i / 5) % 1), x = o.x + (i - 2) * w * .3, y = o.y - 60 - u * 500; g.globalAlpha = (1 - u) * .25; g.beginPath(); g.arc(x, y, 40 + u * 80, 0, 7); g.fillStyle = '#8a7a78'; g.fill(); }
       g.restore(); return; }
     const x0 = o.x - 600, y0 = o.y - 520, L = 1050 * k, fx = x0 + L, R = 210 * Math.min(1, k * 1.4);
     // arm: a lumpy lava tube with dark crust plates
@@ -165,10 +165,10 @@
     g.strokeStyle = glow; g.lineWidth = 6; for (let i = 0; i < 6; i++) { const u = (i + .3) / 6; g.beginPath(); g.moveTo(x0 + u * (L - R), y0 - 60); g.lineTo(x0 + u * (L - R) + 30, y0); g.lineTo(x0 + u * (L - R) - 10, y0 + 60); g.stroke(); }
     // drips and smoke
     for (let i = 0; i < 6; i++) { const u = (t * .9 + i / 6) % 1, x = x0 + (i + .5) / 6 * L; g.beginPath(); g.ellipse(x, y0 + 110 + u * 260, 16, 26, 0, 0, 7); g.fillStyle = i % 2 ? hot : glow; g.fill(); }
-    for (let i = 0; i < 6; i++) { const u = (t * .5 + i / 6) % 1, x = x0 + (i + .5) / 6 * L; g.globalAlpha = (1 - u) * .6; g.beginPath(); g.arc(x, y0 - 120 - u * 300, 50 + u * 70, 0, 7); g.fillStyle = '#4a3a3a'; g.fill(); } g.globalAlpha = 1;
+    for (let i = 0; i < 6; i++) { const u = (t * .5 + i / 6) % 1, x = x0 + (i + .5) / 6 * L; g.globalAlpha = (1 - u) * .25; g.beginPath(); g.arc(x, y0 - 120 - u * 300, 50 + u * 70, 0, 7); g.fillStyle = '#8a7a78'; g.fill(); } g.globalAlpha = 1;
     g.restore(); };
-  // Whitebeard's quake: the air cracks like glass around the fist, rings blow outwards; o.k 0..1 (crack), o.ring 0..1 (shock rings)
-  window.quake = (g, o) => { const k = o.k ?? 1, t = o.t || 0, rg = o.ring ?? k; g.save(); const cx = o.x, cy = o.y - 600;
+  // Whitebeard's quake: the air cracks like glass around the fist, rings blow outwards; o.amt 0..1 (crack), o.ring 0..1 (shock rings)
+  window.quake = (g, o) => { const k = o.amt ?? 1, t = o.t || 0, rg = o.ring ?? k; g.save(); const cx = o.x, cy = o.y - 600;
     if (k > .01) { const r = 520 * k, rnd = (n => () => (n = (n * 16807) % 2147483647) / 2147483647)(5);
       g.beginPath(); g.arc(cx, cy, r * .5, 0, 7); g.fillStyle = 'rgba(240,250,255,.55)'; g.fill(); g.lineWidth = 10; g.strokeStyle = '#ffffff'; g.stroke();
       g.lineCap = 'round'; for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + rnd() * .3; let x = cx + Math.cos(a) * r * .5, y = cy + Math.sin(a) * r * .5;
@@ -176,7 +176,7 @@
         g.lineWidth = 12; g.strokeStyle = K; g.stroke(); g.lineWidth = 5; g.strokeStyle = '#ffffff'; g.stroke(); } }
     if (rg > .01) for (let i = 0; i < 3; i++) { const u = Math.min(1, rg * 1.2 - i * .15); if (u <= 0) continue; g.globalAlpha = 1 - u; g.beginPath(); g.ellipse(cx, cy, 300 + u * 1200, (300 + u * 1200) * .45, 0, 0, 7); g.lineWidth = 30 * (1 - u) + 4; g.strokeStyle = '#e8f4ff'; g.stroke(); }
     g.restore(); };
-  // a falling Navy battleship seen from below (Luffy's entrance): o.k unused, it is just a big drawn hull with a splash
+  // a falling Navy battleship seen from below (Luffy's entrance): o.amt unused, it is just a big drawn hull with a splash
   window.fallShip = (g, o) => { const x = o.x, y = o.y - 300, t = o.t || 0; g.save(); g.translate(x, y); g.rotate(-.35 + Math.sin(t * 2) * .03);
     g.beginPath(); g.moveTo(-560, -60); g.lineTo(560, -60); g.quadraticCurveTo(520, 160, 300, 220); g.lineTo(-380, 220); g.quadraticCurveTo(-560, 120, -560, -60); g.closePath(); g.fillStyle = '#f2f0ea'; g.fill(); g.lineWidth = 12; g.strokeStyle = K; g.stroke();
     g.fillStyle = '#3a6ad0'; g.fillRect(-560, -60, 1120, 40); g.strokeRect(-560, -60, 1120, 40); g.font = 'bold 70px sans-serif'; g.textAlign = 'center'; g.fillStyle = '#3a6ad0'; g.fillText('MARINE', 0, 120);
