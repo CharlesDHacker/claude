@@ -51,4 +51,4 @@ aliases: ["50 YEARS FOR A PROMISE?!"]
 - **QA**: motioncheck 0 fails (density 1.64 acts/s, 48 shots); stagecheck 0; framecheck only intentional OFF on the whale's centre when the camera frames his head. Storyboard re-rendered twice; motion contact sheet of the RAM beat sent before the render.
 - **Render**: 1,777 frames at 30 fps, 2 workers; the container restarted at frame 1,008 and `--dir` resumed it (the remaining frames took about 15 minutes).
 
-Related: [series index](INDEX.md), [previous: op06-kuma](op06-kuma.md), [next: op08-ace](op08-ace.md), [pipeline](../../Pipeline/pipeline-overview.md)
+Related: [series index](INDEX.md), [previous: op06-kuma](op06-kuma.md), [next: op08-free](op08-free.md), [pipeline](../../Pipeline/pipeline-overview.md)

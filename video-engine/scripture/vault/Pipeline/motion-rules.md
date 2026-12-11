@@ -14,9 +14,10 @@ The user's bar: characters must move as fluidly and actively as the reference cr
 4. **Turn and enter**: `turn`, `look`, `turnaway`, `enter`, `drop`, `exit`. Fighters square up in profile (`sideOK: 1`, `face: "<other actor>"`).
 5. **Act with props and the body**: hold, lift, bite, offer; stretch, grow, squash.
 6. **Big impacts**: screen-size gold and white bursts, smears, wobble lines.
-7. **Camera holds still during an action, then cuts** about every 1-2 s. At most 2 whip pans per video.
+7. **The camera always travels a little and cuts about every 1-2 s** (changed 2026-12-11 after the creator's upgraded videos, `docs/ref/up2`): a slow push-in, arc, crane or low hero push in every shot (up to 40% of its distance), shallow focus (`o.dof`) on close shots, and a whip-blur transition when the place changes (about one per 12 s). The old rule (hold still, at most 2 whips) is retired.
 8. **Paper characters always use `skel: 1`**, or bent knees splay like a frog.
 9. **Something always moves** (`lively` is on by default).
+10. **Cinematic light**: every set has a mood (night navy, burning sunset, dusk), a warm or cold key with a contrasting rim, bloom on fire and VFX, and a strong grade with a vignette (`EP.look`).
 
 Acts available (`p3d/acts.js`): kick punch jump cheer stomp flex point doubletake hit slam laugh scared shrug cross facepalm think present chomp nod eat grow bonk glint showoff turnaway sheepish look turn enter drop exit bow grab stagger.
 

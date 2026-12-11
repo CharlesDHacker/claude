@@ -8,7 +8,7 @@ tags: [pipeline, qa]
 
 Run all of these before a full render:
 
-- `python3 tools/motioncheck.py build/<a>.timed.json`: **must report 0 fails**. Checks action density, looping, framing, `skel: 1`, camera rules. OP06 passed at 1.12 acts/s over 50 shots.
+- `python3 tools/motioncheck.py build/<a>.timed.json`: **must report 0 fails**. Checks action density, looping, framing, `skel: 1`, camera rules. OP06 passed at 1.12 acts/s over 50 shots. Since 2026-12-11 the camera check allows moves up to 40% of the shot distance (CAMMOVE) and whips up to one per 12 s of runtime (WHIP), to match the creator's upgraded videos.
 - `python3 tools/framecheck.py build/<a>.timed.json`: OFF and EDGE framing. EDGE on close-ups is acceptable.
 - `python3 tools/stagecheck.py build/<a>.timed.json`: staging words vs action (it flags "battle" without a fight; accepted in OP06 N05.1 on purpose).
 - **Storyboard**: one still per shot midpoint, combined into contact sheets.

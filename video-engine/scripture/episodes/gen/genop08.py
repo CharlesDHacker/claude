@@ -301,8 +301,8 @@ J("N05", "skyfall",
 
 # skyfall face: the strawKid falling in
 FULL(WT("N05","sky",-.05), "skyfall",
-     [YR(x=0, y=5,
-         acts=[[WT("N05","sky"),"drop",{"h":4.5}]],
+     [YR(x=0, y=.5, z=-5,
+         acts=[[WT("N05","sky",.02),"drop",{"h":3.5}]],
          expr="excited")],
      0, .5, -5, YR_H, fov=48)
 

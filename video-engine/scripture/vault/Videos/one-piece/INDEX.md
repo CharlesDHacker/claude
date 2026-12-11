@@ -17,7 +17,7 @@ Anime explainers in the reference creator's style, single narrator.
 | [op05-beasts](op05-beasts.md) | THE BEASTS PIRATES | published | 74 s |
 | [op06-kuma](op06-kuma.md) | NOTHING HAPPENED… TWICE?! | published | 64 s |
 | [op07-laboon](op07-laboon.md) | 50 YEARS FOR A PROMISE?! | in-progress |  |
-| [op08-ace](op08-ace.md) | HE WAS FREE?! | in-progress |  |
+| [op08-free](op08-free.md) | HE WAS FREE?! | in-progress |  |
 
 Read an episode note for its script, cast, sets, files and production notes.
 

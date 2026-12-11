@@ -1,6 +1,6 @@
 ---
 title: "OP08: HE WAS FREE?!"
-date: 2026-12-10
+date: 2026-12-11
 tags: [video, op, in-progress]
 aliases: ["HE WAS FREE?!"]
 ---
@@ -16,7 +16,7 @@ aliases: ["HE WAS FREE?!"]
 | Source | One Piece: Marineford arc (ch. 550-580, anime 459-489); Banaro Island (ch. 440-441); Impel Down (ch. 525-548). |
 | Voices | nar (Clancy) |
 | Video | not rendered yet |
-| Script | `episodes/op08-ace.lines.json` |
+| Script | `episodes/op08-free.lines.json` |
 
 ## Script (17 lines, 316 words)
 
@@ -56,6 +56,12 @@ aliases: ["HE WAS FREE?!"]
   - framecheck: 114 advisory.
   - stagecheck: 2 advisory FIGHT notes on the N10 turn-back shots.
   - Motion contact sheet of the sacrifice beat reviewed before the full render.
-- **Render:** 3 workers, about 47 frames/min, about 2.1 h for 5,931 frames.
+- **Upgraded look (user: "The creator has upgraded his visuals, camera angles, and animations").** Studied the new reference (`docs/ref/up2`), stopped the old-look render at 267 frames and rebuilt:
+  - set moods: war sunset for the battle, deep navy night after the death, dusk for the opening;
+  - grade: saturation 1.3, contrast .36, vignette .6, bloom .5 so fire and magma glow;
+  - camera: push, arc, crane or low push in every shot, shallow focus on close shots, 5 whip-blur cuts on changes of place;
+  - the admiral's punch no longer flashes a burst over the fire youth's face (`punch` `size: 0`).
+- **Render:** 3 workers at 60 fps, 5,931 frames in 1 h 56 min (one browser crash on frame 1815, retried automatically).
+- **Post-render fix:** the 0.5 s close-up of the straw-hat kid falling (29.75-30.24 s) was empty: he was placed behind the camera. Moved him to the camera target with a timed drop and landing ring, re-rendered only those 30 frames and spliced them in during the final encode.
 
 Related: [series index](INDEX.md), [previous: op07-laboon](op07-laboon.md), [pipeline](../../Pipeline/pipeline-overview.md)

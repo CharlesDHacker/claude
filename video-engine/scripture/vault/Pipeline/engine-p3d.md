@@ -27,6 +27,13 @@ Slots: hat, held (`hold`), mask, hip. Katanas wado, kitetsu, shusui (plus sheath
 
 Registered in `p3d/kitsets.js`. OP06 added `p3d/kumasets.js`: `thrillerbark`, `tbblood` (patchy blood pools), `sorbet` (church, metal house, palms, fence). Keep rubble out of the camera's foreground.
 
+## Look and light (added for OP08)
+
+- Episode-level grade: `EP.look = {sat, con, vig, warm, cool}` plus `bloom` and `bloomT`, passed from the generator through `tools/timeline.py` into `timed.json`. OP08 uses sat 1.3, con .36, vig .6, bloom .5, threshold .9.
+- Set moods in `p3d/op08sets.js` (`MOODS.calm`, `war`, `grim`): fog, sky gradient, sun, lights, character tint, rim and shade colours in one place.
+- Camera moves come from the generator's `CAM()` helper: push, arcL, crane, arcR and low, rotated shot by shot, with `o.dof` on close shots.
+- Acts `hit`, `stagger` and `punch` take `size` (0 = no burst) and `hit`/`stagger` take `at: 'body'`, so bursts can stay off faces.
+
 ## Expressions and arm poses
 
 - Expressions: awkward closed confident cry determined eat excited fierce happy hurt laugh neutral sad scared shock shout smile smug strain think tired worry.

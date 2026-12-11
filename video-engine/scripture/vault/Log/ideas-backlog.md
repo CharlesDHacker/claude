@@ -8,7 +8,7 @@ tags: [log, ideas]
 
 ## In progress
 
-- [OP08 He Was Free](../Videos/one-piece/op08-free.md): cast and fortress rebuilt from the user's references, captions name-free; 60 fps full render running.
+- [OP08 He Was Free](../Videos/one-piece/op08-free.md): delivered 2026-12-11 with the upgraded look (mood light, moving camera, whips). Next upgrades from the creator's new video: packed foreground crowds, glowing aura VFX with lightning, glitch name tags with an ellipse ring, animated subscribe end card.
 
 ## Done recently
 
