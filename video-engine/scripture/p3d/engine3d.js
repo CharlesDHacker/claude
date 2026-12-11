@@ -28,13 +28,13 @@ const cam = new THREE.PerspectiveCamera(45, W / H, .05, 600);
 const comp = new EffectComposer(R); comp.setSize(W, H); const rp = new RenderPass(new THREE.Scene(), cam); comp.addPass(rp);
 const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), .32, .35, 1.0); comp.addPass(bloom); comp.addPass(new OutputPass());
 // colour grade (display space): split-tone (cool shadows, warm highlights), a gentle S-curve, a little extra saturation, soft vignette and fine grain
-const GRADE = new ShaderPass({ uniforms: { tDiffuse: { value: null }, amt: { value: 1 }, warm: { value: new THREE.Vector3(1.04, 1.0, .94) }, cool: { value: new THREE.Vector3(.94, .98, 1.06) }, sat: { value: 1.14 }, con: { value: .2 }, grain: { value: .018 }, seed: { value: 0 } },
+const GRADE = new ShaderPass({ uniforms: { tDiffuse: { value: null }, amt: { value: 1 }, warm: { value: new THREE.Vector3(1.04, 1.0, .94) }, cool: { value: new THREE.Vector3(.94, .98, 1.06) }, sat: { value: 1.14 }, con: { value: .2 }, vig: { value: .22 }, grain: { value: .018 }, seed: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float amt, sat, con, grain, seed; uniform vec3 warm, cool; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float amt, sat, con, vig, grain, seed; uniform vec3 warm, cool; varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + seed) * 43758.5453); }
     void main(){ vec4 c = texture2D(tDiffuse, vUv); vec3 x = c.rgb; float l = dot(x, vec3(.2126, .7152, .0722));
       vec3 g = x * mix(cool, warm, smoothstep(.15, .85, l)); g = mix(vec3(dot(g, vec3(.2126, .7152, .0722))), g, sat);
-      g = mix(g, g * g * (3.0 - 2.0 * g), con); vec2 d = vUv - .5; g *= 1.0 - .22 * dot(d, d) * 2.0; g += (h(vUv * 1080.0) - .5) * grain;
+      g = mix(g, g * g * (3.0 - 2.0 * g), con); vec2 d = vUv - .5; g *= 1.0 - vig * dot(d, d) * 2.0; g += (h(vUv * 1080.0) - .5) * grain;
       gl_FragColor = vec4(mix(x, g, amt), c.a); }` });
 comp.addPass(GRADE);
 { const pm = new THREE.PMREMGenerator(R); setPropEnv(pm.fromScene(new RoomEnvironment(), .04).texture); }
@@ -342,7 +342,7 @@ const FH = []; function frame(T) { FH.length = 0; const sh = EP.shots.find(s => 
   { const f = []; if (whip || CF.blur) f.push(`blur(${(whip * 10 + CF.blur).toFixed(1)}px)`); const gr = o.gray != null ? av(o.gray, lt) : 0; if (gr > .01) f.push(`grayscale(${gr.toFixed(2)}) contrast(${(1 + gr * .12).toFixed(2)})`);
     if ((o.hits || []).some(h => h[4] !== 'soft' && lt >= h[0] && lt < h[0] + .07)) f.push('invert(1) hue-rotate(180deg) contrast(1.4)'); glc.style.filter = f.length ? f.join(' ') : 'none'; }
   titleCard(T); caption(T); endCard(T); }
-window.__load = async ep => { EP = ep;
+window.__load = async ep => { EP = ep; { const L = ep.look || {}, U = GRADE.uniforms; U.sat.value = L.sat ?? 1.14; U.con.value = L.con ?? .2; U.vig.value = L.vig ?? .22; if (L.warm) U.warm.value.set(...L.warm); if (L.cool) U.cool.value.set(...L.cool); }
   ep.shots.forEach(sh => (sh.o.actors || []).forEach(a => (a.acts || []).forEach(ac => { if (typeof ac[0] !== 'string') return; const m = ac[0].match(/^@([^+\-]+)([+-][\d.]+)?$/); let tw = null;
     if (m) for (const l of ep.lines) for (const c of l.caps || []) for (const w of c.words || []) { if (tw == null && w[2] >= sh.t0 - .05 && w[2] < sh.t1 && w[0].toLowerCase().replace(/[^a-z0-9']/g, '').startsWith(m[1].toLowerCase())) tw = w[2]; }
     ac[0] = tw == null ? (console.error('acts: word not found in shot', ac[0]), 0) : Math.max(0, tw - sh.t0 + (m[2] ? +m[2] : 0)); }))); window.RICK_FACE = !!ep.rickFace; Object.keys(SETS).forEach(getSet); await Promise.all(window.__texLoads || []); await Promise.all(["900 76px Nunito", "800 38px Nunito", "900 84px 'Inter Display'", "900 84px Inter", "500 50px Garamond"].map(f => document.fonts.load(f))); };

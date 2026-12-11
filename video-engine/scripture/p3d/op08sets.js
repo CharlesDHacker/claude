@@ -79,13 +79,18 @@ function war(par, mode, seed) { const r = rnd(seed), ups = []; const n = mode ==
   const hot = M(0xff5a14, { emissive: 0xff3a0a, emissiveIntensity: 1.2 }); [[-14, -18, 4], [12, -30, 5], [-6, -40, 3], [20, -12, 2.5]].forEach(([x, z, s]) => mesh(par, new THREE.CircleGeometry(s, 20), hot, x, .03, z, { rx: -Math.PI / 2, cast: false, s: [1, .6, 1] }));
   return ups; }
 
-function plazaSet(o = {}) { occReset(); const mode = o.mode || 'calm', scene = new THREE.Scene();
-  const grim = mode === 'grim', fogC = grim ? 0x8a8488 : mode === 'war' ? 0xc8c0b8 : 0xd8e6f2;
-  scene.fog = new THREE.Fog(fogC, grim ? 30 : 50, grim ? 220 : 340);
-  if (grim) skyDome(scene, [[0, '#4a4650'], [.5, '#6a646c'], [.85, '#9a8a84'], [1, '#c8a890']], { p: [40, 40, -200], s: 60, col: 'rgba(255,200,160,1)' }); else sky(scene);
-  lights(scene, grim ? { sky: 0xc8c0c8, ground: 0x5a4a4a, hemi: 1.0, sunCol: 0xffd0a8, sun: 1.3, sunP: [12, 18, 14], box: 40 } : { sky: 0xf2f8ff, ground: 0x8a8070, hemi: 1.12, sunCol: 0xfff0d8, sun: 1.9, sunP: [-14, 24, 14], box: 40 });
-  if (!grim) clouds(scene, [[-120, 70, -330, 110], [60, 95, -360, 130], [170, 70, -320, 100]], '#ffffff', '#d4e2f2');
-  const tiles = M(0xffffff, { map: ground(grim ? '#a8a29a' : '#cfc9bd', { patches: 60, pebbles: 120, scribbles: mode === 'calm' ? 20 : 140 }, [10, 10], 821) });
+// cinematic moods (the reference grades every scene hard: deep coloured skies, a warm or cold key, a contrasting rim)
+const MOODS = {
+  calm: { fog: [0x3a4a6a, 40, 300], sky: [[0, '#0e1630'], [.45, '#24365e'], [.78, '#6a6a8a'], [.92, '#d88a5a'], [1, '#f0b070']], sun: { p: [-60, 18, -200], s: 50, col: 'rgba(255,190,120,1)' },
+    L: { sky: 0x9ab0e0, ground: 0x3a3440, hemi: .95, sunCol: 0xffc890, sun: 1.7, sunP: [-16, 14, 12], box: 40 }, tint: 0xf4f0ff, rim: 'rgba(255,186,120,.95)', shade: 'rgba(30,36,90,.5)' },
+  war: { fog: [0x7a3a40, 35, 260], sky: [[0, '#1c0e30'], [.4, '#5a1c44'], [.68, '#b8382e'], [.86, '#f07a2a'], [1, '#ffc35a']], sun: { p: [30, 22, -200], s: 70, col: 'rgba(255,170,80,1)' },
+    L: { sky: 0xff9a78, ground: 0x2e1830, hemi: .85, sunCol: 0xff9a50, sun: 2.1, sunP: [16, 10, 10], box: 40 }, tint: 0xffe6d4, rim: 'rgba(255,140,60,1)', shade: 'rgba(70,16,70,.55)' },
+  grim: { fog: [0x121434, 18, 160], sky: [[0, '#070a1e'], [.5, '#141c46'], [.8, '#3a2458'], [.93, '#8a3040'], [1, '#d0603a']], sun: { p: [50, 70, -200], s: 26, col: 'rgba(220,230,255,1)' },
+    L: { sky: 0x7a88e0, ground: 0x1a1020, hemi: .55, sunCol: 0xc8d4ff, sun: 1.7, sunP: [16, 20, 8], box: 40 }, tint: 0xfff4f0, rim: 'rgba(255,130,60,.95)', shade: 'rgba(14,16,70,.6)' } };
+function plazaSet(o = {}) { occReset(); const mode = o.mode || 'calm', scene = new THREE.Scene(), MD = MOODS[mode];
+  const grim = mode === 'grim';
+  scene.fog = new THREE.Fog(...MD.fog); skyDome(scene, MD.sky, MD.sun); lights(scene, MD.L);
+  const tiles = M(0xffffff, { map: ground(grim ? '#6e6a74' : mode === 'war' ? '#a89a8a' : '#cfc9bd', { patches: 60, pebbles: 120, scribbles: mode === 'calm' ? 20 : 140 }, [10, 10], 821) });
   mesh(scene, new THREE.PlaneGeometry(240, 240), tiles, 0, 0, -60, { rx: -Math.PI / 2, cast: false });
   // flagstone grid lines
   const lines = []; for (let i = -30; i <= 30; i++) { lines.push([i * 2.4, .01, -30, 0, -Math.PI / 2, [.04, 90, 1], 0, 0xa8a296]); } inst(scene, new THREE.PlaneGeometry(1, 1), M(0xffffff), lines, { cast: false });
@@ -94,24 +99,23 @@ function plazaSet(o = {}) { occReset(); const mode = o.mode || 'calm', scene = n
   if (o.crowd !== false) marines(scene, ranks(-40, 40, -34, -70, 1.3, 1.5, 823).concat(ranks(-40, -4, -9, -31, 1.1, 1.3, 824, skip)).concat(ranks(4, 40, -9, -31, 1.1, 1.3, 825, skip)));
   const ups = mode === 'calm' ? [particles(scene, 30, [-14, 14, 0, 8, -10, 6], 0xffffff, .05, 826, { rise: .1, dx: .3, op: .35 })] : war(scene, mode, 827);
   scene.userData.occ = occReset();
-  return { scene, tint: grim ? 0xf2e4dc : mode === 'war' ? 0xfff2e8 : 0xfffaf4, rim: grim ? 'rgba(255,190,150,.7)' : 'rgba(255,244,222,.85)', rimDir: -1, shade: grim ? 'rgba(50,40,60,.45)' : 'rgba(80,90,140,.3)', update(t) { ups.forEach(f => f(t)); } }; }
+  return { scene, tint: MD.tint, rim: MD.rim, rimDir: -1, shade: MD.shade, update(t) { ups.forEach(f => f(t)); } }; }
 
 // on top of the execution platform: the tower drawn at the origin, so the platform floor sits at y = 0
-function topSet(o = {}) { occReset(); const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xd8e6f2, 60, 360); sky(scene);
-  lights(scene, { sky: 0xf2f8ff, ground: 0x8a8070, hemi: 1.12, sunCol: 0xfff0d8, sun: 1.9, sunP: [-14, 24, 14], box: 20 });
-  clouds(scene, [[-120, 50, -330, 110], [60, 75, -360, 130], [170, 50, -320, 100]], '#ffffff', '#d4e2f2');
+function topSet(o = {}) { occReset(); const scene = new THREE.Scene(), MD = MOODS.calm; scene.fog = new THREE.Fog(...MD.fog); skyDome(scene, MD.sky, MD.sun);
+  lights(scene, Object.assign({}, MD.L, { box: 20 }));
   const root = new THREE.Group(); root.position.set(-TOWER.x, -TOWER.H, -TOWER.z); scene.add(root);
   mesh(root, new THREE.PlaneGeometry(260, 260), M(0xffffff, { map: ground('#cfc9bd', { patches: 60, pebbles: 120, scribbles: 30 }, [10, 10], 821) }), 0, 0, -60, { rx: -Math.PI / 2, cast: false });
   tower(root, {}); hq(root); marines(root, ranks(-40, 40, -34, -60, 1.4, 1.6, 823).concat(ranks(-40, -10, 0, -30, 1.3, 1.5, 824)).concat(ranks(10, 40, 0, -30, 1.3, 1.5, 825)));
   const wt = sea(root, '#2a7ac8', -1, 600); wt.offset.set(0, 0);
-  scene.userData.occ = occReset(); return { scene, tint: 0xfffaf4, rim: 'rgba(255,244,222,.85)', rimDir: -1, shade: 'rgba(80,90,140,.3)', update(t) {} }; }
+  scene.userData.occ = occReset(); return { scene, tint: MD.tint, rim: MD.rim, rimDir: -1, shade: MD.shade, update(t) {} }; }
 
 // the frozen bay: an ice sheet, frozen pirate ships, the white flagship with a whale-head bow
 function bayFigurehead(par, x, z, s) { const g = new THREE.Group(); g.position.set(x, -.2, z); g.scale.setScalar(s); par.add(g); const wh = M(0xf4f2ec);
   mesh(g, new THREE.SphereGeometry(2.4, 20, 14), wh, 6.6, 2.4, 0, { s: [1.3, .9, .9], ink: 1.02 }); [-1, 1].forEach(sd => mesh(g, new THREE.SphereGeometry(.28, 10, 8), M(0x141018), 7.6, 3.1, sd * 1.5));
   mesh(g, new THREE.BoxGeometry(3.4, .14, 3.6), M(0x8a2a2a), 7.4, 1.6, 0); return g; }
-function baySet(o = {}) { occReset(); const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xd8e6f2, 60, 420); sky(scene);
-  lights(scene, { sky: 0xf2f8ff, ground: 0x8aa0c0, hemi: 1.15, sunCol: 0xfff4e0, sun: 1.8, sunP: [-14, 24, 14], box: 40 });
+function baySet(o = {}) { occReset(); const scene = new THREE.Scene(), MD = MOODS[o.war ? 'war' : 'calm']; scene.fog = new THREE.Fog(MD.fog[0], MD.fog[1] * 1.6, MD.fog[2] * 1.5); skyDome(scene, MD.sky, MD.sun);
+  lights(scene, Object.assign({}, MD.L, { sun: MD.L.sun * .85 }));
   clouds(scene, [[-120, 60, -330, 110], [40, 95, -360, 130], [170, 70, -320, 100]], '#ffffff', '#cfe0f2');
   const ice = M(0xffffff, { map: ground('#dceef8', { patches: 50, pebbles: 0, scribbles: 260 }, [8, 8], 831), roughness: .3 });
   mesh(scene, new THREE.PlaneGeometry(400, 400), ice, 0, 0, -100, { rx: -Math.PI / 2, cast: false });
@@ -121,8 +125,8 @@ function baySet(o = {}) { occReset(); const scene = new THREE.Scene(); scene.fog
   const md = new THREE.Group(); md.position.set(-6, 0, -22); md.rotation.y = .35; scene.add(md); ship(md, 0, 0, { sail: 'skull', flag: 1, wood: '#f0ece2', trim: 0x8a2a2a, s: 1.7, y: -1.2 }); bayFigurehead(md, 0, 0, 1.7);
   // the fortress walls and HQ far behind
   const back = new THREE.Group(); back.position.set(0, 0, -120); scene.add(back); hq(back, 0, 1.2);
-  if (o.war) { const ups = war(scene, 'war', 833); scene.userData.occ = occReset(); return { scene, tint: 0xfff4ec, rim: 'rgba(255,244,222,.85)', rimDir: -1, shade: 'rgba(80,90,140,.3)', update(t) { ups.forEach(f => f(t)); } }; }
-  scene.userData.occ = occReset(); return { scene, tint: 0xfaf8ff, rim: 'rgba(255,244,222,.85)', rimDir: -1, shade: 'rgba(80,100,150,.3)', update(t) {} }; }
+  if (o.war) { const ups = war(scene, 'war', 833); scene.userData.occ = occReset(); return { scene, tint: MD.tint, rim: MD.rim, rimDir: -1, shade: MD.shade, update(t) { ups.forEach(f => f(t)); } }; }
+  scene.userData.occ = occReset(); return { scene, tint: MD.tint, rim: MD.rim, rimDir: -1, shade: MD.shade, update(t) {} }; }
 
 // a desert island town at night: a burned-out square
 function banaroSet(o = {}) { occReset(); const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x2a2028, 10, 90);
@@ -136,13 +140,13 @@ function banaroSet(o = {}) { occReset(); const scene = new THREE.Scene(); scene.
   scene.userData.occ = occReset(); return { scene, tint: 0xffe8dc, rim: 'rgba(255,150,90,.85)', rimDir: 1, shade: 'rgba(40,20,50,.5)', update(t) { ups.forEach(f => f(t)); } }; }
 
 // high above the fortress for the falling battleship
-function skyfallSet() { occReset(); const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xd8e6f2, 80, 600); sky(scene);
-  lights(scene, { sky: 0xf2f8ff, ground: 0x8a8070, hemi: 1.2, sunCol: 0xfff0d8, sun: 1.6, sunP: [-14, 24, 14], box: 40 });
+function skyfallSet() { occReset(); const scene = new THREE.Scene(), MD = MOODS.war; scene.fog = new THREE.Fog(MD.fog[0], 120, 700); skyDome(scene, MD.sky, MD.sun);
+  lights(scene, MD.L);
   clouds(scene, [[-40, 10, -60, 50], [50, -5, -90, 60], [-70, -20, -120, 70], [20, 25, -40, 30], [-20, -30, -40, 40]], '#ffffff', '#d4e2f2');
   const root = new THREE.Group(); root.position.set(0, -230, -90); scene.add(root);
   mesh(root, new THREE.PlaneGeometry(300, 300), M(0xffffff, { map: ground('#cfc9bd', { patches: 60, pebbles: 60, scribbles: 60 }, [10, 10], 821) }), 0, 0, -40, { rx: -Math.PI / 2, cast: false }); tower(root, {}); hq(root);
   const wt = sea(root, '#2a7ac8', -.5, 800);
-  scene.userData.occ = occReset(); return { scene, tint: 0xfffaf4, rim: 'rgba(255,244,222,.85)', rimDir: -1, shade: 'rgba(80,90,140,.3)', update(t) {} }; }
+  scene.userData.occ = occReset(); return { scene, tint: MD.tint, rim: MD.rim, rimDir: -1, shade: MD.shade, update(t) {} }; }
 
 export const OP08SETS = {
   plaza: () => plazaSet({ mode: 'calm' }), plazaWar: () => plazaSet({ mode: 'war' }), plazaGrim: () => plazaSet({ mode: 'grim', broken: 1 }), plazaEmpty: () => plazaSet({ mode: 'war', crowd: false, broken: 1 }),

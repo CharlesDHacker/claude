@@ -94,7 +94,8 @@ for i, sh in enumerate(shots):
             pl.append(d)
         sh["pops"] = pl
 ti = S.get("title"); title = dict(text=ti["text"], sub=ti["sub"], t0=0.15, t1=byid[ti["until"]]["t1"] + .3) if ti else None
-json.dump(dict(total=round(total, 3), title=title, lines=L, shots=shots, loop=S.get("loop", False)), open(out_p, "w"), indent=0)
+EPX = {k: S[k] for k in ("look", "bloom", "bloomT", "grade", "drawn", "lively", "chunky", "endCard") if k in S}  # episode-level render settings pass through
+json.dump(dict(total=round(total, 3), title=title, lines=L, shots=shots, loop=S.get("loop", False), **EPX), open(out_p, "w"), indent=0)
 v = np.zeros(int((total + 1) * SR))
 for t0, y in clips: a = int(t0 * SR); v[a:a + len(y)] += y
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(SR), "-ac", "1", "-i", "-", voice_p], input=(np.clip(v, -1, 1) * 32767).astype("<i2").tobytes(), check=True)

@@ -34,11 +34,23 @@ def J(at, set_, actors, p, l, fov=40, hand=.015, **kw):
     if at.startswith("@"): d["at"] = at[1:].split(".")[0]; d["atc"] = at
     d.update(kw); S.append(d)
 
-def CAM(at, set_, actors, tgt, d, fov=40, push=.03, dx=0., dy=0., ly=0., sx=0., **kw):
+# camera grammar from the creator's upgraded videos: the camera is always travelling a little (push-in, arc, crane, low hero
+# push), close shots get a shallow focus, and scene changes cut with a whip
+MOVES = ["push", "arcL", "crane", "arcR", "low"]
+CAMI = [0]
+def CAM(at, set_, actors, tgt, d, fov=40, push=.11, dx=0., dy=0., ly=0., sx=0., move=None, dof=None, **kw):
     x, y, z = tgt
+    mv = move or MOVES[CAMI[0] % len(MOVES)]; CAMI[0] += 1
+    ax = {"arcL": -.32 * d, "arcR": .32 * d}.get(mv, 0.) + dx
+    y0, y1 = y + dy, y + dy
+    if mv == "crane": y0, y1 = y + dy - .16 * d, y + dy + .06 * d
+    if mv == "low": y0 = y1 = y + dy - .2 * d
+    o = kw.pop("o", {})
+    if dof is None: dof = .006 if d < 1.5 * 1.85 else .0035 if d < 2.0 * 1.85 else 0
+    if dof and "dof" not in o: o = dict(o, dof=dof)
     J(at, set_, actors,
-      [[x+sx-dx/2, y+dy, z+d*(1+push)], [x+sx+dx/2, y+dy, z+d*(1-push)]],
-      [[x-dx*.2, y+ly, z], [x+dx*.2, y+ly, z]], fov, **kw)
+      [[x+sx-ax/2, y0, z+d*(1+push)], [x+sx+ax/2, y1, z+d*(1-push)]],
+      [[x-ax*.15, y+ly, z], [x+ax*.15, y+ly, z]], fov, o=o, **kw)
 
 def FACE(at, set_, actors, x, y0, z, h, **kw):
     CAM(at, set_, actors, (x, y0+.84*h, z), 1.3*h, **kw)
@@ -657,7 +669,7 @@ FULL(WT("N12","front",-.05), "plazaGrim",
                [WT("N12","straight"),"stagger",{"len":.5,"size":0}]],
          expr="anger"),
       MO(c="magmaSuit@magma", x=.85, z=.8, sideOK=1, face="fy", k="mo",
-         acts=[[WT("N12","taking"),"punch"],
+         acts=[[WT("N12","taking"),"punch",{"size":0}],
                [WT("N12","through"),"flex",{"len":.4}]],
          expr="anger"),
       DFX("magma", .27, .5, 1.12, 1.0,
@@ -917,10 +929,17 @@ lines = ["N%02d" % i for i in range(1, 18)]
 gaps = {l: 0.18 for l in lines}
 gaps.update({"N01": 0.30, "N02": 0.22, "N03": 0.22, "N07": 0.28, "N08": 0.45,
              "N09": 0.22, "N12": 0.22, "N13": 0.28, "N14": 0.28, "N17": 0.20})
+# a whip transition on every change of place (the reference cuts scene to scene with a blurred whip)
+PLACE = lambda st: "plaza" if st.startswith("plaza") or st == "top" else "bay" if st.startswith("bay") else st
+last = -9
+for i in range(2, len(S)):
+    if PLACE(S[i]["o"]["set"]) != PLACE(S[i-1]["o"]["set"]) and "tr" not in S[i] and i - last >= 4: S[i]["tr"] = "whip"; last = i
 ep = {
     "lead": 0.05, "tail": 1.8, "start": 0.4,
     "title": {"text": "HE WAS FREE?!", "sub": "THE FIRE WARRIOR'S LAST STAND", "until": "N01"},
     "gaps": gaps,
+    "look": {"sat": 1.3, "con": .36, "vig": .6, "warm": [1.08, 1.0, .9], "cool": [.9, .95, 1.12]},
+    "bloom": .5, "bloomT": .9,
     "shots": S
 }
 out = ROOT + "/build/op08.shots.json"

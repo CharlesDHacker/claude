@@ -19,7 +19,7 @@ export const ACTS = {
     poses: [[0, 'windup', .15], [.22, f ? 'punchL' : 'punch', .07], [.78, R, .3]],
     legs: [[0, 'ready', .15], [.22, f ? 'lungeR' : 'lunge', .08], [.78, 'stand', .34]],
     exprs: [[0, 'grit'], [.22, 'battlecry'], [.88, R]],
-    fx: [{ type: 'smear', limb: f ? 'handL' : 'hand', t0: .19, t1: .34, w: 56 }, { type: 'hit', at: f ? 'handL' : 'hand', t: .29, size: 1 }], shake: [[.29, .4]] }; },
+    fx: [{ type: 'smear', limb: f ? 'handL' : 'hand', t0: .19, t1: .34, w: 56 }, { type: 'hit', at: f ? 'handL' : 'hand', t: .29, size: o.size ?? 1 }], shake: [[.29, .4]] }; },
   // jump: squash down, launch with arms up, land in a squash, stand
   jump: o => { const H = o.h ?? .8; return { dur: 1.0, cyc: .85,
     poses: [[0, 'fists', .1], [.15, o.arms || 'up', .1], [.78, R, .3]],
