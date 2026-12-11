@@ -10,6 +10,7 @@ Newest first. Add an entry whenever the user asks for or corrects something.
 
 ## 2026-12
 
+- **OP08 brief**: "an amazing video, something that would take all night to finish while being in exceptional quality". Picked: Ace's death at Marineford, 2-minute epic (about 110 shots, new cast, battle VFX, 60 fps).
 - **OP07 Laboon must be in the water** (on the test sheet, baby Laboon sat on the pink rock: "Isnt on land / In water*"). Fix: whales now always swim with about a third of the body under the waterline and a splash ring at the water; the rock ledge moved left so no whale overlaps it; the spout was redrawn as a blue water fountain.
 - **OP07 references sent**: Twin Capes lighthouse, the Red Line and canal, the Rumbar Pirates on deck, Crocus, Brook with violin, baby Laboon, scarred Laboon with Luffy's Jolly Roger. Saved in `docs/ref/op07/`.
 - **Vault on phone**: the user opened an empty "Animations" vault in Obsidian on iPhone; the notes are delivered as a zip (Animation-Notes.zip) to unzip into that folder. Send a fresh zip after each video.

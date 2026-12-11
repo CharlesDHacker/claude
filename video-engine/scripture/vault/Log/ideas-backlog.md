@@ -8,7 +8,11 @@ tags: [log, ideas]
 
 ## In progress
 
-- [OP07 Laboon](../Videos/one-piece/op07-laboon.md): script, voice and music done; waiting for reference images (Laboon with scars and Luffy's painting, Brook, Crocus, Twin Capes lighthouse and Red Line, optionally the Rumbar Pirates).
+- OP08 Ace at Marineford ("HE WAS FREE?!"): the user asked for an all-night, exceptional-quality video; picked Ace's death, 2-minute epic. Script and narration done.
+
+## Done recently
+
+- [OP07 Laboon](../Videos/one-piece/op07-laboon.md): delivered.
 
 ## Pitched, not picked yet (One Piece)
 
