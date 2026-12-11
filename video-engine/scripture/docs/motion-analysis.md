@@ -58,3 +58,27 @@ Sheet: `vegapunk_theirs_vs_ours.jpg`.
 13. **Glints on the thing being named** (sparkle and ring on the antenna on "antenna").
 14. **Angle changes inside one scene every ~1 s** (wide, then low close, then medium),
     each angle mostly still.
+
+
+## The creator's upgraded videos (docs/ref/up2, December 2026)
+
+The user flagged that the creator has upgraded visuals, camera angles and animation. What changed, frame by frame:
+
+- **Light and grade.** Every scene has a strong colour mood: deep navy or purple nights, sunset gradients, warm
+  window light. Characters are lit by the scene, with a tinted key, a contrasting rim and a soft gradient. Bloom
+  makes glowing VFX (orbs, auras, lightning) bleed light, and a vignette darkens the edges.
+- **Camera.** It is never fully still. The opening is a crane that pulls from top-down to eye level in about
+  1.5 s while the crowd reacts. Slow pushes and arcs run under the acting. Hero shots come from low angles
+  (giants seen from their knees), with extreme close-ups and over-the-shoulder framings. Wides are high-angle,
+  with the character small on a lit floor.
+- **Transitions.** Whip pans with heavy horizontal motion blur carry the viewer from place to place, about one
+  every 10-15 s.
+- **Depth.** Foreground crowds and props are out of focus, and background lights become bokeh.
+- **Crowds.** Packed crowds of varied chibi characters fill the frame edge to edge in opening and ending shots.
+- **Graphics.** Glowing 3D meters and orbs. Name tags appear with an RGB-split glitch and then settle inside a
+  thin ellipse ring. The end card has an animated subscribe button.
+- **Animation.** Characters keep bouncing and raising arms. VFX bursts (rings, zigzag shock outlines, sparks)
+  land on the beat.
+
+Applied first in OP08: set moods (`MOODS` in `p3d/op08sets.js`), `EP.look` grade settings, the camera moves in
+`genop08.py` `CAM`, and the motioncheck limits.

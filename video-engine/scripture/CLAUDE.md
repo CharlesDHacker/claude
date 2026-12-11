@@ -18,11 +18,15 @@ Read `docs/motion-analysis.md` before writing shots. In short:
    (stretch, grow, squash). Things that land on a character make it squash, with stars and a ring.
 6. **Big impacts.** Kicks, punches and landings make screen-size gold and white bursts.
    Smears on fast limbs. Wobble lines on strain, laughing and shaking.
-7. **The camera holds still while someone acts, then cuts to a new angle** about every
-   1-2 s. No whip pans (max 2 per video). No camera travel during an action.
+7. **The camera always travels a little and cuts about every 1-2 s** (updated from the creator's upgraded
+   videos, `docs/ref/up2`): a slow push-in, arc, crane or low hero push in every shot (up to 40% of its
+   distance), shallow focus on close shots, and a whip-blur transition when the place changes (about one per 12 s).
 8. **Paper characters always use `skel: 1`** (3D-skeleton legs). Without it, any knee bend
    splays the legs out like a frog.
 9. **Something is always moving**: breathing, sway, bobbing (`lively`, on by default).
+10. **Cinematic light** (upgraded reference): every set has a mood, not daylight. Deep coloured skies (night navy,
+    burning sunset, dusk), a warm or cold key with a contrasting rim on the characters, bloom on fire and VFX,
+    a strong grade with a vignette (`EP.look`), and embers or particles in the air.
 
 **Gate:** `python3 tools/motioncheck.py build/X.timed.json` must report 0 fails before any
 full render. Also run `tools/framecheck.py` and `tools/stagecheck.py`. Show the user a
