@@ -132,6 +132,9 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   User: "The silhouette matches sure but whats rendered sucks". Added the creator's render: cut-out card thickness (light
   edge band + warm hot line), thick stamped outer outline, multiply shadow mass and scene tint, soft-light grain.
   Comparison (creator | code replica | admiral on the same construction): `docs/design/creator_render_v2.png`.
+- User: "Holy shit this is still ass bro". Conclusion: hand-coded vector drawing does not reach the creator's painted
+  look no matter how it is measured. Open question to the user: source art from an image model (then cut into parts and
+  animate in code), or from a sheet the user supplies.
 
 ## Standing decisions
 
