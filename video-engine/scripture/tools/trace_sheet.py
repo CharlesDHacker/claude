@@ -86,7 +86,9 @@ part = np.full((H, W), '', object)
 poses = []
 for pose in P['poses']:
     cx = (pose['x0'] - X0) * SC, (pose['x1'] - X0) * SC
-    pm = fig.copy(); pm[:, :cx[0]] = False; pm[:, cx[1]:] = False
+    # a pose = the connected figure blobs whose centre lies in its column (neighbouring capes overlap columns)
+    ids = [i for i in range(1, fn + 1) if cx[0] <= ndi.center_of_mass(flab == i)[1] < cx[1]]
+    pm = np.isin(flab, ids)
     free = pm & (part == '')
     def take(mask, name):
         global part
@@ -131,7 +133,11 @@ def group(pid, name, pivot):
         under = np.zeros_like(pmask)
         for nm in ('right_arm', 'left_arm', 'right_leg', 'left_leg', 'torso'): under |= part == pid + ':' + nm
         dk = [k for k in ks if CLS[k] == 'dark']
-        out.append('<path class="behind" fill="%s" d="%s"/>' % (HEX[dk[0]] if dk else base, trace(ndi.binary_erosion(under, iterations=6))))
+        # only inside the coat's outline: a raised arm against the sky must not leave a dark ghost behind
+        coat = np.zeros_like(pmask)
+        for nm in ('cape_back', 'cape_front'): coat |= part == pid + ':' + nm
+        coat = ndi.binary_fill_holes(ndi.binary_closing(coat, iterations=30))
+        out.append('<path class="behind" fill="%s" d="%s"/>' % (HEX[dk[0]] if dk else base, trace(ndi.binary_erosion(under, iterations=6) & coat)))
     # parts painted earlier spread a little under the later ones (fills the antialias seam); front parts do not spread
     spread = {'cape_back': 4, 'cape_front': 3, 'right_leg': 2, 'left_leg': 2, 'torso': 2}.get(name, 0)
     lim = ndi.binary_dilation(pmask, iterations=spread) if spread else pmask
