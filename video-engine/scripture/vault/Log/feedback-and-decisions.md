@@ -154,6 +154,14 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   The world went stylised: a painted procedural dusk sky with flat clouds and a sun glow (the photo HDRI only lights the
   scene), flat three-tone ground, faceted low-poly rocks with toon shading and ink outlines (the scanned boulder looked
   speckled). A Kuwahara paint filter on the world was tried and dropped (blocky smears).
+- "Its not bad just looks grainy it needs better visuals and try making frost appear on his body". Grain came from no
+  denoiser in apt Blender 4.0 plus a 50 % render upscaled. Fix: Blender 5.3 as a Python module (`pip install --target
+  build/pybpy bpy==5.3.1`, has OIDN), full 1080x1920 at 20 samples (~40 s/frame), bloom only on the brightest highlights.
+  Frost on his body: `tools/rickcard.py` writes `iceAdm_frost.png` (ice-blue crystal cells, white cracks, spikes past the
+  outline) and `iceAdm_grow.png` (arrival time from his boots and from the crystal hand; face and crystal kept clear);
+  the card material reveals it as a keyframed threshold rises, with a dark-blue leading edge, and ink lines show through.
+  Found on the way: the scene read the card from `build/rickshot/` while the repaint went to `build/rickshot/card/`, so
+  the earlier clip still had the old colouring.
 
 ## Standing decisions
 

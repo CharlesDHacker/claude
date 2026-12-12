@@ -191,6 +191,46 @@ a = np.asarray(img)[..., 3]; ys, xs = np.nonzero(a > 12); x0, x1, y0, y1 = xs.mi
 pad = 6 * SS; x0, y0 = max(0, x0 - pad), max(0, y0 - pad); x1, y1 = min(W - 1, x1 + pad), min(H - 1, y1 + pad)
 img = img.crop((x0, y0, x1 + 1, y1 + 1)); w, h = img.size
 out = img.resize((w // SS, h // SS), Image.LANCZOS); out.save(os.path.join(OUT, LOOK + '.png'))
+# ---- frost that grows over him in the scene: a frost colour layer (with ice spikes past the outline) + an arrival map
+def frost_layers(base, x0, y0):
+    bw, bh = base.size; al = np.asarray(base)[..., 3].astype(np.float32) / 255; Rp = R0
+    U = lambda x, y: ((CX + x * R - x0) / SS, (CY + y * R - y0) / SS)
+    yy, xx = np.mgrid[0:bh, 0:bw].astype(np.float32); rs = np.random.RandomState(4)
+    nz = ndi.gaussian_filter(rs.rand(bh, bw).astype(np.float32), .09 * Rp); nz = (nz - nz.mean()) / (nz.std() + 1e-6)
+    fy = U(0, 5.15)[1]; hx, hy = U(-1.18, 1.0)
+    grow = np.minimum(np.clip(fy - yy, 0, None) / Rp / 3.2, np.hypot(xx - hx, yy - hy) / Rp / 2.4) + .07 * nz
+    hcx, hcy = U(0, .3); grow = np.where(np.hypot(xx - hcx, (yy - hcy) * 1.05) < .98 * Rp, 9, grow)   # his face stays clear
+    ccx, ccy = U(-1.18, .52); grow = np.where(np.hypot(xx - ccx, yy - ccy) < .5 * Rp, 9, grow)          # the crystal stays a crystal
+    # crystalline cells: nearest-seed labels -> white crack lines on the cell edges, two ice tones per cell
+    seeds = np.zeros((bh, bw), bool); pts = rs.randint(0, [bh, bw], size=(int(bw * bh / 1100), 2)); seeds[pts[:, 0], pts[:, 1]] = True
+    _, (iy, ix) = ndi.distance_transform_edt(~seeds, return_indices=True); lab = iy * bw + ix
+    edge = (lab != np.roll(lab, 1, 0)) | (lab != np.roll(lab, 1, 1))
+    tone = (np.sin(lab * 12.9898) * 43758.5453) % 1
+    col = np.zeros((bh, bw, 3), np.float32); col[:] = (150, 204, 240); col[tone > .6] = (118, 180, 232); col[tone < .2] = (186, 226, 250)
+    col[ndi.binary_dilation(edge)] = (255, 255, 255)
+    sh = ndi.shift(al, (-.03 * Rp, -.03 * Rp), order=0) > .5; col[(al > .5) & ~sh] = (92, 150, 214)   # cool shade on the lower right
+    # ice spikes standing out from the outline where the frost reaches (legs, cape hem, the raised arm)
+    sp = Image.new('L', (bw * 2, bh * 2), 0); dsp = ImageDraw.Draw(sp)
+    sm = ndi.gaussian_filter(al, 2.0); gy, gx = np.gradient(sm); rim_ = (al > .5) & (ndi.binary_dilation(al <= .5, iterations=1))
+    ys, xs = np.nonzero(rim_); order = rs.permutation(len(ys)); taken = []
+    for k in order:
+        y, x = ys[k], xs[k]
+        if grow[y, x] > .5 or any(abs(y - ty) + abs(x - tx) < .075 * Rp for ty, tx in taken): continue
+        g = np.array([gx[y, x], gy[y, x]]); n = np.linalg.norm(g)
+        if n < 1e-4: continue
+        o = -g / n; t = np.array([-o[1], o[0]]); L_ = rs.uniform(.1, .22) * Rp; wd = rs.uniform(.03, .05) * Rp
+        b = np.array([x, y], np.float32) - o * 2; tip = b + o * L_ + t * rs.uniform(-.3, .3) * L_
+        dsp.polygon([tuple(2 * (b + t * wd)), tuple(2 * tip), tuple(2 * (b - t * wd))], fill=255); taken.append((y, x))
+        if len(taken) > 90: break
+    spa = np.asarray(sp.resize((bw, bh), Image.LANCZOS)).astype(np.float32) / 255
+    spike_grow = ndi.grey_dilation(np.where(rim_, grow, 9), size=int(.18 * Rp)) + .02
+    # ink lines (outline, buttons, face) show through the ice
+    rgb0 = np.asarray(base)[..., :3].astype(np.float32); ink = ndi.gaussian_filter(((rgb0.sum(-1) < 170) & (al > .3)).astype(np.float32), .6)
+    a = np.clip(np.maximum(al * .78 * (1 - ink), spa), 0, 1); g2 = np.where(al > .5, grow, np.where(spa > 0, spike_grow, 9))
+    col[(spa > .05) & (al < .5)] = (176, 222, 250)
+    Image.fromarray(np.dstack([col.astype(np.uint8), (a * 255).astype(np.uint8)]), 'RGBA').save(os.path.join(OUT, LOOK + '_frost.png'))
+    Image.fromarray((np.clip(g2, 0, 1) * 65535).astype(np.uint16)).save(os.path.join(OUT, LOOK + '_grow.png'))
+frost_layers(out, x0, y0)
 # normal map ("painted roundness"): blur the silhouette, use it as a height field, gradient -> tangent-space OpenGL normal
 al = np.asarray(out)[..., 3].astype(np.float32) / 255; sig = max(1.0, .08 * R0 / 2)
 hgt = ndi.gaussian_filter(al, sig) * 3 * sig; gy, gx = np.gradient(hgt)

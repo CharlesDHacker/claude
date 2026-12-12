@@ -1,6 +1,9 @@
 """Rick's-clips test shot: a flat character card standing in a real lit 3D world (docs/ref/rick-style-short).
 blender -b --factory-startup -P tools/blender/rick_test_shot.py -- OUT_DIR FRAMES PCT SAMPLES
   FRAMES = "1" or "1-120" or "1,40,80"; frames are written as OUT_DIR/f%04d.png
+  Runs best on Blender 5.3 as a Python module (has the OIDN denoiser; Blender 4.0 from apt does not):
+    pip install --target build/pybpy bpy==5.3.1
+    PYTHONPATH=build/pybpy python3 tools/blender/rick_test_shot.py -- OUT_DIR FRAMES PCT SAMPLES   (100 % at 20 samples ~40 s/frame)
 Rules followed: card exactly parallel to the camera every frame; card takes the scene light (normal map) and casts a real
 shadow through a sun-facing shadow twin; ONE hard sun (2.5 deg) behind the subject, soft shadowless fill; Poly Haven sky,
 ground and rock; three depth levels (ground + boulder by the lens / character / sea, far rocks and sky); camera moves the
@@ -186,11 +189,29 @@ bs = N(nt, 'ShaderNodeBsdfPrincipled'); bs.inputs['Roughness'].default_value = .
 try: bs.inputs['Specular IOR Level'].default_value = .1
 except KeyError: pass
 hsv = N(nt, 'ShaderNodeHueSaturation'); hsv.inputs['Saturation'].default_value = 1.12; L(nt, ci.outputs['Color'], hsv.inputs['Color'])
-L(nt, hsv.outputs['Color'], bs.inputs['Base Color']); L(nt, nm.outputs['Normal'], bs.inputs['Normal'])
-em = N(nt, 'ShaderNodeEmission'); em.inputs['Strength'].default_value = .85; L(nt, hsv.outputs['Color'], em.inputs['Color'])   # keeps the white face white
+# frost creeping over him: a frost layer revealed where its arrival map is below a rising threshold T(frame)
+fi = N(nt, 'ShaderNodeTexImage'); fi.image = img(os.path.join(CARD, 'iceAdm_frost.png')); fi.interpolation = 'Cubic'; fi.extension = 'CLIP'
+gi = N(nt, 'ShaderNodeTexImage'); gi.image = img(os.path.join(CARD, 'iceAdm_grow.png'), True); gi.extension = 'CLIP'
+tv = N(nt, 'ShaderNodeValue'); FROST_T = tv
+def mth(op, a, b):
+    m_ = N(nt, 'ShaderNodeMath'); m_.operation = op
+    for i_, v_ in enumerate((a, b)):
+        if isinstance(v_, (int, float)): m_.inputs[i_].default_value = v_
+        else: L(nt, v_, m_.inputs[i_])
+    return m_.outputs[0]
+t0 = mth('SUBTRACT', tv.outputs[0], .012); t1 = mth('SUBTRACT', tv.outputs[0], .035)
+rv = N(nt, 'ShaderNodeMapRange'); L(nt, gi.outputs['Color'], rv.inputs['Value']); L(nt, t0, rv.inputs['From Min']); L(nt, tv.outputs[0], rv.inputs['From Max']); rv.inputs['To Min'].default_value, rv.inputs['To Max'].default_value = 1, 0
+rb = N(nt, 'ShaderNodeMapRange'); L(nt, gi.outputs['Color'], rb.inputs['Value']); L(nt, t1, rb.inputs['From Min']); L(nt, t0, rb.inputs['From Max'])
+fa = mth('MULTIPLY', fi.outputs['Alpha'], rv.outputs['Result']); rim = mth('MULTIPLY', mth('MULTIPLY', rb.outputs['Result'], rv.outputs['Result']), .85)
+ca = N(nt, 'ShaderNodeMixRGB'); L(nt, fa, ca.inputs['Fac']); L(nt, hsv.outputs['Color'], ca.inputs[1]); L(nt, fi.outputs['Color'], ca.inputs[2])
+cb = N(nt, 'ShaderNodeMixRGB'); L(nt, rim, cb.inputs['Fac']); L(nt, ca.outputs['Color'], cb.inputs[1]); cb.inputs[2].default_value = (.03, .14, .42, 1)
+CARD_COL = cb.outputs['Color']
+L(nt, CARD_COL, bs.inputs['Base Color']); L(nt, nm.outputs['Normal'], bs.inputs['Normal'])
+em = N(nt, 'ShaderNodeEmission'); em.inputs['Strength'].default_value = .85; L(nt, CARD_COL, em.inputs['Color'])   # keeps the white face white
 ad = N(nt, 'ShaderNodeAddShader'); L(nt, bs.outputs['BSDF'], ad.inputs[0]); L(nt, em.outputs['Emission'], ad.inputs[1])
 mr = N(nt, 'ShaderNodeMapRange'); mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = .35, .65; L(nt, ci.outputs['Alpha'], mr.inputs['Value'])
-tr = N(nt, 'ShaderNodeBsdfTransparent'); mx = N(nt, 'ShaderNodeMixShader'); L(nt, mr.outputs['Result'], mx.inputs['Fac']); L(nt, tr.outputs['BSDF'], mx.inputs[1]); L(nt, ad.outputs['Shader'], mx.inputs[2])
+fam = N(nt, 'ShaderNodeMapRange'); fam.inputs['From Min'].default_value, fam.inputs['From Max'].default_value = .35, .65; L(nt, fa, fam.inputs['Value'])
+tr = N(nt, 'ShaderNodeBsdfTransparent'); mx = N(nt, 'ShaderNodeMixShader'); L(nt, mth('MAXIMUM', mr.outputs['Result'], fam.outputs['Result']), mx.inputs['Fac']); L(nt, tr.outputs['BSDF'], mx.inputs[1]); L(nt, ad.outputs['Shader'], mx.inputs[2])
 L(nt, mx.outputs['Shader'], o.inputs['Surface'])
 card = bpy.data.objects.new('card', card_mesh('card')); card.data.materials.append(cm); sc.collection.objects.link(card); card.location = FEET
 cr = card.constraints.new('COPY_ROTATION'); cr.target = cam                    # exactly parallel to the camera, every frame
@@ -199,6 +220,8 @@ twin = bpy.data.objects.new('card_shadow', card_mesh('twin')); twin.data.materia
 yaw = math.atan2(-KEY_DIR.x, -KEY_DIR.y)                                         # stood upright, facing the sun
 twin.rotation_euler = (math.radians(90), 0, -yaw)
 for k in ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_volume_scatter'): setattr(twin, k, False)
+for f in range(1, 121, 3):
+    u_ = min(1, max(0, (f - 14) / 96)); FROST_T.outputs[0].default_value = -.02 + .48 * (1 - (1 - u_) ** 2); FROST_T.outputs[0].keyframe_insert('default_value', frame=f)
 # breathing: squash +-1.4 % on a 46-frame cycle about the feet (something always moves)
 for f in range(1, 121, 2):
     s = 1 + .014 * math.sin(f / 46 * 2 * math.pi); card.scale = (1 / math.sqrt(s), s, 1); card.keyframe_insert('scale', frame=f)
@@ -279,6 +302,14 @@ for o in sc.objects:
     if o.name.startswith(('card', 'Cone', 'frost', 'Ico')) or (o.active_material and o.active_material.name in ('ice', 'glint', 'frost')): o.pass_index = 1
 card.pass_index = 1
 # (a Kuwahara paint filter on the world was tried and dropped: it turned the rocks into blocky smears)
+
+try:
+    ng = bpy.data.node_groups.new('comp', 'CompositorNodeTree'); sc.compositing_node_group = ng
+    ng.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor')
+    rl = ng.nodes.new('CompositorNodeRLayers'); go = ng.nodes.new('NodeGroupOutput'); gl_ = ng.nodes.new('CompositorNodeGlare')
+    gl_.inputs['Type'].default_value = 'Bloom'; gl_.inputs['Threshold'].default_value = 1.25; gl_.inputs['Strength'].default_value = .35; gl_.inputs['Size'].default_value = .55
+    ng.links.new(rl.outputs['Image'], gl_.inputs['Image']); ng.links.new(gl_.outputs['Image'], go.inputs[0])
+except Exception as e: print('no bloom:', e)
 
 # ---------------- render ----------------
 fl = []
