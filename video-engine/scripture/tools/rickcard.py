@@ -231,33 +231,39 @@ def ice_admiral():
 
 
 GLOW = None     # L-mode layer: what glows on its own (lava); saved as LOOK_glow.png for the scene's emission
+LRED, LORA, LYEL, LINK = (222, 58, 30, 255), (255, 128, 34, 255), (255, 214, 84, 255), (112, 18, 14, 255)
+def lava_flecks(d, x0_, y0_, x1_, y1_, n, seed, big=.05):
+    """Flame-shaped flecks pointing up: orange teardrops with yellow hearts (the cel look of molten lava)."""
+    rs_ = np.random.RandomState(seed)
+    for _ in range(n):
+        x_, y_ = rs_.uniform(x0_, x1_), rs_.uniform(y0_, y1_); w_ = rs_.uniform(.5, 1) * big; h_ = w_ * rs_.uniform(1.8, 3)
+        for col_, k_ in ((LORA, 1.0), (LYEL, .5)):
+            d.polygon([P(x_, y_ - h_ * k_), P(x_ + w_ * k_, y_ - h_ * k_ * .2), P(x_ + w_ * k_ * .7, y_ + w_ * k_ * .5), P(x_, y_ + w_ * k_ * .8), P(x_ - w_ * k_ * .7, y_ + w_ * k_ * .5), P(x_ - w_ * k_, y_ - h_ * k_ * .2)], fill=col_)
+def lava_mask(img, m, seed, glow=150):
+    """Paint a molten-lava region (bool mask): dark-red ink rim, red body, orange/yellow flame flecks; mark it in GLOW."""
+    back = ndi.binary_dilation(m, iterations=max(1, int(.022 * R))) | (ndi.shift(m.astype(np.float32), (.03 * R, .025 * R), order=0) > .5)
+    l = layer(); l.paste(Image.new('RGBA', (W, H), LINK), (0, 0), Image.fromarray((back * 255).astype(np.uint8))); img.alpha_composite(l)
+    l = layer(); l.paste(Image.new('RGBA', (W, H), LRED), (0, 0), Image.fromarray((m * 255).astype(np.uint8))); img.alpha_composite(l)
+    ys_, xs_ = np.nonzero(m); x0_, x1_ = (xs_.min() - CX) / R, (xs_.max() - CX) / R; y0_, y1_ = (ys_.min() - CY) / R, (ys_.max() - CY) / R
+    clip_paint_m(img, m, lambda d, l_: lava_flecks(d, x0_, y0_, x1_, y1_, int(40 * (x1_ - x0_) * (y1_ - y0_)) + 3, seed))
+    g = np.asarray(GLOW).copy(); g[m] = np.maximum(g[m], glow); GLOW.paste(Image.fromarray(g))
 def lava(img, poly, core=None):
-    """Molten lava shape: orange body, dark cooling crust flecks, a yellow-hot core; also marked in the glow layer."""
-    inked(img, poly, (255, 122, 26, 255), w=.035, heavy=(.02, .03))
-    rs_ = np.random.RandomState(len(poly))
-    def crust(d, l):
-        xs_ = [q[0] for q in poly]; ys_ = [q[1] for q in poly]
-        for _ in range(3 if core else 0):
-            x_, y_ = rs_.uniform(min(xs_), max(xs_)), rs_.uniform(min(ys_), max(ys_)); r_ = rs_.uniform(.02, .035) * R
-            d.ellipse([x_ - r_, y_ - r_ * .6, x_ + r_, y_ + r_ * .6], fill=(150, 44, 18, 255))
-        if core: d.ellipse([P(core[0] - core[2] * 1.7, core[1] - core[2] * 1.4), P(core[0] + core[2] * 1.7, core[1] + core[2] * 1.4)], fill=(255, 170, 50, 255))
-        if core: d.ellipse([P(core[0] - core[2], core[1] - core[2] * .8), P(core[0] + core[2], core[1] + core[2] * .8)], fill=(255, 226, 110, 255))
-    clip_paint(img, poly, crust)
-    ImageDraw.Draw(GLOW).polygon(poly, fill=255)
+    lava_mask(img, np.asarray(mask_of(poly)) > 0, len(poly))
 def lava_fist(img, cx, cy, r, drips=()):
-    soft(img, blob(cx, cy, r * 2.4, r * 2.4), (255, 110, 30, 255), .25, .55)
-    ImageDraw.Draw(GLOW).ellipse([P(cx - r * 1.6, cy - r * 1.6), P(cx + r * 1.6, cy + r * 1.6)], fill=70)
-    for dx, ln in drips:   # teardrop drips hanging under the fist
-        lava(img, spline([(cx + dx - .035, cy + r * .7), (cx + dx + .035, cy + r * .7), (cx + dx + .012, cy + r + ln * .6), (cx + dx + .045, cy + r + ln * .85), (cx + dx, cy + r + ln + .04), (cx + dx - .045, cy + r + ln * .85), (cx + dx - .012, cy + r + ln * .6)], n=8))
-    fist = blob(cx, cy, r, r * .9, ((3, .06, .3), (5, .03, 1.)))
-    lava(img, fist, core=(cx - r * .2, cy - r * .1, r * .35))
-    d = ImageDraw.Draw(img)                         # knuckle creases read it as a clenched fist
-    for k in range(3): d.arc([P(cx - r * .7 + k * r * .45, cy - r * .55), P(cx - r * .25 + k * r * .45, cy - r * .1)], 200, 340, fill=(120, 34, 16, 255), width=int(.025 * R))
+    """A fist turned into a lumpy mass of lava: a cluster of bubbles, with drips running off the bottom."""
+    soft(img, blob(cx, cy, r * 1.9, r * 1.9), (255, 96, 30, 255), .2, .3)
+    rs_ = np.random.RandomState(int(abs(cx) * 100)); m = np.asarray(mask_of(blob(cx, cy, r * .9, r * .8))) > 0
+    for k in range(7):
+        a_ = k / 7 * 2 * math.pi + rs_.uniform(-.3, .3); rr = r * rs_.uniform(.42, .62); dd = r * rs_.uniform(.5, .75)
+        m |= np.asarray(mask_of(blob(cx + math.cos(a_) * dd, cy + math.sin(a_) * dd * .85, rr, rr * .9))) > 0
+    for dx, ln in drips:
+        m |= np.asarray(mask_of(spline([(cx + dx - .045, cy + r * .6), (cx + dx + .045, cy + r * .6), (cx + dx + .02, cy + r + ln * .6), (cx + dx + .05, cy + r + ln * .85), (cx + dx, cy + r + ln + .05), (cx + dx - .05, cy + r + ln * .85), (cx + dx - .02, cy + r + ln * .6)], n=8))) > 0
+    lava_mask(img, m, int(abs(cy) * 100))
 
 def magma_admiral():
     global GLOW
     img = layer(); GLOW = Image.new('L', (W, H), 0)
-    MAR, MARD, RED, WHITE, GOLD, GOLDD, LIN = (110, 26, 38, 255), (78, 16, 26, 255), (206, 62, 44, 255), (247, 245, 250, 255), (232, 192, 70, 255), (176, 132, 38, 255), (214, 206, 196, 255)
+    MAR, MARD, RED, WHITE, GOLD, GOLDD, LIN = (142, 30, 36, 255), (100, 20, 28, 255), (206, 62, 44, 255), (247, 245, 250, 255), (232, 192, 70, 255), (176, 132, 38, 255), (214, 206, 196, 255)
     SK = (200, 146, 104, 255)
     bx = .06; top, bh, hw = .78, 2.15, .8           # broad and heavy: a wider bean
     cape = spline([(bx - .74, top + .12), (bx + .8, top + .12), (bx + 1.2, top + 1.4), (bx + 1.36, 4.05), (bx + .4, 4.2), (bx - .4, 4.22), (bx - 1.3, 4.04), (bx - 1.14, top + 1.4)])
@@ -334,6 +340,7 @@ def magma_admiral():
     crown = spline([(-.98, -.5), (-.96, -1.02), (-.5, -1.32), (.5, -1.32), (.96, -1.02), (.98, -.5)], n=10)
     inked(img, crown, (244, 242, 236, 255), w=.05, heavy=(.03, .03)); shade(img, crown, .2, tone=(.74, .74, .86))
     clip_paint(img, crown, lambda d_, l: d_.polygon(spline([(-1.1, -.78), (1.1, -.78), (1.1, -.5), (-1.1, -.5)], n=4), fill=(58, 168, 154, 255)))
+    clip_paint(img, crown, lambda d_, l: [d_.line(spline([(x_ - .06, -.8), (x_, -1.1), (x_ + .02, -1.4)], n=8, closed=False), fill=(46, 70, 140, 255), width=int(.07 * R)) for x_ in (-.12, .12)])   # two navy stripes over the crown
     disc(img, 0, -1.02, .13, (42, 106, 160, 255))
     brim = blob(0, -.46, 1.12, .14, ((2, .03, 0),)); inked(img, brim, (42, 138, 126, 255), w=.04, heavy=(.02, .03)); shade(img, brim, .05, tone=(.7, .7, .8))
     HS, DY = .72, .3
@@ -362,9 +369,14 @@ def frost_layers(base, x0, y0, kind='ice'):
     nz = ndi.gaussian_filter(rs.rand(bh, bw).astype(np.float32), .09 * Rp); nz = (nz - nz.mean()) / (nz.std() + 1e-6)
     fy = U(0, 5.15)[1]; hx, hy = U(-1.18, 1.0)
     if kind == 'ice': grow = np.minimum(np.clip(fy - yy, 0, None) / Rp / 3.2, np.hypot(xx - hx, yy - hy) / Rp / 2.4) + .07 * nz
-    else:             # magma veins spread from both lava fists
-        (ax, ay), (bx_, by_) = U(-1.32, .98), U(1.1, 2.68)
-        grow = np.minimum(np.hypot(xx - ax, yy - ay), np.hypot(xx - bx_, yy - by_)) / Rp / 2.8 + .07 * nz
+    else:             # molten flow: pours down from the upper chest in drip fingers, and climbs the arms from the fists
+        (ax, ay), (bx_, by_) = U(-1.32, .98), U(1.1, 2.68); ys_src = U(0, 1.25)[1]
+        n1 = ndi.gaussian_filter1d(rs.rand(bw).astype(np.float32), .035 * Rp); n1 = (n1 - n1.min()) / (np.ptp(n1) + 1e-6)
+        n2 = ndi.gaussian_filter1d(rs.rand(bw).astype(np.float32), .08 * Rp); n2 = (n2 - n2.min()) / (np.ptp(n2) + 1e-6)
+        ysx = ys_src + (n2 - .5) * .35 * Rp                       # wavy top edge where his chest starts to melt
+        on_body = np.abs(xx - U(.06, 0)[0]) < .78 * Rp            # the pour stays on the jacket, not the cape
+        g1 = np.where((yy >= ysx[None, :]) & on_body, (yy - ysx[None, :]) / Rp / (2.4 * (.35 + 1.0 * n1[None, :])), 9)
+        grow = np.minimum(g1, np.minimum(np.hypot(xx - ax, yy - ay), np.hypot(xx - bx_, yy - by_)) / Rp / 2.0) + .025 * nz
     hcx, hcy = U(0, .3); grow = np.where(np.hypot(xx - hcx, (yy - hcy) * 1.05) < .98 * Rp, 9, grow)   # his face stays clear
     if kind == 'ice': ccx, ccy = U(-1.18, .52); grow = np.where(np.hypot(xx - ccx, yy - ccy) < .5 * Rp, 9, grow)   # the crystal stays a crystal
     # crystalline cells: nearest-seed labels -> white crack lines on the cell edges, two ice tones per cell
@@ -374,9 +386,10 @@ def frost_layers(base, x0, y0, kind='ice'):
     tone = (np.sin(lab * 12.9898) * 43758.5453) % 1
     col = np.zeros((bh, bw, 3), np.float32); col[:] = (150, 204, 240); col[tone > .6] = (118, 180, 232); col[tone < .2] = (186, 226, 250)
     col[ndi.binary_dilation(edge)] = (255, 255, 255)
-    if kind == 'magma':   # cooled black-red crust plates split by glowing orange cracks
-        col[:] = (70, 20, 16); col[tone > .6] = (96, 30, 20); col[tone < .2] = (52, 14, 12)
-        col[ndi.binary_dilation(edge, iterations=2)] = (255, 150, 40); col[edge] = (255, 220, 110)
+    if kind == 'magma':   # cel lava: red body, vertical orange flame shapes with yellow hearts, dark-red edges round the flames
+        fl = ndi.gaussian_filter(rs.rand(bh, bw).astype(np.float32), (.07 * Rp, .022 * Rp)); fl = (fl - fl.mean()) / (fl.std() + 1e-6)
+        col[:] = LRED[:3]; o_ = fl > .55; y_ = fl > 1.3
+        col[o_] = LORA[:3]; col[y_] = LYEL[:3]; col[o_ & ~ndi.binary_erosion(o_, iterations=1)] = LINK[:3]
     sh = ndi.shift(al, (-.03 * Rp, -.03 * Rp), order=0) > .5; col[(al > .5) & ~sh & (kind == 'ice')] = (92, 150, 214)   # cool shade on the lower right
     # ice spikes standing out from the outline where the frost reaches (legs, cape hem, the raised arm)
     sp = Image.new('L', (bw * 2, bh * 2), 0); dsp = ImageDraw.Draw(sp)
@@ -395,7 +408,7 @@ def frost_layers(base, x0, y0, kind='ice'):
     spike_grow = ndi.grey_dilation(np.where(rim_, grow, 9), size=int(.18 * Rp)) + .02
     # ink lines (outline, buttons, face) show through the ice
     rgb0 = np.asarray(base)[..., :3].astype(np.float32); ink = ndi.gaussian_filter(((rgb0.sum(-1) < 170) & (al > .3)).astype(np.float32), .6)
-    a = np.clip(np.maximum(al * (.78 if kind == 'ice' else np.where(ndi.binary_dilation(edge, iterations=2), .95, .45)) * (1 - ink), spa), 0, 1); g2 = np.where(al > .5, grow, np.where(spa > 0, spike_grow, 9))
+    a = np.clip(np.maximum(al * (.78 if kind == 'ice' else .97) * (1 - ink * (kind == 'ice')), spa), 0, 1); g2 = np.where(al > .5, grow, np.where(spa > 0, spike_grow, 9))
     col[(spa > .05) & (al < .5)] = (176, 222, 250)
     Image.fromarray(np.dstack([col.astype(np.uint8), (a * 255).astype(np.uint8)]), 'RGBA').save(os.path.join(OUT, LOOK + '_power.png'))
     Image.fromarray((np.clip(g2, 0, 1) * 65535).astype(np.uint16)).save(os.path.join(OUT, LOOK + '_grow.png'))

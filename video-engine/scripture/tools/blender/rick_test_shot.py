@@ -208,7 +208,7 @@ rv = N(nt, 'ShaderNodeMapRange'); L(nt, gi.outputs['Color'], rv.inputs['Value'])
 rb = N(nt, 'ShaderNodeMapRange'); L(nt, gi.outputs['Color'], rb.inputs['Value']); L(nt, t1, rb.inputs['From Min']); L(nt, t0, rb.inputs['From Max'])
 fa = mth('MULTIPLY', fi.outputs['Alpha'], rv.outputs['Result']); rim = mth('MULTIPLY', mth('MULTIPLY', rb.outputs['Result'], rv.outputs['Result']), .85)
 ca = N(nt, 'ShaderNodeMixRGB'); L(nt, fa, ca.inputs['Fac']); L(nt, hsv.outputs['Color'], ca.inputs[1]); L(nt, fi.outputs['Color'], ca.inputs[2])
-cb = N(nt, 'ShaderNodeMixRGB'); L(nt, rim, cb.inputs['Fac']); L(nt, ca.outputs['Color'], cb.inputs[1]); cb.inputs[2].default_value = (1.0, .7, .15, 1) if MAG else (.03, .14, .42, 1)
+cb = N(nt, 'ShaderNodeMixRGB'); L(nt, rim, cb.inputs['Fac']); L(nt, ca.outputs['Color'], cb.inputs[1]); cb.inputs[2].default_value = (.2, .015, .01, 1) if MAG else (.03, .14, .42, 1)
 CARD_COL = cb.outputs['Color']
 L(nt, CARD_COL, bs.inputs['Base Color']); L(nt, nm.outputs['Normal'], bs.inputs['Normal'])
 em = N(nt, 'ShaderNodeEmission'); em.inputs['Strength'].default_value = .85; L(nt, CARD_COL, em.inputs['Color'])   # keeps the white face white
@@ -217,7 +217,7 @@ mr = N(nt, 'ShaderNodeMapRange'); mr.inputs['From Min'].default_value, mr.inputs
 fam = N(nt, 'ShaderNodeMapRange'); fam.inputs['From Min'].default_value, fam.inputs['From Max'].default_value = .35, .65; L(nt, fa, fam.inputs['Value'])
 tr = N(nt, 'ShaderNodeBsdfTransparent'); mx = N(nt, 'ShaderNodeMixShader'); L(nt, mth('MAXIMUM', mr.outputs['Result'], fam.outputs['Result']), mx.inputs['Fac']); L(nt, tr.outputs['BSDF'], mx.inputs[1]); gw = N(nt, 'ShaderNodeTexImage'); gw.image = img(os.path.join(CARD, LOOK + '_glow.png'), True); gw.interpolation = 'Cubic'; gw.extension = 'CLIP'
 e2_ = N(nt, 'ShaderNodeEmission'); L(nt, CARD_COL, e2_.inputs['Color'])          # lava glows on its own (fists, and the magma veins as they spread)
-L(nt, mth('ADD', mth('MULTIPLY', gw.outputs['Color'], 7.0), mth('MULTIPLY', mth('MULTIPLY', fa, mth('GREATER_THAN', fi.outputs['Color'], .6)), 2.5 if MAG else 0.0)), e2_.inputs['Strength'])
+L(nt, mth('ADD', mth('MULTIPLY', gw.outputs['Color'], 2.2 if MAG else 7.0), mth('MULTIPLY', mth('MULTIPLY', fa, mth('GREATER_THAN', fi.outputs['Color'], .6)), 1.0 if MAG else 0.0)), e2_.inputs['Strength'])
 ad3 = N(nt, 'ShaderNodeAddShader'); L(nt, ad.outputs['Shader'], ad3.inputs[0]); L(nt, e2_.outputs['Emission'], ad3.inputs[1]); L(nt, ad3.outputs['Shader'], mx.inputs[2])
 L(nt, mx.outputs['Shader'], o.inputs['Surface'])
 card = bpy.data.objects.new('card', card_mesh('card')); card.data.materials.append(cm); sc.collection.objects.link(card); card.location = FEET
@@ -228,7 +228,7 @@ yaw = math.atan2(-KEY_DIR.x, -KEY_DIR.y)                                        
 twin.rotation_euler = (math.radians(90), 0, -yaw)
 for k in ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_volume_scatter'): setattr(twin, k, False)
 for f in range(1, 121, 3):
-    u_ = min(1, max(0, (f - 14) / 96)); FROST_T.outputs[0].default_value = -.02 + (.3 if MAG else .48) * (1 - (1 - u_) ** 2); FROST_T.outputs[0].keyframe_insert('default_value', frame=f)
+    u_ = min(1, max(0, (f - 14) / 96)); FROST_T.outputs[0].default_value = -.02 + (.36 if MAG else .48) * (1 - (1 - u_) ** 2); FROST_T.outputs[0].keyframe_insert('default_value', frame=f)
 # breathing: squash +-1.4 % on a 46-frame cycle about the feet (something always moves)
 for f in range(1, 121, 2):
     s = 1 + .014 * math.sin(f / 46 * 2 * math.pi); card.scale = (1 / math.sqrt(s), s, 1); card.keyframe_insert('scale', frame=f)
@@ -254,7 +254,7 @@ if MAG:
     vb = N(nt, 'ShaderNodeMapRange'); vb.inputs['From Min'].default_value, vb.inputs['From Max'].default_value = .47, .5; L(nt, nzv.outputs['Fac'], vb.inputs['Value'])
     vb2 = N(nt, 'ShaderNodeMapRange'); vb2.inputs['From Min'].default_value, vb2.inputs['From Max'].default_value = .5, .53; vb2.inputs['To Min'].default_value, vb2.inputs['To Max'].default_value = 1, 0; L(nt, nzv.outputs['Fac'], vb2.inputs['Value'])
     vm = N(nt, 'ShaderNodeMath'); vm.operation = 'MULTIPLY'; L(nt, vb.outputs['Result'], vm.inputs[0]); L(nt, vb2.outputs['Result'], vm.inputs[1])
-    ve = N(nt, 'ShaderNodeEmission'); ve.inputs['Color'].default_value = (1.0, .32, .05, 1); vs_ = N(nt, 'ShaderNodeMath'); vs_.operation = 'MULTIPLY'; vs_.inputs[1].default_value = 9; L(nt, vm.outputs['Value'], vs_.inputs[0]); L(nt, vs_.outputs['Value'], ve.inputs['Strength'])
+    ve = N(nt, 'ShaderNodeEmission'); ve.inputs['Color'].default_value = (1.0, .32, .05, 1); vs_ = N(nt, 'ShaderNodeMath'); vs_.operation = 'MULTIPLY'; vs_.inputs[1].default_value = 4; L(nt, vm.outputs['Value'], vs_.inputs[0]); L(nt, vs_.outputs['Value'], ve.inputs['Strength'])
     ad_ = N(nt, 'ShaderNodeAddShader'); L(nt, tn.outputs['BSDF'], ad_.inputs[0]); L(nt, ve.outputs['Emission'], ad_.inputs[1]); L(nt, ad_.outputs['Shader'], o.inputs['Surface'])
 def shard(x, y, h, r, tx, ty, grow=1):
     bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=r, radius2=r * .12, depth=h, location=(x, y, ground_h(x, y) + h * .42))
@@ -296,9 +296,9 @@ if MAG:   # glowing lava cracks through black crust instead of frost
     for lk in list(mx.inputs[2].links): nt.links.remove(lk)
     for lk in list(bs.inputs['Base Color'].links): nt.links.remove(lk)
     bs.inputs['Base Color'].default_value = (.03, .018, .018, 1); bs.inputs['Roughness'].default_value = .85
-    cr.inputs['From Max'].default_value = .014
+    cr.inputs['From Max'].default_value = .009
     inv = N(nt, 'ShaderNodeMath'); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1; L(nt, cr.outputs['Result'], inv.inputs[1])
-    le_ = N(nt, 'ShaderNodeEmission'); le_.inputs['Color'].default_value = (1.0, .35, .06, 1); ls_ = N(nt, 'ShaderNodeMath'); ls_.operation = 'MULTIPLY'; ls_.inputs[1].default_value = 4; L(nt, inv.outputs['Value'], ls_.inputs[0]); L(nt, ls_.outputs['Value'], le_.inputs['Strength'])
+    le_ = N(nt, 'ShaderNodeEmission'); le_.inputs['Color'].default_value = (1.0, .35, .06, 1); ls_ = N(nt, 'ShaderNodeMath'); ls_.operation = 'MULTIPLY'; ls_.inputs[1].default_value = 2; L(nt, inv.outputs['Value'], ls_.inputs[0]); L(nt, ls_.outputs['Value'], le_.inputs['Strength'])
     ad_ = N(nt, 'ShaderNodeAddShader'); L(nt, bs.outputs['BSDF'], ad_.inputs[0]); L(nt, le_.outputs['Emission'], ad_.inputs[1]); L(nt, ad_.outputs['Shader'], mx.inputs[2])
 fo.data.materials.append(fm)
 for f, sz in ((1, 4.0), (40, .62), (120, .5)):   # mapping scale shrinks = the frost disc spreads outward
@@ -308,7 +308,7 @@ mm = bpy.data.materials.new('mist'); nt = nodes(mm); o = N(nt, 'ShaderNodeOutput
 nz = N(nt, 'ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 2.5; nz.inputs['Detail'].default_value = 6; L(nt, mpm.outputs['Vector'], nz.inputs['Vector'])
 gr = N(nt, 'ShaderNodeTexGradient'); gr.gradient_type = 'QUADRATIC_SPHERE'; mpg = N(nt, 'ShaderNodeMapping'); mpg.inputs['Location'].default_value = (-1, -1, 0); mpg.inputs['Scale'].default_value = (2, 2, 1); L(nt, tc.outputs['UV'], mpg.inputs['Vector']); L(nt, mpg.outputs['Vector'], gr.inputs['Vector'])
 ml = N(nt, 'ShaderNodeMath'); ml.operation = 'MULTIPLY'; L(nt, nz.outputs['Fac'], ml.inputs[0]); L(nt, gr.outputs['Fac'], ml.inputs[1]); m2 = N(nt, 'ShaderNodeMath'); m2.operation = 'MULTIPLY'; m2.inputs[1].default_value = .4; L(nt, ml.outputs['Value'], m2.inputs[0])
-em = N(nt, 'ShaderNodeEmission'); em.inputs['Color'].default_value = (.16, .08, .07, 1) if MAG else (.8, .88, 1.0, 1); em.inputs['Strength'].default_value = .6 if MAG else .45; tr = N(nt, 'ShaderNodeBsdfTransparent'); mx = N(nt, 'ShaderNodeMixShader')
+em = N(nt, 'ShaderNodeEmission'); em.inputs['Color'].default_value = (.42, .22, .2, 1) if MAG else (.8, .88, 1.0, 1); em.inputs['Strength'].default_value = .6 if MAG else .45; tr = N(nt, 'ShaderNodeBsdfTransparent'); mx = N(nt, 'ShaderNodeMixShader')
 L(nt, m2.outputs['Value'], mx.inputs['Fac']); L(nt, tr.outputs['BSDF'], mx.inputs[1]); L(nt, em.outputs['Emission'], mx.inputs[2]); L(nt, mx.outputs['Shader'], o.inputs['Surface'])
 for k in range(7):
     bpy.ops.mesh.primitive_plane_add(size=1, location=(rnd.uniform(-2.5, 2.5), rnd.uniform(-1.2, 2.5), FEET.z + .25)); v = bpy.context.object; v.scale = (rnd.uniform(2.5, 4), .9, 1)

@@ -172,6 +172,11 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   (`LOOK=magmaAdm`: burning sky, black crust with spreading glowing cracks, lava-veined basalt spires, smoke, embers,
   fist lights); magma veins spread up his arms the way the frost does on the ice admiral.
 - "after this you can push with the video itself. Tell me who you'll need": go-ahead for OP09 production.
+- (reference frame, saved as `docs/design/magma_ref_user.webp`) "Magma looks a bit much try to make it more like this".
+  Magma is now flat cel lava like the reference: red body, vertical orange flame shapes with yellow hearts, dark-red
+  edges; it pours down from his chest in drip fingers (wavy melt line, stays on the jacket) and climbs his arms from the
+  fists; fists are lumpy bubble masses with drips, no white-hot cores; glow, crack and vein emission all lowered; smoke
+  is rose-brown. Suit a truer red; two navy stripes over the cap crown.
 
 ## Standing decisions
 
