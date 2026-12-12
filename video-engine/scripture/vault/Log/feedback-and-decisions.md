@@ -135,6 +135,13 @@ Newest first. Add an entry whenever the user asks for or corrects something.
 - User: "Holy shit this is still ass bro". Conclusion: hand-coded vector drawing does not reach the creator's painted
   look no matter how it is measured. Open question to the user: source art from an image model (then cut into parts and
   animate in code), or from a sheet the user supplies.
+- User pasted the transcript of the Rick's-clips breakdown video (six keys: composition, characters, textures and models,
+  light and colour, camera, sound). Its skill is already in `docs/ref/rick-style-short/` (SKILL.md, characters.md,
+  world.md, camera.md, animation.md, research.md; the `kit/` code folder is NOT in the repo). Key finding: the characters
+  are deliberately loose 2D cards (white wonky heads, light lilac shade crescent, brush ink thick on the shadow side,
+  clothing inside one outline, black stick limbs); the look comes from the 3D world they stand in (Blender Cycles,
+  normal-mapped cards taking the scene light, shadow twins, one warm sun + rim, Poly Haven sky/ground/props, three-level
+  composition, a camera that never stops). Judging characters alone on flat backgrounds was the core mistake.
 
 ## Standing decisions
 
