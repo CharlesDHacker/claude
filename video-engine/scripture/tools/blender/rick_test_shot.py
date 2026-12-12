@@ -160,7 +160,7 @@ nm = N(nt, 'ShaderNodeNormalMap'); L(nt, ni.outputs['Color'], nm.inputs['Color']
 bs = N(nt, 'ShaderNodeBsdfPrincipled'); bs.inputs['Roughness'].default_value = .7
 try: bs.inputs['Specular IOR Level'].default_value = .1
 except KeyError: pass
-hsv = N(nt, 'ShaderNodeHueSaturation'); hsv.inputs['Saturation'].default_value = 1.2; L(nt, ci.outputs['Color'], hsv.inputs['Color'])
+hsv = N(nt, 'ShaderNodeHueSaturation'); hsv.inputs['Saturation'].default_value = 1.06; L(nt, ci.outputs['Color'], hsv.inputs['Color'])
 L(nt, hsv.outputs['Color'], bs.inputs['Base Color']); L(nt, nm.outputs['Normal'], bs.inputs['Normal'])
 em = N(nt, 'ShaderNodeEmission'); em.inputs['Strength'].default_value = .55; L(nt, hsv.outputs['Color'], em.inputs['Color'])   # keeps the white face white
 ad = N(nt, 'ShaderNodeAddShader'); L(nt, bs.outputs['BSDF'], ad.inputs[0]); L(nt, em.outputs['Emission'], ad.inputs[1])

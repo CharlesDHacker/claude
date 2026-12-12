@@ -71,6 +71,15 @@ def stick(img, pts, r):
     pl = spline(pts, n=30, closed=False) + [P(*pts[-1])]; d = ImageDraw.Draw(img)
     w = int(2 * r * R); d.line(pl, fill=INK, width=w, joint='curve')
     for q in (pl[0], pl[-1]): d.ellipse([q[0] - w / 2, q[1] - w / 2, q[0] + w / 2, q[1] + w / 2], fill=INK)
+def tube(img, pts, r, col, ink=.035):
+    """A clothed limb: one smooth outlined shape (ink rim + cloth colour) along a bent centre line, rounded ends."""
+    c = np.array(spline(pts, n=40, closed=False) + [P(*pts[-1])], dtype=np.float64)
+    t = np.gradient(c, axis=0); t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-9; nrm = np.stack([-t[:, 1], t[:, 0]], 1)
+    d = ImageDraw.Draw(img)
+    for rr, colr in (((r + ink) * R, INK), (r * R, col)):
+        left = c + nrm * rr; right = c - nrm * rr
+        d.polygon([tuple(p) for p in np.vstack([left, right[::-1]])], fill=colr)
+        for q in (c[0], c[-1]): d.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=colr)
 def disc(img, x, y, r, col):
     inked(img, blob(x, y, r, r * .95, ((3, .03, .4),)), col, w=.035, heavy=(.02, .025))
 
@@ -87,11 +96,11 @@ def ice_admiral():
     soft(img, spline([(bx + .55, top + .2), (bx + 1.3, top + .2), (bx + 1.4, 4.3), (bx + .75, 4.3)]), (150, 145, 175, 255), .18, .55, clip=cape)
     # ---- legs: black sticks to the dark shoes (white trousers would hide the stick style; the stick IS the leg)
     hips = [(-.2 + bx * .5, 2.86), (.38 + bx * .5, 2.86)]
-    stick(img, [hips[0], (-.26, 3.95), (-.32, 5.04)], .078); stick(img, [hips[1], (.46, 3.95), (.5, 5.04)], .078)
+    tube(img, [hips[0], (-.26, 3.95), (-.32, 4.98)], .15, (236, 234, 244, 255)); tube(img, [hips[1], (.46, 3.95), (.5, 4.98)], .15, (236, 234, 244, 255))
     for x, s in ((-.32, -1), (.5, 1)): inked(img, blob(x + s * .1, 5.1, .24, .095, ((2, .05, .3),)), (36, 30, 44, 255), w=.03, heavy=(.02, .02))
     # ---- back arm (right) hangs relaxed behind the body
-    stick(img, [(.55 + bx, top + .45), (.86, 2.0), (.8, 2.75)], .068)
-    disc(img, .8, 2.82, .14, (252, 248, 242, 255))
+    tube(img, [(.5 + bx, top + .42), (.9, 2.0), (.82, 2.7)], .12, PURP)
+    disc(img, .82, 2.84, .16, (141, 92, 62, 255))
     # ---- body bean = the white vest suit (clothing inside the one outline)
     body = spline([(bx, top - .02), (bx + hw * .78, top + .05), (bx + hw * 1.0, top + .55), (bx + hw * 1.02, top + 1.5), (bx + hw * .9, top + bh - .2), (bx + hw * .45, top + bh + .02), (bx - hw * .4, top + bh + .03), (bx - hw * .92, top + bh - .2), (bx - hw * 1.02, top + 1.5), (bx - hw * .98, top + .55), (bx - hw * .76, top + .05)])
     inked(img, body, WHITE, w=.055, heavy=(.1, .04))
@@ -117,8 +126,8 @@ def ice_admiral():
         inked(img, blob(x, top + .18, .3, .11, ((2, .04, .5),), rot=s * .25), GOLD, w=.035, heavy=(.02, .025))
         soft(img, blob(x - .05, top + .13, .14, .035, rot=s * .25), (255, 246, 200, 255), .02, .8)
     # ---- front arm (left) hangs with a slight bend, white mitten hand
-    stick(img, [(bx - .64, top + .4), (-.9, 2.0), (-.76, 2.78)], .068)
-    disc(img, -.76, 2.86, .14, (252, 248, 242, 255))
+    tube(img, [(bx - .6, top + .4), (-.92, 2.0), (-.78, 2.72)], .12, PURP)
+    disc(img, -.78, 2.86, .16, (141, 92, 62, 255))
     # ---- hair back: a big black curly blob behind the head (to the jaw)
     curls = [(math.cos(a) * 1.18, -.18 + math.sin(a) * 1.08, .34 + .06 * ((i * 7) % 3)) for i, a in enumerate(np.linspace(math.pi * .78, math.pi * 2.22, 17))]
     hb = layer(); dh = ImageDraw.Draw(hb)
@@ -128,8 +137,8 @@ def ice_admiral():
     img.alpha_composite(hb)
     # ---- head: white wonky oval (NOT a circle), one lilac shade crescent, ink heavier bottom-right
     head = blob(0, 0, 1.0, 1.04, HEAD_WOB)
-    inked(img, head, (253, 247, 241, 255), w=.065, heavy=(.05, .06))
-    soft(img, blob(.42, .22, .75, .95), (214, 200, 230, 255), .25, .55, clip=head)
+    inked(img, head, (141, 92, 62, 255), w=.065, heavy=(.05, .06))
+    soft(img, blob(.42, .22, .75, .95), (104, 64, 42, 255), .25, .6, clip=head)
     # hair front clipped to the head (curls over the top), green sleep mask band with printed eyes
     clip_paint(img, head, lambda d, l: [d.ellipse([P(x, y)[0] - r * R, P(x, y)[1] - r * R, P(x, y)[0] + r * R, P(x, y)[1] + r * R], fill=(30, 26, 38, 255)) for x, y, r in [(-.7, -.82, .32), (-.35, -.95, .32), (0, -1.0, .32), (.35, -.95, .32), (.7, -.82, .32)]])
     band = spline([(-1.02, -.66), (0, -.8), (1.02, -.66), (1.0, -.36), (0, -.48), (-1.0, -.36)], n=10)
@@ -140,6 +149,7 @@ def ice_admiral():
     # face: half-closed eyes (black half-oval under a thick slanted lid), heavy wedge brows, small flat mouth
     d = ImageDraw.Draw(img)
     for (ex, ey), s in (((-.27, -.02), -1), ((.25, -.04), 1)):
+        w0, w1 = P(ex - .15, ey - .06), P(ex + .15, ey + .14); d.chord([w0[0], w0[1] - .02 * R, w1[0], w1[1] + .04 * R], 0, 180, fill=(246, 240, 232, 255))
         a, b = P(ex - .11, ey + .0), P(ex + .11, ey + .16); d.pieslice([a[0], a[1] - .08 * R, b[0], b[1] - .08 * R], 0, 180, fill=INK)
         d.line([P(ex - .17, ey + .01 + s * .0), P(ex + .17, ey - .01)], fill=INK, width=int(.07 * R))
         d.polygon([P(ex - s * .2, ey - .3), P(ex + s * .14, ey - .26), P(ex + s * .16, ey - .19), P(ex - s * .2, ey - .24)], fill=INK)
