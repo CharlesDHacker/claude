@@ -80,9 +80,9 @@
     // rescale the mocap skeleton to the toon proportions: keep each bone's direction, set its length
     const hip = J(0), bodyLen = 2.05 * R * bodyK / legL, U = R / legL;
     const chain = (a, b, c, L1, L2) => { const A = J(a), B = add(A, mul(nrm(sub(J(b), A)), L1)), Cc = add(B, mul(nrm(sub(J(c), J(b))), L2)); return [A, B, Cc]; };
-    const legs = [[1, 2, 3], [5, 6, 7]].map(([a, b, c]) => { const [A, B, Cc] = chain(a, b, c, .5, .5); return { A, B, C: Cc, toe: J(c + 1) }; });
+    const side = nrm(sub(J(13), J(17))), hipX = Math.max(0, (swK ? wwK * .55 : 0) * U - .1);
+    const legs = [[1, 2, 3, 1], [5, 6, 7, -1]].map(([a, b, c, k]) => { const o2 = mul(side, k * hipX), [A, B, Cc] = chain(a, b, c, .5, .5); return { A: add(A, o2), B: add(B, o2), C: add(Cc, o2), toe: add(J(c + 1), o2) }; });
     const up = nrm(sub(J(10), J(0))), neck = add(hip, mul(up, bodyLen)), headUp = nrm(sub(J(12), J(10)));
-    const side = nrm(sub(J(13), J(17)));
     const sh = [-1, 1].map(k => add(add(neck, mul(up, -.3 * U)), mul(side, k * (swK ? swK - .14 : .5) * U)));
     const arms = [[17, 18, 19], [13, 14, 15]].map(([a, b, c], i) => { const A = sh[i], B = add(A, mul(nrm(sub(J(b), J(a))), 1.2 * armK * bodyK * U)), Cc = add(B, mul(nrm(sub(J(c), J(b))), 1.1 * armK * bodyK * U)); return { A, B, C: Cc, i }; });
     // ground the lowest foot at y = 0
@@ -135,7 +135,7 @@
     set(14, [.42, 1.28, -.08]); set(15, [.34, 1.02, .04]); set(16, [.33, .97, .05]); set(18, [-.42, 1.28, -.08]); set(19, [-.34, 1.02, .04]); set(20, [-.33, .97, .05]); return P; })();
   window.RICK_LOOKS.iceSuit = {
     look: { head: ['#a5714f', '#7a4b31', '#5f3824'], skin: '#8a5a3c', shirt: '#f4f2f7', sleeve: '#4a2f86', pants: '#f4f2f7', shoe: '#2a2236' },
-    legK: 1.18, bodyK: 1.08, bodyW: .92, legW: .36, pockets: 1, pose: POCKETS, expr: 'bored', lip: '#3a2018',
+    legK: 1.5, bodyK: 1.45, shoulderW: 1.3, waistW: 1.0, armW: .44, legW: .52, pockets: 1, pose: POCKETS, expr: 'bored', lip: '#3a2018',
     back(g, I) { // the coat hanging from the shoulders like a cape, flaring out behind the legs
       const { R, sh, feet, nb, INK, inked } = I, y0 = nb[1] + R * .05, yb = Math.max(feet[0][1], feet[1][1]) - R * .35, l = Math.min(sh[0][0], sh[1][0]) - R * .35, r = Math.max(sh[0][0], sh[1][0]) + R * .35;
       inked(g, () => { g.beginPath(); g.moveTo(l + R * .1, y0); g.bezierCurveTo(l - R * .5, y0 + R * 1.2, l - R * .7, yb - R, l - R * .55, yb); g.quadraticCurveTo((l + r) / 2, yb + R * .25, r + R * .55, yb);
