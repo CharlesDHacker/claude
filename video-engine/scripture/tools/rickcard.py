@@ -61,6 +61,16 @@ def clip_paint(img, clip_poly, draw_fn):
     """Paint inside a shape only (clothing IS the body)."""
     l = layer(); draw_fn(ImageDraw.Draw(l), l); m = mask_of(clip_poly)
     a = np.asarray(l).copy(); a[..., 3] = (a[..., 3].astype(np.float32) * (np.asarray(m) / 255)).astype(np.uint8); img.alpha_composite(Image.fromarray(a))
+def clip_paint_m(img, m, draw_fn):
+    l = layer(); draw_fn(ImageDraw.Draw(l), l); a = np.asarray(l).copy(); a[..., 3] = (a[..., 3] * (m > 0)).astype(np.uint8); img.alpha_composite(Image.fromarray(a))
+def dashes(d, pts, col, w, on=.06, off=.05):
+    """Stitching: a dashed line along a head-unit polyline."""
+    c = spline(pts, n=30, closed=False); acc = 0; draw = True; seg = [c[0]]
+    for a, b in zip(c, c[1:]):
+        acc += math.dist(a, b) / R; seg.append(b)
+        if acc > (on if draw else off):
+            if draw: d.line(seg, fill=col, width=w)
+            draw = not draw; acc = 0; seg = [b]
 def soft(img, poly, col, blur, alpha, clip=None):
     l = layer(); ImageDraw.Draw(l).polygon(poly, fill=col); l = l.filter(ImageFilter.GaussianBlur(blur * R))
     a = np.asarray(l).copy(); a[..., 3] = (a[..., 3] * alpha).astype(np.uint8)
@@ -113,13 +123,22 @@ def ice_admiral():
     cape = spline([(bx - .62, top + .12), (bx + .7, top + .12), (bx + 1.06, top + 1.4), (bx + 1.22, 4.05), (bx + .4, 4.18), (bx - .3, 4.2), (bx - 1.12, 4.02), (bx - .98, top + 1.4)])
     inked(img, cape, CAPE)
     clip_paint(img, cape, lambda d, l: d.polygon(spline([(bx - .55, top + .9), (bx + .62, top + .9), (bx + .86, 4.1), (bx - .2, 4.25), (bx - .9, 4.05)]), fill=LIN))
+    lin_edge = spline([(bx - .55, top + .9), (bx + .62, top + .9), (bx + .86, 4.1), (bx - .2, 4.25), (bx - .9, 4.05)])
+    clip_paint(img, cape, lambda d, l: d.line(lin_edge + [lin_edge[0]], fill=GOLD, width=int(.03 * R)))
     shade(img, cape, .32)
     # ---- legs: black sticks to the dark shoes (white trousers would hide the stick style; the stick IS the leg)
     hips = [(-.2 + bx * .5, 2.86), (.38 + bx * .5, 2.86)]
-    for lg in ([hips[0], (-.26, 3.95), (-.32, 4.98)], [hips[1], (.46, 3.95), (.5, 4.98)]): shade(img, tube(img, lg, .15, WHITE), .12)
-    for x, s in ((-.32, -1), (.5, 1)): inked(img, blob(x + s * .1, 5.1, .24, .095, ((2, .05, .3),)), (36, 30, 44, 255), w=.03, heavy=(.02, .02))
+    for lg in ([hips[0], (-.26, 3.95), (-.32, 4.98)], [hips[1], (.46, 3.95), (.5, 4.98)]):
+        lm = tube(img, lg, .15, WHITE)
+        clip_paint_m(img, lm, lambda d, l, lg=lg: (d.line(spline([(lg[0][0] + .02, lg[0][1] + .3), (lg[1][0] + .02, lg[1][1]), (lg[2][0] + .02, lg[2][1] - .1)], n=12, closed=False), fill=(196, 188, 222, 255), width=int(.02 * R)),
+                                                  d.line([P(lg[2][0] - .16, lg[2][1] - .08), P(lg[2][0] + .16, lg[2][1] - .1)], fill=(176, 166, 204, 255), width=int(.022 * R))))
+        shade(img, lm, .12)
+    for x, s in ((-.32, -1), (.5, 1)):
+        sh_ = blob(x + s * .1, 5.1, .24, .095, ((2, .05, .3),)); inked(img, sh_, (36, 30, 44, 255), w=.03, heavy=(.02, .02))
+        clip_paint(img, sh_, lambda d, l, x=x, s=s: (d.rectangle([P(x + s * .1 - .3, 5.15), P(x + s * .1 + .3, 5.3)], fill=(86, 78, 98, 255)), d.ellipse([P(x + s * .1 - .1, 5.03), P(x + s * .1 + .02, 5.07)], fill=(150, 144, 170, 255))))
     # ---- back arm (right): hand shoved in the trouser pocket (the hand disappears behind the hip)
     shade(img, tube(img, [(.5 + bx, top + .42), (.98, 1.95), (.6, 2.75)], .12, PURP), .09, tone=(.6, .55, .75))
+    dd = ImageDraw.Draw(img); [dd.arc([P(.98 + o_ - .1, 1.95 - .1), P(.98 + o_ + .1, 1.95 + .1)], 120, 200, fill=(50, 26, 90, 255), width=int(.022 * R)) for o_ in (0, .05)]
     # ---- body bean = the white vest suit (clothing inside the one outline)
     body = spline([(bx, top - .02), (bx + hw * .78, top + .05), (bx + hw * 1.0, top + .55), (bx + hw * 1.02, top + 1.5), (bx + hw * .9, top + bh - .2), (bx + hw * .45, top + bh + .02), (bx - hw * .4, top + bh + .03), (bx - hw * .92, top + bh - .2), (bx - hw * 1.02, top + 1.5), (bx - hw * .98, top + .55), (bx - hw * .76, top + .05)])
     inked(img, body, WHITE, w=.055, heavy=(.1, .04))
@@ -132,6 +151,19 @@ def ice_admiral():
         for k in range(4): x, y = P(bx - .16, top + .85 + k * .33); d.ellipse([x - .05 * R, y - .05 * R, x + .05 * R, y + .05 * R], fill=(58, 30, 92, 255))
         x0, y0 = P(bx + .2, top + 1.1); d.rounded_rectangle([x0, y0, x0 + .3 * R, y0 + .24 * R], radius=.05 * R, outline=(150, 140, 175, 255), width=int(.025 * R))
         d.line(spline([(bx - hw, top + bh - .35), (bx, top + bh - .08), (bx + hw, top + bh - .38)], n=12, closed=False), fill=(150, 140, 175, 255), width=int(.03 * R))
+        LIL = (176, 166, 204, 255); sw = int(.018 * R)
+        # shirt collar points inside the V, a tie knot and diagonal tie stripes
+        for s_ in (-1, 1): d.polygon([P(bx + s_ * .26, top - .04), P(bx + s_ * .04, top + .02), P(bx + s_ * .12, top + .2)], fill=(64, 36, 116, 255))
+        d.polygon([P(bx - .07, top - .02), P(bx + .08, top - .02), P(bx + .05, top + .09), P(bx - .04, top + .09)], fill=(214, 168, 40, 255))
+        for k in range(3): d.line([P(bx - .08, top + .16 + k * .12), P(bx + .09, top + .1 + k * .12)], fill=(200, 150, 36, 255), width=int(.022 * R))
+        # stitching along both lapel folds, side darts, a double hem line
+        for s_ in (-1, 1): dashes(d, [(bx + s_ * .36, top + .02), (bx + s_ * .18, top + .5), (bx + s_ * .08, top + .7)], LIL, sw)
+        for s_ in (-1, 1): d.line(spline([(bx + s_ * .48, top + .5), (bx + s_ * .42, top + 1.3), (bx + s_ * .46, top + bh - .3)], n=12, closed=False), fill=LIL, width=sw)
+        dashes(d, [(bx - hw, top + bh - .47), (bx, top + bh - .2), (bx + hw, top + bh - .5)], LIL, sw)
+        # pocket square peeking out of the chest pocket, a welt pocket low on the left, shine on the buttons
+        d.polygon([P(bx + .24, top + 1.1), P(bx + .3, top + .98), P(bx + .36, top + 1.06), P(bx + .43, top + .96), P(bx + .47, top + 1.1)], fill=(116, 72, 186, 255))
+        d.line([P(bx - .5, top + 1.75), P(bx - .26, top + 1.78)], fill=LIL, width=int(.025 * R))
+        for k in range(4): x, y = P(bx - .175, top + .835 + k * .33); d.ellipse([x - .016 * R, y - .016 * R, x + .016 * R, y + .016 * R], fill=(170, 140, 220, 255))
     clip_paint(img, body, suit); shade(img, body, .3)
     # ---- collar points standing up beside the head
     for s in (-1, 1): cp = spline([(bx + s * .32, top + .05), (bx + s * .82, .32), (bx + s * .9, top + .2), (bx + s * .72, top + .35)], n=10); inked(img, cp, CAPE, w=.04); shade(img, cp, .09)
@@ -142,6 +174,7 @@ def ice_admiral():
             fx = x - .2 + i * .057; d.line([P(fx, top + .2), P(fx + s * .02, top + .62)], fill=INK, width=int(.06 * R)); d.line([P(fx, top + .2), P(fx + s * .02, top + .6)], fill=GOLDD, width=int(.035 * R))
         ep = blob(x, top + .18, .3, .11, ((2, .04, .5),), rot=s * .25); inked(img, ep, GOLD, w=.035, heavy=(.02, .025)); shade(img, ep, .06, tone=(.78, .62, .6))
         soft(img, blob(x - .05, top + .13, .14, .035, rot=s * .25), (255, 246, 200, 255), .02, .8)
+        disc(img, x - s * .2, top + .17, .05, GOLDD)
     body_img, img = img, layer()
     # ---- hair back: a big black curly blob behind the head (to the jaw)
     curls = [(math.cos(a) * 1.18, -.18 + math.sin(a) * 1.08, .34 + .06 * ((i * 7) % 3)) for i, a in enumerate(np.linspace(math.pi * .78, math.pi * 2.22, 17))]
@@ -153,11 +186,20 @@ def ice_admiral():
     # ---- head: white wonky oval (NOT a circle), one lilac shade crescent, ink heavier bottom-right
     head = blob(0, 0, 1.0, 1.04, HEAD_WOB)
     inked(img, head, SKIN, w=.065, heavy=(.05, .06))
-    # hair front clipped to the head (curls over the top), green sleep mask band with printed eyes
-    clip_paint(img, head, lambda d, l: [d.ellipse([P(x, y)[0] - r * R, P(x, y)[1] - r * R, P(x, y)[0] + r * R, P(x, y)[1] + r * R], fill=(30, 26, 38, 255)) for x, y, r in [(-.7, -.82, .32), (-.35, -.95, .32), (0, -1.0, .32), (.35, -.95, .32), (.7, -.82, .32)]])
-    band = spline([(-1.02, -.66), (0, -.8), (1.02, -.66), (1.0, -.36), (0, -.48), (-1.0, -.36)], n=10)
-    clip_paint(img, blob(0, 0, 1.06, 1.1, HEAD_WOB), lambda d, l: d.polygon(band, fill=(92, 172, 118, 255)))
-    clip_paint(img, band, lambda d, l: [d.line([P(i * .2, -.85), P(i * .2 + .32, -.3)], fill=(56, 104, 70, 255), width=int(.028 * R)) or d.line([P(i * .2, -.3), P(i * .2 + .32, -.85)], fill=(56, 104, 70, 255), width=int(.028 * R)) for i in range(-7, 7)])
+    shade(img, head, .34, rim=.035, tone=(.66, .56, .64), rim_a=.5)     # skin shading first, so nothing paints over the hair
+    # hair front: one solid mass over the top of the head down under the band (no skin gap), curl arcs for texture
+    HAIRC = (30, 26, 38, 255)
+    def hair_front(d, l):
+        d.polygon(spline([(-1.3, -1.4), (1.3, -1.4), (1.12, -.58), (.5, -.7), (0, -.76), (-.5, -.7), (-1.12, -.58)], n=12), fill=HAIRC)
+        for x, y in ((-.62, -.86), (-.22, -.96), (.2, -.96), (.6, -.86)):
+            q = P(x, y); d.arc([q[0] - .17 * R, q[1] - .17 * R, q[0] + .17 * R, q[1] + .17 * R], 200, 320, fill=(70, 64, 88, 255), width=int(.035 * R))
+    clip_paint(img, head, hair_front)
+    # green sleep-mask band: fill and diamond print stay inside the head outline
+    band = spline([(-1.04, -.66), (0, -.8), (1.04, -.66), (1.02, -.36), (0, -.48), (-1.02, -.36)], n=10)
+    hm = np.asarray(mask_of(head)) > 0; bm_ = hm & (np.asarray(mask_of(band)) > 0)
+    clip_paint_m(img, bm_, lambda d, l: d.polygon(band, fill=(92, 172, 118, 255)))
+    clip_paint_m(img, bm_, lambda d, l: [d.line([P(i * .2, -.85), P(i * .2 + .32, -.3)], fill=(56, 104, 70, 255), width=int(.028 * R)) or d.line([P(i * .2, -.3), P(i * .2 + .32, -.85)], fill=(56, 104, 70, 255), width=int(.028 * R)) for i in range(-7, 7)])
+    clip_paint_m(img, bm_, lambda d, l: [d.line(spline([(-1.1, y), (0, y - .14), (1.1, y)], n=12, closed=False), fill=(40, 80, 54, 255), width=int(.035 * R)) for y in (-.66, -.37)])
     for s in (-1, 1):
         q = P(s * .3, -.56); d = ImageDraw.Draw(img); d.ellipse([q[0] - .14 * R, q[1] - .08 * R, q[0] + .14 * R, q[1] + .08 * R], fill=(246, 244, 234, 255), outline=INK, width=int(.022 * R)); d.ellipse([q[0] - .035 * R, q[1] - .035 * R, q[0] + .035 * R, q[1] + .035 * R], fill=INK)
     # face: half-closed eyes (black half-oval under a thick slanted lid), heavy wedge brows, small flat mouth
@@ -168,7 +210,6 @@ def ice_admiral():
         d.line([P(ex - .17, ey + .01 + s * .0), P(ex + .17, ey - .01)], fill=INK, width=int(.07 * R))
         d.polygon([P(ex - s * .2, ey - .3), P(ex + s * .14, ey - .26), P(ex + s * .16, ey - .19), P(ex - s * .2, ey - .24)], fill=INK)
     d.line(spline([(-.2, .47), (0, .45), (.2, .48)], n=8, closed=False), fill=INK, width=int(.055 * R))
-    shade(img, head, .34, rim=.05, tone=(.66, .56, .64))
     HS, DY = .72, .3                                  # head at 72 % size, sitting down on the collar
     hl = img.resize((int(W * HS), int(H * HS)), Image.LANCZOS); out = layer()
     out.alpha_composite(hl, (int(CX - CX * HS), int(CY - CY * HS + DY * R)))
@@ -176,6 +217,9 @@ def ice_admiral():
     img = body_img
     # ---- front arm (left): raised, palm up, a big ice crystal forming over the hand (held props ~2x real size)
     shade(img, tube(img, [(bx - .6, top + .4), (-1.32, 1.72), (-1.18, 1.1)], .12, PURP), .09, tone=(.6, .55, .75))
+    dd = ImageDraw.Draw(img); [dd.arc([P(-1.32 + o_ - .1, 1.72 - .1), P(-1.32 + o_ + .1, 1.72 + .1)], 300, 20, fill=(50, 26, 90, 255), width=int(.022 * R)) for o_ in (0, .05)]
+    cf = tube(img, [(-1.2, 1.18), (-1.23, 1.34)], .135, (66, 36, 118, 255), ink=.03); shade(img, cf, .05, tone=(.6, .55, .75))
+    for yy_ in (1.24, 1.32): disc(img, -1.09, yy_, .028, GOLD)
     soft(img, blob(-1.18, .45, .62, .75), (150, 230, 255, 255), .22, .75)
     hd = blob(-1.18, 1.04, .17, .17 * .95, ((3, .03, .4),)); disc(img, -1.18, 1.04, .17, SKIN); shade(img, hd, .07, tone=(.66, .56, .64), rimcol=(190, 240, 255))
     for (cx, cy, ln, wd, rot) in ((-1.18, .38, .62, .13, 0), (-1.42, .62, .4, .1, -.55), (-.94, .6, .42, .1, .5), (-1.26, .78, .26, .08, -.2), (-1.06, .8, .24, .08, .3)):
@@ -185,22 +229,144 @@ def ice_admiral():
         clip_paint(img, poly, lambda d, l, pp=pp: d.polygon([P(*pp[0]), P(*pp[1]), P(*pp[2]), P((pp[0][0] + pp[3][0]) / 2, (pp[0][1] + pp[3][1]) / 2)], fill=(240, 252, 255, 255)))
     return img
 
-LOOKS = {'iceAdm': ice_admiral}
+
+GLOW = None     # L-mode layer: what glows on its own (lava); saved as LOOK_glow.png for the scene's emission
+def lava(img, poly, core=None):
+    """Molten lava shape: orange body, dark cooling crust flecks, a yellow-hot core; also marked in the glow layer."""
+    inked(img, poly, (255, 122, 26, 255), w=.035, heavy=(.02, .03))
+    rs_ = np.random.RandomState(len(poly))
+    def crust(d, l):
+        xs_ = [q[0] for q in poly]; ys_ = [q[1] for q in poly]
+        for _ in range(3 if core else 0):
+            x_, y_ = rs_.uniform(min(xs_), max(xs_)), rs_.uniform(min(ys_), max(ys_)); r_ = rs_.uniform(.02, .035) * R
+            d.ellipse([x_ - r_, y_ - r_ * .6, x_ + r_, y_ + r_ * .6], fill=(150, 44, 18, 255))
+        if core: d.ellipse([P(core[0] - core[2] * 1.7, core[1] - core[2] * 1.4), P(core[0] + core[2] * 1.7, core[1] + core[2] * 1.4)], fill=(255, 170, 50, 255))
+        if core: d.ellipse([P(core[0] - core[2], core[1] - core[2] * .8), P(core[0] + core[2], core[1] + core[2] * .8)], fill=(255, 226, 110, 255))
+    clip_paint(img, poly, crust)
+    ImageDraw.Draw(GLOW).polygon(poly, fill=255)
+def lava_fist(img, cx, cy, r, drips=()):
+    soft(img, blob(cx, cy, r * 2.4, r * 2.4), (255, 110, 30, 255), .25, .55)
+    ImageDraw.Draw(GLOW).ellipse([P(cx - r * 1.6, cy - r * 1.6), P(cx + r * 1.6, cy + r * 1.6)], fill=70)
+    for dx, ln in drips:   # teardrop drips hanging under the fist
+        lava(img, spline([(cx + dx - .035, cy + r * .7), (cx + dx + .035, cy + r * .7), (cx + dx + .012, cy + r + ln * .6), (cx + dx + .045, cy + r + ln * .85), (cx + dx, cy + r + ln + .04), (cx + dx - .045, cy + r + ln * .85), (cx + dx - .012, cy + r + ln * .6)], n=8))
+    fist = blob(cx, cy, r, r * .9, ((3, .06, .3), (5, .03, 1.)))
+    lava(img, fist, core=(cx - r * .2, cy - r * .1, r * .35))
+    d = ImageDraw.Draw(img)                         # knuckle creases read it as a clenched fist
+    for k in range(3): d.arc([P(cx - r * .7 + k * r * .45, cy - r * .55), P(cx - r * .25 + k * r * .45, cy - r * .1)], 200, 340, fill=(120, 34, 16, 255), width=int(.025 * R))
+
+def magma_admiral():
+    global GLOW
+    img = layer(); GLOW = Image.new('L', (W, H), 0)
+    MAR, MARD, RED, WHITE, GOLD, GOLDD, LIN = (110, 26, 38, 255), (78, 16, 26, 255), (206, 62, 44, 255), (247, 245, 250, 255), (232, 192, 70, 255), (176, 132, 38, 255), (214, 206, 196, 255)
+    SK = (200, 146, 104, 255)
+    bx = .06; top, bh, hw = .78, 2.15, .8           # broad and heavy: a wider bean
+    cape = spline([(bx - .74, top + .12), (bx + .8, top + .12), (bx + 1.2, top + 1.4), (bx + 1.36, 4.05), (bx + .4, 4.2), (bx - .4, 4.22), (bx - 1.3, 4.04), (bx - 1.14, top + 1.4)])
+    inked(img, cape, WHITE)
+    le = spline([(bx - .65, top + .9), (bx + .7, top + .9), (bx + 1.0, 4.1), (bx - .2, 4.27), (bx - 1.05, 4.06)])
+    clip_paint(img, cape, lambda d, l: (d.polygon(le, fill=LIN), d.line(le + [le[0]], fill=GOLD, width=int(.03 * R))))
+    shade(img, cape, .34)
+    # legs: maroon trousers in a wide power stance, black shoes
+    hips = [(-.26 + bx * .5, 2.84), (.42 + bx * .5, 2.84)]
+    for lg in ([hips[0], (-.38, 3.95), (-.48, 4.98)], [hips[1], (.56, 3.95), (.66, 4.98)]):
+        lm = tube(img, lg, .17, MAR)
+        clip_paint_m(img, lm, lambda d, l, lg=lg: (d.line(spline([(lg[0][0], lg[0][1] + .3), (lg[1][0], lg[1][1]), (lg[2][0], lg[2][1] - .1)], n=12, closed=False), fill=(140, 44, 56, 255), width=int(.02 * R)),
+                                                  d.line([P(lg[2][0] - .18, lg[2][1] - .08), P(lg[2][0] + .18, lg[2][1] - .1)], fill=MARD, width=int(.024 * R))))
+        shade(img, lm, .13, tone=(.62, .52, .62))
+    for x, s_ in ((-.48, -1), (.66, 1)):
+        sh_ = blob(x + s_ * .1, 5.1, .27, .1, ((2, .05, .3),)); inked(img, sh_, (26, 22, 30, 255), w=.03, heavy=(.02, .02))
+        clip_paint(img, sh_, lambda d, l, x=x, s_=s_: (d.rectangle([P(x + s_ * .1 - .32, 5.15), P(x + s_ * .1 + .32, 5.3)], fill=(70, 64, 80, 255)), d.ellipse([P(x + s_ * .1 - .1, 5.03), P(x + s_ * .1 + .02, 5.07)], fill=(130, 124, 150, 255))))
+    # back arm (screen right): hanging at his side, the fist melting into lava
+    arm2 = [(bx + .72, top + .42), (1.16, 1.9), (1.1, 2.55)]
+    shade(img, tube(img, arm2, .14, MAR), .1, tone=(.62, .52, .62))
+    # body bean: maroon jacket over an open red floral shirt
+    body = spline([(bx, top - .02), (bx + hw * .8, top + .05), (bx + hw * 1.02, top + .55), (bx + hw * 1.04, top + 1.4), (bx + hw * .92, top + bh - .2), (bx + hw * .45, top + bh + .02), (bx - hw * .42, top + bh + .03), (bx - hw * .94, top + bh - .2), (bx - hw * 1.04, top + 1.4), (bx - hw * 1.0, top + .55), (bx - hw * .78, top + .05)])
+    inked(img, body, MAR, w=.055, heavy=(.1, .04))
+    def jacket(d, l):
+        V = [(bx - .4, top - .05), (bx + .42, top - .05), (bx + .04, top + 1.2)]
+        d.polygon(spline(V, n=8), fill=RED)
+        d.polygon(spline([(bx - .2, top - .05), (bx + .22, top - .05), (bx + .02, top + .42)], n=6), fill=SK)    # open collar: bare chest
+        for k in range(3): d.line(spline([(bx - .06 - k * .05, top + .36 - k * .02), (bx - .14 - k * .05, top + .16), (bx - .07 - k * .05, top - .02)], n=8, closed=False), fill=(110, 70, 170, 255), width=int(.026 * R))   # purple flame tattoo
+        rs_ = np.random.RandomState(9)
+        for _ in range(14):   # orange flowers on the shirt
+            u, v = rs_.uniform(-.32, .32), rs_.uniform(.35, 1.1)
+            if abs(u) > .4 * (1.2 - v) + .02: continue
+            x_, y_ = P(bx + u, top + v)
+            for a_ in range(5): ox, oy = math.cos(a_ * 1.256) * .045 * R, math.sin(a_ * 1.256) * .045 * R; d.ellipse([x_ + ox - .03 * R, y_ + oy - .03 * R, x_ + ox + .03 * R, y_ + oy + .03 * R], fill=(244, 160, 60, 255))
+            d.ellipse([x_ - .022 * R, y_ - .022 * R, x_ + .022 * R, y_ + .022 * R], fill=(255, 224, 120, 255))
+        for s_ in (-1, 1):   # wide lapels with stitching
+            lap = [(bx + s_ * .44, top - .04), (bx + s_ * .62, top + .1), (bx + s_ * .3, top + .55), (bx + s_ * .1, top + 1.1), (bx + s_ * .05, top + 1.18), (bx + s_ * .3, top + .45)]
+            d.polygon(spline(lap, n=6), fill=MARD); dashes(d, [(bx + s_ * .52, top + .08), (bx + s_ * .28, top + .55), (bx + s_ * .1, top + 1.05)], (150, 60, 70, 255), int(.018 * R))
+        for k in range(3):
+            for s_ in (-1, 1):
+                x_, y_ = P(bx + s_ * .4, top + 1.35 + k * .3); d.ellipse([x_ - .055 * R, y_ - .055 * R, x_ + .055 * R, y_ + .055 * R], fill=GOLD, outline=INK, width=int(.015 * R))
+                d.ellipse([x_ - .02 * R, y_ - .03 * R, x_ + .005 * R, y_ - .005 * R], fill=(255, 240, 190, 255))
+        for s_ in (-1, 1): d.line([P(bx + s_ * .3, top + 1.95), P(bx + s_ * .62, top + 1.92)], fill=MARD, width=int(.03 * R))     # pocket flaps
+        d.line(spline([(bx - hw, top + bh - .3), (bx, top + bh - .06), (bx + hw, top + bh - .32)], n=12, closed=False), fill=MARD, width=int(.03 * R))
+    clip_paint(img, body, jacket); shade(img, body, .3, tone=(.62, .52, .62))
+    # pink rose pinned on his lapel
+    rx_, ry_ = bx + .44, top + .5
+    for k in range(5): a_ = k * 1.256; inked(img, blob(rx_ + math.cos(a_) * .07, ry_ + math.sin(a_) * .07, .075, .07), (236, 160, 196, 255), w=.02, heavy=(.01, .01))
+    inked(img, blob(rx_, ry_, .055, .05), (206, 112, 156, 255), w=.018, heavy=(.01, .01))
+    for s_ in (-1, 1): cp = spline([(bx + s_ * .36, top + .05), (bx + s_ * .9, .3), (bx + s_ * 1.0, top + .2), (bx + s_ * .8, top + .36)], n=10); inked(img, cp, WHITE, w=.04); shade(img, cp, .09)
+    for s_, x in ((-1, bx - .66), (1, bx + .7)):
+        d = ImageDraw.Draw(img)
+        for i in range(9):
+            fx = x - .22 + i * .055; d.line([P(fx, top + .2), P(fx + s_ * .02, top + .64)], fill=INK, width=int(.06 * R)); d.line([P(fx, top + .2), P(fx + s_ * .02, top + .62)], fill=GOLDD, width=int(.035 * R))
+        ep = blob(x, top + .18, .33, .12, ((2, .04, .5),), rot=s_ * .25); inked(img, ep, GOLD, w=.035, heavy=(.02, .025)); shade(img, ep, .06, tone=(.78, .62, .6))
+        disc(img, x - s_ * .22, top + .17, .05, GOLDD)
+    # ---- head (painted at full size, then scaled like the ice admiral's)
+    body_img, img = img, layer(); glow_body, GLOW_save = GLOW, None
+    head = blob(0, .02, 1.0, 1.02, ((4, .03, .2), (3, .025, 1.2), (2, .02, 1.6)))
+    inked(img, head, SK, w=.065, heavy=(.05, .06)); shade(img, head, .34, rim=.035, tone=(.66, .56, .62), rim_a=.5)
+    d = ImageDraw.Draw(img)
+    for s_ in (-1, 1): clip_paint(img, head, lambda d_, l, s_=s_: d_.polygon(spline([(s_ * 1.1, -.6), (s_ * .78, -.62), (s_ * .82, -.1), (s_ * 1.1, -.05)], n=6), fill=(22, 18, 26, 255)))   # short black sideburns
+    clip_paint(img, head, lambda d_, l: d_.rectangle([P(-1.2, -.5), P(1.2, -.3)], fill=(150, 96, 70, 160)))   # the cap's shadow on his brow
+    # stern face: heavy brows slanting down to the nose, narrowed eyes, long nose, deep frown lines, downturned mouth
+    for s_ in (-1, 1):
+        d.polygon([P(s_ * .62, -.32), P(s_ * .1, -.15), P(s_ * .1, -.04), P(s_ * .6, -.2)], fill=INK)
+        w0, w1 = P(s_ * .28 - .15, -.04), P(s_ * .28 + .15, .12); d.chord([w0[0], w0[1], w1[0], w1[1]], 0, 180, fill=(244, 238, 228, 255))
+        q = P(s_ * .26, .03); d.ellipse([q[0] - .045 * R, q[1] - .045 * R, q[0] + .045 * R, q[1] + .045 * R], fill=INK)
+        d.line([P(s_ * .46, .0), P(s_ * .1, .06)], fill=INK, width=int(.05 * R))
+        d.line(spline([(s_ * .16, .28), (s_ * .3, .44), (s_ * .32, .58)], n=8, closed=False), fill=(130, 80, 60, 255), width=int(.03 * R))
+    d.line(spline([(-.02, .02), (.04, .2), (.1, .3), (-.02, .32)], n=8, closed=False), fill=(120, 72, 52, 255), width=int(.035 * R))
+    d.line(spline([(-.24, .58), (0, .5), (.24, .58)], n=10, closed=False), fill=INK, width=int(.06 * R))
+    # white cap with a teal band, a blue emblem and a teal brim (sits over the head, not clipped)
+    crown = spline([(-.98, -.5), (-.96, -1.02), (-.5, -1.32), (.5, -1.32), (.96, -1.02), (.98, -.5)], n=10)
+    inked(img, crown, (244, 242, 236, 255), w=.05, heavy=(.03, .03)); shade(img, crown, .2, tone=(.74, .74, .86))
+    clip_paint(img, crown, lambda d_, l: d_.polygon(spline([(-1.1, -.78), (1.1, -.78), (1.1, -.5), (-1.1, -.5)], n=4), fill=(58, 168, 154, 255)))
+    disc(img, 0, -1.02, .13, (42, 106, 160, 255))
+    brim = blob(0, -.46, 1.12, .14, ((2, .03, 0),)); inked(img, brim, (42, 138, 126, 255), w=.04, heavy=(.02, .03)); shade(img, brim, .05, tone=(.7, .7, .8))
+    HS, DY = .72, .3
+    hl = img.resize((int(W * HS), int(H * HS)), Image.LANCZOS); out = layer()
+    out.alpha_composite(hl, (int(CX - CX * HS), int(CY - CY * HS + DY * R)))
+    body_img.alpha_composite(out); img = body_img
+    lava_fist(img, 1.1, 2.68, .2, drips=((-.06, .3), (.08, .18)))
+    # front arm (screen left): raised, the fist a ball of magma beside his head
+    arm1 = [(bx - .72, top + .42), (-1.5, 1.75), (-1.32, 1.1)]
+    shade(img, tube(img, arm1, .14, MAR), .1, tone=(.62, .52, .62))
+    cf = tube(img, [(-1.34, 1.2), (-1.37, 1.36)], .15, MARD, ink=.03)
+    lava_fist(img, -1.32, .98, .23, drips=((-.08, .22), (.06, .34)))
+    return img
+
+LOOKS = {'iceAdm': ice_admiral, 'magmaAdm': magma_admiral}
 img = LOOKS[LOOK]()
 a = np.asarray(img)[..., 3]; ys, xs = np.nonzero(a > 12); x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
 pad = 6 * SS; x0, y0 = max(0, x0 - pad), max(0, y0 - pad); x1, y1 = min(W - 1, x1 + pad), min(H - 1, y1 + pad)
 img = img.crop((x0, y0, x1 + 1, y1 + 1)); w, h = img.size
 out = img.resize((w // SS, h // SS), Image.LANCZOS); out.save(os.path.join(OUT, LOOK + '.png'))
 # ---- frost that grows over him in the scene: a frost colour layer (with ice spikes past the outline) + an arrival map
-def frost_layers(base, x0, y0):
+def frost_layers(base, x0, y0, kind='ice'):
     bw, bh = base.size; al = np.asarray(base)[..., 3].astype(np.float32) / 255; Rp = R0
     U = lambda x, y: ((CX + x * R - x0) / SS, (CY + y * R - y0) / SS)
     yy, xx = np.mgrid[0:bh, 0:bw].astype(np.float32); rs = np.random.RandomState(4)
     nz = ndi.gaussian_filter(rs.rand(bh, bw).astype(np.float32), .09 * Rp); nz = (nz - nz.mean()) / (nz.std() + 1e-6)
     fy = U(0, 5.15)[1]; hx, hy = U(-1.18, 1.0)
-    grow = np.minimum(np.clip(fy - yy, 0, None) / Rp / 3.2, np.hypot(xx - hx, yy - hy) / Rp / 2.4) + .07 * nz
+    if kind == 'ice': grow = np.minimum(np.clip(fy - yy, 0, None) / Rp / 3.2, np.hypot(xx - hx, yy - hy) / Rp / 2.4) + .07 * nz
+    else:             # magma veins spread from both lava fists
+        (ax, ay), (bx_, by_) = U(-1.32, .98), U(1.1, 2.68)
+        grow = np.minimum(np.hypot(xx - ax, yy - ay), np.hypot(xx - bx_, yy - by_)) / Rp / 2.8 + .07 * nz
     hcx, hcy = U(0, .3); grow = np.where(np.hypot(xx - hcx, (yy - hcy) * 1.05) < .98 * Rp, 9, grow)   # his face stays clear
-    ccx, ccy = U(-1.18, .52); grow = np.where(np.hypot(xx - ccx, yy - ccy) < .5 * Rp, 9, grow)          # the crystal stays a crystal
+    if kind == 'ice': ccx, ccy = U(-1.18, .52); grow = np.where(np.hypot(xx - ccx, yy - ccy) < .5 * Rp, 9, grow)   # the crystal stays a crystal
     # crystalline cells: nearest-seed labels -> white crack lines on the cell edges, two ice tones per cell
     seeds = np.zeros((bh, bw), bool); pts = rs.randint(0, [bh, bw], size=(int(bw * bh / 1100), 2)); seeds[pts[:, 0], pts[:, 1]] = True
     _, (iy, ix) = ndi.distance_transform_edt(~seeds, return_indices=True); lab = iy * bw + ix
@@ -208,14 +374,17 @@ def frost_layers(base, x0, y0):
     tone = (np.sin(lab * 12.9898) * 43758.5453) % 1
     col = np.zeros((bh, bw, 3), np.float32); col[:] = (150, 204, 240); col[tone > .6] = (118, 180, 232); col[tone < .2] = (186, 226, 250)
     col[ndi.binary_dilation(edge)] = (255, 255, 255)
-    sh = ndi.shift(al, (-.03 * Rp, -.03 * Rp), order=0) > .5; col[(al > .5) & ~sh] = (92, 150, 214)   # cool shade on the lower right
+    if kind == 'magma':   # cooled black-red crust plates split by glowing orange cracks
+        col[:] = (70, 20, 16); col[tone > .6] = (96, 30, 20); col[tone < .2] = (52, 14, 12)
+        col[ndi.binary_dilation(edge, iterations=2)] = (255, 150, 40); col[edge] = (255, 220, 110)
+    sh = ndi.shift(al, (-.03 * Rp, -.03 * Rp), order=0) > .5; col[(al > .5) & ~sh & (kind == 'ice')] = (92, 150, 214)   # cool shade on the lower right
     # ice spikes standing out from the outline where the frost reaches (legs, cape hem, the raised arm)
     sp = Image.new('L', (bw * 2, bh * 2), 0); dsp = ImageDraw.Draw(sp)
     sm = ndi.gaussian_filter(al, 2.0); gy, gx = np.gradient(sm); rim_ = (al > .5) & (ndi.binary_dilation(al <= .5, iterations=1))
     ys, xs = np.nonzero(rim_); order = rs.permutation(len(ys)); taken = []
     for k in order:
         y, x = ys[k], xs[k]
-        if grow[y, x] > .5 or any(abs(y - ty) + abs(x - tx) < .075 * Rp for ty, tx in taken): continue
+        if kind != 'ice' or grow[y, x] > .5 or any(abs(y - ty) + abs(x - tx) < .075 * Rp for ty, tx in taken): continue
         g = np.array([gx[y, x], gy[y, x]]); n = np.linalg.norm(g)
         if n < 1e-4: continue
         o = -g / n; t = np.array([-o[1], o[0]]); L_ = rs.uniform(.1, .22) * Rp; wd = rs.uniform(.03, .05) * Rp
@@ -226,11 +395,13 @@ def frost_layers(base, x0, y0):
     spike_grow = ndi.grey_dilation(np.where(rim_, grow, 9), size=int(.18 * Rp)) + .02
     # ink lines (outline, buttons, face) show through the ice
     rgb0 = np.asarray(base)[..., :3].astype(np.float32); ink = ndi.gaussian_filter(((rgb0.sum(-1) < 170) & (al > .3)).astype(np.float32), .6)
-    a = np.clip(np.maximum(al * .78 * (1 - ink), spa), 0, 1); g2 = np.where(al > .5, grow, np.where(spa > 0, spike_grow, 9))
+    a = np.clip(np.maximum(al * (.78 if kind == 'ice' else np.where(ndi.binary_dilation(edge, iterations=2), .95, .45)) * (1 - ink), spa), 0, 1); g2 = np.where(al > .5, grow, np.where(spa > 0, spike_grow, 9))
     col[(spa > .05) & (al < .5)] = (176, 222, 250)
-    Image.fromarray(np.dstack([col.astype(np.uint8), (a * 255).astype(np.uint8)]), 'RGBA').save(os.path.join(OUT, LOOK + '_frost.png'))
+    Image.fromarray(np.dstack([col.astype(np.uint8), (a * 255).astype(np.uint8)]), 'RGBA').save(os.path.join(OUT, LOOK + '_power.png'))
     Image.fromarray((np.clip(g2, 0, 1) * 65535).astype(np.uint16)).save(os.path.join(OUT, LOOK + '_grow.png'))
-frost_layers(out, x0, y0)
+frost_layers(out, x0, y0, 'magma' if LOOK == 'magmaAdm' else 'ice')
+gl_out = (GLOW.crop((x0, y0, x1 + 1, y1 + 1)).resize((w // SS, h // SS), Image.LANCZOS) if GLOW is not None else Image.new('L', (w // SS, h // SS), 0))
+gl_out.save(os.path.join(OUT, LOOK + '_glow.png'))
 # normal map ("painted roundness"): blur the silhouette, use it as a height field, gradient -> tangent-space OpenGL normal
 al = np.asarray(out)[..., 3].astype(np.float32) / 255; sig = max(1.0, .08 * R0 / 2)
 hgt = ndi.gaussian_filter(al, sig) * 3 * sig; gy, gx = np.gradient(hgt)
