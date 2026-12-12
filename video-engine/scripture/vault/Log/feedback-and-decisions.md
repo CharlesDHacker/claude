@@ -115,6 +115,8 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   in the open middle of a jacket. Still: `docs/design/op09_cast_paper_v3.jpg`.
 - User: "I just hate our style bro" (about the paper-doll style). Open decision: the only character art the user called
   better this session was their own improved sheet (`docs/design/iceSuit_target.webp`, traced: "Alot more like it").
+- Decision (user picked it): the user's sheet style is the house style. Characters = sheet -> trace -> animate.
+  ElevenLabs balance 2026-12-12: 5,414 of 10,000 credits left (free tier), kept for narration.
 
 ## Standing decisions
 

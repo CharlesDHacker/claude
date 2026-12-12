@@ -31,9 +31,11 @@ Read `docs/motion-analysis.md` before writing shots. In short:
     smiles, background fighters included (anger, strain, fear). A rescue run is a faster sprint with a worried,
     desperate face. Actions that chain (run into a blow, get hit) are one continuous motion with no stop or reset in
     between. Powers show on the attacking body (a lava fist is lava).
-12. **Characters: our original paper-doll style** (user, 2026-12-12: "just go back to our original ones"). Characters are
-    the p3d paper dolls (`PAPER` looks in `art/*cast.js`, e.g. `art/op08cast.js`), rendered with `type: "paper"`, `skel: 1`.
-    The Rick-clips experiments (`art/rickman.js`, `rick/lib/flat.js`, the traced SVG sheet) are shelved, not used in videos.
+12. **Characters: the user's sheet style** (user, 2026-12-12: hates the paper-doll style; picked their own improved
+    admiral sheet `docs/design/iceSuit_target.webp` as the house style). Each character comes from a sheet in that style
+    (made by the user, or generated only with explicit OK since credits are scarce), traced into a modular SVG with
+    `tools/trace_sheet.py` + a parts JSON (one `<g>` per part, pivots), then animated. Keep the trace detail (no cleanup
+    pass: the user preferred the first trace). Shelved: paper dolls for new characters, `art/rickman.js`, `rick/lib/flat.js`.
     Never 3D character models (only the world may be 3D).
 
 **Gate:** `python3 tools/motioncheck.py build/X.timed.json` must report 0 fails before any
