@@ -37,6 +37,11 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   in a war (background fighters included); stepping in front of the punch must be one fluid motion, running straight into
   it and being hit at once, with no stop first; the punch must show the lava. Then asked for new video ideas and the cast needed.
 
+## After the mocap test: OP09 direction, narrator, Rick style
+- The reference creator's appeal is in the **arms**: noodle-like, thick and flexible. Built `art/rickman.js`: a Rick-style base person (wobbly off-white front-on head, dark bean body, ink noodle legs) with one-width curved tube arms and mitten fists, driven by mocap joints.
+- Blender is for **worlds only**, never 3D character models. First world: `worlds/duelIsle.glb` (split fire and ice island for OP09), built by `tools/blender/duel_isle.py`.
+- The narrator sounded **muffled, like a phone**. Measured: the raw ElevenLabs take itself is dark above 6 kHz, our chain does not dull it. `tools/musicbed.py` now brightens the voice (high-shelf, presence, de-esser, light compression); `VOICE_EQ=0` turns it off.
+
 ## Standing decisions
 
 - Final MP4s under 100 MB, -14 LUFS.
