@@ -49,6 +49,26 @@
     const o = OFF.getContext('2d'); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, W, H); o.setTransform(g.getTransform());
     shapeFn(o); o.fillStyle = RIM.col; o.fill(); o.globalCompositeOperation = 'destination-out'; o.translate(-d * .7, -d); shapeFn(o); o.fillStyle = '#000'; o.fill(); o.globalCompositeOperation = 'source-over';
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(OFF, 0, 0); g.restore(); }
+  function limb(g, a, b, c, w0, w1, fill, fillet = .45) {
+    const sub2 = (p, q) => [p[0] - q[0], p[1] - q[1]], len = v => Math.hypot(v[0], v[1]) || 1e-6;
+    const v1 = sub2(b, a), v2 = sub2(c, b), L1 = len(v1), L2 = len(v2), d1 = [v1[0] / L1, v1[1] / L1], d2 = [v2[0] / L2, v2[1] / L2], r = fillet * Math.min(L1, L2);
+    const e0 = [b[0] - d1[0] * r, b[1] - d1[1] * r], e1 = [b[0] + d2[0] * r, b[1] + d2[1] * r], C = [];
+    for (let i = 0; i < 6; i++) { const u = i / 6; C.push([a[0] + (e0[0] - a[0]) * u, a[1] + (e0[1] - a[1]) * u]); }
+    for (let i = 0; i < 8; i++) { const u = i / 8; C.push([(1 - u) * (1 - u) * e0[0] + 2 * u * (1 - u) * b[0] + u * u * e1[0], (1 - u) * (1 - u) * e0[1] + 2 * u * (1 - u) * b[1] + u * u * e1[1]]); }
+    for (let i = 0; i <= 6; i++) { const u = i / 6; C.push([e1[0] + (c[0] - e1[0]) * u, e1[1] + (c[1] - e1[1]) * u]); }
+    let S = [0]; for (let i = 1; i < C.length; i++) S.push(S[i - 1] + len(sub2(C[i], C[i - 1])));
+    const T = S[S.length - 1] || 1, P = C.map((p, i) => { const q0 = C[Math.max(0, i - 1)], q1 = C[Math.min(C.length - 1, i + 1)], t = sub2(q1, q0), tl = len(t);
+      return { x: p[0], y: p[1], nx: -t[1] / tl, ny: t[0] / tl, w: w0 + (w1 - w0) * S[i] / T }; });
+    const shape = x => { x.beginPath(); P.forEach((p, i) => { const X = p.x + p.nx * p.w / 2, Y = p.y + p.ny * p.w / 2; i ? x.lineTo(X, Y) : x.moveTo(X, Y); });
+      const pe = P[P.length - 1], ae = Math.atan2(pe.ny, pe.nx); x.arc(pe.x, pe.y, pe.w / 2, ae, ae - Math.PI, true);
+      for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; x.lineTo(p.x - p.nx * p.w / 2, p.y - p.ny * p.w / 2); }
+      const ps = P[0], as = Math.atan2(-ps.ny, -ps.nx); x.arc(ps.x, ps.y, ps.w / 2, as, as - Math.PI, true); x.closePath(); };
+    inked(g, () => shape(g), fill, w0 * .16);
+    // cel shade and a faint rim on the side away from the light, both inside the outline
+    g.save(); shape(g); g.clip(); const side = P.map(p => (p.nx * .8 + p.ny * .6 < 0 ? -1 : 1));
+    const band = (off, lw, col) => { g.beginPath(); P.forEach((p, i) => { const X = p.x + side[i] * p.nx * off * p.w, Y = p.y + side[i] * p.ny * off * p.w; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.strokeStyle = col; g.lineWidth = lw * w0; g.lineCap = 'round'; g.stroke(); };
+    band(.32, .36, 'rgba(30,14,46,.14)'); band(.46, .08, RIM.limb); g.restore();
+    return P; }
   function mitten(g, p, dir, r, fill) { const a = Math.atan2(dir[1], dir[0]);
     inked(g, () => blob(g, p[0] + Math.cos(a) * r * .55, p[1] + Math.sin(a) * r * .55, r * 1.05, r * .9, [[3, .05, 1], [2, .04, 0]], a), fill, r * .26);
     // thumb nub
@@ -115,10 +135,14 @@
       inked(g, () => { g.beginPath(); g.roundRect(l, sole - h, r - l, h, [rl, rr, R * .04, R * .04]); }, C.shoe, R * .05);
       // the sole: a thin lighter strip along the flat bottom
       g.save(); g.beginPath(); g.roundRect(l + R * .02, sole - R * .07, r - l - R * .04, R * .05, R * .02); g.fillStyle = ST.sole || 'rgba(255,255,255,.28)'; g.fill(); g.restore(); };
-    const drawArm = a => { const p = [P2(a.A), P2(a.B), P2(a.C)], d2 = [p[2][0] - p[1][0], p[2][1] - p[1][1]]; tube(g, p[0], p[1], p[2], armW * R, C.sleeve || C.shirt, o.armBow ?? ST.armBow ?? .35);
-      if (o.pockets ?? ST.pockets) { const hl = Math.hypot(d2[0], d2[1]) || 1; g.beginPath(); g.ellipse(p[2][0], p[2][1] + R * .02, R * .26, R * .09, Math.atan2(d2[1], d2[0]) + Math.PI / 2, 0, Math.PI * 2);
-        g.fillStyle = C.pants; g.fill(); g.lineWidth = R * .05; g.strokeStyle = INK; g.stroke(); void hl; }
-      else mitten(g, p[2], d2, (o.fist || ST.fist || armW * .62) * R, C.skin); };
+    const drawArm = a => { const p = [P2(a.A), P2(a.B), P2(a.C)], d2 = [p[2][0] - p[1][0], p[2][1] - p[1][1]], w0 = armW * R, w1 = armW * R * (ST.armTaper ?? .78);
+      limb(g, p[0], p[1], p[2], w0, w1, C.sleeve || C.shirt, o.elbow ?? ST.elbow ?? .45);
+      if (o.pockets ?? ST.pockets) return; // the hand is inside the pocket, hidden behind the body's hip
+      const dl = Math.hypot(d2[0], d2[1]) || 1, u = [d2[0] / dl, d2[1] / dl];
+      if (ST.cuff2) { g.save(); g.lineCap = 'butt'; const c0 = [p[2][0] - u[0] * w1 * .35, p[2][1] - u[1] * w1 * .35];
+        g.strokeStyle = INK; g.lineWidth = w1 * .5; g.beginPath(); g.moveTo(c0[0] - u[1] * w1 * .62, c0[1] + u[0] * w1 * .62); g.lineTo(c0[0] + u[1] * w1 * .62, c0[1] - u[0] * w1 * .62); g.stroke();
+        g.strokeStyle = ST.cuff2; g.lineWidth = w1 * .34; g.stroke(); g.restore(); }
+      mitten(g, p[2], d2, (o.fist || ST.fist || armW * .62) * R, C.skin); };
     // body frame shared with the style hooks
     const hb = P2(add(hip, mul(up, -.06))), nb = P2(neck), ang = Math.atan2(nb[0] - hb[0], -(nb[1] - hb[1])), mid = [(hb[0] + nb[0]) / 2 + .08 * R, (hb[1] + nb[1]) / 2], bl = Math.hypot(nb[0] - hb[0], nb[1] - hb[1]);
     const nar = 1 - .22 * Math.abs(Math.sin(yaw)), bw = (swK || .62 * (ST.bodyW || 1)) * R * nar, ww = wwK * R * nar;
@@ -128,7 +152,8 @@
       const sg = g.createRadialGradient(fx, fy, 0, fx, fy, fw); sg.addColorStop(0, 'rgba(10,6,20,.42)'); sg.addColorStop(1, 'rgba(10,6,20,0)');
       g.save(); g.translate(fx, fy); g.scale(1, .22); g.translate(-fx, -fy); g.fillStyle = sg; g.beginPath(); g.arc(fx, fy, fw, 0, Math.PI * 2); g.fill(); g.restore(); }
     if (ST.back) ST.back(g, I);
-    drawArm(A2[0]); drawLeg(L2[0]); drawLeg(L2[1]);
+    const nz = pz(neck), front = a => pz(a.C) - nz > .14 || (Math.abs(Math.sin(yaw)) > .5 && pz(a.A) - nz > .03);
+    arms.filter(a => !front(a)).forEach(drawArm); drawLeg(L2[0]); drawLeg(L2[1]);
     const bodyPath = x => { x.beginPath(); x.save(); x.translate(mid[0], mid[1]); x.rotate(ang);
       if (!swK) x.roundRect(-bw, -bl / 2 - .05 * R, bw * 2, bl + .1 * R, [bw * .9, bw * .9, bw * .7, bw * .7]);
       else if (ST.torso === 'block') { // tapered block: broad round shoulders narrowing to the waist
@@ -145,7 +170,7 @@
     g.save(); bodyPath(g); g.clip(); g.globalAlpha = .16; g.translate(mid[0], mid[1]); g.rotate(ang); g.beginPath(); g.ellipse(bw * 1.05, bl * .08, bw * .55, bl * .75, 0, 0, Math.PI * 2); g.fillStyle = '#1a0c2a'; g.fill(); g.restore();
     if (ST.body) { g.save(); g.translate(mid[0], mid[1]); g.rotate(ang); ST.body(g, I); g.restore(); }
     rimShape(g, bodyPath, R * .09);
-    drawArm(A2[1]);
+    arms.filter(front).sort((a, b) => pz(a.C) - pz(b.C)).forEach(drawArm);
     if (ST.shoulders) ST.shoulders(g, I);
     // head: always front-on, tilted a little with the neck
     const hc = P2(add(neck, mul(headUp, 1.0 * U))), tilt = Math.max(-.35, Math.min(.35, Math.atan2(hc[0] - nb[0], -(hc[1] - nb[1]))));
@@ -167,10 +192,10 @@
   // the tall curly-haired admiral: big black curls, patterned sleep mask pushed up on the forehead, white vest suit
   // with purple buttons, purple shirt sleeves, yellow tie, long white coat worn like a cape with gold fringe epaulettes
   const POCKETS = (() => { const P = Float32Array.from(STAND); const set = (j, v) => { P[j * 3] = v[0]; P[j * 3 + 1] = v[1]; P[j * 3 + 2] = v[2]; };
-    set(14, [.33, 1.27, -.06]); set(15, [.27, .98, .06]); set(16, [.26, .93, .07]); set(18, [-.33, 1.27, -.06]); set(19, [-.27, .98, .06]); set(20, [-.26, .93, .07]); return P; })();
+    set(14, [.36, 1.3, -.08]); set(15, [.17, 1.04, -.02]); set(16, [.16, 1.0, -.02]); set(18, [-.36, 1.3, -.08]); set(19, [-.17, 1.04, -.02]); set(20, [-.16, 1.0, -.02]); return P; })();
   window.RICK_LOOKS.iceSuit = {
     look: { head: ['#a5714f', '#7a4b31', '#5f3824'], skin: '#8a5a3c', shirt: '#f4f2f7', sleeve: '#4a2f86', pants: '#f4f2f7', shoe: '#4a3f58', },
-    legK: 1.15, bodyK: 1.1, armK: 1.08, shoulderW: 1.08, waistW: 1.12, armW: .42, legW: .62, fist: .32, shoeK: 1.25, pockets: 1, armBow: .08, pose: POCKETS, expr: 'bored', lip: '#3a2018',
+    legK: 1.15, bodyK: 1.1, armK: 1.08, shoulderW: 1.08, waistW: 1.12, armW: .36, legW: .62, fist: .25, shoeK: 1.25, pockets: 1, armBow: .08, pose: POCKETS, expr: 'bored', lip: '#3a2018',
     back(g, I) { // the coat hanging from the shoulders like a cape, flaring out behind the legs
       const { R, sh, feet, nb, INK, inked } = I, y0 = nb[1] + R * .05, yb = Math.max(feet[0][1], feet[1][1]) - R * .35, l = Math.min(sh[0][0], sh[1][0]) - R * .6, r = Math.max(sh[0][0], sh[1][0]) + R * .6;
       inked(g, () => { g.beginPath(); g.moveTo(l + R * .5, y0 - R * .05); g.quadraticCurveTo(l, y0, l - R * .05, y0 + R * .5); g.bezierCurveTo(l - R * .3, y0 + R * 1.5, l - R * .5, yb - R, l - R * .45, yb); g.quadraticCurveTo((l + r) / 2, yb + R * .25, r + R * .55, yb);
@@ -219,6 +244,6 @@
   // a plain kid at the measured kid proportions: round torso block a bit wider than the head, shorts over bare stick legs
   window.RICK_LOOKS.kidVest = {
     look: { shirt: '#c8323a', pants: '#2f5fb0', skin: '#f1d3b0', shoe: '#c79a5a' },
-    legK: 1.0, bodyK: 1.0, shoulderW: .9, waistW: .98, armW: .4, fist: .3, legs: 'shorts', legW: .62, stickW: .24, shortsK: .5, cuff: '#e8e2d4', expr: 'grin'
+    legK: 1.0, bodyK: 1.0, shoulderW: .9, waistW: .98, armW: .34, fist: .23, legs: 'shorts', legW: .62, stickW: .24, shortsK: .5, cuff: '#e8e2d4', expr: 'grin'
   };
 })();
