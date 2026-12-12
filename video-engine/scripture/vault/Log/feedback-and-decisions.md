@@ -84,6 +84,8 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   hole. `tools/trace_sheet_assemble.py` adds the frame (title, swatches, rules, notes, labels). Output
   `docs/design/admiral_sheet.svg` (3.1 MB), mean pixel difference 7/255 vs the sheet. Left out: the anime reference art,
   the portrait inset and the franchise subtitle (naming rule), and the kid.
+- User on the traced SVG: "Alot more like it". Decision: character art comes from a reference sheet traced with
+  `tools/trace_sheet.py` (not hand-coded shapes). Next characters follow the same path: sheet -> parts JSON -> trace.
 
 ## Standing decisions
 
