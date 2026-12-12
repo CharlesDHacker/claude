@@ -20,6 +20,7 @@ from scipy import ndimage as ndi
 
 INK = (27, 22, 34, 255)
 LOOK, OUT = sys.argv[1], sys.argv[2]
+BASE, _, POSE = LOOK.partition('_')        # e.g. iceAdm_nap = the ice admiral, napping pose
 R0 = int(sys.argv[3]) if len(sys.argv) > 3 else 160
 SS = 4; R = R0 * SS
 W, H = int(8 * R), int(9.6 * R)            # canvas 8R x 9.6R, head centre at (W/2, 3.2R)
@@ -121,11 +122,14 @@ def ice_admiral():
     bx = .08; top, bh, hw = .78, 2.25, .66            # tall lanky: a slightly longer, wider bean
     # ---- coat worn as a cape, hung BEHIND the legs (the "tails" part), with a tall stand-up collar
     cape = spline([(bx - .62, top + .12), (bx + .7, top + .12), (bx + 1.06, top + 1.4), (bx + 1.22, 4.05), (bx + .4, 4.18), (bx - .3, 4.2), (bx - 1.12, 4.02), (bx - .98, top + 1.4)])
-    inked(img, cape, CAPE)
-    clip_paint(img, cape, lambda d, l: d.polygon(spline([(bx - .55, top + .9), (bx + .62, top + .9), (bx + .86, 4.1), (bx - .2, 4.25), (bx - .9, 4.05)]), fill=LIN))
+    if POSE == 'quit':   # coat off: folded over his shoulder, hanging down his back on the left
+        coat = spline([(-.75, .95), (-.35, .95), (-.42, 1.8), (-.6, 2.75), (-1.0, 2.8), (-1.08, 1.8)], n=10); inked(img, coat, CAPE); shade(img, coat, .15)
+        clip_paint(img, coat, lambda d, l: d.line(spline([(-.6, 1.0), (-.78, 1.9), (-.86, 2.7)], n=8, closed=False), fill=(190, 184, 210, 255), width=int(.025 * R)))
+        cape = None
+    if cape is not None: inked(img, cape, CAPE)
+    if cape is not None: clip_paint(img, cape, lambda d, l: d.polygon(spline([(bx - .55, top + .9), (bx + .62, top + .9), (bx + .86, 4.1), (bx - .2, 4.25), (bx - .9, 4.05)]), fill=LIN))
     lin_edge = spline([(bx - .55, top + .9), (bx + .62, top + .9), (bx + .86, 4.1), (bx - .2, 4.25), (bx - .9, 4.05)])
-    clip_paint(img, cape, lambda d, l: d.line(lin_edge + [lin_edge[0]], fill=GOLD, width=int(.03 * R)))
-    shade(img, cape, .32)
+    if cape is not None: clip_paint(img, cape, lambda d, l: d.line(lin_edge + [lin_edge[0]], fill=GOLD, width=int(.03 * R))); shade(img, cape, .32)
     # ---- legs: black sticks to the dark shoes (white trousers would hide the stick style; the stick IS the leg)
     hips = [(-.2 + bx * .5, 2.86), (.38 + bx * .5, 2.86)]
     for lg in ([hips[0], (-.26, 3.95), (-.32, 4.98)], [hips[1], (.46, 3.95), (.5, 4.98)]):
@@ -137,8 +141,8 @@ def ice_admiral():
         sh_ = blob(x + s * .1, 5.1, .24, .095, ((2, .05, .3),)); inked(img, sh_, (36, 30, 44, 255), w=.03, heavy=(.02, .02))
         clip_paint(img, sh_, lambda d, l, x=x, s=s: (d.rectangle([P(x + s * .1 - .3, 5.15), P(x + s * .1 + .3, 5.3)], fill=(86, 78, 98, 255)), d.ellipse([P(x + s * .1 - .1, 5.03), P(x + s * .1 + .02, 5.07)], fill=(150, 144, 170, 255))))
     # ---- back arm (right): hand shoved in the trouser pocket (the hand disappears behind the hip)
-    shade(img, tube(img, [(.5 + bx, top + .42), (.98, 1.95), (.6, 2.75)], .12, PURP), .09, tone=(.6, .55, .75))
-    dd = ImageDraw.Draw(img); [dd.arc([P(.98 + o_ - .1, 1.95 - .1), P(.98 + o_ + .1, 1.95 + .1)], 120, 200, fill=(50, 26, 90, 255), width=int(.022 * R)) for o_ in (0, .05)]
+    if POSE != 'nap': shade(img, tube(img, [(.5 + bx, top + .42), (.98, 1.95), (.6, 2.75)], .12, PURP), .09, tone=(.6, .55, .75))
+    if POSE != 'nap': dd = ImageDraw.Draw(img); [dd.arc([P(.98 + o_ - .1, 1.95 - .1), P(.98 + o_ + .1, 1.95 + .1)], 120, 200, fill=(50, 26, 90, 255), width=int(.022 * R)) for o_ in (0, .05)]
     # ---- body bean = the white vest suit (clothing inside the one outline)
     body = spline([(bx, top - .02), (bx + hw * .78, top + .05), (bx + hw * 1.0, top + .55), (bx + hw * 1.02, top + 1.5), (bx + hw * .9, top + bh - .2), (bx + hw * .45, top + bh + .02), (bx - hw * .4, top + bh + .03), (bx - hw * .92, top + bh - .2), (bx - hw * 1.02, top + 1.5), (bx - hw * .98, top + .55), (bx - hw * .76, top + .05)])
     inked(img, body, WHITE, w=.055, heavy=(.1, .04))
@@ -195,26 +199,39 @@ def ice_admiral():
             q = P(x, y); d.arc([q[0] - .17 * R, q[1] - .17 * R, q[0] + .17 * R, q[1] + .17 * R], 200, 320, fill=(70, 64, 88, 255), width=int(.035 * R))
     clip_paint(img, head, hair_front)
     # green sleep-mask band: fill and diamond print stay inside the head outline
-    band = spline([(-1.04, -.66), (0, -.8), (1.04, -.66), (1.02, -.36), (0, -.48), (-1.02, -.36)], n=10)
+    BD = .58 if POSE == 'nap' else 0     # napping: the mask is pulled down over his eyes
+    band = spline([(-1.04, -.66 + BD), (0, -.8 + BD), (1.04, -.66 + BD), (1.02, -.36 + BD), (0, -.48 + BD), (-1.02, -.36 + BD)], n=10)
     hm = np.asarray(mask_of(head)) > 0; bm_ = hm & (np.asarray(mask_of(band)) > 0)
     clip_paint_m(img, bm_, lambda d, l: d.polygon(band, fill=(92, 172, 118, 255)))
-    clip_paint_m(img, bm_, lambda d, l: [d.line([P(i * .2, -.85), P(i * .2 + .32, -.3)], fill=(56, 104, 70, 255), width=int(.028 * R)) or d.line([P(i * .2, -.3), P(i * .2 + .32, -.85)], fill=(56, 104, 70, 255), width=int(.028 * R)) for i in range(-7, 7)])
-    clip_paint_m(img, bm_, lambda d, l: [d.line(spline([(-1.1, y), (0, y - .14), (1.1, y)], n=12, closed=False), fill=(40, 80, 54, 255), width=int(.035 * R)) for y in (-.66, -.37)])
+    clip_paint_m(img, bm_, lambda d, l: [d.line([P(i * .2, -.85 + BD), P(i * .2 + .32, -.3 + BD)], fill=(56, 104, 70, 255), width=int(.028 * R)) or d.line([P(i * .2, -.3 + BD), P(i * .2 + .32, -.85 + BD)], fill=(56, 104, 70, 255), width=int(.028 * R)) for i in range(-7, 7)])
+    clip_paint_m(img, bm_, lambda d, l: [d.line(spline([(-1.1, y + BD), (0, y + BD - .14), (1.1, y + BD)], n=12, closed=False), fill=(40, 80, 54, 255), width=int(.035 * R)) for y in (-.66, -.37)])
     for s in (-1, 1):
-        q = P(s * .3, -.56); d = ImageDraw.Draw(img); d.ellipse([q[0] - .14 * R, q[1] - .08 * R, q[0] + .14 * R, q[1] + .08 * R], fill=(246, 244, 234, 255), outline=INK, width=int(.022 * R)); d.ellipse([q[0] - .035 * R, q[1] - .035 * R, q[0] + .035 * R, q[1] + .035 * R], fill=INK)
+        q = P(s * .3, -.56 + BD); d = ImageDraw.Draw(img); d.ellipse([q[0] - .14 * R, q[1] - .08 * R, q[0] + .14 * R, q[1] + .08 * R], fill=(246, 244, 234, 255), outline=INK, width=int(.022 * R)); d.ellipse([q[0] - .035 * R, q[1] - .035 * R, q[0] + .035 * R, q[1] + .035 * R], fill=INK)
     # face: half-closed eyes (black half-oval under a thick slanted lid), heavy wedge brows, small flat mouth
     d = ImageDraw.Draw(img)
-    for (ex, ey), s in (((-.27, -.02), -1), ((.25, -.04), 1)):
+    for (ex, ey), s in ((((-.27, -.02), -1), ((.25, -.04), 1)) if POSE != 'nap' else ()):
         w0, w1 = P(ex - .15, ey - .06), P(ex + .15, ey + .14); d.chord([w0[0], w0[1] - .02 * R, w1[0], w1[1] + .04 * R], 0, 180, fill=(246, 240, 232, 255))
         a, b = P(ex - .11, ey + .0), P(ex + .11, ey + .16); d.pieslice([a[0], a[1] - .08 * R, b[0], b[1] - .08 * R], 0, 180, fill=INK)
         d.line([P(ex - .17, ey + .01 + s * .0), P(ex + .17, ey - .01)], fill=INK, width=int(.07 * R))
         d.polygon([P(ex - s * .2, ey - .3), P(ex + s * .14, ey - .26), P(ex + s * .16, ey - .19), P(ex - s * .2, ey - .24)], fill=INK)
-    d.line(spline([(-.2, .47), (0, .45), (.2, .48)], n=8, closed=False), fill=INK, width=int(.055 * R))
+    if POSE == 'nap':
+        q = P(.02, .5); d.ellipse([q[0] - .07 * R, q[1] - .06 * R, q[0] + .07 * R, q[1] + .06 * R], fill=(70, 30, 36, 255), outline=INK, width=int(.03 * R))   # snoring
+        for s in (-1, 1): d.polygon([P(s * .46, -.24), P(s * .1, -.2), P(s * .1, -.14), P(s * .46, -.18)], fill=INK)                          # relaxed brows
+    else: d.line(spline([(-.2, .47), (0, .45), (.2, .48)], n=8, closed=False), fill=INK, width=int(.055 * R))
     HS, DY = .72, .3                                  # head at 72 % size, sitting down on the collar
     hl = img.resize((int(W * HS), int(H * HS)), Image.LANCZOS); out = layer()
     out.alpha_composite(hl, (int(CX - CX * HS), int(CY - CY * HS + DY * R)))
     body_img.alpha_composite(out)
     img = body_img
+    if POSE == 'nap':   # arms folded across his chest
+        for s_ in (1, -1):
+            shade(img, tube(img, [(bx + s_ * .52, top + .42), (bx + s_ * .62, 1.75), (bx - s_ * .3, 1.62)], .12, PURP), .09, tone=(.6, .55, .75))
+            disc(img, bx - s_ * .4, 1.6, .15, SKIN)
+        return img
+    if POSE == 'quit':  # hand up at the shoulder, holding the coat that hangs down his back
+        shade(img, tube(img, [(bx - .6, top + .4), (-1.0, 1.75), (-.66, 1.08)], .12, PURP), .09, tone=(.6, .55, .75))
+        disc(img, -.66, 1.0, .16, SKIN)
+        return img
     # ---- front arm (left): raised, palm up, a big ice crystal forming over the hand (held props ~2x real size)
     shade(img, tube(img, [(bx - .6, top + .4), (-1.32, 1.72), (-1.18, 1.1)], .12, PURP), .09, tone=(.6, .55, .75))
     dd = ImageDraw.Draw(img); [dd.arc([P(-1.32 + o_ - .1, 1.72 - .1), P(-1.32 + o_ + .1, 1.72 + .1)], 300, 20, fill=(50, 26, 90, 255), width=int(.022 * R)) for o_ in (0, .05)]
@@ -375,14 +392,224 @@ def magma_admiral():
     lava_fist(img, -1.32, .98, .23, drips=((-.08, .22), (.06, .34)))
     return img
 
-LOOKS = {'iceAdm': ice_admiral, 'magmaAdm': magma_admiral}
-img = LOOKS[LOOK]()
+
+# ======================= generic figure builder for the supporting cast =======================
+WHT = (247, 245, 250, 255); GLD, GLDD = (232, 192, 70, 255), (176, 132, 38, 255)
+def g_cape(img, bx, top, col=WHT, lining=(214, 206, 196, 255), wide=1.0, trim=GLD):
+    cape = spline([(bx - .68 * wide, top + .12), (bx + .74 * wide, top + .12), (bx + 1.12 * wide, top + 1.4), (bx + 1.28 * wide, 4.05), (bx + .4, 4.2), (bx - .35, 4.22), (bx - 1.2 * wide, 4.04), (bx - 1.05 * wide, top + 1.4)])
+    inked(img, cape, col); le = spline([(bx - .6 * wide, top + .9), (bx + .66 * wide, top + .9), (bx + .92 * wide, 4.1), (bx - .2, 4.26), (bx - .96 * wide, 4.05)])
+    clip_paint(img, cape, lambda d, l: (d.polygon(le, fill=lining), trim and d.line(le + [le[0]], fill=trim, width=int(.03 * R))))
+    shade(img, cape, .33)
+def g_legs(img, col, shoe=(30, 26, 36, 255), spread=1.0, crease=None):
+    hips = [(-.24 * spread + .04, 2.86), (.4 * spread + .04, 2.86)]
+    for lg in ([hips[0], (-.3 * spread, 3.95), (-.38 * spread, 4.98)], [hips[1], (.5 * spread, 3.95), (.56 * spread, 4.98)]):
+        lm = tube(img, lg, .15, col)
+        if crease: clip_paint_m(img, lm, lambda d, l, lg=lg: d.line(spline([(lg[0][0], lg[0][1] + .3), (lg[1][0], lg[1][1]), (lg[2][0], lg[2][1] - .1)], n=12, closed=False), fill=crease, width=int(.02 * R)))
+        shade(img, lm, .12, tone=(.68, .62, .8))
+    for x, s_ in ((-.38 * spread, -1), (.56 * spread, 1)):
+        sh_ = blob(x + s_ * .1, 5.1, .25, .095, ((2, .05, .3),)); inked(img, sh_, shoe, w=.03, heavy=(.02, .02))
+        clip_paint(img, sh_, lambda d, l, x=x, s_=s_: d.ellipse([P(x + s_ * .1 - .1, 5.03), P(x + s_ * .1 + .02, 5.07)], fill=(130, 124, 150, 255)))
+def g_body(img, col, bx=.06, top=.78, bh=2.15, hw=.7, detail=None, tone=(.7, .64, .82)):
+    body = spline([(bx, top - .02), (bx + hw * .8, top + .05), (bx + hw * 1.02, top + .55), (bx + hw * 1.04, top + 1.4), (bx + hw * .92, top + bh - .2), (bx + hw * .45, top + bh + .02), (bx - hw * .42, top + bh + .03), (bx - hw * .94, top + bh - .2), (bx - hw * 1.04, top + 1.4), (bx - hw * 1.0, top + .55), (bx - hw * .78, top + .05)])
+    inked(img, body, col, w=.055, heavy=(.1, .04))
+    if detail: clip_paint(img, body, detail)
+    shade(img, body, .3, tone=tone); return body
+def g_arm(img, kind, s_, col, hand, bx=.06, top=.78, hw=.7):
+    """s_ = -1 screen-left arm, +1 screen-right arm."""
+    sx = bx + s_ * (hw - .1); tone = (.66, .6, .78)
+    pts = {'down': [(sx, top + .42), (sx + s_ * .2, 1.95), (sx + s_ * .16, 2.72)],
+           'pocket': [(sx, top + .42), (sx + s_ * .36, 1.95), (sx + s_ * .02, 2.75)],
+           'clasp': [(sx, top + .42), (sx + s_ * .22, 1.9), (bx + s_ * .1, 2.35)],
+           'cross': [(sx, top + .42), (sx + s_ * .14, 1.75), (bx - s_ * .3, 1.62)],
+           'shake': [(sx, top + .42), (sx + s_ * .5, 1.8), (sx + s_ * 1.05, 1.72)],
+           'salute': [(sx, top + .42), (sx + s_ * .55, 1.0), (bx + s_ * .45, .45)],
+           'cane': [(sx, top + .42), (sx + s_ * .24, 1.9), (sx + s_ * .3, 2.55)],
+           'bars': [(sx, top + .42), (sx + s_ * .42, 1.45), (sx + s_ * .52, 1.2)]}[kind]
+    shade(img, tube(img, pts, .12, col), .09, tone=tone)
+    if kind != 'pocket' and hand: hd = blob(pts[-1][0], pts[-1][1] + .02, .15, .14); inked(img, hd, hand, w=.03, heavy=(.02, .025)); shade(img, hd, .06, tone=(.68, .58, .64))
+    return pts[-1]
+def g_epaulettes(img, bx=.06, top=.78, hw=.7, big=1.0):
+    for s_, x in ((-1, bx - (hw - .06)), (1, bx + (hw - .06))):
+        d = ImageDraw.Draw(img)
+        for i in range(9):
+            fx = x - .22 * big + i * .055 * big; d.line([P(fx, top + .2), P(fx + s_ * .02, top + .2 + .44 * big)], fill=INK, width=int(.06 * R)); d.line([P(fx, top + .2), P(fx + s_ * .02, top + .18 + .44 * big)], fill=GLDD, width=int(.035 * R))
+        ep = blob(x, top + .18, .32 * big, .12, ((2, .04, .5),), rot=s_ * .25); inked(img, ep, GLD, w=.035, heavy=(.02, .025)); shade(img, ep, .06, tone=(.78, .62, .6))
+def g_collar_points(img, bx=.06, top=.78, col=WHT):
+    for s_ in (-1, 1): cp = spline([(bx + s_ * .34, top + .05), (bx + s_ * .86, .3), (bx + s_ * .96, top + .2), (bx + s_ * .76, top + .36)], n=10); inked(img, cp, col, w=.04); shade(img, cp, .09)
+def g_suit(shirt=(240, 238, 246, 255), tie=(40, 36, 60, 255), lapel=None, bx=.06, top=.78, open_collar=False, buttons=3):
+    def det(d, l):
+        d.polygon(spline([(bx - .3, top - .05), (bx + .32, top - .05), (bx + .03, top + .85)], n=8), fill=shirt)
+        if not open_collar: d.polygon(spline([(bx - .05, top + .02), (bx + .07, top + .02), (bx + .09, top + .7), (bx + .01, top + .8), (bx - .07, top + .7)], n=6), fill=tie)
+        for s_ in (-1, 1): d.line(spline([(bx + s_ * .36, top - .02), (bx + s_ * .18, top + .55), (bx + s_ * .04, top + .9)], n=10, closed=False), fill=lapel or INK, width=int(.025 * R))
+        for k in range(buttons): x_, y_ = P(bx + .02, top + 1.05 + k * .3); d.ellipse([x_ - .04 * R, y_ - .04 * R, x_ + .04 * R, y_ + .04 * R], fill=(20, 18, 26, 255))
+    return det
+def g_face(img, d, mood='calm', ex_y=-.02):
+    """House face: half-lidded eyes under a thick lid, wedge brows, small mouth. mood: calm | stern | smug | angry | shut."""
+    for s_ in (-1, 1):
+        ex, ey = s_ * .27, ex_y
+        if mood == 'shut':
+            d.arc([P(ex - .13, ey - .02), P(ex + .13, ey + .14)], 200, 340, fill=INK, width=int(.05 * R))
+        else:
+            w0, w1 = P(ex - .15, ey - .06), P(ex + .15, ey + .14); d.chord([w0[0], w0[1] - .02 * R, w1[0], w1[1] + .04 * R], 0, 180, fill=(246, 240, 232, 255))
+            a_, b_ = P(ex - .11, ey + .0), P(ex + .11, ey + .16); d.pieslice([a_[0], a_[1] - .08 * R, b_[0], b_[1] - .08 * R], 0, 180, fill=INK)
+            tilt = {'calm': 0, 'stern': .03, 'angry': .05, 'smug': -.02}.get(mood, 0)
+            d.line([P(ex + s_ * .17, ey - tilt), P(ex - s_ * .17, ey + tilt)], fill=INK, width=int(.07 * R))
+        bt = {'calm': (.28, .22), 'stern': (.3, .18), 'angry': (.32, .14), 'smug': (.24, .26), 'shut': (.26, .24)}[mood]
+        d.polygon([P(ex + s_ * .2, ey - bt[0]), P(ex - s_ * .16, ey - bt[1]), P(ex - s_ * .17, ey - bt[1] + .07), P(ex + s_ * .2, ey - bt[0] + .08)], fill=INK)
+    mouth = {'calm': [(-.18, .48), (0, .47), (.18, .48)], 'stern': [(-.18, .5), (0, .46), (.18, .5)], 'angry': [(-.2, .52), (0, .45), (.2, .52)],
+             'smug': [(-.18, .46), (.05, .49), (.22, .42)], 'shut': [(-.16, .48), (0, .47), (.16, .48)]}[mood]
+    d.line(spline(mouth, n=8, closed=False), fill=INK, width=int(.055 * R))
+def g_head(img, skin, mood='calm', back=None, front=None, hat=None, face_extra=None, shape=None):
+    """Paint a head at full size on its own layer: back (behind the head), the head, front (hair over the head, clipped), face, hat."""
+    hl = layer()
+    if back: back(hl)
+    head = shape or blob(0, .02, 1.0, 1.03, HEAD_WOB)
+    inked(hl, head, skin, w=.065, heavy=(.05, .06)); shade(hl, head, .34, rim=.03, tone=(.66, .56, .62), rim_a=.45)
+    if front: clip_paint(hl, head, front)
+    d = ImageDraw.Draw(hl)
+    if mood: g_face(hl, d, mood)
+    if face_extra: face_extra(hl, d, head)
+    if hat: hat(hl)
+    return hl
+def g_place_head(body_img, hl, HS=.72, DY=.3):
+    h2 = hl.resize((int(W * HS), int(H * HS)), Image.LANCZOS); out = layer(); out.alpha_composite(h2, (int(CX - CX * HS), int(CY - CY * HS + DY * R)))
+    body_img.alpha_composite(out)
+def HU(x, y, HS=.72, DY=.3): return (x * HS, y * HS + DY)      # head units -> body units (after the head is scaled down)
+def cap_marine(band=(58, 168, 154, 255), stripes=True, low=-.42):
+    def f(hl):
+        crown = spline([(-1.0, low - .02), (-.98, -1.0), (-.5, -1.3), (.5, -1.3), (.98, -1.0), (1.0, low - .02)], n=10)
+        inked(hl, crown, (244, 242, 236, 255), w=.05, heavy=(.03, .03)); shade(hl, crown, .2, tone=(.74, .74, .86))
+        if stripes: clip_paint(hl, crown, lambda d_, l: [d_.line(spline([(x_ - .06, -.75), (x_, -1.05), (x_ + .02, -1.4)], n=8, closed=False), fill=(46, 70, 140, 255), width=int(.07 * R)) for x_ in (-.12, .12)])
+        clip_paint(hl, crown, lambda d_, l: d_.polygon(spline([(-1.1, low - .3), (1.1, low - .3), (1.1, low), (-1.1, low)], n=4), fill=band))
+        brim = blob(0, low + .06, 1.12, .14, ((2, .03, 0),)); inked(hl, brim, (240, 238, 232, 255), w=.04, heavy=(.02, .03)); shade(hl, brim, .05, tone=(.7, .7, .8))
+    return f
+
+def marine():
+    img = layer(); bx, top, hw = .06, .78, .66
+    g_legs(img, WHT, crease=(200, 196, 220, 255))
+    if POSE != 'shake': g_arm(img, 'down', 1, WHT, (214, 160, 120, 255), hw=hw)
+    def det(d, l):   # sailor collar + blue neckerchief, a row of buttons
+        d.polygon(spline([(bx - .4, top - .05), (bx + .42, top - .05), (bx + .03, top + .7)], n=8), fill=(226, 224, 234, 255))
+        d.polygon([P(bx - .3, top + .02), P(bx + .32, top + .02), P(bx + .02, top + .5)], fill=(44, 86, 188, 255))
+        d.polygon([P(bx - .02, top + .42), P(bx - .2, top + .95), P(bx - .02, top + .85), P(bx + .1, top + .97), P(bx + .08, top + .42)], fill=(44, 86, 188, 255))
+        for k in range(3): x_, y_ = P(bx - .25, top + 1.1 + k * .32); d.ellipse([x_ - .035 * R, y_ - .035 * R, x_ + .035 * R, y_ + .035 * R], fill=(200, 196, 214, 255), outline=(150, 146, 170, 255))
+    g_body(img, WHT, hw=hw, detail=det)
+    hl = g_head(img, (214, 160, 120, 255), 'stern', hat=cap_marine(stripes=True))
+    g_place_head(img, hl)
+    if POSE == 'shake': g_arm(img, 'shake', 1, WHT, (214, 160, 120, 255), hw=hw)
+    g_arm(img, 'down', -1, WHT, (214, 160, 120, 255), hw=hw)
+    return img
+
+def fleet_admiral():
+    img = layer(); bx, top, hw = .06, .78, .78
+    g_cape(img, bx, top, lining=(52, 34, 86, 255), wide=1.08)
+    g_legs(img, WHT, crease=(200, 196, 220, 255))
+    def det(d, l):
+        for k in range(4):
+            for s_ in (-1, 1): x_, y_ = P(bx + s_ * .26, top + .45 + k * .36); d.ellipse([x_ - .045 * R, y_ - .045 * R, x_ + .045 * R, y_ + .045 * R], fill=GLD[:3] + (255,), outline=INK, width=int(.012 * R))
+        d.polygon([P(bx + .62, top + .2), P(bx + .8, top + .35), P(bx - .5, top + 1.9), P(bx - .68, top + 1.72)], fill=(128, 24, 58, 255))    # maroon sash
+        for (mx, my, mc) in ((.42, .62, (230, 150, 50)), (.36, .95, (200, 60, 70)), (.5, 1.2, (150, 90, 200))):              # medals
+            d.regular_polygon((P(bx + mx, top + my), .08 * R), 8, fill=mc + (255,), outline=INK); d.ellipse([P(bx + mx - .03, top + my - .03), P(bx + mx + .03, top + my + .03)], fill=(250, 220, 90, 255))
+        d.line(spline([(bx - .6, top + .25), (bx - .52, top + .7), (bx - .36, top + 1.0)], n=8, closed=False), fill=GLD, width=int(.04 * R))   # gold rope
+    g_arm(img, 'pocket', 1, WHT, None, hw=hw)
+    g_body(img, WHT, hw=hw, detail=det)
+    g_arm(img, 'pocket', -1, WHT, None, hw=hw)
+    hcol = (214, 158, 118, 255)
+    def back(hl):   # big black hair puffing out from under the cap on both sides
+        for s_ in (-1, 1): inked(hl, blob(s_ * .92, -.2, .42, .55, ((4, .08, .3),)), (24, 20, 28, 255), w=.04, heavy=(.02, .02))
+    def extra(hl, d, head):
+        for s_ in (-1, 1):   # round glasses
+            q = P(s_ * .27, .03); d.ellipse([q[0] - .2 * R, q[1] - .17 * R, q[0] + .2 * R, q[1] + .17 * R], outline=INK, width=int(.04 * R))
+        d.line([P(-.07, .0), P(.07, .0)], fill=INK, width=int(.035 * R))
+        d.polygon([P(-.4, .5), P(-.05, .38), P(.05, .38), P(.4, .5), P(.3, .56), P(0, .46), P(-.3, .56)], fill=(24, 20, 28, 255))    # moustache
+    def hat(hl):
+        cap_marine(band=(240, 238, 232, 255), stripes=False, low=-.38)(hl)
+        gull = spline([(-.05, -1.25), (-.5, -1.6), (-.62, -1.52), (-.2, -1.3), (0, -1.42), (.2, -1.3), (.62, -1.52), (.5, -1.6), (.05, -1.25), (0, -1.1)], n=8)   # a gull perched on top
+        inked(hl, gull, (248, 248, 244, 255), w=.035, heavy=(.02, .02)); ImageDraw.Draw(hl).ellipse([P(.06, -1.36), P(.12, -1.31)], fill=INK)
+    hl = g_head(img, hcol, 'stern', back=back, face_extra=extra, hat=hat)
+    g_epaulettes(img, hw=hw, big=1.15); g_collar_points(img)
+    g_place_head(img, hl)
+    # the long braided beard falls from his chin down over the uniform
+    cx_, cy_ = HU(0, .62)
+    for k in range(9):
+        y_ = cy_ + .1 + k * .13; inked(img, blob(cx_ + .02 * math.sin(k), y_, .075, .07, ((2, .05, .2),)), (24, 20, 28, 255), w=.02, heavy=(.01, .01))
+    disc(img, cx_, cy_ + .1 + 9 * .13, .05, (60, 170, 160, 255))
+    inked(img, spline([(cx_ - .07, cy_ + 1.36), (cx_ + .07, cy_ + 1.36), (cx_, cy_ + 1.62)], n=6), (24, 20, 28, 255), w=.02, heavy=(.01, .01))
+    return img
+
+ELDERS = {
+ 'blond': dict(suit=(78, 22, 34, 255), skin=(222, 172, 126, 255), mood='smug', hair=(222, 196, 120, 255), beard=(222, 196, 120, 255), arms=('down', 'pocket'), open_collar=True),
+ 'robe':  dict(suit=(240, 236, 226, 255), skin=(222, 180, 150, 255), mood='stern', hair=None, beard=None, arms=('down', 'clasp'), robe=True, sword=True),
+ 'stache': dict(suit=(26, 24, 34, 255), skin=(214, 150, 120, 255), mood='angry', hair=None, beard=None, stache=True, arms=('clasp', 'clasp'), mark=True),
+ 'tall':  dict(suit=(30, 34, 70, 255), skin=(224, 180, 146, 255), mood='calm', hair=(236, 234, 236, 255), longhair=True, beard=(236, 234, 236, 255), longbeard=True, arms=('pocket', 'pocket')),
+ 'wig':   dict(suit=(22, 20, 28, 255), skin=(210, 150, 120, 255), mood='stern', hair=(236, 234, 236, 255), wig=True, beard=(236, 234, 236, 255), arms=('cane', 'down'), scar=True),
+}
+def elder():
+    E_ = ELDERS[POSE]; img = layer(); bx, top, hw = .06, .78, .68
+    g_legs(img, E_['suit'] if not E_.get('robe') else (236, 230, 216, 255), shoe=(20, 18, 24, 255))
+    g_arm(img, E_['arms'][1], 1, E_['suit'], E_['skin'], hw=hw)
+    if E_.get('robe'):
+        det = lambda d, l: (d.polygon([P(bx - .3, top - .05), P(bx + .34, top - .05), P(bx - .1, top + 1.2)], fill=E_['skin']), d.line([P(bx + .34, top - .05), P(bx - .14, top + 1.25)], fill=(170, 164, 150, 255), width=int(.03 * R)),
+                            d.rectangle([P(bx - .8, top + 1.3), P(bx + .8, top + 1.48)], fill=(120, 84, 52, 255)))
+    else: det = g_suit(shirt=(240, 238, 246, 255), tie=(26, 22, 34, 255), lapel=(60, 56, 70, 255), open_collar=E_.get('open_collar', False))
+    g_body(img, E_['suit'], hw=hw, detail=det, tone=(.66, .62, .78))
+    def back(hl):
+        if E_.get('longhair'): inked(hl, spline([(-1.05, -.6), (1.05, -.6), (1.0, 1.6), (.6, 1.8), (-.6, 1.8), (-1.0, 1.6)], n=10), E_['hair'], w=.04, heavy=(.02, .02))
+        if E_.get('wig'):
+            for s_ in (-1, 1):
+                for k in range(4): inked(hl, blob(s_ * (.95 + .05 * (k % 2)), -.3 + k * .3, .22, .16), E_['hair'], w=.03, heavy=(.02, .02))
+    def front(d, l):
+        if E_.get('hair') and not E_.get('wig'): d.polygon(spline([(-1.2, -1.3), (1.2, -1.3), (1.1, -.55), (0, -.7), (-1.1, -.55)], n=10), fill=E_['hair'])
+        if E_.get('wig'): d.polygon(spline([(-1.2, -1.3), (1.2, -1.3), (1.1, -.62), (0, -.8), (-1.1, -.62)], n=10), fill=E_['hair'])
+        if E_.get('mark'): d.ellipse([P(.25, -.85), P(.55, -.6)], fill=(170, 80, 70, 255))
+    def extra(hl, d, head):
+        if E_.get('beard'):
+            ln = 1.75 if E_.get('longbeard') else 1.12
+            clip_paint(hl, blob(0, .5, 1.3, 1.8), lambda d_, l: d_.polygon(spline([(-.6, .55), (-.3, .66), (.3, .66), (.6, .55), (.4, .9), (0, ln), (-.4, .9)], n=8), fill=E_['beard']))
+        if E_.get('stache'): d.polygon(spline([(-.85, .5), (-.4, .32), (0, .38), (.4, .32), (.85, .5), (.5, .58), (0, .47), (-.5, .58)], n=8), fill=(246, 244, 240, 255))
+        if E_.get('scar'): d.line([P(.22, -.32), P(.4, .22)], fill=(170, 60, 60, 255), width=int(.04 * R))
+        if E_.get('robe'):
+            for s_ in (-1, 1): d.ellipse([P(s_ * .27 - .17, -.13), P(s_ * .27 + .17, .17)], outline=INK, width=int(.03 * R))
+    hl = g_head(img, E_['skin'], E_['mood'], back=back, front=front, face_extra=extra)
+    g_place_head(img, hl)
+    if E_.get('sword'):   # long sword held upright in front of him
+        sw = spline([(-.92, .6), (-.84, .6), (-.8, 4.2), (-.92, 4.2)], n=4); inked(img, sw, (214, 178, 70, 255), w=.025, heavy=(.015, .015))
+        inked(img, blob(-.88, 1.5, .14, .04), (60, 50, 40, 255), w=.02, heavy=(.01, .01))
+    hand = g_arm(img, E_['arms'][0], -1, E_['suit'] if not E_.get('robe') else (236, 230, 216, 255), E_['skin'], hw=hw)
+    if E_['arms'][0] == 'cane':   # a twisted wooden cane
+        cane = spline([(hand[0] - .04, hand[1]), (hand[0] + .04, hand[1]), (hand[0] + .02, 5.05), (hand[0] - .06, 5.05)], n=4); inked(img, cane, (140, 96, 60, 255), w=.025, heavy=(.015, .015))
+    return img
+
+def ice_back():
+    """The ice admiral from behind, riding the bicycle away (the bike itself is 3D in the scene)."""
+    img = layer(); bx, top, hw = .08, .78, .66; PURP = (98, 58, 162, 255)
+    for s_ in (-1, 1):   # legs bent down to the pedals
+        lm = tube(img, [(bx + s_ * .26, 2.8), (bx + s_ * .36, 3.55), (bx + s_ * .3, 4.3)], .15, WHT); shade(img, lm, .12)
+        inked(img, blob(bx + s_ * .3, 4.42, .17, .1), (36, 30, 44, 255), w=.03, heavy=(.02, .02))
+    g_arm(img, 'bars', -1, PURP, (141, 92, 62, 255), bx=bx, hw=hw); g_arm(img, 'bars', 1, PURP, (141, 92, 62, 255), bx=bx, hw=hw)
+    g_body(img, WHT, bx=bx, hw=hw, bh=1.95, detail=lambda d, l: d.line(spline([(bx, top + .1), (bx + .02, top + 1.2), (bx, top + 1.9)], n=8, closed=False), fill=(200, 194, 220, 255), width=int(.025 * R)))
+    def back(hl): pass
+    hl = layer()
+    curls = [(math.cos(a) * 1.0, -.1 + math.sin(a) * 1.0, .38) for a in np.linspace(0, 2 * math.pi, 14, endpoint=False)] + [(0, -.1, .8)]
+    for x, y, r in curls: q = P(x, y); ImageDraw.Draw(hl).ellipse([q[0] - (r + .05) * R, q[1] - (r + .05) * R, q[0] + (r + .05) * R, q[1] + (r + .05) * R], fill=INK)
+    for x, y, r in curls: q = P(x, y); ImageDraw.Draw(hl).ellipse([q[0] - r * R, q[1] - r * R, q[0] + r * R, q[1] + r * R], fill=(30, 26, 38, 255))
+    band = spline([(-1.1, -.5), (1.1, -.5), (1.1, -.25), (-1.1, -.25)], n=4)
+    clip_paint(hl, blob(0, -.1, 1.35, 1.35), lambda d_, l: d_.polygon(band, fill=(92, 172, 118, 255)))
+    shade(hl, np.asarray(hl)[..., 3] > 0, .0, rim=.045, rimcol=(138, 120, 196), rim_a=.7)
+    g_place_head(img, hl)
+    return img
+
+LOOKS = {'iceAdm': ice_admiral, 'magmaAdm': magma_admiral, 'marine': marine, 'fleetAdm': fleet_admiral, 'elder': elder, 'iceBack': ice_back}
+img = LOOKS[BASE]()
 a = np.asarray(img)[..., 3]; ys, xs = np.nonzero(a > 12); x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
 pad = 6 * SS; x0, y0 = max(0, x0 - pad), max(0, y0 - pad); x1, y1 = min(W - 1, x1 + pad), min(H - 1, y1 + pad)
 img = img.crop((x0, y0, x1 + 1, y1 + 1)); w, h = img.size
 out = img.resize((w // SS, h // SS), Image.LANCZOS); out.save(os.path.join(OUT, LOOK + '.png'))
 # ---- frost that grows over him in the scene: a frost colour layer (with ice spikes past the outline) + an arrival map
 def frost_layers(base, x0, y0, kind='ice'):
+    if kind == 'none':   # no power on this character: empty layers so the scene's material still finds its files
+        Image.new('RGBA', base.size, (0, 0, 0, 0)).save(os.path.join(OUT, LOOK + '_power.png'))
+        Image.fromarray(np.full((base.size[1], base.size[0]), 65535, np.uint16)).save(os.path.join(OUT, LOOK + '_grow.png')); return
     bw, bh = base.size; al = np.asarray(base)[..., 3].astype(np.float32) / 255; Rp = R0
     U = lambda x, y: ((CX + x * R - x0) / SS, (CY + y * R - y0) / SS)
     yy, xx = np.mgrid[0:bh, 0:bw].astype(np.float32); rs = np.random.RandomState(4)
@@ -432,7 +659,7 @@ def frost_layers(base, x0, y0, kind='ice'):
     col[(spa > .05) & (al < .5)] = (176, 222, 250)
     Image.fromarray(np.dstack([col.astype(np.uint8), (a * 255).astype(np.uint8)]), 'RGBA').save(os.path.join(OUT, LOOK + '_power.png'))
     Image.fromarray((np.clip(g2, 0, 1) * 65535).astype(np.uint16)).save(os.path.join(OUT, LOOK + '_grow.png'))
-frost_layers(out, x0, y0, 'magma' if LOOK == 'magmaAdm' else 'ice')
+frost_layers(out, x0, y0, {'iceAdm': 'ice', 'magmaAdm': 'magma'}.get(BASE, 'none'))
 gl_out = (GLOW.crop((x0, y0, x1 + 1, y1 + 1)).resize((w // SS, h // SS), Image.LANCZOS) if GLOW is not None else Image.new('L', (w // SS, h // SS), 0))
 gl_out.save(os.path.join(OUT, LOOK + '_glow.png'))
 # normal map ("painted roundness"): blur the silhouette, use it as a height field, gradient -> tangent-space OpenGL normal
