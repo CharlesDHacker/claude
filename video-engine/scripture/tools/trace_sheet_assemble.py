@@ -17,6 +17,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1672 941" width="
     .label {{ font: 500 25px 'Barlow Semi Condensed', 'Arial Narrow', sans-serif; fill: #d4d6dd; letter-spacing: .5px; }}
     .note  {{ font: 21px 'Patrick Hand', 'Comic Sans MS', sans-serif; fill: #d2d2da; }}
     .part {{ transform-box: view-box; }}
+    .part path {{ stroke-width: .45px; stroke-linejoin: round; }}
   </style>
 </defs>
 <rect width="1672" height="941" fill="url(#bg)"/>

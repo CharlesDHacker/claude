@@ -90,6 +90,11 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   sway, wave, arm pumps, jab, fighting-stance bob, cape lag) and swaps poses with squash and stretch. Video:
   `videos/admiral-motion-test.mp4` (6.4 s). Known limit: big rotations expose cut edges, since nothing hidden behind a
   limb exists in a single drawing.
+- User (phone screenshots): "When you traced it there's flaws". Fixed in the tracer: stair-stepped edges (stronger
+  majority smoothing, sigma 3 at 4x, outlines weighted to survive), speckled muddy patches (18 colours instead of 30,
+  bigger speck removal, smoother curves), seam lines (parts only spread under parts painted later; every path also strokes
+  its own colour 0.45 px; the torso no longer grabs cape lining), the grey hole behind a moving arm (lining fill now spans
+  the coat's full width on every row), blotchy hair highlights (softened toward the hair colour). SVG now 1 MB.
 
 ## Standing decisions
 
