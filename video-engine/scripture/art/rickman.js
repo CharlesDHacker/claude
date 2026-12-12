@@ -35,9 +35,20 @@
     g.lineCap = 'round'; g.lineJoin = 'round';
     g.save(); g.translate(w * .1, w * .14); path(); g.strokeStyle = INK; g.lineWidth = w + w * .42; g.stroke(); g.restore();
     path(); g.strokeStyle = INK; g.lineWidth = w + w * .26; g.stroke(); path(); g.strokeStyle = fill; g.lineWidth = w; g.stroke();
-    // a soft shade along one side of the tube for roundness
-    g.save(); path(); g.strokeStyle = 'rgba(40,20,50,.16)'; g.lineWidth = w * .35; g.translate(0, 0); g.stroke(); g.restore(); }
+    // cel shade and rim along the side of the tube that faces away from the key light (light from the upper left)
+    const pts = []; for (let i = 0; i <= 16; i++) { const u = i / 16, x = (1 - u) * (1 - u) * a[0] + 2 * u * (1 - u) * q[0] + u * u * c[0], y = (1 - u) * (1 - u) * a[1] + 2 * u * (1 - u) * q[1] + u * u * c[1];
+      const tx = 2 * (1 - u) * (q[0] - a[0]) + 2 * u * (c[0] - q[0]), ty = 2 * (1 - u) * (q[1] - a[1]) + 2 * u * (c[1] - q[1]), tl = Math.hypot(tx, ty) || 1; let nx = -ty / tl, ny = tx / tl;
+      if (nx * .8 + ny * .6 < 0) { nx = -nx; ny = -ny; } pts.push([x, y, nx, ny]); }
+    const band = (off, lw, col) => { g.beginPath(); pts.forEach(([x, y, nx, ny], i) => { const X = x + nx * off * w, Y = y + ny * off * w; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.strokeStyle = col; g.lineWidth = lw * w; g.stroke(); };
+    band(.27, .42, 'rgba(30,14,46,.22)'); band(.42, .1, RIM.col); }
+  const RIM = { col: 'rgba(160,215,255,.75)' };
 
+  let OFF = null;
+  function rimShape(g, shapeFn, d) { if (typeof document === 'undefined') return; const W = g.canvas.width, H = g.canvas.height;
+    if (!OFF || OFF.width !== W || OFF.height !== H) { OFF = document.createElement('canvas'); OFF.width = W; OFF.height = H; }
+    const o = OFF.getContext('2d'); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, W, H); o.setTransform(g.getTransform());
+    shapeFn(o); o.fillStyle = RIM.col; o.fill(); o.globalCompositeOperation = 'destination-out'; o.translate(-d * .7, -d); shapeFn(o); o.fillStyle = '#000'; o.fill(); o.globalCompositeOperation = 'source-over';
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(OFF, 0, 0); g.restore(); }
   function mitten(g, p, dir, r, fill) { const a = Math.atan2(dir[1], dir[0]);
     inked(g, () => blob(g, p[0] + Math.cos(a) * r * .55, p[1] + Math.sin(a) * r * .55, r * 1.05, r * .9, [[3, .05, 1], [2, .04, 0]], a), fill, r * .26);
     // thumb nub
@@ -104,7 +115,7 @@
       inked(g, () => { g.beginPath(); g.roundRect(l, sole - h, r - l, h, [rl, rr, R * .04, R * .04]); }, C.shoe, R * .05);
       // the sole: a thin lighter strip along the flat bottom
       g.save(); g.beginPath(); g.roundRect(l + R * .02, sole - R * .07, r - l - R * .04, R * .05, R * .02); g.fillStyle = ST.sole || 'rgba(255,255,255,.28)'; g.fill(); g.restore(); };
-    const drawArm = a => { const p = [P2(a.A), P2(a.B), P2(a.C)], d2 = [p[2][0] - p[1][0], p[2][1] - p[1][1]]; tube(g, p[0], p[1], p[2], armW * R, C.sleeve || C.shirt, .35);
+    const drawArm = a => { const p = [P2(a.A), P2(a.B), P2(a.C)], d2 = [p[2][0] - p[1][0], p[2][1] - p[1][1]]; tube(g, p[0], p[1], p[2], armW * R, C.sleeve || C.shirt, o.armBow ?? ST.armBow ?? .35);
       if (o.pockets ?? ST.pockets) { const hl = Math.hypot(d2[0], d2[1]) || 1; g.beginPath(); g.ellipse(p[2][0], p[2][1] + R * .02, R * .26, R * .09, Math.atan2(d2[1], d2[0]) + Math.PI / 2, 0, Math.PI * 2);
         g.fillStyle = C.pants; g.fill(); g.lineWidth = R * .05; g.strokeStyle = INK; g.stroke(); void hl; }
       else mitten(g, p[2], d2, (o.fist || ST.fist || armW * .62) * R, C.skin); };
@@ -113,22 +124,27 @@
     const nar = 1 - .22 * Math.abs(Math.sin(yaw)), bw = (swK || .62 * (ST.bodyW || 1)) * R * nar, ww = wwK * R * nar;
     const I = { R, yaw, t, C, mid, ang, bl, bw, nb, hb, sh: sh.map(P2), feet: legs.map(l => P2(l.C)), turn: Math.sin(yaw), INK, inked, blob, tube };
     const L2 = byDepth(legs), A2 = byDepth(arms);
+    { const fy = Math.max(...legs.map(l => P2(l.C)[1])) + R * .17 + footDrop, fx = (P2(legs[0].C)[0] + P2(legs[1].C)[0]) / 2, fw = Math.abs(P2(legs[0].C)[0] - P2(legs[1].C)[0]) / 2 + R * .7;
+      const sg = g.createRadialGradient(fx, fy, 0, fx, fy, fw); sg.addColorStop(0, 'rgba(10,6,20,.42)'); sg.addColorStop(1, 'rgba(10,6,20,0)');
+      g.save(); g.translate(fx, fy); g.scale(1, .22); g.translate(-fx, -fy); g.fillStyle = sg; g.beginPath(); g.arc(fx, fy, fw, 0, Math.PI * 2); g.fill(); g.restore(); }
     if (ST.back) ST.back(g, I);
     drawArm(A2[0]); drawLeg(L2[0]); drawLeg(L2[1]);
-    inked(g, () => { g.beginPath(); g.save(); g.translate(mid[0], mid[1]); g.rotate(ang);
-      if (!swK) g.roundRect(-bw, -bl / 2 - .05 * R, bw * 2, bl + .1 * R, [bw * .9, bw * .9, bw * .7, bw * .7]);
+    const bodyPath = x => { x.beginPath(); x.save(); x.translate(mid[0], mid[1]); x.rotate(ang);
+      if (!swK) x.roundRect(-bw, -bl / 2 - .05 * R, bw * 2, bl + .1 * R, [bw * .9, bw * .9, bw * .7, bw * .7]);
       else if (ST.torso === 'block') { // tapered block: broad round shoulders narrowing to the waist
         const T = -bl / 2 - .05 * R, B = bl / 2 + .05 * R, r1 = R * .32, r2 = R * .14;
-        g.moveTo(-bw + r1, T); g.lineTo(bw - r1, T); g.quadraticCurveTo(bw, T, bw, T + r1); g.quadraticCurveTo(bw * .97, (T + B) * .5, ww, B - r2); g.quadraticCurveTo(ww, B, ww - r2, B);
-        g.lineTo(-ww + r2, B); g.quadraticCurveTo(-ww, B, -ww, B - r2); g.quadraticCurveTo(-bw * .97, (T + B) * .5, -bw, T + r1); g.quadraticCurveTo(-bw, T, -bw + r1, T); g.closePath(); }
+        x.moveTo(-bw + r1, T); x.lineTo(bw - r1, T); x.quadraticCurveTo(bw, T, bw, T + r1); x.quadraticCurveTo(bw * .97, (T + B) * .5, ww, B - r2); x.quadraticCurveTo(ww, B, ww - r2, B);
+        x.lineTo(-ww + r2, B); x.quadraticCurveTo(-ww, B, -ww, B - r2); x.quadraticCurveTo(-bw * .97, (T + B) * .5, -bw, T + r1); x.quadraticCurveTo(-bw, T, -bw + r1, T); x.closePath(); }
       else { // the Rick bean at the wide proportions: round shoulders, softly bulging sides, a round bottom, a touch lopsided
         const T = -bl / 2 - .05 * R, B = bl / 2 + .08 * R, wt = bw * .9, wb = Math.max(ww, bw * .96), rt = Math.min(bw * .75, bl * .4), rb = Math.min(wb * .8, bl * .45);
-        g.moveTo(0, T); g.bezierCurveTo(wt * .6, T - R * .02, wt, T + rt * .1, wt, T + rt); g.bezierCurveTo(wt * 1.04, (T + B) * .5 - R * .1, wb * 1.03, B - rb * 1.2, wb, B - rb);
-        g.bezierCurveTo(wb * .98, B - rb * .2, wb * .55, B + R * .02, 0, B); g.bezierCurveTo(-wb * .58, B + R * .02, -wb * 1.0, B - rb * .25, -wb * .99, B - rb);
-        g.bezierCurveTo(-wb, B - rb * 1.2, -wt * 1.02, (T + B) * .5 - R * .1, -wt * .98, T + rt); g.bezierCurveTo(-wt * .98, T + rt * .1, -wt * .62, T - R * .03, 0, T); g.closePath(); }
-      g.restore(); }, C.shirt, R * .065);
-    g.save(); g.globalAlpha = .22; g.translate(mid[0], mid[1]); g.rotate(ang); g.beginPath(); g.ellipse(bw * .55, 0, bw * .38, bl * .45, 0, 0, Math.PI * 2); g.fillStyle = '#0c0814'; g.fill(); g.restore();
+        x.moveTo(0, T); x.bezierCurveTo(wt * .6, T - R * .02, wt, T + rt * .1, wt, T + rt); x.bezierCurveTo(wt * 1.04, (T + B) * .5 - R * .1, wb * 1.03, B - rb * 1.2, wb, B - rb);
+        x.bezierCurveTo(wb * .98, B - rb * .2, wb * .55, B + R * .02, 0, B); x.bezierCurveTo(-wb * .58, B + R * .02, -wb * 1.0, B - rb * .25, -wb * .99, B - rb);
+        x.bezierCurveTo(-wb, B - rb * 1.2, -wt * 1.02, (T + B) * .5 - R * .1, -wt * .98, T + rt); x.bezierCurveTo(-wt * .98, T + rt * .1, -wt * .62, T - R * .03, 0, T); x.closePath(); }
+      x.restore(); };
+    inked(g, () => bodyPath(g), C.shirt, R * .065);
+    g.save(); bodyPath(g); g.clip(); g.globalAlpha = .16; g.translate(mid[0], mid[1]); g.rotate(ang); g.beginPath(); g.ellipse(bw * 1.05, bl * .08, bw * .55, bl * .75, 0, 0, Math.PI * 2); g.fillStyle = '#1a0c2a'; g.fill(); g.restore();
     if (ST.body) { g.save(); g.translate(mid[0], mid[1]); g.rotate(ang); ST.body(g, I); g.restore(); }
+    rimShape(g, bodyPath, R * .09);
     drawArm(A2[1]);
     if (ST.shoulders) ST.shoulders(g, I);
     // head: always front-on, tilted a little with the neck
@@ -138,6 +154,7 @@
     const W = [[4, .028, Math.PI], [3, .02, Math.PI / 2], [5, .006, .9]], hf = C.head || ['#fdf7f1', '#efe1d8', '#e4d3cb'];
     inked(g, () => blob(g, 0, 0, R, R * 1.04, W), (() => { const gr = g.createRadialGradient(-.3 * R, -.35 * R, 0, -.3 * R, -.35 * R, 1.5 * R); gr.addColorStop(0, hf[0]); gr.addColorStop(1, hf[1]); return gr; })(), R * .065);
     g.save(); blob(g, 0, 0, R, R * 1.04, W); g.clip(); g.globalAlpha = .55; g.beginPath(); g.ellipse(.42 * R, .22 * R, .75 * R, .95 * R, 0, 0, Math.PI * 2); g.fillStyle = hf[2]; g.fill(); g.restore();
+    rimShape(g, x => blob(x, 0, 0, R, R * 1.04, W), R * .07);
     const ex = o.expr || ST.expr || 'neutral';
     if (ex === 'bored' || ex === 'stern') { face(g, R, ex === 'stern' ? 'angry' : 'neutral', t, 1); flatMouth(g, R, ex === 'stern' ? .6 : .2, ST.lip); }
     else face(g, R, ex, t);
@@ -150,10 +167,10 @@
   // the tall curly-haired admiral: big black curls, patterned sleep mask pushed up on the forehead, white vest suit
   // with purple buttons, purple shirt sleeves, yellow tie, long white coat worn like a cape with gold fringe epaulettes
   const POCKETS = (() => { const P = Float32Array.from(STAND); const set = (j, v) => { P[j * 3] = v[0]; P[j * 3 + 1] = v[1]; P[j * 3 + 2] = v[2]; };
-    set(14, [.42, 1.28, -.08]); set(15, [.34, 1.02, .04]); set(16, [.33, .97, .05]); set(18, [-.42, 1.28, -.08]); set(19, [-.34, 1.02, .04]); set(20, [-.33, .97, .05]); return P; })();
+    set(14, [.33, 1.27, -.06]); set(15, [.27, .98, .06]); set(16, [.26, .93, .07]); set(18, [-.33, 1.27, -.06]); set(19, [-.27, .98, .06]); set(20, [-.26, .93, .07]); return P; })();
   window.RICK_LOOKS.iceSuit = {
     look: { head: ['#a5714f', '#7a4b31', '#5f3824'], skin: '#8a5a3c', shirt: '#f4f2f7', sleeve: '#4a2f86', pants: '#f4f2f7', shoe: '#4a3f58', },
-    legK: 1.15, bodyK: 1.1, armK: 1.08, shoulderW: 1.08, waistW: 1.12, armW: .42, legW: .62, fist: .32, shoeK: 1.25, pockets: 1, pose: POCKETS, expr: 'bored', lip: '#3a2018',
+    legK: 1.15, bodyK: 1.1, armK: 1.08, shoulderW: 1.08, waistW: 1.12, armW: .42, legW: .62, fist: .32, shoeK: 1.25, pockets: 1, armBow: .08, pose: POCKETS, expr: 'bored', lip: '#3a2018',
     back(g, I) { // the coat hanging from the shoulders like a cape, flaring out behind the legs
       const { R, sh, feet, nb, INK, inked } = I, y0 = nb[1] + R * .05, yb = Math.max(feet[0][1], feet[1][1]) - R * .35, l = Math.min(sh[0][0], sh[1][0]) - R * .6, r = Math.max(sh[0][0], sh[1][0]) + R * .6;
       inked(g, () => { g.beginPath(); g.moveTo(l + R * .5, y0 - R * .05); g.quadraticCurveTo(l, y0, l - R * .05, y0 + R * .5); g.bezierCurveTo(l - R * .3, y0 + R * 1.5, l - R * .5, yb - R, l - R * .45, yb); g.quadraticCurveTo((l + r) / 2, yb + R * .25, r + R * .55, yb);
@@ -162,6 +179,9 @@
       // the open coat's shaded inside, behind the legs, so the white trousers read against it (as in the reference)
       g.fillStyle = '#4b4f68'; g.beginPath(); g.moveTo(l + R * .35, y0 + R * .5); g.bezierCurveTo(l - R * .1, y0 + R * 1.4, l - R * .3, yb - R, l - R * .2, yb - R * .06);
       g.quadraticCurveTo((l + r) / 2, yb + R * .14, r + R * .2, yb - R * .06); g.bezierCurveTo(r + R * .3, yb - R, r + R * .1, y0 + R * 1.4, r - R * .35, y0 + R * .5); g.closePath(); g.fill();
+      g.save(); g.strokeStyle = 'rgba(120,115,160,.45)'; g.lineWidth = R * .05; g.lineCap = 'round';
+      [[l, -1], [r, 1]].forEach(([x, k]) => [.25, .5].forEach(f => { g.beginPath(); g.moveTo(x - k * R * f * .3, y0 + R * (.7 + f)); g.quadraticCurveTo(x + k * R * (.1 + f * .2), (y0 + yb) / 2 + R * f, x + k * R * f * .5, yb - R * .15); g.stroke(); }));
+      g.restore();
       // the coat's high collar standing up behind the neck on both sides of the head
       [-1, 1].forEach(k => inked(g, () => { const x = nb[0] + k * R * .45; g.beginPath(); g.moveTo(x, nb[1] + R * .2); g.quadraticCurveTo(x + k * R * .75, nb[1] - R * .2, x + k * R * .85, nb[1] - R * 1.15);
         g.lineTo(x + k * R * .45, nb[1] - R * .8); g.quadraticCurveTo(x - k * R * .05, nb[1] - R * .2, x - k * R * .1, nb[1] + R * .1); g.closePath(); }, '#e4e3ee', R * .055));
