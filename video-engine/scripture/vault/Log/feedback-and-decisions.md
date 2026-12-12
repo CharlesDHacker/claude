@@ -67,6 +67,10 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   edges and a dark inside, straight white vest with collar points, purple shirt V, yellow tie and dark buttons, gold oval
   epaulettes with long flared fringe, dark purple sleeves, big fists, dark flat shoes, no rim light, no gradients.
 - Side-by-side: `docs/design/iceSuit_rick_v4.png`.
+- User: "how do you manage to make it worse?" / "Why cant you replicate it without?" Cause: shapes were eyeballed and
+  pushed through generic proportion knobs. Fix (method to keep): measure the reference on a grid in head-half-width units,
+  sample its colours, draw every shape at those coordinates (`RICK_LOOKS.iceSuit.draw` in `art/rickman.js`), and check by
+  overlaying the drawing on the reference at 55%. Arms and legs still follow mocap joints. Sheet: `docs/design/iceSuit_traced_v5.jpg`.
 
 ## Standing decisions
 

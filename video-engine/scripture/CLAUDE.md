@@ -35,6 +35,8 @@ Read `docs/motion-analysis.md` before writing shots. In short:
     (`art/rickman.js`: Rick bean body, the creator's thick sleeves and big fists, clothing as one silhouette). No 3D models,
     no gradient shading. Do NOT use the `rick/lib/flat.js` flat-actor look: the user rejected it on 2026-12-09 and again on
     2026-12-12. Only the world/backgrounds may be 3D.
+    When the user gives a reference drawing, TRACE it: measure it on a grid in head units, sample its colours, draw at those
+    coordinates and verify with a 55% overlay on the reference before showing anything (see `RICK_LOOKS.iceSuit.draw`).
 
 **Gate:** `python3 tools/motioncheck.py build/X.timed.json` must report 0 fails before any
 full render. Also run `tools/framecheck.py` and `tools/stagecheck.py`. Show the user a
