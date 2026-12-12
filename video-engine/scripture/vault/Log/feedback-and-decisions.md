@@ -55,6 +55,10 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   no blurred light bands, no 3D models. `flat2d: true` on a look switches the flat renderer to this mode. Only the
   world may be 3D (matches the earlier "No 3d models just the world itself").
 - Added as rule 12 in `video-engine/scripture/CLAUDE.md`. Design sheet: `docs/design/iceSuit_flat_v2.jpg`.
+- Then: "You were on track going in the direction now you're reusing styles ive already said i didnt like". The flat-actor
+  look in `rick/lib/flat.js` had already been rejected on 2026-12-09. Back to `art/rickman.js` (the "getting closer" version):
+  coat, collar and suit drawn as one silhouette (shared outline, inner lines thin and soft), thicker sleeves (armW .56),
+  bigger fists, no gradients. Sheet: `docs/design/iceSuit_rick_v3.png`. Rule 12 updated to name the right base.
 
 ## Standing decisions
 
