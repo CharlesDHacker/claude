@@ -162,6 +162,16 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   the card material reveals it as a keyframed threshold rises, with a dark-blue leading edge, and ink lines show through.
   Found on the way: the scene read the card from `build/rickshot/` while the repaint went to `build/rickshot/card/`, so
   the earlier clip still had the old colouring.
+- (screenshot, circled the top-left of his head) "Fix here add more details to clothes and do the magma man". Fixed: the
+  head's warm rim was painted after the hair and drew an orange arc over it; the band and its print spilled past the head;
+  a skin gap showed between hair and band. Skin shading now goes first, the hair is one mass down under the band, the band
+  is clipped to the head. Clothes: shirt collar points, tie knot and stripes, lapel stitching, darts, double hem, pocket
+  square, button shine, purple cuffs with gold buttons, elbow creases, trouser creases and hems, shoe soles, gold cape
+  piping, epaulette buttons. Magma admiral card built the same way (`magma_admiral()`: stern face, white cap with teal
+  band, maroon double-breasted jacket over a red floral shirt, pink rose, lava fists with drips) plus a magma world
+  (`LOOK=magmaAdm`: burning sky, black crust with spreading glowing cracks, lava-veined basalt spires, smoke, embers,
+  fist lights); magma veins spread up his arms the way the frost does on the ice admiral.
+- "after this you can push with the video itself. Tell me who you'll need": go-ahead for OP09 production.
 
 ## Standing decisions
 
