@@ -86,6 +86,10 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   the portrait inset and the franchise subtitle (naming rule), and the kid.
 - User on the traced SVG: "Alot more like it". Decision: character art comes from a reference sheet traced with
   `tools/trace_sheet.py` (not hand-coded shapes). Next characters follow the same path: sheet -> parts JSON -> trace.
+- "make him move first": `tools/svg_motion_test.js` animates the traced parts about their pivots (idle breathing, head
+  sway, wave, arm pumps, jab, fighting-stance bob, cape lag) and swaps poses with squash and stretch. Video:
+  `videos/admiral-motion-test.mp4` (6.4 s). Known limit: big rotations expose cut edges, since nothing hidden behind a
+  limb exists in a single drawing.
 
 ## Standing decisions
 
