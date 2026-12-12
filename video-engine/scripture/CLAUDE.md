@@ -31,6 +31,9 @@ Read `docs/motion-analysis.md` before writing shots. In short:
     smiles, background fighters included (anger, strain, fear). A rescue run is a faster sprint with a worried,
     desperate face. Actions that chain (run into a blow, get hit) are one continuous motion with no stop or reset in
     between. Powers show on the attacking body (a lava fist is lava).
+12. **Characters are NEVER 3D** (user, 2026-12-12: "I never want it in 3d NEVER"). Characters are pure flat 2D drawings:
+    one flat colour per shape plus ink outline, no soft/gradient shading, no 3D models, no cylinder-looking limbs. On the
+    flat renderer set `flat2d: true` on every look (rick/lib/flat.js). Only the world/backgrounds may be 3D.
 
 **Gate:** `python3 tools/motioncheck.py build/X.timed.json` must report 0 fails before any
 full render. Also run `tools/framecheck.py` and `tools/stagecheck.py`. Show the user a

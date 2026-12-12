@@ -49,6 +49,13 @@ Newest first. Add an entry whenever the user asks for or corrects something.
 - Final direction: **Rick's structure** (head, bean body, short build) with the **creator's clothing and limbs**. Keep the
   bean, but wide; feet are flat-soled shoes, not round blobs.
 
+## 2026-12-12: characters are never 3D
+- After the redo of the curly-haired admiral on the flat Rick-style renderer, the user said: "I never want it in 3d NEVER".
+- Decision: characters are pure flat 2D. One flat colour per shape and an ink outline. No soft or gradient shading,
+  no blurred light bands, no 3D models. `flat2d: true` on a look switches the flat renderer to this mode. Only the
+  world may be 3D (matches the earlier "No 3d models just the world itself").
+- Added as rule 12 in `video-engine/scripture/CLAUDE.md`. Design sheet: `docs/design/iceSuit_flat_v2.jpg`.
+
 ## Standing decisions
 
 - Final MP4s under 100 MB, -14 LUFS.

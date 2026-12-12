@@ -14,7 +14,7 @@ const SUITW = '#f2f1f7', PURP = '#53338f', TIE = '#f2c51f', HAIR = '#1b1418';
 
 export const ALOOK = {
   // tall, lanky admiral: white vest-suit, purple shirt, yellow tie, white coat worn as a cape, green sleep mask on the forehead
-  iceSuit: { name: 'iceSuit', scale: 1.18, headR: .19, bodyH: .6, bodyW: .4, round: .16, box: true,
+  iceSuit: { name: 'iceSuit', flat2d: true, scale: 1.18, headR: .19, bodyH: .6, bodyW: .4, round: .16, box: true,
     legL: .44, legW: .05, legCol: SUITW, shoe: '#2a2438', foot: [1.7, .85],
     armL: .44, armW: .066, handR: .074, shoulderY: .9, armOut: .5, headSink: .7, skin: '#8d5b3d', hand: '#8d5b3d',
     face: { eyeSp: .34, eyeY: .05, mouthY: .5, eyeS: 1.15, mouthW: .7, iris: '#1a0f0a', brow: '#1b1418', anime: false },

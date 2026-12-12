@@ -39,6 +39,9 @@ export class Flat extends Puppet {
     const lit = [b[0] * L.sun[0], b[1] * L.sun[1], b[2] * L.sun[2]];
     const sh = [b[0] * L.sh[0], b[1] * L.sh[1], b[2] * L.sh[2]];
     const d = (o.band ?? .32) * (o.w || 40), lx = L.lx, ly = L.ly;
+    if (this.flat2d && !o.skipFill) { // pure 2D: one flat colour per shape + ink, no shading, no blur, no rim
+      c.save(); c.clip(path); c.fillStyle = typeof base === 'string' ? base : css(b); c.fill(path); if (o.pattern) o.pattern(c, b, b); c.restore();
+      if (o.ink !== false) { c.lineWidth = o.lw || this.ow; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke(path); } return; }
     if (o.skipFill) { c.lineWidth = o.lw || this.ow; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke(path); return; }
     c.save(); c.clip(path);
     c.fillStyle = css(sh); c.fill(path);
@@ -67,6 +70,7 @@ export class Flat extends Puppet {
     const norm = v => { const m = Math.max(v[0], v[1], v[2], .001); return v.map(q => q / m); };
     const shT = norm(amb); const sat = 1.0;
     this.L = { sun: sun.map(q => mix(1, q, .35) * 1.0), sh: [mix(.55, shT[0] * .72, .55) * sat, mix(.55, shT[1] * .72, .55) * sat, mix(.55, shT[2] * .72, .55) * sat], rim: norm(rim).map(q => .6 + q * .4), rimK: Lk.rimK ?? 0, lx: lxr / ln, ly: -lyr / ln };
+    this.flat2d = !!Lk.flat2d;
     const R = Lk.headR * k; this.ow = cl(R * .05, 2, 8);
     const vx = v => v[0] * cr + v[2] * sr, vz = v => -v[0] * sr + v[2] * cr; // local -> screen x, depth toward cam
     const sq = P.sq ?? 1, sqx = 1 / Math.sqrt(sq);
