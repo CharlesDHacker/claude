@@ -177,6 +177,16 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   edges; it pours down from his chest in drip fingers (wavy melt line, stays on the jacket) and climbs his arms from the
   fists; fists are lumpy bubble masses with drips, no white-hot cores; glow, crack and vein emission all lowered; smoke
   is rose-brown. Suit a truer red; two navy stripes over the cap crown.
+- OP09 go-ahead ("go on with the actual video") with references for the fleet admiral, the split island, the five elders,
+  the bicycle exit, marines and the magma admiral's face (`docs/ref/op09/`). Feedback on the way: "Improve the look of the
+  lava" (banded cel lava with contour lines, pours from the chest in drips); "You dont need to alter his entire face"
+  then "the stern one isnt appealing, keep his goatee maybe the scar" (house-style half-lidded glare + goatee + small
+  scar); "his eyes should not be visible with his mask down" (printed eyes dropped in the nap pose); "are all their facial
+  expressions just anger" (face template now has calm, kind, alert, smug, weary, serene, stern, angry; only one elder is
+  angry); "Hurry up with blender" (video renders at 50 % size, 12 samples, about 5 s a frame, denoised, then upscaled).
+- OP09 pipeline: `tools/blender/op09_render.py` renders every shot from `build/op09.timed.json` (sets: ice, magma, duel,
+  hq, elders, sea, island; card moves; powers; impact flashes); captions and title via `tools/op09_ass.py` (ASS, burned
+  in with ffmpeg); music `beatgen` hype seed 9.
 
 ## Standing decisions
 
