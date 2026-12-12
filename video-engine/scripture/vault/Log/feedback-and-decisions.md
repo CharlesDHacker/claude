@@ -113,6 +113,8 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   outlined lower-leg piece = a knee "fold"), so each leg is one clean shape; buttons now sit on the vest/jacket front
   panels beside the opening (x = opening edge + 16 px) and only between the V and the hem. Rule: never place buttons
   in the open middle of a jacket. Still: `docs/design/op09_cast_paper_v3.jpg`.
+- User: "I just hate our style bro" (about the paper-doll style). Open decision: the only character art the user called
+  better this session was their own improved sheet (`docs/design/iceSuit_target.webp`, traced: "Alot more like it").
 
 ## Standing decisions
 
