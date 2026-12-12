@@ -95,6 +95,8 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   bigger speck removal, smoother curves), seam lines (parts only spread under parts painted later; every path also strokes
   its own colour 0.45 px; the torso no longer grabs cape lining), the grey hole behind a moving arm (lining fill now spans
   the coat's full width on every row), blotchy hair highlights (softened toward the hair colour). SVG now 1 MB.
+- User: "disregard this just go back to the old one". Reverted the tracer, SVG and motion test to the first traced
+  version (commit 4bc555d): the cleanup pass made it look worse to the user. Keep the original trace detail.
 
 ## Standing decisions
 

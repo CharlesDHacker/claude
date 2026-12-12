@@ -42,15 +42,13 @@ px = A[fig]
 # cluster in a lightness + weighted-chroma space so tints (green band, purple, gold) never merge into greys
 def feat(c): L = c @ np.array([.299, .587, .114]); return np.stack([L, 2.4 * (c[:, 0] - c[:, 1]), 2.4 * (c[:, 1] - c[:, 2]) * .9 + 1.2 * (c[:, 0] - c[:, 2]) * .3], 1)
 F = feat(px)
-km = KMeans(18, n_init=3, random_state=1).fit(F[::17])
+km = KMeans(30, n_init=3, random_state=1).fit(F[::17])
 lab0 = km.predict(F)
-cent = np.array([px[lab0 == k].mean(0) if (lab0 == k).any() else [0, 0, 0] for k in range(18)])
+cent = np.array([px[lab0 == k].mean(0) if (lab0 == k).any() else [0, 0, 0] for k in range(30)])
 labels = np.full((H, W), -1, np.int16)
 labels[fig] = lab0
 # smooth the label map (majority vote) so traced shapes are clean
-# strong majority smoothing (removes the sheet's low-res stair-steps and speckle); outlines get a boost so thin lines survive
-INKW = [1.35 if (c @ np.array([.299, .587, .114])) < 32 else 1.0 for c in cent]
-votes = np.stack([ndi.gaussian_filter((labels == k).astype(np.float32), 3.0) * INKW[k] for k in range(len(cent))])
+votes = np.stack([ndi.gaussian_filter((labels == k).astype(np.float32), 1.8) for k in range(len(cent))])
 labels = np.where(fig, votes.argmax(0), -1).astype(np.int16)
 
 def _ink_cleanup():
@@ -104,7 +102,7 @@ for pose in P['poses']:
         lm = polymask(pose[side])
         dark = np.isin(clsmap, ['dark', 'mid'])
         take(lm & (~dark | (yy > pose['shoeY'])), side)
-    take(polymask(pose['torso']) & ~np.isin(clsmap, ['dark', 'mid']) | (hm & collar), 'torso')  # cape lining stays with the cape
+    take(polymask(pose['torso']) | (hm & collar), 'torso')
     take(np.isin(clsmap, ['white', 'grey']), 'cape_front')
     take(pm, 'cape_back')
     poses.append(pose)
@@ -113,7 +111,7 @@ for pose in P['poses']:
 def trace(mask, dil=0):
     if dil: mask = ndi.binary_dilation(mask, iterations=dil)
     if mask.sum() < 30: return ''
-    plist = potrace.Bitmap(~mask).trace(turdsize=60, alphamax=1.3, opticurve=True, opttolerance=.6)
+    plist = potrace.Bitmap(~mask).trace(turdsize=24, alphamax=1.15, opticurve=True, opttolerance=.45)
     f = lambda p: '%.1f %.1f' % (X0 + p.x / SC, Y0 + p.y / SC)
     d = []
     for c in plist:
@@ -138,29 +136,17 @@ def group(pid, name, pivot):
         # only inside the coat's outline: a raised arm against the sky must not leave a dark ghost behind
         coat = np.zeros_like(pmask)
         for nm in ('cape_back', 'cape_front'): coat |= part == pid + ':' + nm
-        # the coat's area = on every row, everything between its leftmost and rightmost pixel (limbs held out stay outside)
-        span = np.zeros_like(coat)
-        for r in np.nonzero(coat.any(1))[0]:
-            c = np.nonzero(coat[r])[0]; span[r, c[0]:c[-1] + 1] = True
-        coat = span
-        out.append('<path class="behind" fill="%s" d="%s"/>' % (base, trace(ndi.binary_dilation(under, iterations=3) & coat)))
+        coat = ndi.binary_fill_holes(ndi.binary_closing(coat, iterations=30))
+        out.append('<path class="behind" fill="%s" d="%s"/>' % (HEX[dk[0]] if dk else base, trace(ndi.binary_erosion(under, iterations=6) & coat)))
     # parts painted earlier spread a little under the later ones (fills the antialias seam); front parts do not spread
-    # ...but only into parts painted LATER (they cover the spill); never over parts already painted (that made the seam lines)
-    spread = {'cape_back': 4, 'cape_front': 3, 'right_leg': 3, 'left_leg': 3, 'torso': 3}.get(name, 0)
-    later = np.zeros_like(pmask)
-    for nm in ORDER[ORDER.index(name) + 1:]: later |= part == pid + ':' + nm
-    lim = pmask | (ndi.binary_dilation(pmask, iterations=spread) & later) if spread else pmask
+    spread = {'cape_back': 4, 'cape_front': 3, 'right_leg': 2, 'left_leg': 2, 'torso': 2}.get(name, 0)
+    lim = ndi.binary_dilation(pmask, iterations=spread) if spread else pmask
     out.append('<path fill="%s" d="%s"/>' % (base, trace(lim)))  # overlaps neighbours a little: no seams
     for k in dom[1:]:
-        col = HEX[k]
-        if name == 'head' and (cent[k] @ np.array([.299, .587, .114])) < 80 and CLS[k] not in ('skin', 'green', 'purple'):
-            col = '#%02x%02x%02x' % tuple(int(v) for v in (cent[k] * .45 + np.array([16, 15, 24]) * .55))  # soft hair sheen, not blotches
-        out.append('<path fill="%s" d="%s"/>' % (col, trace(ndi.binary_dilation(pmask & (labels == k), iterations=2) & lim)))
+        out.append('<path fill="%s" d="%s"/>' % (HEX[k], trace(ndi.binary_dilation(pmask & (labels == k), iterations=2) & lim)))
     for k in ks:
         if CLS[k] == 'ink': out.append('<path fill="%s" d="%s"/>' % (HEX[k], trace(pmask & (labels == k))))
     px_, py_ = pivot
-    import re
-    out = [re.sub(r'fill="(#[0-9a-f]{6})"', r'fill="\1" stroke="\1"', o) for o in out]
     return ('<g id="%s_%s" class="part %s" data-pivot="%g %g" style="transform-origin:%gpx %gpx">\n  ' % (pid, name, name, px_, py_, px_, py_)) + '\n  '.join(o for o in out if 'd=""' not in o) + '\n</g>'
 
 svg = []
