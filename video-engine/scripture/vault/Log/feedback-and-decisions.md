@@ -127,6 +127,11 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   are round sleeve bulges forming its sides with mitten fists at the hips; long thin legs (~1.8 heads); ~4 heads tall;
   dark outline + warm rim light. Rebuilt in code as `art/creatorman.js` (`creatorMan`, look `iceSuit`), compared side by
   side with the creator frame: `docs/design/creator_built_v1.png`.
+- User: "No where near close". Lifted the creator character's exact outlines from the frame (GrabCut silhouette, colour
+  regions, simplified to spline points in head units) into `art/creatorshapes.js`; overlay confirms the silhouette.
+  User: "The silhouette matches sure but whats rendered sucks". Added the creator's render: cut-out card thickness (light
+  edge band + warm hot line), thick stamped outer outline, multiply shadow mass and scene tint, soft-light grain.
+  Comparison (creator | code replica | admiral on the same construction): `docs/design/creator_render_v2.png`.
 
 ## Standing decisions
 
