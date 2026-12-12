@@ -60,6 +60,14 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   coat, collar and suit drawn as one silhouette (shared outline, inner lines thin and soft), thicker sleeves (armW .56),
   bigger fists, no gradients. Sheet: `docs/design/iceSuit_rick_v3.png`. Rule 12 updated to name the right base.
 
+## 2026-12-12: the user's improved admiral sheet
+- The user sent an improved version of our sheet ("this is an improved look"), saved as `docs/design/iceSuit_target.webp`.
+- Matched in `art/rickman.js`: rounded-square head lifted clear of the shoulders, big round afro, green sleep mask with a
+  diamond print and two printed eyes, tall stand-up coat collar in front of the hair, coat worn as a cape with white front
+  edges and a dark inside, straight white vest with collar points, purple shirt V, yellow tie and dark buttons, gold oval
+  epaulettes with long flared fringe, dark purple sleeves, big fists, dark flat shoes, no rim light, no gradients.
+- Side-by-side: `docs/design/iceSuit_rick_v4.png`.
+
 ## Standing decisions
 
 - Final MP4s under 100 MB, -14 LUFS.
