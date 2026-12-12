@@ -232,6 +232,21 @@ def ice_admiral():
 
 GLOW = None     # L-mode layer: what glows on its own (lava); saved as LOOK_glow.png for the scene's emission
 LRED, LORA, LYEL, LINK = (222, 58, 30, 255), (255, 128, 34, 255), (255, 214, 84, 255), (112, 18, 14, 255)
+def lava_tex(m, rp, seed):
+    """Cel-shaded molten lava over a bool mask m (rp = pixels per head unit): long downward strands shaded in bands
+    (dark red at the edges -> red -> orange -> yellow-hot), dark contour lines between the bands, a few white glints."""
+    h_, w_ = m.shape; rs_ = np.random.RandomState(seed)
+    fl = ndi.gaussian_filter(rs_.rand(h_, w_).astype(np.float32), (.2 * rp, .04 * rp)); fl = (fl - fl.mean()) / (fl.std() + 1e-6)
+    fl2 = ndi.gaussian_filter(rs_.rand(h_, w_).astype(np.float32), .05 * rp); fl2 = (fl2 - fl2.mean()) / (fl2.std() + 1e-6)
+    dist = ndi.distance_transform_edt(m) / rp                                   # hotter toward the middle of the flow
+    v = .75 * fl + .15 * fl2 + np.clip(dist / .09, 0, 1) * 1.6 - .9
+    band = np.digitize(v, [-.7, .05, .75, 1.45])
+    pal = np.array([(140, 22, 16), (214, 52, 28), (246, 100, 30), (255, 156, 44), (255, 226, 110)], np.float32)
+    col = pal[band]
+    cont = (band != np.roll(band, 1, 0)) | (band != np.roll(band, 1, 1))
+    col[cont & (np.minimum(band, np.roll(band, 1, 0)) < 2)] = (112, 18, 14)
+    pk = (fl2 > 2.1) & (band >= 3); col[ndi.binary_dilation(pk, iterations=max(1, int(.008 * rp)))] = (255, 248, 214)
+    return col
 def lava_flecks(d, x0_, y0_, x1_, y1_, n, seed, big=.05):
     """Flame-shaped flecks pointing up: orange teardrops with yellow hearts (the cel look of molten lava)."""
     rs_ = np.random.RandomState(seed)
@@ -240,12 +255,13 @@ def lava_flecks(d, x0_, y0_, x1_, y1_, n, seed, big=.05):
         for col_, k_ in ((LORA, 1.0), (LYEL, .5)):
             d.polygon([P(x_, y_ - h_ * k_), P(x_ + w_ * k_, y_ - h_ * k_ * .2), P(x_ + w_ * k_ * .7, y_ + w_ * k_ * .5), P(x_, y_ + w_ * k_ * .8), P(x_ - w_ * k_ * .7, y_ + w_ * k_ * .5), P(x_ - w_ * k_, y_ - h_ * k_ * .2)], fill=col_)
 def lava_mask(img, m, seed, glow=150):
-    """Paint a molten-lava region (bool mask): dark-red ink rim, red body, orange/yellow flame flecks; mark it in GLOW."""
+    """Paint a molten-lava region (bool mask): dark-red ink rim + banded lava texture; mark it in GLOW."""
     back = ndi.binary_dilation(m, iterations=max(1, int(.022 * R))) | (ndi.shift(m.astype(np.float32), (.03 * R, .025 * R), order=0) > .5)
     l = layer(); l.paste(Image.new('RGBA', (W, H), LINK), (0, 0), Image.fromarray((back * 255).astype(np.uint8))); img.alpha_composite(l)
-    l = layer(); l.paste(Image.new('RGBA', (W, H), LRED), (0, 0), Image.fromarray((m * 255).astype(np.uint8))); img.alpha_composite(l)
-    ys_, xs_ = np.nonzero(m); x0_, x1_ = (xs_.min() - CX) / R, (xs_.max() - CX) / R; y0_, y1_ = (ys_.min() - CY) / R, (ys_.max() - CY) / R
-    clip_paint_m(img, m, lambda d, l_: lava_flecks(d, x0_, y0_, x1_, y1_, int(40 * (x1_ - x0_) * (y1_ - y0_)) + 3, seed))
+    ys_, xs_ = np.nonzero(m); y0_, y1_, x0_, x1_ = ys_.min(), ys_.max() + 1, xs_.min(), xs_.max() + 1
+    sub = m[y0_:y1_, x0_:x1_]; col = lava_tex(sub, R, seed)
+    px = np.zeros((y1_ - y0_, x1_ - x0_, 4), np.uint8); px[..., :3] = col.astype(np.uint8); px[..., 3] = sub * 255
+    l = layer(); l.paste(Image.fromarray(px, 'RGBA'), (int(x0_), int(y0_))); img.alpha_composite(l)
     g = np.asarray(GLOW).copy(); g[m] = np.maximum(g[m], glow); GLOW.paste(Image.fromarray(g))
 def lava(img, poly, core=None):
     lava_mask(img, np.asarray(mask_of(poly)) > 0, len(poly))
@@ -327,15 +343,19 @@ def magma_admiral():
     d = ImageDraw.Draw(img)
     for s_ in (-1, 1): clip_paint(img, head, lambda d_, l, s_=s_: d_.polygon(spline([(s_ * 1.1, -.6), (s_ * .78, -.62), (s_ * .82, -.1), (s_ * 1.1, -.05)], n=6), fill=(22, 18, 26, 255)))   # short black sideburns
     clip_paint(img, head, lambda d_, l: d_.rectangle([P(-1.2, -.5), P(1.2, -.3)], fill=(150, 96, 70, 160)))   # the cap's shadow on his brow
-    # stern face: heavy brows slanting down to the nose, narrowed eyes, long nose, deep frown lines, downturned mouth
+    # face in the house style (like the ice admiral's): half-lidded eyes under lids tilted into a cool glare, clean wedge
+    # brows angled down to the nose, a small set mouth, the black goatee, a simple burn scar on his left cheek (screen left)
+    scar = blob(-.6, .22, .2, .3, ((3, .12, .5), (5, .06, 1.3)), rot=.3)
+    clip_paint(img, head, lambda d_, l: d_.polygon(scar, fill=(168, 104, 80, 255)))
+    clip_paint(img, head, lambda d_, l: [d_.ellipse([P(x_ - .035, y_ - .025), P(x_ + .035, y_ + .025)], fill=(222, 176, 146, 255)) for x_, y_ in ((-.66, .1), (-.56, .3), (-.64, .38))])
     for s_ in (-1, 1):
-        d.polygon([P(s_ * .62, -.32), P(s_ * .1, -.15), P(s_ * .1, -.04), P(s_ * .6, -.2)], fill=INK)
-        w0, w1 = P(s_ * .28 - .15, -.04), P(s_ * .28 + .15, .12); d.chord([w0[0], w0[1], w1[0], w1[1]], 0, 180, fill=(244, 238, 228, 255))
-        q = P(s_ * .26, .03); d.ellipse([q[0] - .045 * R, q[1] - .045 * R, q[0] + .045 * R, q[1] + .045 * R], fill=INK)
-        d.line([P(s_ * .46, .0), P(s_ * .1, .06)], fill=INK, width=int(.05 * R))
-        d.line(spline([(s_ * .16, .28), (s_ * .3, .44), (s_ * .32, .58)], n=8, closed=False), fill=(130, 80, 60, 255), width=int(.03 * R))
-    d.line(spline([(-.02, .02), (.04, .2), (.1, .3), (-.02, .32)], n=8, closed=False), fill=(120, 72, 52, 255), width=int(.035 * R))
-    d.line(spline([(-.24, .58), (0, .5), (.24, .58)], n=10, closed=False), fill=INK, width=int(.06 * R))
+        ex, ey = s_ * .27, -.02
+        w0, w1 = P(ex - .15, ey - .06), P(ex + .15, ey + .14); d.chord([w0[0], w0[1] - .02 * R, w1[0], w1[1] + .04 * R], 0, 180, fill=(246, 240, 232, 255))
+        a_, b_ = P(ex - .11, ey + .0), P(ex + .11, ey + .16); d.pieslice([a_[0], a_[1] - .08 * R, b_[0], b_[1] - .08 * R], 0, 180, fill=INK)
+        d.line([P(ex + s_ * .17, ey - .03), P(ex - s_ * .17, ey + .03)], fill=INK, width=int(.07 * R))              # lid tilted down toward the nose
+        d.polygon([P(ex + s_ * .2, ey - .3), P(ex - s_ * .16, ey - .2), P(ex - s_ * .17, ey - .12), P(ex + s_ * .2, ey - .22)], fill=INK)   # wedge brow
+    d.line(spline([(-.18, .5), (0, .47), (.18, .5)], n=8, closed=False), fill=INK, width=int(.055 * R))
+    clip_paint(img, head, lambda d_, l: d_.polygon(spline([(-.26, .7), (0, .66), (.26, .7), (.2, .88), (0, 1.06), (-.2, .88)], n=8), fill=(18, 14, 20, 255)))   # black goatee (user reference)
     # white cap with a teal band, a blue emblem and a teal brim (sits over the head, not clipped)
     crown = spline([(-.98, -.5), (-.96, -1.02), (-.5, -1.32), (.5, -1.32), (.96, -1.02), (.98, -.5)], n=10)
     inked(img, crown, (244, 242, 236, 255), w=.05, heavy=(.03, .03)); shade(img, crown, .2, tone=(.74, .74, .86))
@@ -376,7 +396,7 @@ def frost_layers(base, x0, y0, kind='ice'):
         ysx = ys_src + (n2 - .5) * .35 * Rp                       # wavy top edge where his chest starts to melt
         on_body = np.abs(xx - U(.06, 0)[0]) < .78 * Rp            # the pour stays on the jacket, not the cape
         g1 = np.where((yy >= ysx[None, :]) & on_body, (yy - ysx[None, :]) / Rp / (2.4 * (.35 + 1.0 * n1[None, :])), 9)
-        grow = np.minimum(g1, np.minimum(np.hypot(xx - ax, yy - ay), np.hypot(xx - bx_, yy - by_)) / Rp / 2.0) + .025 * nz
+        grow = np.minimum(g1, np.minimum(np.hypot(xx - ax, yy - ay) / 2.0, np.hypot(xx - bx_, yy - by_) / 1.1) / Rp) + .025 * nz
     hcx, hcy = U(0, .3); grow = np.where(np.hypot(xx - hcx, (yy - hcy) * 1.05) < .98 * Rp, 9, grow)   # his face stays clear
     if kind == 'ice': ccx, ccy = U(-1.18, .52); grow = np.where(np.hypot(xx - ccx, yy - ccy) < .5 * Rp, 9, grow)   # the crystal stays a crystal
     # crystalline cells: nearest-seed labels -> white crack lines on the cell edges, two ice tones per cell
@@ -387,9 +407,7 @@ def frost_layers(base, x0, y0, kind='ice'):
     col = np.zeros((bh, bw, 3), np.float32); col[:] = (150, 204, 240); col[tone > .6] = (118, 180, 232); col[tone < .2] = (186, 226, 250)
     col[ndi.binary_dilation(edge)] = (255, 255, 255)
     if kind == 'magma':   # cel lava: red body, vertical orange flame shapes with yellow hearts, dark-red edges round the flames
-        fl = ndi.gaussian_filter(rs.rand(bh, bw).astype(np.float32), (.07 * Rp, .022 * Rp)); fl = (fl - fl.mean()) / (fl.std() + 1e-6)
-        col[:] = LRED[:3]; o_ = fl > .55; y_ = fl > 1.3
-        col[o_] = LORA[:3]; col[y_] = LYEL[:3]; col[o_ & ~ndi.binary_erosion(o_, iterations=1)] = LINK[:3]
+        col = lava_tex(al > .5, Rp, 11)
     sh = ndi.shift(al, (-.03 * Rp, -.03 * Rp), order=0) > .5; col[(al > .5) & ~sh & (kind == 'ice')] = (92, 150, 214)   # cool shade on the lower right
     # ice spikes standing out from the outline where the frost reaches (legs, cape hem, the raised arm)
     sp = Image.new('L', (bw * 2, bh * 2), 0); dsp = ImageDraw.Draw(sp)
@@ -408,7 +426,9 @@ def frost_layers(base, x0, y0, kind='ice'):
     spike_grow = ndi.grey_dilation(np.where(rim_, grow, 9), size=int(.18 * Rp)) + .02
     # ink lines (outline, buttons, face) show through the ice
     rgb0 = np.asarray(base)[..., :3].astype(np.float32); ink = ndi.gaussian_filter(((rgb0.sum(-1) < 170) & (al > .3)).astype(np.float32), .6)
-    a = np.clip(np.maximum(al * (.78 if kind == 'ice' else .97) * (1 - ink * (kind == 'ice')), spa), 0, 1); g2 = np.where(al > .5, grow, np.where(spa > 0, spike_grow, 9))
+    a = np.clip(np.maximum(al * (.78 if kind == 'ice' else .97) * (1 - ink * (kind == 'ice')), spa), 0, 1)
+    if kind == 'magma': a = a * (rgb0.mean(-1) < 160)          # lava stays off the white cape
+    g2 = np.where(al > .5, grow, np.where(spa > 0, spike_grow, 9))
     col[(spa > .05) & (al < .5)] = (176, 222, 250)
     Image.fromarray(np.dstack([col.astype(np.uint8), (a * 255).astype(np.uint8)]), 'RGBA').save(os.path.join(OUT, LOOK + '_power.png'))
     Image.fromarray((np.clip(g2, 0, 1) * 65535).astype(np.uint16)).save(os.path.join(OUT, LOOK + '_grow.png'))
