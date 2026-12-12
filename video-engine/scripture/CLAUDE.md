@@ -1,0 +1,71 @@
+# Video engine: standing rules
+
+## Character motion (applies to every new video and every re-render)
+The user's bar: characters must move as fluidly and actively as the reference creator's
+(One Piece explainer shorts in docs/ref + the uploads studied in docs/motion-analysis.md).
+Read `docs/motion-analysis.md` before writing shots. In short:
+
+1. **Act out the narration, on the word.** Every phrase gets a physical action that matches
+   it, timed to the spoken word: `acts: [["@kicked", "kick"], ["@laughed", "laugh"]]`
+   (p3d/acts.js). Aim for a new action every 0.5-1 s on screen.
+2. **Repeat actions for as long as the phrase lasts.** "every kick" = a flurry:
+   `["@every", "kick", {"n": 3}]` or `{"until": 2.4}`. Chewing, stretching and straining loop.
+3. **Characters fill the frame**: 60-80% of frame height. Wides only as `o.establish` shots
+   (max 25% of shots).
+4. **Characters turn and enter.** Use `turn`, `look`, `turnaway`, `enter`, `drop`, `exit`.
+   Fighters square up in profile (`sideOK: 1`, `face: "<other actor key>"`).
+5. **Act with props and the body.** Hold, lift, bite, offer things. Show changes on the body
+   (stretch, grow, squash). Things that land on a character make it squash, with stars and a ring.
+6. **Big impacts.** Kicks, punches and landings make screen-size gold and white bursts.
+   Smears on fast limbs. Wobble lines on strain, laughing and shaking.
+7. **The camera always travels a little and cuts about every 1-2 s** (updated from the creator's upgraded
+   videos, `docs/ref/up2`): a slow push-in, arc, crane or low hero push in every shot (up to 40% of its
+   distance), shallow focus on close shots, and a whip-blur transition when the place changes (about one per 12 s).
+8. **Paper characters always use `skel: 1`** (3D-skeleton legs). Without it, any knee bend
+   splays the legs out like a frog.
+9. **Something is always moving**: breathing, sway, bobbing (`lively`, on by default).
+10. **Cinematic light** (upgraded reference): every set has a mood, not daylight. Deep coloured skies (night navy,
+    burning sunset, dusk), a warm or cold key with a contrasting rim on the characters, bloom on fire and VFX,
+    a strong grade with a vignette (`EP.look`), and embers or particles in the air.
+11. **Act the emotion, not just the motion** (user feedback on the mocap test). Faces match the stakes: in war nobody
+    smiles, background fighters included (anger, strain, fear). A rescue run is a faster sprint with a worried,
+    desperate face. Actions that chain (run into a blow, get hit) are one continuous motion with no stop or reset in
+    between. Powers show on the attacking body (a lava fist is lava).
+12. **Characters are NEVER 3D** (user, 2026-12-12: "I never want it in 3d NEVER"). Characters are flat 2D canvas drawings
+    (`art/rickman.js`: Rick bean body, the creator's thick sleeves and big fists, clothing as one silhouette). No 3D models,
+    no gradient shading. Do NOT use the `rick/lib/flat.js` flat-actor look: the user rejected it on 2026-12-09 and again on
+    2026-12-12. Only the world/backgrounds may be 3D.
+    When the user gives a reference drawing, TRACE it: measure it on a grid in head units, sample its colours, draw at those
+    coordinates and verify with a 55% overlay on the reference before showing anything (see `RICK_LOOKS.iceSuit.draw`).
+
+**Gate:** `python3 tools/motioncheck.py build/X.timed.json` must report 0 fails before any
+full render. Also run `tools/framecheck.py` and `tools/stagecheck.py`. Show the user a
+contact sheet of motion (every 2nd frame over ~1.3 s of a key beat) before a full render.
+
+## Naming rule (anime and other franchise videos)
+Real character, series and signature-move names are allowed **only** in the ElevenLabs narration script (the
+`text` sent to TTS). Everywhere else (code, PAPER keys, file names, effect names, comments, image or video prompts,
+overlay words and burned-in captions) use consistent visual descriptions instead (for example "fireHat", "the giant").
+Captions transcribe the audio, so swap names one word for one word (he, the giant, the admiral) to keep caption timing.
+
+## Pipeline reminders
+- p3d episodes render with `node p3d/render3d.js build/X.timed.json out.mp4 --audio mix.wav --workers 2 --dir build/X_frames`
+  (`--dir` makes a crashed render resumable; a full render takes ~10 s per frame per worker).
+- Final encode under 100 MB: `ffmpeg -c:v libx264 -crf 20 -preset slow -pix_fmt yuv420p -movflags +faststart -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:a aac -b:a 192k`.
+- Music: generate the bed with `python3 tools/beatgen.py build/X.music.wav <secs> <seed> 0 <mood>` (reference vibe, no clap;
+  mood = emotional / hype / mystery / chill, matched to the story) and lay it
+  under the narration with `python3 tools/musicbed.py voice.wav music.wav mix.wav` (music 9 dB under the voice: clearly
+  audible but the voice always on top).
+- Narration: follow `docs/narration-analysis.md` (measured from the reference creator): paradox hook + matching "?!" title
+  card, one question answered as a so/but/then chain, ~195 words at ~3 words/s, no pause tags or "..." breaks, hard
+  numbers, a turn phrase at the twist, and a two-line callback ending that flips the hook. Dry and quick, not trailer voice.
+- ElevenLabs credits are scarce: never repeat a generation to retry.
+
+## Obsidian vault (keep it current with every video)
+`vault/` is the user's Obsidian vault for these videos (home: `vault/INDEX.md`). For every new or re-rendered video:
+1. Run `python3 tools/vault_build.py` (regenerates `vault/Videos/<series>/<ep>.md` from lines, shots and videos;
+   text under each note's "## Production notes" heading is kept).
+2. Write that video's production notes there: what was built, fixes, QA results, audio, render time, user feedback.
+3. Log new user feedback in `vault/Log/feedback-and-decisions.md`, update `vault/Log/ideas-backlog.md`, and update
+   `vault/Pipeline/*` when a rule, tool or credit balance changes.
+4. Lint: `python3 <obsidian-notes skill>/scripts/vault_lint.py vault` must show 0 errors.

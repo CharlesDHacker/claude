@@ -1,0 +1,44 @@
+SOURCE: 04775411-tiktokio.com1795777984_h4rLwas5QqMp4UNcVnip.mp4 (576x1024, 70.0 s)
+METHOD: captions read from 4 fps full-frame contact sheets plus 10 fps caption-band sheets (work_A/).
+
+1. TOPIC
+Frieren: Beyond Journey's End. How Qual's demon spell Zoltraak, which once killed 70% of mages in its region, became "ordinary magic": humans analysed it, built defensive magic against it, and Fern now uses a reworked version to kill demons.
+
+2. TITLES (big text at the top of the frame / overlays)
+[00:00-00:04.5] THIS SPELL KILLED... 70% OF MAGES?!   (white line, then orange/red line)
+[00:04.75-00:05.75] ORDINARY MAGIC
+[00:08.75-00:09.5] FIRST PIERCING SPELL
+[00:33.5-00:34.25] countdown overlay "0:58" > "0:56" > "0:53" > "0:51"   (timer graphic for the mana drain, not a title)
+[00:55.25-00:56.5] NOT ZOLTRAAK
+[01:07.0-01:09.6] End card: "Follow for more anime, explained." + "Subscribe to our channel for more videos like this!" + SUBSCRIBE > SUBSCRIBED button
+[01:09.75] the opening title appears again (loop frame)
+
+3. TRANSCRIPT
+Legend: *word* = yellow caption text; _word_ = red caption text; plain = white. [?] = possible missed or uncaptioned words.
+[00:00] *Zoltraak* once killed _seventy percent_ [?] in its region.
+[00:03] Now it's called _ordinary magic._
+[00:06] A demon named _Qual_ invented it, the _first piercing_ _spell_ in history.
+[00:10] It _punched through_ human defensive magic and magic-resistant gear, _straight to the body._
+[00:15] *Himmel's* party _couldn't beat Qual_, so they _sealed_ _him_ instead.
+[00:18] But while he slept, mages everywhere _took his spell apart_, and _Frieren helped_ _crack it._
+[00:24] Within a few years it joined human magic, so they built a _new shield_ against it.
+[00:28] That shield _syncs with the blast_ and _spreads its power out_, but a wide one drains your mana in _under a minute._
+[00:34] So *Fern* raises it in _small sections_, right as _each blast lands._
+[00:39] Eighty years later, *Qual* woke, fired his _masterpiece_, and _Fern blocked it._
+[00:44] Then *Frieren* flew up and finished him with *Zoltraak*, _his own spell._
+[00:49] But demons learned to _block it too_, so *Fern* fires a version reworked to _kill demons_, and *Lügner* says it _isn't_ [?].
+[00:56] It's still the _quickest spell_ to fire, and since *Fern* grew up with it, *Frieren* admits *Fern's Zoltraak* _could kill her._
+[01:03] *Qual* made a spell to _kill humans._
+[01:05] Humans _made it ordinary._
+
+4. NOTES
+- No character dialogue: every caption is in the single narrator style (no quotes, no alternate font/position).
+- Caption chunks as shown on screen, with start times: 0.0 "Zoltraak once killed" | 1.2 "seventy percent" | 2.7 "in its region." | 3.7 "Now it's called" | 5.7 "ordinary magic." | 6.1 "A demon named" | 6.9 "Qual invented it," | 8.2 "the first piercing" | 9.1 "spell in history." | 10.3 "It punched through" | 11.1 "human defensive magic" | 12.5 "and magic-resistant gear," | 14.1 "straight to" | 14.7 "the body." | 15.4 "Himmel's party" | 16.0 "couldn't beat Qual," | 17.2 "so they sealed" | 17.8 "him instead." | 18.8 "But while" | 19.2 "he slept," | 20.0 "mages everywhere" | 20.9 "took his" | 21.5 "spell apart," | 22.2 "and Frieren helped" | 23.2 "crack it." | 24.0 "Within a few" | 24.5 "years it joined" | 25.4 "human magic," | 26.3 "so they built" | 26.8 "a new shield" | 27.5 "against it." | 28.4 "That shield syncs" | 29.3 "with the blast" | 30.1 "and spreads" | 30.6 "its power out," | 31.5 "but a wide" | 32.1 "one drains" | 32.7 "your mana" | 33.1 "in under" | 33.7 "a minute." | 34.4 "So Fern" | 35.1 "raises it in" | 35.8 "small sections," | 36.9 "right as" | 37.4 "each blast lands." | 39.6 "Eighty years later," | 40.8 "Qual woke," | 41.7 "fired his masterpiece," | 43.1 "and Fern" | 43.7 "blocked it." | 44.5 "Then Frieren" | 45.3 "flew up and" | 46.3 "finished him" | 46.8 "with Zoltraak," | 47.8 "his own spell." | 49.1 "But demons learned" | 50.0 "to block" | 50.4 "it too," | 51.2 "so Fern fires" | 52.1 "a version" | 52.6 "reworked to" | 53.3 "kill demons," | 54.2 "and Lügner says" | 55.0 "it isn't" | 56.8 "It's still the" | 57.5 "quickest spell" | 58.1 "to fire," | 58.9 "and since Fern" | 59.7 "grew up" | 60.0 "with it," | 60.6 "Frieren admits" | 61.3 "Fern's Zoltraak" | 62.2 "could kill her." | 63.3 "Qual made a" | 63.9 "spell to" | 64.4 "kill humans." | 65.4 "Humans" | 65.8 "made it ordinary."
+- Caption gaps (no caption on screen, checked at 10 fps). Audio loudness could not show whether words are spoken there because music and effects run the whole time:
+  * 02.2-02.6 between "seventy percent" and "in its region." Possibly uncaptioned "of mages" (the title says "70% OF MAGES"). Marked [?].
+  * 04.6-05.6 while the ORDINARY MAGIC title pops in, then "ordinary magic." Probably just a pause.
+  * 08.4-09.0 while the FIRST PIERCING SPELL title pops in. Probably a pause.
+  * 38.8-39.5 scene change before "Eighty years later". Sentence break.
+  * 55.6-56.7 after "it isn't", while the NOT ZOLTRAAK title is shown. The narration may say "Zoltraak" here without a caption, or simply pause. Marked [?].
+- "Lügner" is shown with an umlaut in the caption.
+- Colours: Zoltraak, Himmel's, Fern (mostly), Qual (in "Qual woke"/"Qual made a"), Frieren (in "Then Frieren"/"Frieren admits"), Lügner and "Fern's Zoltraak" are yellow. Red is used for emphasis words; "Qual" in "Qual invented it", "Frieren" in "and Frieren helped" and "Fern" in "and Fern blocked it" are red, not yellow.

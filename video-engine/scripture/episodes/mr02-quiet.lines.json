@@ -1,0 +1,445 @@
+{
+ "title": "A QUIET PLACE",
+ "subtitle": "the whole movie, start to finish",
+ "source": "A Quiet Place (2018, dir. John Krasinski). Plot checked against the IMDb plot summary, Wikipedia, The Review Geek plot synopsis, Looper and Den of Geek ending explainers, CinemaBlend ending and monsters explained. All dialogue paraphrased; no film footage, actors, creature design or costume designs reproduced.",
+ "voices": {
+  "ollie": {
+   "name": "Matt Marlow",
+   "voice_id": "jnqK4oKgAruCsCiylRIB"
+  },
+  "kern": {
+   "name": "Goofy Cartoon Kid",
+   "voice_id": "BRruTxiLM2nszrcCIpz1"
+  }
+ },
+ "takes": {
+  "ollie": "ollie_a",
+  "kern": "kern_a"
+ },
+ "lines": [
+  {
+   "id": "Q01",
+   "who": "ollie",
+   "say": "[whispers] A family walks barefoot down a path of sand. Nobody says a word. Because in this movie... if you make a sound, you die.",
+   "cap": [
+    "A family walks {o:barefoot}",
+    "down a path of sand.",
+    "Nobody says a word.",
+    "If you make a {r:sound...}",
+    "{r:you die.}"
+   ]
+  },
+  {
+   "id": "Q02",
+   "who": "kern",
+   "say": "[excited] Ooh, A Quiet Place! I LOVE this one!",
+   "cap": [
+    "Ooh, {o:A Quiet Place!}",
+    "I {pop:LOVE} this one!"
+   ]
+  },
+  {
+   "id": "Q03",
+   "who": "ollie",
+   "say": "[deadpan] Kernel. You are a bucket of popcorn. You are the loudest thing in this building.",
+   "cap": [
+    "Kernel.",
+    "You are {o:popcorn.}",
+    "The {r:loudest} thing here."
+   ]
+  },
+  {
+   "id": "Q04",
+   "who": "kern",
+   "say": "[whispers] ...I can be quiet.",
+   "cap": [
+    "...I can be {o:quiet.}"
+   ]
+  },
+  {
+   "id": "Q05",
+   "who": "ollie",
+   "say": "[sighs] Fine. The whole movie, start to finish. Spoilers. And we whisper.",
+   "cap": [
+    "The {o:whole movie.}",
+    "{r:Spoilers.}",
+    "And we {o:whisper.}"
+   ]
+  },
+  {
+   "id": "Q05A",
+   "who": "ollie",
+   "say": "[deadpan] And don't touch the poster.",
+   "cap": [
+    "And don't touch",
+    "the {r:poster.}"
+   ]
+  },
+  {
+   "id": "Q05B",
+   "who": "kern",
+   "say": "[whispers] Tiny boop. [screams] WHOA-OA-OA!",
+   "cap": [
+    "Tiny {o:boop.}",
+    "{pop:WHOA-OA-OA!}"
+   ]
+  },
+  {
+   "id": "Q06",
+   "who": "ollie",
+   "say": "[quietly] Day eighty-nine. Blind monsters have wiped out most of the world. They can't see you. But they hear everything.",
+   "cap": [
+    "{o:Day 89.}",
+    "{r:Blind monsters}",
+    "wiped out the world.",
+    "They can't see you.",
+    "But they {r:hear everything.}"
+   ]
+  },
+  {
+   "id": "Q07",
+   "who": "ollie",
+   "say": "The Abbott family survives by talking in sign language, walking on sand, and never, ever making noise.",
+   "cap": [
+    "The {o:Abbott} family",
+    "talks in {o:sign language,}",
+    "walks on sand,",
+    "and {r:never} makes noise."
+   ]
+  },
+  {
+   "id": "Q08",
+   "who": "ollie",
+   "say": "In an empty store, little Beau finds a toy rocket. His dad, Lee, takes out the batteries. Too loud.",
+   "cap": [
+    "Little {o:Beau}",
+    "finds a {o:toy rocket.}",
+    "Dad takes the {r:batteries.}",
+    "Too loud."
+   ]
+  },
+  {
+   "id": "Q09",
+   "who": "ollie",
+   "say": "But his big sister Regan gives him the toy back. And Beau sneaks the batteries.",
+   "cap": [
+    "But {o:Regan}",
+    "gives the toy back.",
+    "And Beau {r:sneaks the batteries.}"
+   ]
+  },
+  {
+   "id": "Q10",
+   "who": "kern",
+   "say": "[whispers] No no no no no.",
+   "cap": [
+    "{r:No no no no no.}"
+   ]
+  },
+  {
+   "id": "Q11",
+   "who": "ollie",
+   "say": "[tense] Walking home, across a bridge... the toy turns on.",
+   "cap": [
+    "Walking home,",
+    "across a bridge...",
+    "the toy {r:turns on.}"
+   ]
+  },
+  {
+   "id": "Q12",
+   "who": "ollie",
+   "say": "[low] Lee runs for him. He's too late.",
+   "cap": [
+    "Lee runs for him.",
+    "He's {r:too late.}"
+   ]
+  },
+  {
+   "id": "Q13",
+   "who": "ollie",
+   "say": "A year later, they live on a farm built for silence. Sand paths. A soundproof basement. And red lights that mean... danger.",
+   "cap": [
+    "A year later,",
+    "a farm built for {o:silence.}",
+    "Sand paths.",
+    "A soundproof basement.",
+    "And {r:red lights}",
+    "that mean... {r:danger.}"
+   ]
+  },
+  {
+   "id": "Q14",
+   "who": "ollie",
+   "say": "Their mom, Evelyn, is pregnant. Which is a problem. Because babies cry.",
+   "cap": [
+    "Mom, {o:Evelyn,}",
+    "is {o:pregnant.}",
+    "Which is a problem.",
+    "Because {r:babies cry.}"
+   ]
+  },
+  {
+   "id": "Q15",
+   "who": "kern",
+   "say": "[whispers] Oh, that is a BIG problem.",
+   "cap": [
+    "That is a",
+    "{pop:BIG} problem."
+   ]
+  },
+  {
+   "id": "Q16",
+   "who": "ollie",
+   "say": "Regan is deaf, and she blames herself for Beau. Lee keeps building her hearing aids. None of them seem to work.",
+   "cap": [
+    "Regan is {o:deaf,}",
+    "and blames herself.",
+    "Lee builds her",
+    "{o:hearing aids.}",
+    "None of them work."
+   ]
+  },
+  {
+   "id": "Q17",
+   "who": "ollie",
+   "say": "Lee takes their son Marcus to a waterfall. The water is so loud, they can actually talk out loud. Even shout.",
+   "cap": [
+    "Lee takes {o:Marcus}",
+    "to a {o:waterfall.}",
+    "It's so loud,",
+    "they can {o:talk.}",
+    "Even {r:shout.}"
+   ]
+  },
+  {
+   "id": "Q18",
+   "who": "kern",
+   "say": "[whispers] Ohh. Loud noise hides your noise!",
+   "cap": [
+    "Ohh. {o:Loud noise}",
+    "hides {o:your noise!}"
+   ]
+  },
+  {
+   "id": "Q19",
+   "who": "ollie",
+   "say": "[dark] On the way home, they find an old man next to his wife's body. He looks at them... and screams. On purpose.",
+   "cap": [
+    "They find an {o:old man}",
+    "by his wife's body.",
+    "He looks at them...",
+    "and {r:screams.}",
+    "On purpose."
+   ]
+  },
+  {
+   "id": "Q20",
+   "who": "ollie",
+   "say": "[tense] Back home, Evelyn goes into labor. She hurries down to the basement... and steps right on a nail.",
+   "cap": [
+    "Evelyn goes",
+    "into {o:labor.}",
+    "She hurries downstairs...",
+    "and steps on a {r:nail.}"
+   ]
+  },
+  {
+   "id": "Q21",
+   "who": "kern",
+   "say": "[whispers] Ow ow ow ow ow.",
+   "cap": [
+    "{r:Ow ow ow ow ow.}"
+   ]
+  },
+  {
+   "id": "Q22",
+   "who": "ollie",
+   "say": "She drops a picture frame. Now a monster is in the house. She flips on the red lights.",
+   "cap": [
+    "She drops a frame.",
+    "A {r:monster} is inside.",
+    "She flips on",
+    "the {r:red lights.}"
+   ]
+  },
+  {
+   "id": "Q23",
+   "who": "ollie",
+   "say": "Lee sees the red lights from the field. He sends Marcus to set off fireworks to pull the monsters away.",
+   "cap": [
+    "Lee sees the lights.",
+    "Marcus sets off",
+    "{o:fireworks}",
+    "to pull them {o:away.}"
+   ]
+  },
+  {
+   "id": "Q24",
+   "who": "ollie",
+   "say": "And Evelyn gives birth in a bathtub. Without making a sound.",
+   "cap": [
+    "Evelyn gives birth",
+    "in a {o:bathtub.}",
+    "Without a {r:sound.}"
+   ]
+  },
+  {
+   "id": "Q25",
+   "who": "kern",
+   "say": "[whispers] She's the toughest person in this whole theater.",
+   "cap": [
+    "She's the {o:toughest}",
+    "person in this theater."
+   ]
+  },
+  {
+   "id": "Q26",
+   "who": "ollie",
+   "say": "Meanwhile, Regan and Marcus light a signal fire on top of a grain silo. Marcus falls through, and sinks into the corn.",
+   "cap": [
+    "Regan and Marcus",
+    "climb a {o:grain silo.}",
+    "Marcus {r:falls through}",
+    "and {r:sinks} into the corn."
+   ]
+  },
+  {
+   "id": "Q27",
+   "who": "ollie",
+   "say": "Regan pulls him out. Then a monster crashes in. But Regan's hearing aid screeches... and the monster runs.",
+   "cap": [
+    "Regan pulls him out.",
+    "A {r:monster} crashes in.",
+    "Her hearing aid",
+    "{o:screeches...}",
+    "and it {o:runs.}"
+   ]
+  },
+  {
+   "id": "Q28",
+   "who": "kern",
+   "say": "[whispers] Wait. It HATES that sound!",
+   "cap": [
+    "Wait.",
+    "It {pop:HATES} that sound!"
+   ]
+  },
+  {
+   "id": "Q29",
+   "who": "ollie",
+   "say": "Nobody notices. They hide in the truck. The monster attacks, and Lee is badly hurt.",
+   "cap": [
+    "They hide in the {o:truck.}",
+    "The monster {r:attacks.}",
+    "Lee is {r:badly hurt.}"
+   ]
+  },
+  {
+   "id": "Q30",
+   "who": "ollie",
+   "say": "[sad] He looks at Regan, and signs: I love you. I have always loved you.",
+   "cap": [
+    "He signs:",
+    "{o:I love you.}",
+    "{o:I have always}",
+    "{o:loved you.}"
+   ]
+  },
+  {
+   "id": "Q31",
+   "who": "ollie",
+   "say": "[sad] Then he screams. To pull the monster away from his kids.",
+   "cap": [
+    "Then he {r:screams.}",
+    "To pull it away",
+    "from his {o:kids.}"
+   ]
+  },
+  {
+   "id": "Q32",
+   "who": "kern",
+   "say": "[crying] No...",
+   "cap": [
+    "{r:No...}"
+   ]
+  },
+  {
+   "id": "Q33",
+   "who": "ollie",
+   "say": "[low] In the basement, Regan finds her dad's workshop. Every hearing aid he made her. And she figures it out.",
+   "cap": [
+    "Regan finds",
+    "Dad's {o:workshop.}",
+    "Every hearing aid.",
+    "And she {o:figures it out.}"
+   ]
+  },
+  {
+   "id": "Q34",
+   "who": "ollie",
+   "say": "[intense] She holds her hearing aid to a microphone. The speakers SCREECH. The monster's armor cracks open...",
+   "cap": [
+    "Hearing aid",
+    "to a {o:microphone.}",
+    "The speakers {r:SCREECH.}",
+    "Its armor {r:cracks open...}"
+   ]
+  },
+  {
+   "id": "Q35",
+   "who": "ollie",
+   "say": "[intense] And Evelyn blasts it with a shotgun.",
+   "cap": [
+    "And Evelyn {r:blasts it.}"
+   ]
+  },
+  {
+   "id": "Q36",
+   "who": "ollie",
+   "say": "[low] On the cameras, more monsters are coming. Evelyn looks at Regan... and cocks the shotgun. The end.",
+   "cap": [
+    "More monsters",
+    "are {r:coming.}",
+    "Evelyn looks at Regan...",
+    "and {o:cocks the shotgun.}",
+    "The end."
+   ]
+  },
+  {
+   "id": "Q37",
+   "who": "kern",
+   "say": "[shouting] LET'S GOOOO!",
+   "cap": [
+    "{pop:LET'S GOOOO!}"
+   ]
+  },
+  {
+   "id": "Q38",
+   "who": "ollie",
+   "say": "[deadpan] Kernel. Whisper.",
+   "cap": [
+    "Kernel.",
+    "{o:Whisper.}"
+   ]
+  },
+  {
+   "id": "Q39",
+   "who": "kern",
+   "say": "[whispers] ...let's go.",
+   "cap": [
+    "...let's go."
+   ]
+  },
+  {
+   "id": "Q40",
+   "who": "ollie",
+   "say": "[deadpan] And that's why you don't bring popcorn to A Quiet Place.",
+   "cap": [
+    "That's why you don't",
+    "bring {o:popcorn}",
+    "to {r:A Quiet Place.}"
+   ]
+  }
+ ]
+}

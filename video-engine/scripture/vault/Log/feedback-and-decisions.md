@@ -1,0 +1,81 @@
+---
+title: "Feedback and decisions"
+date: 2026-12-10
+tags: [log, feedback]
+---
+
+# Feedback and decisions
+
+Newest first. Add an entry whenever the user asks for or corrects something.
+
+## 2026-12
+
+- **The creator upgraded his visuals, camera and animations** (2026-12-11; new reference video saved as `docs/ref/up2/ref.mp4`). Matched in OP08: mood lighting per set (sunset war, navy night, dusk), stronger grade with bloom and vignette, a moving camera in every shot (push, arc, crane, low hero push) with shallow focus, and whip-blur transitions on changes of place. The old-look render was stopped at 267 frames and redone. Motion rule 7 and the motioncheck camera limits changed to match. Not yet copied: packed foreground crowds, glowing auras, glitch name tags, animated subscribe end card.
+- **OP08 naming rule**: no character, series or move names anywhere except the ElevenLabs narration script. Code, keys, file names, effect names, prompts and burned-in captions use visual descriptions instead. Applied in OP08: files renamed (`art/op08cast.js`, `p3d/op08sets.js`, `episodes/op08-free.lines.json`) and captions say "he", "the giant", "the admiral", "his brother".
+- **OP08 cast must look like the real characters** ("who tf are those guys"): the first stand-in designs were rejected. The user sent 6 reference images (crescent fortress island, white castle HQ with kanji, the giant captain, the sacrifice, the magma admiral, the kneeling fire youth). The cast and fortress were rebuilt to match them ([op08-free](../Videos/one-piece/op08-free.md)).
+- **OP08 brief**: "an amazing video, something that would take all night to finish while being in exceptional quality". Picked: Ace's death at Marineford, 2-minute epic (about 110 shots, new cast, battle VFX, 60 fps).
+- **OP07 Laboon must be in the water** (on the test sheet, baby Laboon sat on the pink rock: "Isnt on land / In water*"). Fix: whales now always swim with about a third of the body under the waterline and a splash ring at the water; the rock ledge moved left so no whale overlaps it; the spout was redrawn as a blue water fountain.
+- **OP07 references sent**: Twin Capes lighthouse, the Red Line and canal, the Rumbar Pirates on deck, Crocus, Brook with violin, baby Laboon, scarred Laboon with Luffy's Jolly Roger. Saved in `docs/ref/op07/`.
+- **Vault on phone**: the user opened an empty "Animations" vault in Obsidian on iPhone; the notes are delivered as a zip (Animation-Notes.zip) to unzip into that folder. Send a fresh zip after each video.
+- **Obsidian vault**: "write notes on our animation videos from now on. Add all our data to it." This vault is the answer; update it with every video.
+- **OP07 picked**: idea 3, Laboon (Why Laboon hits the Red Line).
+- **OP06 title**: the user asked for a title; options were given with the delivery.
+- **Narration style**: "Analyze the narration style of the other creators videos then see how we can improve ours." Result: [narration rules](../Pipeline/narration-rules.md).
+- **New narrator**: "Our narrator is kinda mid / sucks, find a better one, I got more credits." Switched to Clancy.
+- **Music**: no clapping sound; similar vibe to the reference creator's background track; quieter than the narrator but "loud enough to hear"; the audio should give off a vibe. Result: beatgen moods + musicbed at -9 dB ([music and mix](../Pipeline/music-and-mix.md)).
+- **OP06 topic**: "do 2", Kuma's "nothing happened". Use real 3D models for Zoro's swords. Reference images sent: Sorbet church, Thriller Bark, Kuma, young Kuma with Bonney, Luffy's Thriller Bark outfit.
+- **Motion overhaul**: "We can keep our artstyle, the issue is character movements." Characters must move as fluidly as the reference creator's. Rules made permanent: [motion rules](../Pipeline/motion-rules.md).
+- **Process**: show a motion contact sheet before every full render.
+
+- **Poses switched together, one set per scene.** The user said the movements look like poses switched together and every
+  scene plays on one set, and asked for a live view while characters act (the world moving behind them and a camera that
+  follows them: "Both"). Decision: retarget real motion capture onto the paper rig, put a fighting crowd, runners and
+  blasts behind the hero, follow the hero with the camera, and change place every shot. A 10 s test comes first.
+
+- **Mocap test: "sick", but no feeling in the run.** The user liked the 10 s motion-capture test but felt nothing as he ran.
+  Realism rules from the user: a brother about to be punched runs faster with a worried, desperate face; nobody smiles
+  in a war (background fighters included); stepping in front of the punch must be one fluid motion, running straight into
+  it and being hit at once, with no stop first; the punch must show the lava. Then asked for new video ideas and the cast needed.
+
+## After the mocap test: OP09 direction, narrator, Rick style
+- The reference creator's appeal is in the **arms**: noodle-like, thick and flexible. Built `art/rickman.js`: a Rick-style base person (wobbly off-white front-on head, dark bean body, ink noodle legs) with one-width curved tube arms and mitten fists, driven by mocap joints.
+- Blender is for **worlds only**, never 3D character models. First world: `worlds/duelIsle.glb` (split fire and ice island for OP09), built by `tools/blender/duel_isle.py`.
+- The narrator sounded **muffled, like a phone**. Measured: the raw ElevenLabs take itself is dark above 6 kHz, our chain does not dull it. `tools/musicbed.py` now brightens the voice (high-shelf, presence, de-esser, light compression); `VOICE_EQ=0` turns it off.
+
+## Rick-style base person: structure vs clothing
+- First pass put the creator's thick arms and a wide coat on Rick's narrow bean: "the body is so much more slimmer than
+  everything else". The creator's characters were measured (`docs/creator-proportions.md`): torso 1.1 to 1.5x head width.
+- Legs are only thin where skin shows; clothed legs take the clothing's shape (trouser columns, shorts over sticks).
+- Final direction: **Rick's structure** (head, bean body, short build) with the **creator's clothing and limbs**. Keep the
+  bean, but wide; feet are flat-soled shoes, not round blobs.
+
+## 2026-12-12: characters are never 3D
+- After the redo of the curly-haired admiral on the flat Rick-style renderer, the user said: "I never want it in 3d NEVER".
+- Decision: characters are pure flat 2D. One flat colour per shape and an ink outline. No soft or gradient shading,
+  no blurred light bands, no 3D models. `flat2d: true` on a look switches the flat renderer to this mode. Only the
+  world may be 3D (matches the earlier "No 3d models just the world itself").
+- Added as rule 12 in `video-engine/scripture/CLAUDE.md`. Design sheet: `docs/design/iceSuit_flat_v2.jpg`.
+- Then: "You were on track going in the direction now you're reusing styles ive already said i didnt like". The flat-actor
+  look in `rick/lib/flat.js` had already been rejected on 2026-12-09. Back to `art/rickman.js` (the "getting closer" version):
+  coat, collar and suit drawn as one silhouette (shared outline, inner lines thin and soft), thicker sleeves (armW .56),
+  bigger fists, no gradients. Sheet: `docs/design/iceSuit_rick_v3.png`. Rule 12 updated to name the right base.
+
+## 2026-12-12: the user's improved admiral sheet
+- The user sent an improved version of our sheet ("this is an improved look"), saved as `docs/design/iceSuit_target.webp`.
+- Matched in `art/rickman.js`: rounded-square head lifted clear of the shoulders, big round afro, green sleep mask with a
+  diamond print and two printed eyes, tall stand-up coat collar in front of the hair, coat worn as a cape with white front
+  edges and a dark inside, straight white vest with collar points, purple shirt V, yellow tie and dark buttons, gold oval
+  epaulettes with long flared fringe, dark purple sleeves, big fists, dark flat shoes, no rim light, no gradients.
+- Side-by-side: `docs/design/iceSuit_rick_v4.png`.
+- User: "how do you manage to make it worse?" / "Why cant you replicate it without?" Cause: shapes were eyeballed and
+  pushed through generic proportion knobs. Fix (method to keep): measure the reference on a grid in head-half-width units,
+  sample its colours, draw every shape at those coordinates (`RICK_LOOKS.iceSuit.draw` in `art/rickman.js`), and check by
+  overlaying the drawing on the reference at 55%. Arms and legs still follow mocap joints. Sheet: `docs/design/iceSuit_traced_v5.jpg`.
+
+## Standing decisions
+
+- Final MP4s under 100 MB, -14 LUFS.
+- ElevenLabs: one generation per take, never retry.
+- One Piece videos follow the reference creator's format: one narrator, captions, paradox hook, "?!" title.
+
+Related: [narration rules](../Pipeline/narration-rules.md), [motion rules](../Pipeline/motion-rules.md), [music and mix](../Pipeline/music-and-mix.md)

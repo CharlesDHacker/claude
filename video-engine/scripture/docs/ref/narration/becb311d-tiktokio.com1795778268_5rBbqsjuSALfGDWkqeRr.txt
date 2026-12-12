@@ -1,0 +1,39 @@
+TOPIC: Jujutsu Kaisen explainer. Why Sukuna's Domain Expansion (Malevolent Shrine) has no barrier, how its open-exit pact boosts its range, and how it was used against Mahoraga.
+
+Highlight legend: *word* = yellow caption text, _word_ = red caption text. In this video yellow is used only for names (Sukuna, Shibuya) and red for most other emphasis.
+Method: 4 fps full-frame contact sheets, plus 10 fps caption-band strips to catch short captions. The 10 fps pass found one caption the 4 fps pass missed ("and Dismantle", 00:41.9-00:42.0).
+
+TITLES (large text at the top, with on-screen time):
+- 00:00.0-00:04.0  "NO WALLS?!" (white "NO", purple "WALLS?!"). Comes back at 01:09.5 to the end for the loop.
+- 00:08.25-00:09.25 "GUARANTEED" (stylized gold text inside the scene, mid-frame, not a top title)
+- 00:10.9-00:12.1  "DOMAIN EXPANSION: MALEVOLENT SHRINE" (white over red)
+- 00:30.75-00:31.6 "200 m"
+- 00:34.0-00:34.8  "140 m"
+- 00:39.25-00:40.3 "CLEAVE"
+- 00:42.4-00:43.3  "DISMANTLE"
+- 01:07.25-01:09.5 End card: "Follow for more anime, explained." / "Subscribe to our channel for more videos like this!" / SUBSCRIBE button, which turns into SUBSCRIBED
+
+TRANSCRIPT:
+[00:00] *Sukuna's* Domain has _no walls_, so why can't anyone _escape_ it?
+[00:04] Every other Domain _seals you inside a barrier_, where its technique is _guaranteed_ to hit.
+[00:09] But when *Sukuna* calls out [?] _no barrier_ rises at all.
+[00:14] He _paints_ his Domain straight onto the real world, like a picture in the air _without a canvas_.
+[00:19] That's a truly _divine_ feat.
+[00:21] Then he adds a _pact_ that gives his victims a _path of escape_.
+[00:25] And that _open exit_ is the _trap_: it vastly boosts the range, so his _guaranteed_ hits reach a _200-meter radius_.
+[00:32] In *Shibuya* he held it to _140 meters_, along the ground, to _spare Megumi_.
+[00:38] Inside that ring, _Cleave_ attacks anything with _cursed energy_, and _Dismantle_ attacks _everything without it_.
+[00:44] Both rain down _endlessly_ until the Shrine disappears.
+[00:47] That's what hit _Mahoraga_, a shikigami that _adapts_ to anything and everything.
+[00:52] Once its _wheel turned_, it _followed his slices_, so the Shrine had to _bury it_ before it adapted again.
+[00:58] It was _nearly healed_ when *Sukuna* finished it with a _flaming arrow_: _Fuga, Open._
+[01:03] *Sukuna* gives you _a way out_.
+[01:05] He just makes sure you _never reach it_.
+
+NOTES / NON-NARRATION:
+- [?] at 00:10.9-00:12.1: no caption is shown (checked at 10 fps). The title card "DOMAIN EXPANSION: MALEVOLENT SHRINE" fills this gap while Sukuna does a hand sign. The invocation is probably spoken here, by the narrator or as a Sukuna character line, but it is not captioned.
+- Short caption gaps with no apparent missing words: 00:08.2-00:08.7 (the "GUARANTEED" graphic shows, then "to hit." resumes) and 00:42.1-00:42.6 (the "DISMANTLE" title shows).
+- "Fuga, Open." (01:02.1-01:03.3) is Sukuna's incantation. It uses the normal caption style (all red, no quotation marks), so it may be voiced by the narrator or by Sukuna. The captions do not say which.
+- No caption uses quotation marks or a different style.
+- End card (01:07.25 on) is a subscribe overlay, not a word-by-word caption. It is probably not narrated.
+- Small-font captions (same speaker, two lines): "inside a barrier," "without a canvas." "boosts the range," "200-meter radius." "along the ground," "to spare Megumi." "Inside that ring," "attacks everything".

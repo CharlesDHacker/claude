@@ -1,0 +1,380 @@
+{
+ "title": "FINAL DESTINATION",
+ "subtitle": "the whole movie, start to finish",
+ "source": "Final Destination (2000, dir. James Wong). Plot checked against Wikipedia, IMDb synopsis and Final Destination wiki summaries (death order, Lewton mug/vodka/monitor/knife, Carter on the tracks, Billy, Clear's car and the power line, Paris sign). Deaths are implied, never shown. All dialogue paraphrased; no film footage, actors or costume designs reproduced.",
+ "voices": {
+  "ollie": {
+   "name": "Matt Marlow",
+   "voice_id": "jnqK4oKgAruCsCiylRIB"
+  },
+  "kern": {
+   "name": "Goofy Cartoon Kid",
+   "voice_id": "BRruTxiLM2nszrcCIpz1"
+  }
+ },
+ "takes": {
+  "ollie": "ollie_a",
+  "kern": "kern_a"
+ },
+ "lines": [
+  {
+   "id": "F01",
+   "who": "ollie",
+   "say": "A kid sees his plane explode. Before it takes off. So he gets off.",
+   "cap": [
+    "A kid sees",
+    "his plane {r:explode.}",
+    "Before it {o:takes off.}",
+    "So he {o:gets off.}"
+   ]
+  },
+  {
+   "id": "F02",
+   "who": "kern",
+   "say": "[excited] Final Destination! The scary one!",
+   "cap": [
+    "{o:Final Destination!}",
+    "The {pop:scary} one!"
+   ]
+  },
+  {
+   "id": "F03",
+   "who": "ollie",
+   "say": "Kernel. You hide behind the cup holder for this one.",
+   "cap": [
+    "Kernel.",
+    "You hide behind",
+    "the {o:cup holder}",
+    "for this one."
+   ]
+  },
+  {
+   "id": "F04",
+   "who": "kern",
+   "say": "[nervous] I'm hiding behind the cup holder NOW.",
+   "cap": [
+    "I'm hiding",
+    "{r:NOW.}"
+   ]
+  },
+  {
+   "id": "F05",
+   "who": "ollie",
+   "say": "[sighs] Spoilers. Don't touch the poster.",
+   "cap": [
+    "{r:Spoilers.}",
+    "Don't touch",
+    "the {r:poster.}"
+   ]
+  },
+  {
+   "id": "F06",
+   "who": "kern",
+   "say": "[whispers] I'm not touching anything. Ever.",
+   "cap": [
+    "I'm not touching",
+    "{o:anything.}",
+    "{r:Ever.}"
+   ]
+  },
+  {
+   "id": "F07",
+   "who": "ollie",
+   "say": "Alex Browning boards Flight 180 to Paris with his French class.",
+   "cap": [
+    "{o:Alex Browning}",
+    "boards {r:Flight 180}",
+    "to {o:Paris}",
+    "with his French class."
+   ]
+  },
+  {
+   "id": "F08",
+   "who": "ollie",
+   "say": "He dozes off, and sees it. The cabin rips open. Fire tears through the plane. Everyone dies.",
+   "cap": [
+    "He dozes off,",
+    "and {r:sees it.}",
+    "The cabin {r:rips open.}",
+    "{r:Fire.}",
+    "Everyone {r:dies.}"
+   ]
+  },
+  {
+   "id": "F09",
+   "who": "ollie",
+   "say": "[tense] He wakes up. Everything is happening exactly like the dream.",
+   "cap": [
+    "He {o:wakes up.}",
+    "Everything is happening",
+    "{r:exactly} like the dream."
+   ]
+  },
+  {
+   "id": "F10",
+   "who": "kern",
+   "say": "[panicked] GET OFF THE PLANE!",
+   "cap": [
+    "{r:GET OFF}",
+    "{r:THE PLANE!}"
+   ]
+  },
+  {
+   "id": "F11",
+   "who": "ollie",
+   "say": "Alex freaks out, fights a kid named Carter, and they get thrown off. Five more follow: Tod, Terry, Billy, Clear, and their teacher, Ms. Lewton.",
+   "cap": [
+    "Alex {r:freaks out.}",
+    "Fights {o:Carter.}",
+    "They get {r:thrown off.}",
+    "Tod. Terry. Billy.",
+    "{o:Clear.}",
+    "And {o:Ms. Lewton.}"
+   ]
+  },
+  {
+   "id": "F12",
+   "who": "ollie",
+   "say": "Then, through the window, Flight 180 explodes.",
+   "cap": [
+    "Through the window,",
+    "Flight 180",
+    "{r:explodes.}"
+   ]
+  },
+  {
+   "id": "F13",
+   "who": "kern",
+   "say": "[whispers] He was right.",
+   "cap": [
+    "He was",
+    "{r:right.}"
+   ]
+  },
+  {
+   "id": "F14",
+   "who": "ollie",
+   "say": "Seven people cheated death. Death does not like that.",
+   "cap": [
+    "{o:Seven} people",
+    "{r:cheated death.}",
+    "Death does {r:not}",
+    "like that."
+   ]
+  },
+  {
+   "id": "F15",
+   "who": "ollie",
+   "say": "Weeks later, water leaks across Tod's bathroom floor. He slips. A clothesline wraps his neck. Police call it suicide.",
+   "cap": [
+    "Water {o:leaks}",
+    "across the floor.",
+    "He {r:slips.}",
+    "A {r:clothesline.}",
+    "Police call it",
+    "{o:suicide.}"
+   ]
+  },
+  {
+   "id": "F16",
+   "who": "kern",
+   "say": "[scared] That was NOT suicide.",
+   "cap": [
+    "That was",
+    "{r:NOT} suicide."
+   ]
+  },
+  {
+   "id": "F17",
+   "who": "ollie",
+   "say": "At the funeral home, mortician Bludworth tells them: Death has a design. You ruined it. Now it's coming back for you.",
+   "cap": [
+    "Mortician {o:Bludworth:}",
+    "Death has a {r:design.}",
+    "You {r:ruined} it.",
+    "Now it's",
+    "{r:coming back.}"
+   ]
+  },
+  {
+   "id": "F18",
+   "who": "ollie",
+   "say": "Alex works it out. They're dying in the order they would have died on the plane.",
+   "cap": [
+    "They're dying",
+    "in the {o:order}",
+    "they'd have died",
+    "on the {r:plane.}"
+   ]
+  },
+  {
+   "id": "F19",
+   "who": "ollie",
+   "say": "Terry storms off after a fight with Carter. Then, a bus.",
+   "cap": [
+    "Terry {o:storms off.}",
+    "Then,",
+    "{r:a bus.}"
+   ]
+  },
+  {
+   "id": "F20",
+   "who": "kern",
+   "say": "[screams] I DIDN'T SEE THE BUS!",
+   "cap": [
+    "I {r:DIDN'T} SEE",
+    "THE {r:BUS!}"
+   ]
+  },
+  {
+   "id": "F21",
+   "who": "ollie",
+   "say": "Ms. Lewton's mug cracks. Vodka drips into her computer. The monitor explodes. A kitchen knife falls. Then the whole house.",
+   "cap": [
+    "Her mug {o:cracks.}",
+    "Vodka drips",
+    "into the {o:computer.}",
+    "It {r:explodes.}",
+    "A {r:knife} falls.",
+    "Then the {r:whole house.}"
+   ]
+  },
+  {
+   "id": "F22",
+   "who": "kern",
+   "say": "[shaking] I'm never drinking out of a mug again.",
+   "cap": [
+    "I'm never drinking",
+    "out of a {o:mug}",
+    "{r:again.}"
+   ]
+  },
+  {
+   "id": "F23",
+   "who": "ollie",
+   "say": "Carter's car stalls on the train tracks. The doors lock. Alex pulls him out, just in time.",
+   "cap": [
+    "Car stalls",
+    "on the {r:tracks.}",
+    "Doors {r:lock.}",
+    "Alex pulls him out,",
+    "{o:just in time.}"
+   ]
+  },
+  {
+   "id": "F24",
+   "who": "ollie",
+   "say": "Save someone, and Death skips to the next name. Billy. The train sends a piece of metal flying.",
+   "cap": [
+    "Save someone,",
+    "Death {o:skips}",
+    "to the next name.",
+    "{r:Billy.}"
+   ]
+  },
+  {
+   "id": "F25",
+   "who": "kern",
+   "say": "[horrified] Oh no. Not Billy.",
+   "cap": [
+    "Oh no.",
+    "Not {r:Billy.}"
+   ]
+  },
+  {
+   "id": "F26",
+   "who": "ollie",
+   "say": "Alex hides in a cabin, sure he's next. Then he remembers. He switched seats on the plane. He's not next. Clear is.",
+   "cap": [
+    "He switched",
+    "{o:seats.}",
+    "He's {r:not} next.",
+    "{r:Clear is.}"
+   ]
+  },
+  {
+   "id": "F27",
+   "who": "ollie",
+   "say": "[tense] A power line falls on Clear's car. Gas spills everywhere. Alex grabs the live wire, and she escapes. The car explodes.",
+   "cap": [
+    "A {r:power line}",
+    "falls on her car.",
+    "Alex grabs",
+    "the {r:live wire.}",
+    "She {o:escapes.}"
+   ]
+  },
+  {
+   "id": "F28",
+   "who": "kern",
+   "say": "[cheering] They beat Death!",
+   "cap": [
+    "They {o:beat}",
+    "{r:Death!}"
+   ]
+  },
+  {
+   "id": "F29",
+   "who": "ollie",
+   "say": "Six months later, Alex, Clear and Carter finally make it to Paris.",
+   "cap": [
+    "{o:Six months} later.",
+    "They finally",
+    "make it to {o:Paris.}"
+   ]
+  },
+  {
+   "id": "F30",
+   "who": "ollie",
+   "say": "A bus nearly hits Alex. A wire sparks. A huge sign falls. Carter pushes him clear.",
+   "cap": [
+    "A {r:bus.}",
+    "A {r:spark.}",
+    "A {r:sign} falls.",
+    "Carter pushes",
+    "him clear."
+   ]
+  },
+  {
+   "id": "F31",
+   "who": "ollie",
+   "say": "[quiet] Then the sign swings back. For Carter.",
+   "cap": [
+    "Then the sign",
+    "{r:swings back.}",
+    "For {r:Carter.}"
+   ]
+  },
+  {
+   "id": "F32",
+   "who": "kern",
+   "say": "[sobbing] Death ALWAYS wins, Ollie!",
+   "cap": [
+    "Death",
+    "{r:ALWAYS} wins,",
+    "Ollie!"
+   ]
+  },
+  {
+   "id": "F33",
+   "who": "ollie",
+   "say": "Kernel. You're leaking butter. And that's why you always take the bus.",
+   "cap": [
+    "Kernel.",
+    "You're leaking {o:butter.}",
+    "That's why",
+    "you always take",
+    "the {r:bus.}"
+   ]
+  },
+  {
+   "id": "F34",
+   "who": "kern",
+   "say": "[panicked] THE BUS IS WORSE!",
+   "cap": [
+    "THE BUS",
+    "IS {r:WORSE!}"
+   ]
+  }
+ ]
+}

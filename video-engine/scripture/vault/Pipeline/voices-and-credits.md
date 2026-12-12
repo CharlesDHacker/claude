@@ -1,0 +1,23 @@
+---
+title: "Voices and credits"
+date: 2026-12-10
+tags: [pipeline, voice, elevenlabs]
+---
+
+# Voices and credits
+
+- **Narrator (One Piece, from OP06)**: Clancy, voice id `FLpz0UhC9a7CIfUSBo6S`, model eleven_v4, `generations_count 1`. Chosen after the user said the old narrator "sucks" and isn't entertaining.
+- Earlier narrators are stored in each episode's `voices` field (see the episode notes).
+- **Never repeat a generation to retry.** Every call spends credits. Keep the best usable take.
+- Record the whole script as one take, then split it with `tools/align_split.py` (PocketSphinx forced alignment). Add new proper nouns to its EXTRA dictionary (kuma, zoro, sorbet, laboon, rumbar, florian, revive, brook so far).
+- Download host that works: elevenlabsusercontent.com and storage.googleapis.com. `api.us.elevenlabs.io` is blocked.
+
+## Credit log
+
+| When | Spent | Balance after |
+|---|---|---|
+| Before OP06 voice | | 1,714 used of 10,000 |
+| OP07 narration take | 1,087 | about 7,200 left |
+| OP08 narration take (316 words, 98 s) | 1,785 | about 5,400 left |
+
+Related: [narration rules](narration-rules.md), [environment limits](../Log/environment-limits.md)

@@ -1,0 +1,229 @@
+{
+ "title": "HE STABBED HIMSELF",
+ "subtitle": "Katakuri vs Luffy, Whole Cake Island",
+ "source": "One Piece, Whole Cake Island arc (manga chapters ~883-896; anime ~episodes 855-871): Luffy vs Charlotte Katakuri in the Mirror World.",
+ "voices": {
+  "nar": {
+   "name": "Revenant",
+   "voice_id": "b3tuFWghbXYRa9Cs9MJf"
+  }
+ },
+ "takes": {
+  "nar": "nar_a"
+ },
+ "lines": [
+  {
+   "id": "N01",
+   "who": "nar",
+   "say": "[intense] Katakuri stabbed himself... in the middle of a fight he was winning.",
+   "cap": [
+    "Katakuri {r:stabbed himself}...",
+    "in the middle",
+    "of a fight",
+    "he was {o:winning.}"
+   ]
+  },
+  {
+   "id": "N02",
+   "who": "nar",
+   "say": "He's Big Mom's strongest son. A billion-berry bounty. His family says he's never even lain on his back.",
+   "cap": [
+    "Big Mom's",
+    "{o:strongest son.}",
+    "A {o:billion-berry} bounty.",
+    "He's never even",
+    "lain on his {r:back.}"
+   ]
+  },
+  {
+   "id": "N03",
+   "who": "nar",
+   "say": "And nobody has ever seen his mouth.",
+   "cap": [
+    "And nobody has ever",
+    "seen his {r:mouth.}"
+   ]
+  },
+  {
+   "id": "N03b",
+   "who": "nar",
+   "say": "As a kid, he was mocked for it. So he hid it behind a scarf, and never let anyone see him weak again.",
+   "cap": [
+    "As a kid,",
+    "he was {r:mocked} for it.",
+    "So he hid it",
+    "behind a {o:scarf,}",
+    "and never let anyone",
+    "see him {r:weak} again."
+   ]
+  },
+  {
+   "id": "N03c",
+   "who": "nar",
+   "say": "So why were they even fighting? Big Mom had arranged a political marriage between Sanji and her daughter, and Luffy came to take him back.",
+   "cap": [
+    "So why were they",
+    "even {o:fighting?}",
+    "Big Mom had arranged",
+    "a political {r:marriage}",
+    "between {o:Sanji}",
+    "and her daughter,",
+    "and Luffy came",
+    "to take him {o:back.}"
+   ]
+  },
+  {
+   "id": "N03d",
+   "who": "nar",
+   "say": "The wedding turned into chaos, and Big Mom's whole family hunted them down. For Katakuri, it was about family. As her strongest son, protecting them was his whole identity.",
+   "cap": [
+    "The wedding turned",
+    "into {r:chaos,}",
+    "and Big Mom's whole family",
+    "{r:hunted} them down.",
+    "For Katakuri,",
+    "it was about {o:family.}",
+    "As her strongest son,",
+    "protecting them",
+    "was his whole {o:identity.}"
+   ]
+  },
+  {
+   "id": "N04",
+   "who": "nar",
+   "say": "So Luffy dragged him into the Mirror World, to keep him away from his crew.",
+   "cap": [
+    "So {o:Luffy} dragged him",
+    "into the {o:Mirror World,}",
+    "to keep him away",
+    "from his {o:crew.}"
+   ]
+  },
+  {
+   "id": "N05",
+   "who": "nar",
+   "say": "Katakuri can see a few seconds into the future. Every punch Luffy throws, he's already dodged.",
+   "cap": [
+    "Katakuri can see",
+    "a few seconds",
+    "into the {o:future.}",
+    "Every punch Luffy throws,",
+    "he's {r:already dodged.}"
+   ]
+  },
+  {
+   "id": "N06",
+   "who": "nar",
+   "say": "So Luffy hides... and stumbles straight into Katakuri's secret.",
+   "cap": [
+    "So Luffy hides...",
+    "and stumbles straight into",
+    "Katakuri's {o:secret.}"
+   ]
+  },
+  {
+   "id": "N07",
+   "who": "nar",
+   "say": "He's lying on his back. Mouth wide open. Stuffing his face with donuts.",
+   "cap": [
+    "He's lying",
+    "on his {r:back.}",
+    "Mouth {r:wide open.}",
+    "Stuffing his face",
+    "with {o:donuts.}"
+   ]
+  },
+  {
+   "id": "N08",
+   "who": "nar",
+   "say": "The perfect man... was an act.",
+   "cap": [
+    "The perfect man...",
+    "was an {r:act.}"
+   ]
+  },
+  {
+   "id": "N09",
+   "who": "nar",
+   "say": "Back in the fight, his little sister Flampe starts shooting needles into Luffy's back, so her hero can't lose.",
+   "cap": [
+    "His little sister {o:Flampe}",
+    "starts shooting {r:needles}",
+    "into Luffy's back,",
+    "so her hero",
+    "{r:can't lose.}"
+   ]
+  },
+  {
+   "id": "N10",
+   "who": "nar",
+   "say": "Katakuri sees it. And he's furious. Not at Luffy... at her.",
+   "cap": [
+    "Katakuri {o:sees it.}",
+    "And he's {r:furious.}",
+    "Not at Luffy...",
+    "at {r:her.}"
+   ]
+  },
+  {
+   "id": "N11",
+   "who": "nar",
+   "say": "So he drives his own spear into himself, to make the fight fair again.",
+   "cap": [
+    "So he drives his own spear",
+    "{r:into himself,}",
+    "to make the fight",
+    "{o:fair again.}"
+   ]
+  },
+  {
+   "id": "N12",
+   "who": "nar",
+   "say": "And Luffy, pushed to the edge, learns to see the future too.",
+   "cap": [
+    "And Luffy,",
+    "pushed to the edge,",
+    "learns to see",
+    "the {o:future too.}"
+   ]
+  },
+  {
+   "id": "N13",
+   "who": "nar",
+   "say": "[shouting] Gear Fourth. Snakeman.",
+   "cap": [
+    "{o:GEAR FOURTH.}",
+    "{o:SNAKEMAN.}"
+   ]
+  },
+  {
+   "id": "N13k",
+   "who": "nar",
+   "say": "[shouting] King Cobra!",
+   "cap": [
+    "{r:KING COBRA!}"
+   ]
+  },
+  {
+   "id": "N14",
+   "who": "nar",
+   "say": "[softer] And the man who never lay on his back... finally did.",
+   "cap": [
+    "And the man",
+    "who never lay on his back...",
+    "{o:finally did.}"
+   ]
+  },
+  {
+   "id": "N15",
+   "who": "nar",
+   "say": "He could have won with his sister's help. He'd rather lose fair.",
+   "cap": [
+    "He could have {o:won}",
+    "with his sister's help.",
+    "He'd rather",
+    "{r:lose fair.}"
+   ]
+  }
+ ]
+}
