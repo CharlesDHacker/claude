@@ -40,8 +40,8 @@
       const tx = 2 * (1 - u) * (q[0] - a[0]) + 2 * u * (c[0] - q[0]), ty = 2 * (1 - u) * (q[1] - a[1]) + 2 * u * (c[1] - q[1]), tl = Math.hypot(tx, ty) || 1; let nx = -ty / tl, ny = tx / tl;
       if (nx * .8 + ny * .6 < 0) { nx = -nx; ny = -ny; } pts.push([x, y, nx, ny]); }
     const band = (off, lw, col) => { g.beginPath(); pts.forEach(([x, y, nx, ny], i) => { const X = x + nx * off * w, Y = y + ny * off * w; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.strokeStyle = col; g.lineWidth = lw * w; g.stroke(); };
-    band(.27, .42, 'rgba(30,14,46,.22)'); band(.42, .1, RIM.col); }
-  const RIM = { col: 'rgba(160,215,255,.75)' };
+    band(.29, .38, 'rgba(30,14,46,.14)'); band(.43, .07, RIM.limb); }
+  const RIM = { col: 'rgba(160,215,255,.75)', limb: 'rgba(160,215,255,.38)' };
 
   let OFF = null;
   function rimShape(g, shapeFn, d) { if (typeof document === 'undefined') return; const W = g.canvas.width, H = g.canvas.height;
