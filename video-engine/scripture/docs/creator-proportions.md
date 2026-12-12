@@ -27,3 +27,10 @@ Rules that come out of it:
    shape of the clothing: trousers are straight columns about 0.38 H wide that nearly touch, shorts are wide tubes over
    sticks. In `art/rickman.js`: `legs: 'pants' | 'shorts' | 'bare'`, `legW`, `stickW`.
 6. Everything is a flat cut-out with a visible card edge, dark outline and a coloured rim light.
+
+## Clothing is the body, not layers (user: "clothes feel layered")
+Studied on coat and suit characters (frames at 9.5, 10.5, 33 and 46 s): a long coat is simply the body shape made longer
+(down past the hips), with **one outline**. Shirt, tie, vest and lapels are flat colour patches inside it with thin or no
+lines. Nothing is drawn as a separate outlined layer on top or behind (no stacked cape, collar or vest pieces).
+Sleeves are thick, about a third of the body's width, and fists are big and round (wider than the wrist).
+In `art/rickman.js`: `coatDrop` lengthens the body; a look's `body()` hook draws inside a clip of the body outline.
