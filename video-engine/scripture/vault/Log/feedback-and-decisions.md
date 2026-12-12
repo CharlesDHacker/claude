@@ -121,6 +121,12 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   directions (`docs/design/fresh_styles_v1.png`): "worse than our old designs, make it better". Next: the sheet-traced
   admiral (`RICK_LOOKS.iceSuit.draw`) with a rich finish (`o.rich`): soft blurred core shadow and a cool rim on every
   shape, lit stage. Still: `docs/design/admiral_polished_v1.png`.
+- User: "How is that improved?" then "trace the anime creator's design but then use it to actually make the thing out of
+  code" and "there are similarities between his designs and ricks". Measured the creator's suited character
+  (`docs/ref/up2/ref.mp4` @31.6 s): round head 2.1R x 1.86R, no neck; one jacket block 2.5R tall, ~2.85R wide, the arms
+  are round sleeve bulges forming its sides with mitten fists at the hips; long thin legs (~1.8 heads); ~4 heads tall;
+  dark outline + warm rim light. Rebuilt in code as `art/creatorman.js` (`creatorMan`, look `iceSuit`), compared side by
+  side with the creator frame: `docs/design/creator_built_v1.png`.
 
 ## Standing decisions
 
