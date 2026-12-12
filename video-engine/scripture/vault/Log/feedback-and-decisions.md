@@ -105,6 +105,10 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   reference: purple long-sleeved shirt -> white sleeveless vest (small V, purple buttons, narrow yellow tie) -> long white
   coat over the shoulders to the shins (coat `len` counts up from the feet: .2 = shins, .95 = hips) with epaulettes.
   Bored half-lidded face (`expr: tired`). Note: in the paper style the user WANTS visible clothing layers.
+- User: "Jesus that's awful redesign both". New file `art/op09cast.js` (OP08 untouched): `iceAdm` and `magmaAdm` with
+  smaller heads, adult proportions, coats worn as real capes (`S.cape` with stand-up collar and lining) instead of boxy
+  coat panels, epaulettes on the shoulders, magma admiral's open floral collar, gold buttons and rose over the maroon
+  jacket. Still: `docs/design/op09_cast_paper_v2.jpg`.
 
 ## Standing decisions
 
