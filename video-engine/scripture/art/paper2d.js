@@ -425,9 +425,9 @@ const PAPER = window.PAPER = window.PAPER || {};
     circ(g, 26, 0, 40); ink(g, col); g.strokeStyle = haki ? 'rgba(255,80,90,.8)' : 'rgba(40,20,20,.55)'; g.lineWidth = 5; for (let f = -1; f <= 1; f++) { g.beginPath(); g.moveTo(34, f * 13); g.lineTo(58, f * 14); g.stroke(); }
     ell(g, 16, -18, 12, 7); g.fillStyle = 'rgba(255,255,255,.45)'; g.fill(); g.restore(); return e; }
   const snapE1 = x => x >= 1 ? 1 : 1 - Math.exp(-6.5 * x) * Math.cos(x * 7.2) * (1 - x) - x * Math.exp(-6.5);
-  function paperSide(g, o, S) { const t = o.t || 0, ph = o.ph || 0, skin = S.skin || '#f4e2cc', R = 136 * (S.headS || 1), legH = S.legH || 470, torTop = -(legH + 255 * (S.torsoS || 1)), Wd = 168 * (S.build || 1) * .88;
+  function paperSide(g, o, S) { const MOS = o.__mo ? o.__mo.P : null, mj = j => [MOS[j * 3], MOS[j * 3 + 1], MOS[j * 3 + 2]], mang = (a, b) => { const p = mj(a), q = mj(b); return Math.atan2(q[2] - p[2], -(q[1] - p[1])); }, mside = i => (i === 0) === !o.flip ? 5 : 1; const t = o.t || 0, ph = o.ph || 0, skin = S.skin || '#f4e2cc', R = 136 * (S.headS || 1), legH = S.legH || 470, torTop = -(legH + 255 * (S.torsoS || 1)), Wd = 168 * (S.build || 1) * .88;
     const LAY = S.layers || [{ type: 'jacket', col: (S.top || {}).col || '#2a3048' }], outer = LAY[LAY.length - 1], inner = LAY.length > 1 ? LAY[LAY.length - 2] : null, bc = (S.bottom && S.bottom.col) || '#24243a', legC = S.legCol || bc;
-    const run = !!o.run, rate = o.walkRate || (run ? 12 : 7.5), wk = (o.walk || o.run) ? (o.__dist != null && !o.walkRate ? o.__dist / ((run ? 1.5 : .78) * (o.h || 1.7) / 1.7) * Math.PI * 2 : t * rate) : null, sw = run ? .75 : .48, L1 = legH * .5, L2 = legH * .5;
+    const run = !!o.run, rate = o.walkRate || (run ? 12 : 7.5), wk = !MOS && (o.walk || o.run) ? (o.__dist != null && !o.walkRate ? o.__dist / ((run ? 1.5 : .78) * (o.h || 1.7) / 1.7) * Math.PI * 2 : t * rate) : null, sw = run ? .75 : .48, L1 = legH * .5, L2 = legH * .5;
     const LT = o.__lt ?? t, bOut = x => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }, cl1 = x => Math.max(0, Math.min(1, x));
     const SA = nm => { const v = SIDEARM[nm] || SIDEARM.idle; return Array.isArray(v[0]) ? v : [v, v]; };
     const track = (L, tt, look, dur) => { let i = 0; while (i < L.length - 1 && tt >= L[i + 1][0] - (L[i + 1][2] != null ? L[i + 1][2] * .25 : .06)) i++; const cur = look(L[i][1]); if (i === 0) return { Q: cur, name: L[0][1], age: tt - L[0][0] + 9 };
@@ -438,12 +438,12 @@ const PAPER = window.PAPER = window.PAPER || {};
     const exName = exName0 || (POSE_EX[SP1.name] && SP1.name !== 'idle' ? POSE_EX[SP1.name] : (wk != null ? (run ? 'determined' : 'neutral') : 'neutral')), X = EX[exName] || EX.neutral;
     const punchK = SPUNCH.includes(SP1.name) ? cl1(SP1.age / .08) : 0, autoLean = punchK * .16 + (SP1.name === 'recoil' ? -.32 : SP1.name === 'flail' ? -.2 : SP1.name === 'block' ? -.06 : SP1.name === 'pullback' ? -.1 : 0);
     // legs: hip angle swings, the knee bends while the leg travels forward, the foot stays level
-    const legPose = i => { const f = wk != null ? wk + i * Math.PI : 0, th = wk != null ? Math.sin(f) * sw : stance.Q[i][0], kb = wk != null ? Math.max(0, Math.cos(f)) * (run ? 1.15 : .6) : stance.Q[i][1];
+    const legPose = i => { if (MOS) { const jh = mside(i), th = mang(jh, jh + 1), kb = th - mang(jh + 1, jh + 2), K = [Math.sin(th) * L1, Math.cos(th) * L1], A2 = [K[0] + Math.sin(th - kb) * L2, K[1] + Math.cos(th - kb) * L2]; return { th, kb, K, A: A2 }; } const f = wk != null ? wk + i * Math.PI : 0, th = wk != null ? Math.sin(f) * sw : stance.Q[i][0], kb = wk != null ? Math.max(0, Math.cos(f)) * (run ? 1.15 : .6) : stance.Q[i][1];
       const K = [Math.sin(th) * L1, Math.cos(th) * L1], A2 = [K[0] + Math.sin(th - kb) * L2, K[1] + Math.cos(th - kb) * L2]; return { th, kb, K, A: A2 }; };
-    const LPs = [legPose(0), legPose(1)], low = Math.max(LPs[0].A[1], LPs[1].A[1]), hipY = -(low + 24) - (o.jump || 0) * 300 + (o.bounce ? Math.abs(Math.sin(t * 5.2)) * -26 * o.bounce : 0);   // the lowest ankle rests 24 above the floor
+    const LPs = [legPose(0), legPose(1)], low = Math.max(LPs[0].A[1], LPs[1].A[1]), hipY = MOS ? -MOS[1] * legH : -(low + 24) - (o.jump || 0) * 300 + (o.bounce ? Math.abs(Math.sin(t * 5.2)) * -26 * o.bounce : 0);   // the lowest ankle rests 24 above the floor
     g.save(); g.translate(o.x + (o.shake ? Math.sin(t * 50) * 8 * o.shake : 0), o.y); g.scale((o.flip ? -1 : 1) * (o.s || 1) / Math.sqrt(o.sqY || 1), (o.s || 1) * (o.sqY || 1));
     if (o.shadow !== false) { ell(g, 0, 4, 150, 20); g.fillStyle = 'rgba(20,10,24,.3)'; g.fill(); }
-    const ln = (run ? .07 : .03) + (o.lean || 0) + autoLean; g.translate(0, hipY + legH); const hip = [0, -legH];
+    const ln = MOS ? (() => { const a = mj(0), b = mj(10); return Math.atan2(b[2] - a[2], b[1] - a[1]); })() + (o.lean || 0) : (run ? .07 : .03) + (o.lean || 0) + autoLean; g.translate(0, hipY + legH); const hip = [0, -legH];
     const leg = (i, far) => { const L = LPs[i], H0 = hip, K0 = [hip[0] + L.K[0], hip[1] + L.K[1]], Aa = [hip[0] + L.A[0], hip[1] + L.A[1]], c = far ? dk(legC) : legC; { const q = g.getTransform().transformPoint({ x: Aa[0] + 20, y: Aa[1] }); (o.__feet = o.__feet || [])[i] = [q.x, q.y]; }
       const n1 = (p2, q) => { const ex = q[0] - p2[0], ey = q[1] - p2[1], l = Math.hypot(ex, ey) || 1; return [-ey / l, ex / l]; }, na = n1(H0, K0), nb = n1(K0, Aa), nm = [(na[0] + nb[0]) / 2, (na[1] + nb[1]) / 2], mk = 1 / Math.max(.5, Math.hypot(nm[0], nm[1]));
       const shape = (w0, wk2, w1, col) => { P(g, [[H0[0] + na[0] * w0, H0[1] + na[1] * w0], [K0[0] + nm[0] * wk2, K0[1] + nm[1] * wk2], [Aa[0] + nb[0] * w1, Aa[1] + nb[1] * w1], [Aa[0] - nb[0] * w1, Aa[1] - nb[1] * w1], [K0[0] - nm[0] * wk2, K0[1] - nm[1] * wk2], [H0[0] - na[0] * w0, H0[1] - na[1] * w0]], .3); ink(g, col); };
@@ -455,7 +455,7 @@ const PAPER = window.PAPER = window.PAPER || {};
       // the foot: heel under the ankle, toe pointing forward; it rolls onto the toe as the leg lifts
       const roll = wk != null ? Math.max(0, -Math.cos(wk + i * Math.PI)) * .35 * (Math.sin(wk + i * Math.PI) < 0 ? 1 : 0) : 0; g.save(); g.translate(Aa[0], Aa[1]); g.rotate(-roll); P(g, [[-26, -14], [20, -16], [62, -6], [66, 12], [-28, 14]], .4); ink(g, far ? dk(S.shoes || '#3a2a22') : (S.shoes || '#3a2a22'));
       if (S.sandals) { g.strokeStyle = far ? dk(S.sandals) : S.sandals; g.lineWidth = 8; g.beginPath(); g.moveTo(-10, -12); g.lineTo(30, -10); g.stroke(); } g.restore(); };
-    const armPose = i => { const nm0 = SP1.name, walky = wk != null && (nm0 === 'idle' || !o.arms && !o.poses), nm = walky ? (run ? 'run' : 'idle') : nm0, base = walky ? SA(nm)[i] : (o.aim != null && SPUNCH.includes(nm0) && (i === 0) === (nm0 !== 'straight') ? [lerp(SP1.Q[i][0], o.aim, punchK), SP2.Q[i][1] * (1 - punchK)] : [SP1.Q[i][0], SP2.Q[i][1]]), f = wk != null ? wk + i * Math.PI : 0;
+    const armPose = i => { if (MOS) { const js = mside(i) === 5 ? 17 : 13, a = mang(js, js + 1); return [a - ln * (i ? .5 : 1), mang(js + 1, js + 2) - a]; } const nm0 = SP1.name, walky = wk != null && (nm0 === 'idle' || !o.arms && !o.poses), nm = walky ? (run ? 'run' : 'idle') : nm0, base = walky ? SA(nm)[i] : (o.aim != null && SPUNCH.includes(nm0) && (i === 0) === (nm0 !== 'straight') ? [lerp(SP1.Q[i][0], o.aim, punchK), SP2.Q[i][1] * (1 - punchK)] : [SP1.Q[i][0], SP2.Q[i][1]]), f = wk != null ? wk + i * Math.PI : 0;
       const swing = walky ? -Math.sin(f) * (run ? .9 : .55) : .04 * Math.sin(t * 1.3 + i); return [base[0] + swing, base[1] + (walky && nm !== 'run' ? Math.max(0, -Math.sin(f)) * .3 : 0)]; };
     const shoulder = [-Wd * .05, torTop + 56];
     const arm = (i, far) => { const [a, b] = armPose(i), U = 160, F = 145 * (i === 0 ? (o.stretch || 1) : (o.stretchL || 1)), el = [shoulder[0] + Math.sin(a) * U, shoulder[1] + Math.cos(a) * U], h = [el[0] + Math.sin(a + b) * F, el[1] + Math.cos(a + b) * F];
@@ -487,7 +487,7 @@ const PAPER = window.PAPER = window.PAPER || {};
     if (S.hatBack) { g.beginPath(); g.moveTo(Wd * .45, torTop + 6); g.quadraticCurveTo(0, torTop + 60, -Wd * .9, torTop + 90); g.lineWidth = 5; g.strokeStyle = '#5a4a3a'; g.stroke(); g.lineWidth = 2.5; g.strokeStyle = S.hatCord || '#e8dcc0'; g.stroke(); }
     if (S.studs) for (let k = 0; k < 5; k++) { circ(g, -Wd * .6 + k * Wd * .3, torTop + 24, 7); ink(g, '#c8c8d0', 3); }
     // head in profile
-    const hx = Wd * .08, hy = torTop - R * .86, tilt = (o.tilt || 0) + (run ? .08 : .03) + (wk != null ? Math.sin(wk * 2) * .02 : .02 * Math.sin(t * .6));
+    const hx = Wd * .08, hy = torTop - R * .86, tilt = MOS ? Math.max(-.5, Math.min(.5, (() => { const a = mj(10), b = mj(12); return Math.atan2(b[2] - a[2], b[1] - a[1]); })() - ln)) + (o.tilt || 0) : (o.tilt || 0) + (run ? .08 : .03) + (wk != null ? Math.sin(wk * 2) * .02 : .02 * Math.sin(t * .6));
     g.save(); g.translate(hx, hy + R); g.rotate(tilt); g.translate(-hx, -hy - R);
     const H = S.hair || {}, hcol = H.col || '#1a141c';
     { const HATS = CUR_O.hat2d || S.hat2d;
@@ -605,6 +605,8 @@ const PAPER = window.PAPER = window.PAPER || {};
     if (SK0 && o.sideOK && !o.views && Math.abs(THR) > 1.12 && Math.abs(THR) < 2.0 && o.legs !== 'seat') { const so = Object.assign({}, o, { view: 'side', flip: TH0 < 0 ? !o.flip : !!o.flip }), r = paperSide(g, so, S0); o.__anch = so.__anch; o.__feet = so.__feet; return r; }
     if ((o.views ? (() => { const L0 = o.__lt ?? o.t ?? 0; let i = 0; while (i < o.views.length - 1 && L0 >= o.views[i + 1][0]) i++; return o.views[i][1]; })() : o.view) === 'side') { const so = Object.assign({}, o, { view: 'side' }), r = paperSide(g, so, S0); o.__anch = so.__anch; o.__feet = so.__feet; return r; } const S = S0, t = o.t || 0, ph = o.ph || 0, skin = S.skin || '#f4e2cc';
     const R = 136 * (S.headS || 1), legH = S.legH || 470, torTop = -(legH + 255 * (S.torsoS || 1)), torW = 168 * (S.build || 1), coatHem = S.coat ? -legH * (S.coatLen ?? .32) : -legH + 14;
+    // motion capture (p3d/mocap.js): joints in leg-length units, flipped to canvas axes (x right, y down, z toward the camera)
+    const cY0 = (p3, a) => [p3[0] * Math.cos(a) + p3[2] * Math.sin(a), p3[1], -p3[0] * Math.sin(a) + p3[2] * Math.cos(a)], MOP = o.__mo ? o.__mo.P : null, MJ = j => [MOP[j * 3], -MOP[j * 3 + 1], MOP[j * 3 + 2]], MSC = legH - 24, msub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mnorm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
     const pa = POSE[o.arms] || POSE.idle, pb = o.arms2 ? POSE[o.arms2] || POSE.idle : null, k = pb && o.mix != null ? eio(Math.min(1, Math.max(0, o.mix))) : 0;
     const Q0 = [0, 1].map(i => [lerp(pa[i][0], pb ? pb[i][0] : pa[i][0], k), lerp(pa[i][1], pb ? pb[i][1] : pa[i][1], k)]);
     // ---- fluid motion: each new pose eases in with a little overshoot, forearms trail the upper arms, nothing ever stops completely, the voice drives hand gestures ----
@@ -625,16 +627,16 @@ const PAPER = window.PAPER = window.PAPER || {};
     if (exName === 'laugh' || exName === 'excited') xBob -= Math.abs(Math.sin(t * 10)) * 12; if ((exName === 'shock' || exName === 'scared' || exName === 'surprised') && exAge < .8) { xLean -= .07 * Math.exp(-exAge * 3); xBob -= 30 * Math.sin(Math.min(1, exAge * 4) * Math.PI); }
     if (exName === 'sad' || exName === 'cry' || exName === 'tired') xLean += .05; if (exName === 'furious' || exName === 'strain') xLean += Math.sin(t * 40) * .006;
     const pop = exAge < .45 ? Math.sin(exAge * 24) * Math.exp(-exAge * 7) * .07 : 0, headDown = (exName === 'sad' || exName === 'cry') ? .08 : exName === 'think' ? -.06 : 0;
-    const wk = o.walk || o.run ? (o.__dist != null && !o.walkRate ? o.__dist / ((o.run ? 1.5 : .78) * (o.h || 1.7) / 1.7) * Math.PI * 2 : t * (o.walkRate || (o.run ? 13 : 8))) : null, sw = wk != null ? Math.sin(wk) : 0, bob = wk != null ? -Math.abs(Math.cos(wk)) * 14 : Math.sin(t * 1.9 + ph) * (o.lively ? 7 : 2.5), hop = o.hop ? -Math.abs(Math.sin(t * 9)) * 50 * o.hop : 0;
+    const wk = !MOP && (o.walk || o.run) ? (o.__dist != null && !o.walkRate ? o.__dist / ((o.run ? 1.5 : .78) * (o.h || 1.7) / 1.7) * Math.PI * 2 : t * (o.walkRate || (o.run ? 13 : 8))) : null, sw = wk != null ? Math.sin(wk) : 0, bob = wk != null ? -Math.abs(Math.cos(wk)) * 14 : Math.sin(t * 1.9 + ph) * (o.lively ? 7 : 2.5), hop = o.hop ? -Math.abs(Math.sin(t * 9)) * 50 * o.hop : 0;
     // ---- whole body: stance, weight shift, hip tilt, torso lean and twist, head tilt, squash and stretch ----
     const Ba = bodyOf(P1.pn), Bb = bodyOf(P1.cn), be = P1.e, BD = {}; ['hip', 'lean', 'tw', 'tilt', 'sq', 'hop'].forEach(f => BD[f] = lerp(Ba[f], Bb[f], be));
-    const autoLegs = !o.legs && !o.legPoses && wk == null && !o.jump && !o.noBody, autoBody = !o.noBody;
+    const autoLegs = !MOP && !o.legs && !o.legPoses && wk == null && !o.jump && !o.noBody, autoBody = !MOP && !o.noBody;
     // idle weight shifts: every few seconds the weight rolls from one leg to the other (held, then a smooth shift), stronger in calm poses
     const calmB = ['idle', 'hold', 'cross', 'hips', 'chin', 'think', 'temple', 'straps', 'present', 'eat', 'pray', 'hug', 'show', 'sad'].includes(P1.name), wcyc = autoLegs && calmB ? Math.tanh(2.6 * Math.sin(t * .95 + ph * 1.7)) * 13 : 0;
     const hipX = autoLegs ? (BD.hip + wcyc) * (o.bodyK ?? 1) : 0, TW = Math.max(-1, Math.min(1, (o.twist ?? 0) + (autoBody ? BD.tw * (o.bodyK ?? 1) + .06 * Math.sin(t * .7 + ph * 2.3) : 0)));
     // squash into a new pose, stretch out of it; a small squash on every beat
     const vU = P1.u, sqA = autoBody ? BD.sq : 0, SS = (vU < 1 ? sqA * (vU < .28 ? -.06 * Math.sin(Math.PI * vU / .28) : .045 * Math.sin(Math.PI * (vU - .28) / .72) * (1 - (vU - .28) * .6)) : 0) - .028 * beatP * sqA;
-    const SKON = SK0 && o.legs !== 'seat', TH = SKON ? TH0 : 0;
+    const SKON = SK0 && o.legs !== 'seat', TH = SKON ? TH0 : 0, MLN = MOP ? (() => { const v = cY0(msub(MJ(10), MJ(0)), TH); return Math.atan2(v[0], -v[1]); })() : 0;
     const VW = o.views ? (() => { let i = 0; while (i < o.views.length - 1 && LT >= o.views[i + 1][0]) i++; return o.views[i][1]; })() : (o.view || 'front'), BACK = VW === 'back';
     let SQX = 1; if (o.views) o.views.slice(1).forEach(v => { const d = Math.abs(LT - v[0]); if (d < .14) SQX = Math.min(SQX, Math.max(.06, d / .14)); });
     const THS = TH + (SKON ? TW * .5 : 0), cY = (p3, a) => [p3[0] * Math.cos(a) + p3[2] * Math.sin(a), p3[1], -p3[0] * Math.sin(a) + p3[2] * Math.cos(a)];
@@ -660,9 +662,12 @@ const PAPER = window.PAPER = window.PAPER || {};
     const depth = [0, 0];
     const feet = [-1, 1].map((sd, i) => { const ph2 = wk != null ? Math.sin(wk + i * Math.PI) : 0, c2 = wk != null ? Math.cos(wk + i * Math.PI) : 0, lift = LS.lift[i] + (wk != null ? Math.max(0, ph2) * stride : 0) + jump * 110; depth[i] = wk != null ? -c2 : 0;
       const ax = sd * ((S.thighW ? S.thighW * 1.05 : 56 * (S.legS || 1) ** .5) + LS.w + LS.kx[i]) - (wk != null ? Math.max(0, ph2) * sd * 12 : 0); return [ax, -lift - 24 + (wk != null ? -c2 * (run ? 22 : 14) : 0)]; });
-    const hipY = -legH + drop + (bob + xBob) * .6, LL = (legH - 24) * .5 + 1.5;
+    const hipY = MOP ? MJ(0)[1] * MSC : -legH + drop + (bob + xBob) * .6, LL = (legH - 24) * .5 + 1.5;
     const LZ = (() => { if (!SKON) return [0, 0]; const za = LEGZ[Ba.st] || [0, 0], zb = LEGZ[Bb.st] || [0, 0], zl = LP ? (LEGZ[(LP[0] || [])[1]] || [0, 0]) : LEGZ[o.legs] || null; return zl && !autoLegs ? zl : [lerp(za[0], zb[0], be), lerp(za[1], zb[1], be)]; })();
-    const SKL = SKON ? [0, 1].map(i => { const sd = i ? 1 : -1, ph2 = wk != null ? Math.sin(wk + i * Math.PI) : 0, c2 = wk != null ? Math.cos(wk + i * Math.PI) : 0;
+    const moLeg = i => { const sd = i ? 1 : -1, jh = i ? 1 : 5, Ph = MJ(jh), dT = mnorm(msub(MJ(jh + 1), Ph)), dS = mnorm(msub(MJ(jh + 2), MJ(jh + 1)));
+      const H3 = [sd * 56, Ph[1] * MSC, Ph[2] * MSC], K3 = H3.map((v, k) => v + dT[k] * LL), A3 = K3.map((v, k) => v + dS[k] * LL), [Hp, Kp, Ap] = [H3, K3, A3].map(q => cY0(q, TH));
+      return { H: [Hp[0], Hp[1]], K: [Kp[0], Kp[1]], A: [Ap[0], Ap[1]], z: (Kp[2] + Ap[2]) / 2 }; };
+    const SKL = MOP ? [0, 1].map(moLeg) : SKON ? [0, 1].map(i => { const sd = i ? 1 : -1, ph2 = wk != null ? Math.sin(wk + i * Math.PI) : 0, c2 = wk != null ? Math.cos(wk + i * Math.PI) : 0;
       const H3 = [sd * 56 + swayX * .4 + hipX, hipY - (wk != null ? Math.max(0, ph2) * 10 : 0) - (Math.abs(hipX) > .5 ? (sd * Math.sign(hipX)) * Math.min(18, Math.abs(hipX) * .35) : 0), 0];
       const A3 = [feet[i][0], wk != null ? feet[i][1] + c2 * (run ? 22 : 14) : feet[i][1], (wk != null ? -c2 * (run ? 130 : 85) : 0) + LZ[i]];
       let dv = [A3[0] - H3[0], A3[1] - H3[1], A3[2] - H3[2]]; const L0 = Math.hypot(...dv) || 1, Lc = Math.min(L0, LL * 2 - .5); dv = dv.map(v => v / L0); const Ac = H3.map((v, k) => v + dv[k] * Lc);
@@ -702,7 +707,7 @@ const PAPER = window.PAPER = window.PAPER || {};
     if (o.legs === 'seat' && !o.legPoses) { const lw = (S.thighW ? S.thighW * 1.05 : 56 * (S.legS || 1) ** .5) + 78, y0 = hipY - 10, y1 = hipY + 124; // the lap: thighs coming toward the camera, foreshortened, with rounded knees
       g.beginPath(); g.moveTo(-lw, y0); g.lineTo(lw, y0); g.quadraticCurveTo(lw + 14, (y0 + y1) / 2, lw - 4, y1 - 18); g.quadraticCurveTo(lw * .55, y1 + 16, 6, y1 - 8); g.quadraticCurveTo(-lw * .55, y1 + 16, -lw + 4, y1 - 18); g.quadraticCurveTo(-lw - 14, (y0 + y1) / 2, -lw, y0); g.closePath(); ink(g, legC); g.save(); g.clip(); g.fillStyle = 'rgba(255,255,255,.13)'; g.fillRect(-lw - 20, y0, lw * 2 + 40, (y1 - y0) * .55); g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(-lw - 20, y1 - 34, lw * 2 + 40, 60); g.restore();
       g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 5; g.beginPath(); g.moveTo(0, y0 + 20); g.quadraticCurveTo(-2, (y0 + y1) / 2, 6, y1 - 10); g.stroke(); [-1, 1].forEach(sd => { g.beginPath(); g.ellipse(sd * lw * .5, y1 - 22, lw * .3, 16, 0, .2, Math.PI - .2); g.stroke(); }); }
-    g.translate(swayX + hipX * .85, drop + bob + xBob); { const ln = (o.lean || 0) + xLean + (autoBody ? BD.lean * (o.bodyK ?? 1) : 0) + hipX * .0011 + (wk == null ? .018 * Math.sin(t * .8 + ph) + .012 : Math.sin(wk) * (run ? .02 : .035)); g.translate(0, -legH); g.rotate(ln); g.translate(0, legH); }
+    if (MOP) g.translate(0, MJ(0)[1] * MSC + legH); else g.translate(swayX + hipX * .85, drop + bob + xBob); { const ln = MOP ? MLN + (o.lean || 0) : (o.lean || 0) + xLean + (autoBody ? BD.lean * (o.bodyK ?? 1) : 0) + hipX * .0011 + (wk == null ? .018 * Math.sin(t * .8 + ph) + .012 : Math.sin(wk) * (run ? .02 : .035)); g.translate(0, -legH); g.rotate(ln); g.translate(0, legH); }
     if (S.hair && (S.hair.style === 'long' || S.hair.style === 'tied') && !CUR_O.__side) { CUR_O.__longEarly = 1; hair(g, S, 0, torTop - R * .92, R, 'longOnly'); } else CUR_O.__longEarly = 0;
     // ---- clothes in layers (inner to outer). Each garment has its own outline, collar and edges, and casts a soft shadow on the one beneath ----
     const TSC = SKON ? Math.max(.5, Math.hypot(Math.cos(THS), .62 * Math.sin(THS))) : 1 - .1 * Math.abs(TW), TSX = SKON ? Math.sin(THS) * torW * .12 * (BACK ? -1 : 1) : TW * torW * .14; g.save(); g.translate(TSX, 0); g.scale(TSC, 1);
@@ -719,10 +724,13 @@ const PAPER = window.PAPER = window.PAPER || {};
     const shY = torTop + 46, arm3 = (i, aa, b, L1, L2) => { const sd = i ? 1 : -1, [f1, f2] = armF(i), S3 = [sd * (torW - 40), shY, 0], fa2 = aa + b;
       const E3 = [S3[0] + sd * Math.sin(aa) * Math.cos(f1) * L1, S3[1] + Math.cos(aa) * Math.cos(f1) * L1, Math.sin(f1) * L1], W3 = [E3[0] + sd * Math.sin(fa2) * Math.cos(f2) * L2, E3[1] + Math.cos(fa2) * Math.cos(f2) * L2, E3[2] + Math.sin(f2) * L2];
       const [Sp, Ep, Wp] = [S3, E3, W3].map(q => cY(q, THS)); return { s0: [Sp[0], Sp[1]], el: [Ep[0], Ep[1]], w2: [Wp[0], Wp[1]], z: (Ep[2] + Wp[2]) / 2 - Math.abs(Sp[2]) * .0 }; };
-    const armZ = i => { if (!SKON) return 0; const [a, b] = Q[i]; return arm3(i, a, b, 168, 150).z; };
+    const armMo = (i, L1, L2) => { const sd = i ? 1 : -1, js = i ? 13 : 17, S3 = [sd * (torW - 40), shY, 0], c = Math.cos(-MLN), s = Math.sin(-MLN), un = v => [v[0] * c - v[1] * s, v[0] * s + v[1] * c, v[2]];
+      const dU = un(mnorm(msub(MJ(js + 1), MJ(js)))), dF = un(mnorm(msub(MJ(js + 2), MJ(js + 1)))), E3 = S3.map((v, k) => v + dU[k] * L1), W3 = E3.map((v, k) => v + dF[k] * L2);
+      const [Sp, Ep, Wp] = [S3, E3, W3].map(q => cY(q, THS)); return { s0: [Sp[0], Sp[1]], el: [Ep[0], Ep[1]], w2: [Wp[0], Wp[1]], z: (Ep[2] + Wp[2]) / 2 }; };
+    const armZ = i => { if (MOP) return armMo(i, 168, 150).z; if (!SKON) return 0; const [a, b] = Q[i]; return arm3(i, a, b, 168, 150).z; };
     const arm = i => { let sd = i ? 1 : -1, runArms = o.run && ['idle', 'run'].includes(P1.name), [a, b] = runArms ? [.4, -1.65] : Q[i], swing = wk != null && !SKON ? (i ? -sw : sw) * (o.run ? .8 : .35) : 0, aa = a + swing, s0 = [sd * (torW - 40) * (1 - .3 * Math.max(0, sd * TW)) + TW * torW * .1, shY];
       let st = i === 0 ? (o.stretch || 1) : (o.stretchL || 1), L1 = 168 * (1 + (st - 1) * .45), L2 = 150 * st, el = [s0[0] + Math.sin(aa) * sd * L1, s0[1] + Math.cos(aa) * L1], fa = aa + b, w2 = [el[0] + Math.sin(fa) * sd * L2, el[1] + Math.cos(fa) * L2];
-      if (SKON) { const A3 = arm3(i, aa, b, L1, L2); s0 = A3.s0; el = A3.el; w2 = A3.w2; }
+      if (MOP) { const A3 = armMo(i, L1, L2); s0 = A3.s0; el = A3.el; w2 = A3.w2; } else if (SKON) { const A3 = arm3(i, aa, b, L1, L2); s0 = A3.s0; el = A3.el; w2 = A3.w2; }
       const bare = !sleeveL || (i === 0 ? o.hakiR || o.armColR : o.hakiL), wide = sleeveL && sleeveL.puff ? (sleeveL.puff === 'small' ? 1.1 : 1.35) : sleeveL && sleeveL.type === 'coat' ? 1.3 : 1, W0 = (bare ? 34 : 44) * wide * (S.armS || 1) * (i === 0 ? o.armWR || 1 : 1), W1 = (bare ? 28 : 42) * wide * (wide > 1 ? 1.18 : 1) * (S.armS || 1) * (bare ? S.foreS || 1 : 1) * (i === 0 ? o.armWR || 1 : 1), col = (i === 0 && o.armColR) ? o.armColR : (i === 0 ? o.hakiR : o.hakiL) ? '#1c1418' : bare ? skin : (sleeveL.sleeveCol || sleeveL.col);
       const n1 = (p, q) => { const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy) || 1; return [-dy / L, dx / L]; }, na = n1(s0, el), nb = n1(el, w2), nm = [(na[0] + nb[0]) / 2, (na[1] + nb[1]) / 2], mk = 1 / Math.max(.45, Math.hypot(nm[0], nm[1]));
       const We = (W0 + W1) / 2 * mk, up = (() => { const ux = s0[0] - el[0], uy = s0[1] - el[1], ul = Math.hypot(ux, uy) || 1; return [ux / ul, uy / ul]; })(), path = () => P(g, [[s0[0] + up[0] * W0 * .9, s0[1] + up[1] * W0 * .9], [s0[0] + na[0] * W0, s0[1] + na[1] * W0], [el[0] + nm[0] * We, el[1] + nm[1] * We], [w2[0] + nb[0] * W1, w2[1] + nb[1] * W1], [w2[0] - nb[0] * W1, w2[1] - nb[1] * W1], [el[0] - nm[0] * We, el[1] - nm[1] * We], [s0[0] - na[0] * W0, s0[1] - na[1] * W0]], .32);
@@ -815,7 +823,7 @@ const PAPER = window.PAPER = window.PAPER || {};
     if (BACK && S.backpack) pack(0);
     g.restore();
     // head: hair behind, round head, ears, face, hair cap
-    const HY = SKON ? THS + (o.turn || 0) * .5 : 0, hx = SKON ? Math.sin(HY) * R * .05 : TW * R * .14 + (o.turn || 0) * R * .05, FO = (SKON ? Math.sin(HY) * .06 : TW * .32 + (o.turn || 0) * .3) * R * (BACK ? 0 : 1), hy = torTop - R * .92, tilt = (o.tilt || 0) + (autoBody ? BD.tilt * (o.bodyK ?? 1) : 0) + (o.look ? o.look[0] * .05 : 0) + .035 + .03 * Math.sin(t * .6 + ph * 1.3) + (o.talk || 0) * .05 * Math.sin(t * 6.2) + (o.__beat || 0) * .07 + .025 * Math.sin(t * 1.1 + ph * 2) + (exName === 'confused' || exName === 'think' ? .12 : 0);
+    const HY = SKON ? THS + (o.turn || 0) * .5 : 0, hx = SKON ? Math.sin(HY) * R * .05 : TW * R * .14 + (o.turn || 0) * R * .05, FO = (SKON ? Math.sin(HY) * .06 : TW * .32 + (o.turn || 0) * .3) * R * (BACK ? 0 : 1), hy = torTop - R * .92, tilt = MOP ? (() => { const v = cY0(msub(MJ(12), MJ(10)), TH); return Math.max(-.5, Math.min(.5, Math.atan2(v[0], -v[1]) - MLN)) + (o.tilt || 0); })() : (o.tilt || 0) + (autoBody ? BD.tilt * (o.bodyK ?? 1) : 0) + (o.look ? o.look[0] * .05 : 0) + .035 + .03 * Math.sin(t * .6 + ph * 1.3) + (o.talk || 0) * .05 * Math.sin(t * 6.2) + (o.__beat || 0) * .07 + .025 * Math.sin(t * 1.1 + ph * 2) + (exName === 'confused' || exName === 'think' ? .12 : 0);
     g.save(); g.translate(hx, hy + R); g.rotate(tilt); g.scale(1 + pop, 1 - pop); g.translate(0, headDown * R); g.translate(-hx, -hy - R);
     hair(g, S, hx, hy, R, true);
     [-1, 1].forEach(sd => { ell(g, hx + R * .98 * Math.sin(sd * Math.PI / 2 + FO / R * 1.2), hy + R * .12, 20, 30); ink(g, skin, 7); if (S.earrings) { g.beginPath(); g.rect(hx + sd * R * .98 - 12, hy + R * .3, 24, 40); ink(g, S.earrings, 5); } });
