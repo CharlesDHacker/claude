@@ -205,7 +205,7 @@ def ice_admiral():
     clip_paint_m(img, bm_, lambda d, l: d.polygon(band, fill=(92, 172, 118, 255)))
     clip_paint_m(img, bm_, lambda d, l: [d.line([P(i * .2, -.85 + BD), P(i * .2 + .32, -.3 + BD)], fill=(56, 104, 70, 255), width=int(.028 * R)) or d.line([P(i * .2, -.3 + BD), P(i * .2 + .32, -.85 + BD)], fill=(56, 104, 70, 255), width=int(.028 * R)) for i in range(-7, 7)])
     clip_paint_m(img, bm_, lambda d, l: [d.line(spline([(-1.1, y + BD), (0, y + BD - .14), (1.1, y + BD)], n=12, closed=False), fill=(40, 80, 54, 255), width=int(.035 * R)) for y in (-.66, -.37)])
-    for s in (-1, 1):
+    for s in ((-1, 1) if POSE != 'nap' else ()):
         q = P(s * .3, -.56 + BD); d = ImageDraw.Draw(img); d.ellipse([q[0] - .14 * R, q[1] - .08 * R, q[0] + .14 * R, q[1] + .08 * R], fill=(246, 244, 234, 255), outline=INK, width=int(.022 * R)); d.ellipse([q[0] - .035 * R, q[1] - .035 * R, q[0] + .035 * R, q[1] + .035 * R], fill=INK)
     # face: half-closed eyes (black half-oval under a thick slanted lid), heavy wedge brows, small flat mouth
     d = ImageDraw.Draw(img)
@@ -444,20 +444,21 @@ def g_suit(shirt=(240, 238, 246, 255), tie=(40, 36, 60, 255), lapel=None, bx=.06
         for k in range(buttons): x_, y_ = P(bx + .02, top + 1.05 + k * .3); d.ellipse([x_ - .04 * R, y_ - .04 * R, x_ + .04 * R, y_ + .04 * R], fill=(20, 18, 26, 255))
     return det
 def g_face(img, d, mood='calm', ex_y=-.02):
-    """House face: half-lidded eyes under a thick lid, wedge brows, small mouth. mood: calm | stern | smug | angry | shut."""
+    """House face with real variety. mood: calm | kind | alert | smug | weary | shut (serene) | stern | angry."""
+    lid = {'calm': .5, 'kind': .35, 'alert': 0, 'smug': .55, 'weary': .65, 'stern': .5, 'angry': .5}
+    brow = {'calm': (.3, .3), 'kind': (.27, .34), 'alert': (.4, .42), 'smug': (.26, .36), 'weary': (.24, .33), 'shut': (.28, .32), 'stern': (.31, .24), 'angry': (.33, .15)}[mood]
     for s_ in (-1, 1):
         ex, ey = s_ * .27, ex_y
-        if mood == 'shut':
-            d.arc([P(ex - .13, ey - .02), P(ex + .13, ey + .14)], 200, 340, fill=INK, width=int(.05 * R))
+        if mood == 'shut': d.arc([P(ex - .13, ey - .08), P(ex + .13, ey + .1)], 20, 160, fill=INK, width=int(.05 * R))
         else:
-            w0, w1 = P(ex - .15, ey - .06), P(ex + .15, ey + .14); d.chord([w0[0], w0[1] - .02 * R, w1[0], w1[1] + .04 * R], 0, 180, fill=(246, 240, 232, 255))
-            a_, b_ = P(ex - .11, ey + .0), P(ex + .11, ey + .16); d.pieslice([a_[0], a_[1] - .08 * R, b_[0], b_[1] - .08 * R], 0, 180, fill=INK)
-            tilt = {'calm': 0, 'stern': .03, 'angry': .05, 'smug': -.02}.get(mood, 0)
-            d.line([P(ex + s_ * .17, ey - tilt), P(ex - s_ * .17, ey + tilt)], fill=INK, width=int(.07 * R))
-        bt = {'calm': (.28, .22), 'stern': (.3, .18), 'angry': (.32, .14), 'smug': (.24, .26), 'shut': (.26, .24)}[mood]
-        d.polygon([P(ex + s_ * .2, ey - bt[0]), P(ex - s_ * .16, ey - bt[1]), P(ex - s_ * .17, ey - bt[1] + .07), P(ex + s_ * .2, ey - bt[0] + .08)], fill=INK)
-    mouth = {'calm': [(-.18, .48), (0, .47), (.18, .48)], 'stern': [(-.18, .5), (0, .46), (.18, .5)], 'angry': [(-.2, .52), (0, .45), (.2, .52)],
-             'smug': [(-.18, .46), (.05, .49), (.22, .42)], 'shut': [(-.16, .48), (0, .47), (.16, .48)]}[mood]
+            d.ellipse([P(ex - .15, ey - .13), P(ex + .15, ey + .15)], fill=(246, 240, 232, 255), outline=INK, width=int(.025 * R))
+            d.ellipse([P(ex - .07, ey - .04), P(ex + .07, ey + .1)], fill=INK)
+            if lid[mood]: d.chord([P(ex - .16, ey - .15), P(ex + .16, ey + .17)], 180, 360, fill=INK) if False else d.rectangle([P(ex - .17, ey - .16), P(ex + .17, ey - .16 + .3 * lid[mood])], fill=INK)
+        if mood == 'smug' and s_ == 1: brow_ = (brow[0] + .08, brow[1] + .08)
+        else: brow_ = brow
+        d.polygon([P(ex + s_ * .2, ey - brow_[0]), P(ex - s_ * .16, ey - brow_[1]), P(ex - s_ * .17, ey - brow_[1] + .07), P(ex + s_ * .2, ey - brow_[0] + .07)], fill=INK)
+    mouth = {'calm': [(-.16, .48), (0, .48), (.16, .48)], 'kind': [(-.2, .44), (0, .52), (.2, .44)], 'alert': [(-.1, .47), (0, .5), (.1, .47)], 'smug': [(-.18, .47), (.05, .5), (.24, .4)],
+             'weary': [(-.16, .5), (0, .48), (.16, .52)], 'shut': [(-.16, .46), (0, .5), (.16, .46)], 'stern': [(-.18, .5), (0, .47), (.18, .5)], 'angry': [(-.2, .53), (0, .45), (.2, .53)]}[mood]
     d.line(spline(mouth, n=8, closed=False), fill=INK, width=int(.055 * R))
 def g_head(img, skin, mood='calm', back=None, front=None, hat=None, face_extra=None, shape=None):
     """Paint a head at full size on its own layer: back (behind the head), the head, front (hair over the head, clipped), face, hat."""
@@ -494,7 +495,7 @@ def marine():
         d.polygon([P(bx - .02, top + .42), P(bx - .2, top + .95), P(bx - .02, top + .85), P(bx + .1, top + .97), P(bx + .08, top + .42)], fill=(44, 86, 188, 255))
         for k in range(3): x_, y_ = P(bx - .25, top + 1.1 + k * .32); d.ellipse([x_ - .035 * R, y_ - .035 * R, x_ + .035 * R, y_ + .035 * R], fill=(200, 196, 214, 255), outline=(150, 146, 170, 255))
     g_body(img, WHT, hw=hw, detail=det)
-    hl = g_head(img, (214, 160, 120, 255), 'stern', hat=cap_marine(stripes=True))
+    hl = g_head(img, (214, 160, 120, 255), 'alert', hat=cap_marine(stripes=True))
     g_place_head(img, hl)
     if POSE == 'shake': g_arm(img, 'shake', 1, WHT, (214, 160, 120, 255), hw=hw)
     g_arm(img, 'down', -1, WHT, (214, 160, 120, 255), hw=hw)
@@ -526,7 +527,7 @@ def fleet_admiral():
         cap_marine(band=(240, 238, 232, 255), stripes=False, low=-.38)(hl)
         gull = spline([(-.05, -1.25), (-.5, -1.6), (-.62, -1.52), (-.2, -1.3), (0, -1.42), (.2, -1.3), (.62, -1.52), (.5, -1.6), (.05, -1.25), (0, -1.1)], n=8)   # a gull perched on top
         inked(hl, gull, (248, 248, 244, 255), w=.035, heavy=(.02, .02)); ImageDraw.Draw(hl).ellipse([P(.06, -1.36), P(.12, -1.31)], fill=INK)
-    hl = g_head(img, hcol, 'stern', back=back, face_extra=extra, hat=hat)
+    hl = g_head(img, hcol, 'kind', back=back, face_extra=extra, hat=hat)
     g_epaulettes(img, hw=hw, big=1.15); g_collar_points(img)
     g_place_head(img, hl)
     # the long braided beard falls from his chin down over the uniform
@@ -539,10 +540,10 @@ def fleet_admiral():
 
 ELDERS = {
  'blond': dict(suit=(78, 22, 34, 255), skin=(222, 172, 126, 255), mood='smug', hair=(222, 196, 120, 255), beard=(222, 196, 120, 255), arms=('down', 'pocket'), open_collar=True),
- 'robe':  dict(suit=(240, 236, 226, 255), skin=(222, 180, 150, 255), mood='stern', hair=None, beard=None, arms=('down', 'clasp'), robe=True, sword=True),
+ 'robe':  dict(suit=(240, 236, 226, 255), skin=(222, 180, 150, 255), mood='shut', hair=None, beard=None, arms=('down', 'clasp'), robe=True, sword=True),
  'stache': dict(suit=(26, 24, 34, 255), skin=(214, 150, 120, 255), mood='angry', hair=None, beard=None, stache=True, arms=('clasp', 'clasp'), mark=True),
  'tall':  dict(suit=(30, 34, 70, 255), skin=(224, 180, 146, 255), mood='calm', hair=(236, 234, 236, 255), longhair=True, beard=(236, 234, 236, 255), longbeard=True, arms=('pocket', 'pocket')),
- 'wig':   dict(suit=(22, 20, 28, 255), skin=(210, 150, 120, 255), mood='stern', hair=(236, 234, 236, 255), wig=True, beard=(236, 234, 236, 255), arms=('cane', 'down'), scar=True),
+ 'wig':   dict(suit=(22, 20, 28, 255), skin=(210, 150, 120, 255), mood='weary', hair=(236, 234, 236, 255), wig=True, beard=(236, 234, 236, 255), arms=('cane', 'down'), scar=True),
 }
 def elder():
     E_ = ELDERS[POSE]; img = layer(); bx, top, hw = .06, .78, .68
