@@ -19,5 +19,6 @@ tags: [pipeline, voice, elevenlabs]
 | Before OP06 voice | | 1,714 used of 10,000 |
 | OP07 narration take | 1,087 | about 7,200 left |
 | OP08 narration take (316 words, 98 s) | 1,785 | about 5,400 left |
+| OP09 narration take (210 words, 65.4 s) | 1,183 | 4,231 left |
 
 Related: [narration rules](narration-rules.md), [environment limits](../Log/environment-limits.md)
