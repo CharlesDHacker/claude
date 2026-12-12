@@ -42,6 +42,13 @@ Newest first. Add an entry whenever the user asks for or corrects something.
 - Blender is for **worlds only**, never 3D character models. First world: `worlds/duelIsle.glb` (split fire and ice island for OP09), built by `tools/blender/duel_isle.py`.
 - The narrator sounded **muffled, like a phone**. Measured: the raw ElevenLabs take itself is dark above 6 kHz, our chain does not dull it. `tools/musicbed.py` now brightens the voice (high-shelf, presence, de-esser, light compression); `VOICE_EQ=0` turns it off.
 
+## Rick-style base person: structure vs clothing
+- First pass put the creator's thick arms and a wide coat on Rick's narrow bean: "the body is so much more slimmer than
+  everything else". The creator's characters were measured (`docs/creator-proportions.md`): torso 1.1 to 1.5x head width.
+- Legs are only thin where skin shows; clothed legs take the clothing's shape (trouser columns, shorts over sticks).
+- Final direction: **Rick's structure** (head, bean body, short build) with the **creator's clothing and limbs**. Keep the
+  bean, but wide; feet are flat-soled shoes, not round blobs.
+
 ## Standing decisions
 
 - Final MP4s under 100 MB, -14 LUFS.

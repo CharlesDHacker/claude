@@ -1,7 +1,10 @@
 # Reference creator: body proportions
 
 Measured on a grid from `docs/ref/up2/ref.mp4` (frames at 28, 32, 42 and 60 s), in head heights (H). Chart:
-`docs/creator-proportions.png`. Use these numbers for every paper character; they replace the Rick-spec body.
+`docs/creator-proportions.png`. **Decision (user):** keep **Rick's structure** (big wobbly head about a third of the height, the bean body, short build)
+and take the creator's **clothing and limbs** (noodle sleeves with mitten fists, legs shaped by the clothes, flat-soled
+shoes, clothes printed on the body). The bean is drawn wide enough (about the head's width) that it never reads thinner
+than the arms, legs or coat. The creator numbers below are reference, not the target height.
 
 | | Rick spec (old) | Creator adult (suit) | Creator kid (vest, shorts) | Creator heavy |
 |---|---|---|---|---|
