@@ -27,6 +27,11 @@ Newest first. Add an entry whenever the user asks for or corrects something.
 - **Motion overhaul**: "We can keep our artstyle, the issue is character movements." Characters must move as fluidly as the reference creator's. Rules made permanent: [motion rules](../Pipeline/motion-rules.md).
 - **Process**: show a motion contact sheet before every full render.
 
+- **Poses switched together, one set per scene.** The user said the movements look like poses switched together and every
+  scene plays on one set, and asked for a live view while characters act (the world moving behind them and a camera that
+  follows them: "Both"). Decision: retarget real motion capture onto the paper rig, put a fighting crowd, runners and
+  blasts behind the hero, follow the hero with the camera, and change place every shot. A 10 s test comes first.
+
 ## Standing decisions
 
 - Final MP4s under 100 MB, -14 LUFS.
