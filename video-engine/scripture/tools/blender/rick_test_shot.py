@@ -43,11 +43,11 @@ L = lambda nt, a, b: nt.links.new(a, b)
 
 # ---------------- sky: camera sees a saturated copy, lighting sees a dimmer one (no second sun shadow) ----------------
 w = bpy.data.worlds.new('w'); sc.world = w; nt = nodes(w)
-tc = N(nt, 'ShaderNodeTexCoord'); mp = N(nt, 'ShaderNodeMapping'); mp.inputs['Rotation'].default_value[2] = math.radians(200)
-env = N(nt, 'ShaderNodeTexEnvironment'); env.image = img(os.path.join(A, 'sky_day_4k.hdr'))
-hs = N(nt, 'ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = 1.32
-bc = N(nt, 'ShaderNodeBackground'); bc.inputs['Strength'].default_value = 1.0
-bl = N(nt, 'ShaderNodeBackground'); bl.inputs['Strength'].default_value = 0.45
+tc = N(nt, 'ShaderNodeTexCoord'); mp = N(nt, 'ShaderNodeMapping'); mp.inputs['Rotation'].default_value[2] = math.radians(14)   # sunset sun low in frame-left, behind him
+env = N(nt, 'ShaderNodeTexEnvironment'); env.image = img(os.path.join(A, 'sky_sunset_4k.hdr'))
+hs = N(nt, 'ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = 1.55
+bc = N(nt, 'ShaderNodeBackground'); bc.inputs['Strength'].default_value = 0.62
+bl = N(nt, 'ShaderNodeBackground'); bl.inputs['Strength'].default_value = 0.35
 lp = N(nt, 'ShaderNodeLightPath'); mx = N(nt, 'ShaderNodeMixShader'); out = N(nt, 'ShaderNodeOutputWorld')
 L(nt, tc.outputs['Generated'], mp.inputs['Vector']); L(nt, mp.outputs['Vector'], env.inputs['Vector'])
 L(nt, env.outputs['Color'], hs.inputs['Color']); L(nt, hs.outputs['Color'], bc.inputs['Color']); L(nt, env.outputs['Color'], bl.inputs['Color'])
@@ -130,21 +130,21 @@ def sun(name, d, energy, angle, col, shadow=True):
     try: l.cycles.cast_shadow = shadow
     except AttributeError: l.use_shadow = shadow
     o = bpy.data.objects.new(name, l); sc.collection.objects.link(o); o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector(d).normalized().to_track_quat('-Z', 'Y'); return o
-KEY_DIR = Vector((-.42, -.8, -.42)).normalized()          # travelling from behind-right toward the lens
-sun('key', KEY_DIR, 7.0, 2.5, (1.0, .87, .7))
-sun('fill', (.5, .75, -.45), 1.1, 60, (.72, .82, 1.0), shadow=False)
+KEY_DIR = Vector((.2, -.96, -.18)).normalized()          # low golden-hour sun from behind-right: long shadows, hot rims
+sun('key', KEY_DIR, 6.0, 2.5, (1.0, .6, .32))
+sun('fill', (.5, .75, -.45), 1.4, 60, (.55, .7, 1.0), shadow=False)
 
 FEET = Vector((0, 0, ground_h(0, 0) + .01))
 # ---------------- camera: eye level, eased push-in, slight arc ----------------
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
-cam.data.lens = 35; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 4.0
+cam.data.lens = 30; cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 4.0
 tgt = bpy.data.objects.new('tgt', None); sc.collection.objects.link(tgt)
 con = cam.constraints.new('TRACK_TO'); con.target = tgt; con.track_axis = 'TRACK_NEGATIVE_Z'; con.up_axis = 'UP_Y'
 ss = lambda t: t * t * t * (t * (t * 6 - 15) + 10)
 for f in range(1, 121):
-    t = ss((f - 1) / 119); a = math.radians(-9 + 6 * t); d = 4.7 - 1.3 * t
-    cam.location = (math.sin(a) * d, -math.cos(a) * d, FEET.z + 1.72 - .1 * t); cam.keyframe_insert('location', frame=f)
-    tgt.location = (0, 0, FEET.z + 1.32 + .12 * t); tgt.keyframe_insert('location', frame=f)
+    t = ss((f - 1) / 119); a = math.radians(-12 + 9 * t); d = 4.9 - 1.6 * t
+    cam.location = (math.sin(a) * d, -math.cos(a) * d, FEET.z + 1.22 + .05 * t); cam.keyframe_insert('location', frame=f)
+    tgt.location = (0, 0, FEET.z + 1.45 + .08 * t); tgt.keyframe_insert('location', frame=f)
     cam.data.dof.focus_distance = d; cam.data.keyframe_insert('dof.focus_distance', frame=f)
 
 # ---------------- the character card (+ sun-facing shadow twin) ----------------
@@ -177,6 +177,75 @@ for k in ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transm
 # breathing: squash +-1.4 % on a 46-frame cycle about the feet (something always moves)
 for f in range(1, 121, 2):
     s = 1 + .014 * math.sin(f / 46 * 2 * math.pi); card.scale = (1 / math.sqrt(s), s, 1); card.keyframe_insert('scale', frame=f)
+
+
+# ================= ICE POWERS =================
+def ink_mat():
+    m = bpy.data.materials.new('ink'); nt = nodes(m); o = N(nt, 'ShaderNodeOutputMaterial'); gm = N(nt, 'ShaderNodeNewGeometry')
+    em = N(nt, 'ShaderNodeEmission'); em.inputs['Color'].default_value = (.03, .025, .05, 1); tr = N(nt, 'ShaderNodeBsdfTransparent'); mx = N(nt, 'ShaderNodeMixShader')
+    L(nt, gm.outputs['Backfacing'], mx.inputs['Fac']); L(nt, em.outputs['Emission'], mx.inputs[1]); L(nt, tr.outputs['BSDF'], mx.inputs[2]); L(nt, mx.outputs['Shader'], o.inputs['Surface']); return m
+INK = ink_mat()
+ice = bpy.data.materials.new('ice'); nt = nodes(ice); o = N(nt, 'ShaderNodeOutputMaterial'); bs = N(nt, 'ShaderNodeBsdfPrincipled')
+bs.inputs['Base Color'].default_value = (.55, .85, 1.0, 1); bs.inputs['Roughness'].default_value = .12
+for k, v in (('Transmission Weight', .55), ('Transmission', .55), ('Emission Color', (.35, .8, 1.0, 1)), ('Emission', (.35, .8, 1.0, 1)), ('Emission Strength', .8)):
+    try: bs.inputs[k].default_value = v
+    except KeyError: pass
+lw = N(nt, 'ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .35; em = N(nt, 'ShaderNodeEmission'); em.inputs['Color'].default_value = (.85, .97, 1, 1); em.inputs['Strength'].default_value = 2.2
+mx = N(nt, 'ShaderNodeMixShader'); L(nt, lw.outputs['Facing'], mx.inputs['Fac']); L(nt, bs.outputs['BSDF'], mx.inputs[1]); L(nt, em.outputs['Emission'], mx.inputs[2]); L(nt, mx.outputs['Shader'], o.inputs['Surface'])
+def shard(x, y, h, r, tx, ty, grow=1):
+    bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=r, radius2=r * .12, depth=h, location=(x, y, ground_h(x, y) + h * .42))
+    o = bpy.context.object; o.rotation_euler = (tx, ty, rnd.uniform(0, 6)); o.data.materials.append(ice); o.data.materials.append(INK)
+    sm = o.modifiers.new('ink', 'SOLIDIFY'); sm.thickness = .035; sm.use_flip_normals = True; sm.material_offset = 1; sm.offset = 1
+    if grow:   # the shard bursts up out of the ground over the first second, with a little overshoot
+        f0 = rnd.randint(1, 18)
+        for f, k in ((f0, .02), (f0 + 7, 1.12), (f0 + 11, 1.0)): o.scale = (k ** .5, k ** .5, k); o.keyframe_insert('scale', frame=f)
+    return o
+C0 = Vector((.4, 4.2))
+for k in range(16):   # an eruption of shards behind him, leaning outward from its centre
+    a = rnd.uniform(0, 2 * math.pi); dist = rnd.uniform(.3, 3.2); x, y = C0.x + math.cos(a) * dist * 1.4, C0.y + math.sin(a) * dist
+    h = rnd.uniform(1.6, 4.6) * (1.2 - dist / 4.5); lean = .12 + dist * .16
+    shard(x, y, h, h * rnd.uniform(.12, .18), math.sin(a) * -lean * 0 + (y - C0.y) / max(dist, .1) * lean * -1, (x - C0.x) / max(dist, .1) * lean)
+for (x, y, h) in ((-2.6, 1.2, 1.1), (2.9, -.6, .8), (-1.0, -1.9, .55), (3.4, 1.8, 1.4)):   # smaller shards around the set
+    shard(x, y, h, h * .16, rnd.uniform(-.3, .3), rnd.uniform(-.3, .3))
+# frost spreading across the ground from his feet (cracked pale ice, grows outward)
+fr = bpy.data.meshes.new('frost'); bm2 = bmesh.new(); RN = 40; SZ = 9.0; vv = {}
+for i in range(RN + 1):
+    for j in range(RN + 1):
+        x, y = -SZ / 2 + SZ * i / RN, -SZ / 2 + SZ * j / RN + 1.0; vv[i, j] = bm2.verts.new((x, y, ground_h(x, y) + .02))
+for i in range(RN):
+    for j in range(RN): bm2.faces.new((vv[i, j], vv[i + 1, j], vv[i + 1, j + 1], vv[i, j + 1]))
+bm2.to_mesh(fr); bm2.free(); fo = bpy.data.objects.new('frost', fr); sc.collection.objects.link(fo)
+fm = bpy.data.materials.new('frost'); nt = nodes(fm); o = N(nt, 'ShaderNodeOutputMaterial'); tc = N(nt, 'ShaderNodeTexCoord')
+vo = N(nt, 'ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = 3.2; L(nt, tc.outputs['Object'], vo.inputs['Vector'])
+cr = N(nt, 'ShaderNodeMapRange'); cr.inputs['From Min'].default_value, cr.inputs['From Max'].default_value = .0, .035; L(nt, vo.outputs['Distance'], cr.inputs['Value'])
+gr = N(nt, 'ShaderNodeTexGradient'); gr.gradient_type = 'SPHERICAL'; mp2 = N(nt, 'ShaderNodeMapping'); L(nt, tc.outputs['Object'], mp2.inputs['Vector']); L(nt, mp2.outputs['Vector'], gr.inputs['Vector'])
+nz = N(nt, 'ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 1.2; L(nt, tc.outputs['Object'], nz.inputs['Vector'])
+ad2 = N(nt, 'ShaderNodeMath'); ad2.operation = 'ADD'; L(nt, gr.outputs['Fac'], ad2.inputs[0]); ml = N(nt, 'ShaderNodeMath'); ml.operation = 'MULTIPLY'; ml.inputs[1].default_value = .25; L(nt, nz.outputs['Fac'], ml.inputs[0]); L(nt, ml.outputs['Value'], ad2.inputs[1])
+rm = N(nt, 'ShaderNodeMapRange'); rm.inputs['From Min'].default_value, rm.inputs['From Max'].default_value = .05, .3; L(nt, ad2.outputs['Value'], rm.inputs['Value'])
+bs = N(nt, 'ShaderNodeBsdfPrincipled'); bs.inputs['Roughness'].default_value = .15
+crk = N(nt, 'ShaderNodeMixRGB'); crk.inputs[1].default_value = (.5, .75, .92, 1); crk.inputs[2].default_value = (.8, .92, 1.0, 1); L(nt, cr.outputs['Result'], crk.inputs['Fac']); L(nt, crk.outputs['Color'], bs.inputs['Base Color'])
+tr = N(nt, 'ShaderNodeBsdfTransparent'); mx = N(nt, 'ShaderNodeMixShader'); L(nt, rm.outputs['Result'], mx.inputs['Fac']); L(nt, tr.outputs['BSDF'], mx.inputs[1]); L(nt, bs.outputs['BSDF'], mx.inputs[2]); L(nt, mx.outputs['Shader'], o.inputs['Surface'])
+fo.data.materials.append(fm)
+for f, sz in ((1, 4.0), (40, .62), (120, .5)):   # mapping scale shrinks = the frost disc spreads outward
+    mp2.inputs['Scale'].default_value = (sz, sz, sz); mp2.inputs['Scale'].keyframe_insert('default_value', frame=f)
+# ankle mist: soft camera-facing veils drifting low over the frost
+mm = bpy.data.materials.new('mist'); nt = nodes(mm); o = N(nt, 'ShaderNodeOutputMaterial'); tc = N(nt, 'ShaderNodeTexCoord'); mpm = N(nt, 'ShaderNodeMapping'); L(nt, tc.outputs['UV'], mpm.inputs['Vector'])
+nz = N(nt, 'ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 2.5; nz.inputs['Detail'].default_value = 6; L(nt, mpm.outputs['Vector'], nz.inputs['Vector'])
+gr = N(nt, 'ShaderNodeTexGradient'); gr.gradient_type = 'QUADRATIC_SPHERE'; mpg = N(nt, 'ShaderNodeMapping'); mpg.inputs['Location'].default_value = (-1, -1, 0); mpg.inputs['Scale'].default_value = (2, 2, 1); L(nt, tc.outputs['UV'], mpg.inputs['Vector']); L(nt, mpg.outputs['Vector'], gr.inputs['Vector'])
+ml = N(nt, 'ShaderNodeMath'); ml.operation = 'MULTIPLY'; L(nt, nz.outputs['Fac'], ml.inputs[0]); L(nt, gr.outputs['Fac'], ml.inputs[1]); m2 = N(nt, 'ShaderNodeMath'); m2.operation = 'MULTIPLY'; m2.inputs[1].default_value = .4; L(nt, ml.outputs['Value'], m2.inputs[0])
+em = N(nt, 'ShaderNodeEmission'); em.inputs['Color'].default_value = (.8, .88, 1.0, 1); em.inputs['Strength'].default_value = .45; tr = N(nt, 'ShaderNodeBsdfTransparent'); mx = N(nt, 'ShaderNodeMixShader')
+L(nt, m2.outputs['Value'], mx.inputs['Fac']); L(nt, tr.outputs['BSDF'], mx.inputs[1]); L(nt, em.outputs['Emission'], mx.inputs[2]); L(nt, mx.outputs['Shader'], o.inputs['Surface'])
+for k in range(7):
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(rnd.uniform(-2.5, 2.5), rnd.uniform(-1.2, 2.5), FEET.z + .25)); v = bpy.context.object; v.scale = (rnd.uniform(2.5, 4), .9, 1)
+    v.data.materials.append(mm); v.constraints.new('COPY_ROTATION').target = cam
+    for f, dx in ((1, 0), (120, rnd.uniform(.6, 1.2))): v.location.x += dx; v.keyframe_insert('location', frame=f)
+    v.visible_shadow = False
+# ice glitter drifting up through the backlight
+gl = bpy.data.materials.new('glint'); nt = nodes(gl); o = N(nt, 'ShaderNodeOutputMaterial'); em = N(nt, 'ShaderNodeEmission'); em.inputs['Color'].default_value = (.8, .95, 1, 1); em.inputs['Strength'].default_value = 6; L(nt, em.outputs['Emission'], o.inputs['Surface'])
+bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=.012); g0 = bpy.context.object; g0.data.materials.append(gl); g0.location = (0, 0, -50)
+for k in range(110):
+    p = g0.copy(); sc.collection.objects.link(p); x, y, z = rnd.uniform(-3, 3), rnd.uniform(-1.5, 6), rnd.uniform(0, 3.2); p.visible_shadow = False
+    for f, dz in ((1, 0), (120, rnd.uniform(.4, 1.1))): p.location = (x + dz * .3, y, FEET.z + z + dz); p.keyframe_insert('location', frame=f)
 
 # ---------------- render ----------------
 fl = []

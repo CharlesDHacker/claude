@@ -142,6 +142,12 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   clothing inside one outline, black stick limbs); the look comes from the 3D world they stand in (Blender Cycles,
   normal-mapped cards taking the scene light, shadow twins, one warm sun + rim, Poly Haven sky/ground/props, three-level
   composition, a camera that never stops). Judging characters alone on flat backgrounds was the core mistake.
+- "Yea" to the six-keys test: one 5 s shot of the ice admiral as a card in a Blender world (Poly Haven sky, ground and
+  boulders; network access to Poly Haven approved). Then "add sleeves and pants and coloring" (purple sleeves, white
+  trousers, brown skin), then "make it 1000x cooler, it looks like a bobblehead": head cut to 72% and set lower, a raised
+  hand with a glowing ice crystal, the other hand in his pocket, dusk sunset sky, a low backlight sun with long shadows,
+  ice shards erupting behind him (glassy, ink outline), frost cracking across the ground, ankle mist, drifting glitter,
+  a lower and harder camera push. CLAUDE.md rule 12 now names this card-in-3D approach as the house style.
 
 ## Standing decisions
 

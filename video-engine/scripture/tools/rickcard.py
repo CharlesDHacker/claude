@@ -98,9 +98,8 @@ def ice_admiral():
     hips = [(-.2 + bx * .5, 2.86), (.38 + bx * .5, 2.86)]
     tube(img, [hips[0], (-.26, 3.95), (-.32, 4.98)], .15, (236, 234, 244, 255)); tube(img, [hips[1], (.46, 3.95), (.5, 4.98)], .15, (236, 234, 244, 255))
     for x, s in ((-.32, -1), (.5, 1)): inked(img, blob(x + s * .1, 5.1, .24, .095, ((2, .05, .3),)), (36, 30, 44, 255), w=.03, heavy=(.02, .02))
-    # ---- back arm (right) hangs relaxed behind the body
-    tube(img, [(.5 + bx, top + .42), (.9, 2.0), (.82, 2.7)], .12, PURP)
-    disc(img, .82, 2.84, .16, (141, 92, 62, 255))
+    # ---- back arm (right): hand shoved in the trouser pocket (the hand disappears behind the hip)
+    tube(img, [(.5 + bx, top + .42), (.98, 1.95), (.6, 2.75)], .12, PURP)
     # ---- body bean = the white vest suit (clothing inside the one outline)
     body = spline([(bx, top - .02), (bx + hw * .78, top + .05), (bx + hw * 1.0, top + .55), (bx + hw * 1.02, top + 1.5), (bx + hw * .9, top + bh - .2), (bx + hw * .45, top + bh + .02), (bx - hw * .4, top + bh + .03), (bx - hw * .92, top + bh - .2), (bx - hw * 1.02, top + 1.5), (bx - hw * .98, top + .55), (bx - hw * .76, top + .05)])
     inked(img, body, WHITE, w=.055, heavy=(.1, .04))
@@ -117,7 +116,7 @@ def ice_admiral():
         d.line(spline([(bx - hw, top + bh - .35), (bx, top + bh - .08), (bx + hw, top + bh - .38)], n=12, closed=False), fill=(150, 140, 175, 255), width=int(.03 * R))
     clip_paint(img, body, suit)
     # ---- collar points standing up beside the head
-    for s in (-1, 1): inked(img, spline([(bx + s * .32, top + .05), (bx + s * 1.0, -.55), (bx + s * .98, top + .2), (bx + s * .72, top + .35)], n=10), CAPE, w=.04)
+    for s in (-1, 1): inked(img, spline([(bx + s * .32, top + .05), (bx + s * .82, .32), (bx + s * .9, top + .2), (bx + s * .72, top + .35)], n=10), CAPE, w=.04)
     # ---- gold fringe epaulettes on the shoulder ends
     for s, x in ((-1, bx - .55), (1, bx + .6)):
         d = ImageDraw.Draw(img)
@@ -125,9 +124,7 @@ def ice_admiral():
             fx = x - .2 + i * .057; d.line([P(fx, top + .2), P(fx + s * .02, top + .62)], fill=INK, width=int(.06 * R)); d.line([P(fx, top + .2), P(fx + s * .02, top + .6)], fill=GOLDD, width=int(.035 * R))
         inked(img, blob(x, top + .18, .3, .11, ((2, .04, .5),), rot=s * .25), GOLD, w=.035, heavy=(.02, .025))
         soft(img, blob(x - .05, top + .13, .14, .035, rot=s * .25), (255, 246, 200, 255), .02, .8)
-    # ---- front arm (left) hangs with a slight bend, white mitten hand
-    tube(img, [(bx - .6, top + .4), (-.92, 2.0), (-.78, 2.72)], .12, PURP)
-    disc(img, -.78, 2.86, .16, (141, 92, 62, 255))
+    body_img, img = img, layer()
     # ---- hair back: a big black curly blob behind the head (to the jaw)
     curls = [(math.cos(a) * 1.18, -.18 + math.sin(a) * 1.08, .34 + .06 * ((i * 7) % 3)) for i, a in enumerate(np.linspace(math.pi * .78, math.pi * 2.22, 17))]
     hb = layer(); dh = ImageDraw.Draw(hb)
@@ -154,6 +151,20 @@ def ice_admiral():
         d.line([P(ex - .17, ey + .01 + s * .0), P(ex + .17, ey - .01)], fill=INK, width=int(.07 * R))
         d.polygon([P(ex - s * .2, ey - .3), P(ex + s * .14, ey - .26), P(ex + s * .16, ey - .19), P(ex - s * .2, ey - .24)], fill=INK)
     d.line(spline([(-.2, .47), (0, .45), (.2, .48)], n=8, closed=False), fill=INK, width=int(.055 * R))
+    HS, DY = .72, .3                                  # head at 72 % size, sitting down on the collar
+    hl = img.resize((int(W * HS), int(H * HS)), Image.LANCZOS); out = layer()
+    out.alpha_composite(hl, (int(CX - CX * HS), int(CY - CY * HS + DY * R)))
+    body_img.alpha_composite(out)
+    img = body_img
+    # ---- front arm (left): raised, palm up, a big ice crystal forming over the hand (held props ~2x real size)
+    tube(img, [(bx - .6, top + .4), (-1.32, 1.72), (-1.18, 1.1)], .12, PURP)
+    disc(img, -1.18, 1.04, .17, (141, 92, 62, 255))
+    soft(img, blob(-1.18, .45, .62, .75), (150, 230, 255, 255), .22, .75)
+    for (cx, cy, ln, wd, rot) in ((-1.18, .38, .62, .13, 0), (-1.42, .62, .4, .1, -.55), (-.94, .6, .42, .1, .5), (-1.26, .78, .26, .08, -.2), (-1.06, .8, .24, .08, .3)):
+        pts = [(0, -ln), (wd, -ln * .55), (wd, ln * .45), (0, ln * .6), (-wd, ln * .45), (-wd, -ln * .55)]
+        pp = [(cx + x * math.cos(rot) - y * math.sin(rot), cy + x * math.sin(rot) + y * math.cos(rot)) for x, y in pts]
+        poly = [P(*q) for q in pp]; inked(img, poly, (196, 238, 255, 255), w=.03, heavy=(.02, .02))
+        clip_paint(img, poly, lambda d, l, pp=pp: d.polygon([P(*pp[0]), P(*pp[1]), P(*pp[2]), P((pp[0][0] + pp[3][0]) / 2, (pp[0][1] + pp[3][1]) / 2)], fill=(240, 252, 255, 255)))
     return img
 
 LOOKS = {'iceAdm': ice_admiral}
