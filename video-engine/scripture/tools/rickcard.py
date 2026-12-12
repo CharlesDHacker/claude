@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Paint a Rick's-clips character card (PNG + normal map) following docs/ref/rick-style-short/characters.md.
+
+Spec used (head units, R = 1, origin = head centre, y DOWN):
+  head    oval rx 1, ry 1.04 with harmonic wobble (not a circle), white radial fill #fdf7f1 -> #efe1d8, ONE soft lilac
+          shade crescent on the side away from the light, ink 0.065
+  body    bean, top y 0.78, height 2.05, half-width 0.62, offset x +0.08; a black copy scaled 1.03 and shifted (-0.1, 0.04)
+          sits behind it, so the outline is thick on one side; clothing is painted INSIDE the one body outline
+  limbs   black ink sticks (arm r 0.068, leg r 0.078), hands = white discs r 0.14, feet = dark ellipses 0.22 x 0.085
+  ink     #1b1622, brush weight light on the top-left, heavy on the bottom-right (x0.55 .. x1.9)
+  face    eyes = black half-ovals under thick slanted lid lines (half closed by default), heavy wedge brows
+  lines   no straight lines on a character; supersampled 4x, Lanczos down
+The card is lit later by the scene (normal map from the blurred silhouette); no light direction is painted in.
+Usage: python3 tools/rickcard.py iceAdm out_dir [R_px]
+"""
+import sys, os, json, math
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+from scipy import ndimage as ndi
+
+INK = (27, 22, 34, 255)
+LOOK, OUT = sys.argv[1], sys.argv[2]
+R0 = int(sys.argv[3]) if len(sys.argv) > 3 else 160
+SS = 4; R = R0 * SS
+W, H = int(8 * R), int(9.6 * R)            # canvas 8R x 9.6R, head centre at (W/2, 3.2R)
+CX, CY = W / 2, 3.2 * R
+os.makedirs(OUT, exist_ok=True)
+
+def P(x, y): return (CX + x * R, CY + y * R)
+def layer(): return Image.new('RGBA', (W, H), (0, 0, 0, 0))
+def poly_of(fn, n=180): return [P(*fn(i / n)) for i in range(n)]
+def blob(cx, cy, rx, ry, wob=(), rot=0.0, n=180):
+    pts = []
+    for i in range(n):
+        a = i / n * 2 * math.pi; k = 1 + sum(amp * math.cos(m * a + ph) for m, amp, ph in wob)
+        x, y = math.cos(a) * rx * k, math.sin(a) * ry * k
+        pts.append(P(cx + x * math.cos(rot) - y * math.sin(rot), cy + x * math.sin(rot) + y * math.cos(rot)))
+    return pts
+def spline(pts, n=24, closed=True):
+    """Catmull-Rom through head-unit points -> smooth polygon (no straight lines)."""
+    out = []; m = len(pts); rng = range(m) if closed else range(m - 1)
+    for i in rng:
+        p0, p1, p2, p3 = pts[(i - 1) % m], pts[i], pts[(i + 1) % m], pts[(i + 2) % m]
+        if not closed: p0 = pts[max(i - 1, 0)]; p3 = pts[min(i + 2, m - 1)]
+        for k in range(n):
+            t = k / n; t2, t3 = t * t, t * t * t
+            out.append(P(*[.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3) for j in (0, 1)]))
+    return out
+def mask_of(poly):
+    m = Image.new('L', (W, H), 0); ImageDraw.Draw(m).polygon(poly, fill=255); return m
+def fill(img, poly, col):
+    l = layer(); ImageDraw.Draw(l).polygon(poly, fill=col); img.alpha_composite(l)
+def inked(img, poly, col, w=0.055, heavy=(0.045, 0.06)):
+    """Brush-weight outline: a black back-shape shifted toward the bottom-right (heavy side) + a thin even line."""
+    m = mask_of(poly); a = np.asarray(m) > 0
+    back = ndi.shift(a.astype(np.float32), (heavy[1] * R, heavy[0] * R), order=1) > .5
+    grow = ndi.binary_dilation(a, iterations=max(1, int(w * .45 * R)))
+    ink = Image.fromarray(((back | grow) * 255).astype(np.uint8)); l = layer(); l.paste(Image.new('RGBA', (W, H), INK), (0, 0), ink); img.alpha_composite(l)
+    fill(img, poly, col)
+def clip_paint(img, clip_poly, draw_fn):
+    """Paint inside a shape only (clothing IS the body)."""
+    l = layer(); draw_fn(ImageDraw.Draw(l), l); m = mask_of(clip_poly)
+    a = np.asarray(l).copy(); a[..., 3] = (a[..., 3].astype(np.float32) * (np.asarray(m) / 255)).astype(np.uint8); img.alpha_composite(Image.fromarray(a))
+def soft(img, poly, col, blur, alpha, clip=None):
+    l = layer(); ImageDraw.Draw(l).polygon(poly, fill=col); l = l.filter(ImageFilter.GaussianBlur(blur * R))
+    a = np.asarray(l).copy(); a[..., 3] = (a[..., 3] * alpha).astype(np.uint8)
+    if clip is not None: a[..., 3] = (a[..., 3].astype(np.float32) * (np.asarray(mask_of(clip)) / 255)).astype(np.uint8)
+    img.alpha_composite(Image.fromarray(a))
+def stick(img, pts, r):
+    """Black ink limb: a rounded bent tube through 3 points."""
+    pl = spline(pts, n=30, closed=False) + [P(*pts[-1])]; d = ImageDraw.Draw(img)
+    w = int(2 * r * R); d.line(pl, fill=INK, width=w, joint='curve')
+    for q in (pl[0], pl[-1]): d.ellipse([q[0] - w / 2, q[1] - w / 2, q[0] + w / 2, q[1] + w / 2], fill=INK)
+def disc(img, x, y, r, col):
+    inked(img, blob(x, y, r, r * .95, ((3, .03, .4),)), col, w=.035, heavy=(.02, .025))
+
+HEAD_WOB = ((4, .028, math.pi), (3, .02, math.pi / 2), (5, .006, .9))
+
+def ice_admiral():
+    img = layer()
+    WHITE, WSH, PURP, GOLD, GOLDD, CAPE, LIN = (242, 240, 246, 255), (205, 200, 222, 255), (78, 44, 120, 255), (232, 192, 70, 255), (176, 132, 38, 255), (246, 244, 248, 255), (40, 36, 58, 255)
+    bx = .08; top, bh, hw = .78, 2.25, .66            # tall lanky: a slightly longer, wider bean
+    # ---- coat worn as a cape, hung BEHIND the legs (the "tails" part), with a tall stand-up collar
+    cape = spline([(bx - .62, top + .12), (bx + .7, top + .12), (bx + 1.06, top + 1.4), (bx + 1.22, 4.05), (bx + .4, 4.18), (bx - .3, 4.2), (bx - 1.12, 4.02), (bx - .98, top + 1.4)])
+    inked(img, cape, CAPE)
+    clip_paint(img, cape, lambda d, l: d.polygon(spline([(bx - .55, top + .9), (bx + .62, top + .9), (bx + .86, 4.1), (bx - .2, 4.25), (bx - .9, 4.05)]), fill=LIN))
+    soft(img, spline([(bx + .55, top + .2), (bx + 1.3, top + .2), (bx + 1.4, 4.3), (bx + .75, 4.3)]), (150, 145, 175, 255), .18, .55, clip=cape)
+    # ---- legs: black sticks to the dark shoes (white trousers would hide the stick style; the stick IS the leg)
+    hips = [(-.2 + bx * .5, 2.86), (.38 + bx * .5, 2.86)]
+    stick(img, [hips[0], (-.26, 3.95), (-.32, 5.04)], .078); stick(img, [hips[1], (.46, 3.95), (.5, 5.04)], .078)
+    for x, s in ((-.32, -1), (.5, 1)): inked(img, blob(x + s * .1, 5.1, .24, .095, ((2, .05, .3),)), (36, 30, 44, 255), w=.03, heavy=(.02, .02))
+    # ---- back arm (right) hangs relaxed behind the body
+    stick(img, [(.55 + bx, top + .45), (.86, 2.0), (.8, 2.75)], .068)
+    disc(img, .8, 2.82, .14, (252, 248, 242, 255))
+    # ---- body bean = the white vest suit (clothing inside the one outline)
+    body = spline([(bx, top - .02), (bx + hw * .78, top + .05), (bx + hw * 1.0, top + .55), (bx + hw * 1.02, top + 1.5), (bx + hw * .9, top + bh - .2), (bx + hw * .45, top + bh + .02), (bx - hw * .4, top + bh + .03), (bx - hw * .92, top + bh - .2), (bx - hw * 1.02, top + 1.5), (bx - hw * .98, top + .55), (bx - hw * .76, top + .05)])
+    inked(img, body, WHITE, w=.055, heavy=(.1, .04))
+    def suit(d, l):
+        # three tones: light on the left, middle, dark on the right (the hat-free mask band runs the other way)
+        d.polygon(spline([(bx + .15, top - .1), (bx + 1.0, top - .1), (bx + 1.0, top + bh + .2), (bx + .25, top + bh + .2)]), fill=(222, 218, 234, 255))
+        d.polygon(spline([(bx + .45, top - .1), (bx + 1.0, top - .1), (bx + 1.0, top + bh + .2), (bx + .52, top + bh + .2)]), fill=WSH)
+        # purple shirt V, yellow tie, lapel folds, a stitched pocket, purple buttons on the left panel, pointed vest hem
+        d.polygon(spline([(bx - .28, top - .05), (bx + .3, top - .05), (bx + .02, top + .62)], n=6), fill=PURP)
+        d.polygon(spline([(bx - .06, top), (bx + .07, top), (bx + .1, top + .5), (bx + .01, top + .6), (bx - .09, top + .5)], n=6), fill=(242, 198, 60, 255))
+        for s in (-1, 1): d.line(spline([(bx + s * .3, top - .02), (bx + s * .12, top + .5), (bx + s * .02, top + .66)], n=10, closed=False), fill=(150, 140, 175, 255), width=int(.03 * R))
+        for k in range(4): x, y = P(bx - .16, top + .85 + k * .33); d.ellipse([x - .05 * R, y - .05 * R, x + .05 * R, y + .05 * R], fill=(58, 30, 92, 255))
+        x0, y0 = P(bx + .2, top + 1.1); d.rounded_rectangle([x0, y0, x0 + .3 * R, y0 + .24 * R], radius=.05 * R, outline=(150, 140, 175, 255), width=int(.025 * R))
+        d.line(spline([(bx - hw, top + bh - .35), (bx, top + bh - .08), (bx + hw, top + bh - .38)], n=12, closed=False), fill=(150, 140, 175, 255), width=int(.03 * R))
+    clip_paint(img, body, suit)
+    # ---- collar points standing up beside the head
+    for s in (-1, 1): inked(img, spline([(bx + s * .32, top + .05), (bx + s * 1.0, -.55), (bx + s * .98, top + .2), (bx + s * .72, top + .35)], n=10), CAPE, w=.04)
+    # ---- gold fringe epaulettes on the shoulder ends
+    for s, x in ((-1, bx - .55), (1, bx + .6)):
+        d = ImageDraw.Draw(img)
+        for i in range(8):
+            fx = x - .2 + i * .057; d.line([P(fx, top + .2), P(fx + s * .02, top + .62)], fill=INK, width=int(.06 * R)); d.line([P(fx, top + .2), P(fx + s * .02, top + .6)], fill=GOLDD, width=int(.035 * R))
+        inked(img, blob(x, top + .18, .3, .11, ((2, .04, .5),), rot=s * .25), GOLD, w=.035, heavy=(.02, .025))
+        soft(img, blob(x - .05, top + .13, .14, .035, rot=s * .25), (255, 246, 200, 255), .02, .8)
+    # ---- front arm (left) hangs with a slight bend, white mitten hand
+    stick(img, [(bx - .64, top + .4), (-.9, 2.0), (-.76, 2.78)], .068)
+    disc(img, -.76, 2.86, .14, (252, 248, 242, 255))
+    # ---- hair back: a big black curly blob behind the head (to the jaw)
+    curls = [(math.cos(a) * 1.18, -.18 + math.sin(a) * 1.08, .34 + .06 * ((i * 7) % 3)) for i, a in enumerate(np.linspace(math.pi * .78, math.pi * 2.22, 17))]
+    hb = layer(); dh = ImageDraw.Draw(hb)
+    for x, y, r in curls: q = P(x, y); dh.ellipse([q[0] - (r + .05) * R, q[1] - (r + .05) * R, q[0] + (r + .05) * R, q[1] + (r + .05) * R], fill=INK)
+    for x, y, r in curls: q = P(x, y); dh.ellipse([q[0] - r * R, q[1] - r * R, q[0] + r * R, q[1] + r * R], fill=(30, 26, 38, 255))
+    for x, y, r in curls: q = P(x - r * .15, y - r * .1); dh.arc([q[0] - r * .55 * R, q[1] - r * .55 * R, q[0] + r * .55 * R, q[1] + r * .55 * R], 200, 300, fill=(70, 64, 88, 255), width=int(.035 * R))
+    img.alpha_composite(hb)
+    # ---- head: white wonky oval (NOT a circle), one lilac shade crescent, ink heavier bottom-right
+    head = blob(0, 0, 1.0, 1.04, HEAD_WOB)
+    inked(img, head, (253, 247, 241, 255), w=.065, heavy=(.05, .06))
+    soft(img, blob(.42, .22, .75, .95), (214, 200, 230, 255), .25, .55, clip=head)
+    # hair front clipped to the head (curls over the top), green sleep mask band with printed eyes
+    clip_paint(img, head, lambda d, l: [d.ellipse([P(x, y)[0] - r * R, P(x, y)[1] - r * R, P(x, y)[0] + r * R, P(x, y)[1] + r * R], fill=(30, 26, 38, 255)) for x, y, r in [(-.7, -.82, .32), (-.35, -.95, .32), (0, -1.0, .32), (.35, -.95, .32), (.7, -.82, .32)]])
+    band = spline([(-1.02, -.66), (0, -.8), (1.02, -.66), (1.0, -.36), (0, -.48), (-1.0, -.36)], n=10)
+    clip_paint(img, blob(0, 0, 1.06, 1.1, HEAD_WOB), lambda d, l: d.polygon(band, fill=(104, 156, 114, 255)))
+    clip_paint(img, band, lambda d, l: [d.line([P(i * .2, -.85), P(i * .2 + .32, -.3)], fill=(56, 104, 70, 255), width=int(.028 * R)) or d.line([P(i * .2, -.3), P(i * .2 + .32, -.85)], fill=(56, 104, 70, 255), width=int(.028 * R)) for i in range(-7, 7)])
+    for s in (-1, 1):
+        q = P(s * .3, -.56); d = ImageDraw.Draw(img); d.ellipse([q[0] - .14 * R, q[1] - .08 * R, q[0] + .14 * R, q[1] + .08 * R], fill=(246, 244, 234, 255), outline=INK, width=int(.022 * R)); d.ellipse([q[0] - .035 * R, q[1] - .035 * R, q[0] + .035 * R, q[1] + .035 * R], fill=INK)
+    # face: half-closed eyes (black half-oval under a thick slanted lid), heavy wedge brows, small flat mouth
+    d = ImageDraw.Draw(img)
+    for (ex, ey), s in (((-.27, -.02), -1), ((.25, -.04), 1)):
+        a, b = P(ex - .11, ey + .0), P(ex + .11, ey + .16); d.pieslice([a[0], a[1] - .08 * R, b[0], b[1] - .08 * R], 0, 180, fill=INK)
+        d.line([P(ex - .17, ey + .01 + s * .0), P(ex + .17, ey - .01)], fill=INK, width=int(.07 * R))
+        d.polygon([P(ex - s * .2, ey - .3), P(ex + s * .14, ey - .26), P(ex + s * .16, ey - .19), P(ex - s * .2, ey - .24)], fill=INK)
+    d.line(spline([(-.2, .47), (0, .45), (.2, .48)], n=8, closed=False), fill=INK, width=int(.055 * R))
+    return img
+
+LOOKS = {'iceAdm': ice_admiral}
+img = LOOKS[LOOK]()
+a = np.asarray(img)[..., 3]; ys, xs = np.nonzero(a > 12); x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
+pad = 6 * SS; x0, y0 = max(0, x0 - pad), max(0, y0 - pad); x1, y1 = min(W - 1, x1 + pad), min(H - 1, y1 + pad)
+img = img.crop((x0, y0, x1 + 1, y1 + 1)); w, h = img.size
+out = img.resize((w // SS, h // SS), Image.LANCZOS); out.save(os.path.join(OUT, LOOK + '.png'))
+# normal map ("painted roundness"): blur the silhouette, use it as a height field, gradient -> tangent-space OpenGL normal
+al = np.asarray(out)[..., 3].astype(np.float32) / 255; sig = max(1.0, .08 * R0 / 2)
+hgt = ndi.gaussian_filter(al, sig) * 3 * sig; gy, gx = np.gradient(hgt)
+n = np.dstack([-gx, gy, np.ones_like(gx)]); n /= np.linalg.norm(n, axis=2, keepdims=True)
+Image.fromarray(np.dstack([((n + 1) * 127.5).astype(np.uint8), (al * 255).astype(np.uint8)]), 'RGBA').save(os.path.join(OUT, LOOK + '_n.png'))
+feet_y = (5.15 * R - (y0 - (CY - 0))) / SS if False else ((CY + 5.15 * R) - y0) / SS
+meta = {'w': out.size[0], 'h': out.size[1], 'R': R0, 'feet_x': ((CX + .09 * R) - x0) / SS, 'feet_y': ((CY + 5.15 * R) - y0) / SS, 'head_units_tall': (5.2 + 1.3)}
+json.dump(meta, open(os.path.join(OUT, LOOK + '.json'), 'w')); print(meta)
