@@ -76,6 +76,14 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   corners, tapered round-ended sleeves and trousers, dome shoes, round fists with curled fingers, curved collar blades,
   swinging epaulette fringe and a breathing bob. Rule of thumb: no straight edge or hard corner anywhere on a character.
   Sheet: `docs/design/iceSuit_round_v6.jpg`.
+- User asked for the sheet recreated 1:1 as modular SVG (groups per part with pivots, all three poses, labels, no
+  improvisation). Built `tools/trace_sheet.py`: 4x upscale, figure mask from the outline, tint-weighted k-means palette
+  (30 colours from the sheet itself), majority-smoothed regions traced with potrace into Bezier paths, split into
+  cape_back / cape_front / legs / torso / head / arms by per-pose polygons (`tools/trace_sheet_parts.json`) plus colour
+  rules; back parts spread under front ones (no seams) and the lining is filled in behind limbs so rotating one leaves no
+  hole. `tools/trace_sheet_assemble.py` adds the frame (title, swatches, rules, notes, labels). Output
+  `docs/design/admiral_sheet.svg` (3.1 MB), mean pixel difference 7/255 vs the sheet. Left out: the anime reference art,
+  the portrait inset and the franchise subtitle (naming rule), and the kid.
 
 ## Standing decisions
 
