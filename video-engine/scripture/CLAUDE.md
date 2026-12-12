@@ -34,8 +34,8 @@ Read `docs/motion-analysis.md` before writing shots. In short:
 12. **Characters: 2D cards in a lit 3D Blender world** (user, 2026-12-12, after rejecting paper dolls, traced sheets and
     code-drawn styles: the Rick's-clips approach in `docs/ref/rick-style-short/` won). Each character is a flat painted card
     (`tools/rickcard.py`: bean body, stick limbs as clean tubes, clothes inside one outline, brush ink heavier on the shadow
-    side, half-closed eyes, a modest head, not a bobblehead) with a normal map from its blurred silhouette. The card stands
-    in a real Cycles world (`tools/blender/rick_test_shot.py`: Poly Haven sky, ground, rocks; one hard low sun plus a cool
+    side, cel shadow shapes plus a warm rim per part, half-closed eyes, a modest head, not a bobblehead) with a normal map from its blurred silhouette. The card stands
+    in a stylised Cycles world (`tools/blender/rick_test_shot.py`: painted sky, flat-toned ground, faceted cel rocks with ink; one hard low sun plus a cool
     shadowless fill; a shadow twin facing the sun; three depth levels; a camera that always pushes or arcs). Powers are 3D
     VFX in the world (ice shards with ink hulls, frost spreading, mist, glitter). Never 3D character models.
 

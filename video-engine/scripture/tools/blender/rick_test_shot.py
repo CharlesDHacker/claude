@@ -46,34 +46,42 @@ w = bpy.data.worlds.new('w'); sc.world = w; nt = nodes(w)
 tc = N(nt, 'ShaderNodeTexCoord'); mp = N(nt, 'ShaderNodeMapping'); mp.inputs['Rotation'].default_value[2] = math.radians(14)   # sunset sun low in frame-left, behind him
 env = N(nt, 'ShaderNodeTexEnvironment'); env.image = img(os.path.join(A, 'sky_sunset_4k.hdr'))
 hs = N(nt, 'ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = 1.55
-bc = N(nt, 'ShaderNodeBackground'); bc.inputs['Strength'].default_value = 0.62
+bc = N(nt, 'ShaderNodeBackground'); bc.inputs['Strength'].default_value = 1.0
 bl = N(nt, 'ShaderNodeBackground'); bl.inputs['Strength'].default_value = 0.35
 lp = N(nt, 'ShaderNodeLightPath'); mx = N(nt, 'ShaderNodeMixShader'); out = N(nt, 'ShaderNodeOutputWorld')
 L(nt, tc.outputs['Generated'], mp.inputs['Vector']); L(nt, mp.outputs['Vector'], env.inputs['Vector'])
-L(nt, env.outputs['Color'], hs.inputs['Color']); L(nt, hs.outputs['Color'], bc.inputs['Color']); L(nt, env.outputs['Color'], bl.inputs['Color'])
-L(nt, lp.outputs['Is Camera Ray'], mx.inputs['Fac']); L(nt, bl.outputs['Background'], mx.inputs[1]); L(nt, bc.outputs['Background'], mx.inputs[2]); L(nt, mx.outputs['Shader'], out.inputs['Surface'])
+L(nt, env.outputs['Color'], bl.inputs['Color'])
+SUN_TO = Vector((-.2, .96, .18)).normalized()               # toward the low sunset sun (matches the key light below)
+sx = N(nt, 'ShaderNodeSeparateXYZ'); L(nt, tc.outputs['Generated'], sx.inputs['Vector'])
+ramp = N(nt, 'ShaderNodeValToRGB'); L(nt, sx.outputs['Z'], ramp.inputs['Fac']); el = ramp.color_ramp.elements
+el[0].position, el[0].color = 0.0, (1.0, .52, .3, 1); el[1].position, el[1].color = .62, (.03, .03, .1, 1)
+for pos, col in ((.05, (.98, .6, .4, 1)), (.14, (.7, .36, .5, 1)), (.3, (.28, .16, .4, 1))): e = el.new(pos); e.color = col
+cv = N(nt, 'ShaderNodeVectorMath'); cv.operation = 'MULTIPLY'; cv.inputs[1].default_value = (1.6, 1.6, 7.0); L(nt, tc.outputs['Generated'], cv.inputs[0])
+cn = N(nt, 'ShaderNodeTexNoise'); cn.inputs['Scale'].default_value = 1.4; cn.inputs['Detail'].default_value = 3; cn.inputs['Roughness'].default_value = .45; L(nt, cv.outputs['Vector'], cn.inputs['Vector'])
+cm1 = N(nt, 'ShaderNodeMapRange'); cm1.inputs['From Min'].default_value, cm1.inputs['From Max'].default_value = .55, .575; L(nt, cn.outputs['Fac'], cm1.inputs['Value'])
+bnd = N(nt, 'ShaderNodeMapRange'); bnd.inputs['From Min'].default_value, bnd.inputs['From Max'].default_value = .03, .1; L(nt, sx.outputs['Z'], bnd.inputs['Value'])
+cmk = N(nt, 'ShaderNodeMath'); cmk.operation = 'MULTIPLY'; L(nt, cm1.outputs['Result'], cmk.inputs[0]); L(nt, bnd.outputs['Result'], cmk.inputs[1])
+cr2 = N(nt, 'ShaderNodeValToRGB'); L(nt, sx.outputs['Z'], cr2.inputs['Fac']); e2 = cr2.color_ramp.elements
+e2[0].position, e2[0].color = .04, (1.0, .62, .5, 1); e2[1].position, e2[1].color = .35, (.22, .14, .34, 1); e = e2.new(.13); e.color = (.62, .32, .52, 1)
+sky = N(nt, 'ShaderNodeMixRGB'); L(nt, cmk.outputs['Value'], sky.inputs['Fac']); L(nt, ramp.outputs['Color'], sky.inputs[1]); L(nt, cr2.outputs['Color'], sky.inputs[2])
+dt = N(nt, 'ShaderNodeVectorMath'); dt.operation = 'DOT_PRODUCT'; dt.inputs[1].default_value = SUN_TO; L(nt, tc.outputs['Generated'], dt.inputs[0])
+gw = N(nt, 'ShaderNodeMapRange'); gw.inputs['From Min'].default_value, gw.inputs['From Max'].default_value = .93, 1.0; L(nt, dt.outputs['Value'], gw.inputs['Value'])
+gp = N(nt, 'ShaderNodeMath'); gp.operation = 'POWER'; gp.inputs[1].default_value = 3; L(nt, gw.outputs['Result'], gp.inputs[0])
+dk = N(nt, 'ShaderNodeMapRange'); dk.inputs['From Min'].default_value, dk.inputs['From Max'].default_value = .9993, .9996; L(nt, dt.outputs['Value'], dk.inputs['Value'])
+gs = N(nt, 'ShaderNodeMath'); gs.operation = 'MULTIPLY_ADD'; L(nt, dk.outputs['Result'], gs.inputs[0]); gs.inputs[1].default_value = 6; L(nt, gp.outputs['Value'], gs.inputs[2])
+sun_c = N(nt, 'ShaderNodeMixRGB'); sun_c.blend_type = 'ADD'; L(nt, gs.outputs['Value'], sun_c.inputs['Fac']); L(nt, sky.outputs['Color'], sun_c.inputs[1]); sun_c.inputs[2].default_value = (1.0, .78, .45, 1)
+L(nt, sun_c.outputs['Color'], bc.inputs['Color'])
+mxr = N(nt, 'ShaderNodeMath'); mxr.operation = 'MAXIMUM'; L(nt, lp.outputs['Is Camera Ray'], mxr.inputs[0]); L(nt, lp.outputs['Is Glossy Ray'], mxr.inputs[1])
+L(nt, mxr.outputs['Value'], mx.inputs['Fac']); L(nt, bl.outputs['Background'], mx.inputs[1]); L(nt, bc.outputs['Background'], mx.inputs[2]); L(nt, mx.outputs['Shader'], out.inputs['Surface'])
 
 # ---------------- ground material: two Poly Haven textures at two scales, mixed by noise ----------------
-def ground_mat(name, tint=(1.08, .98, .86), far=0.0):
-    m = bpy.data.materials.new(name); nt = nodes(m); tc = N(nt, 'ShaderNodeTexCoord'); bs = N(nt, 'ShaderNodeBsdfPrincipled'); o = N(nt, 'ShaderNodeOutputMaterial')
-    def tex(tid, scale):
-        mp = N(nt, 'ShaderNodeMapping'); mp.inputs['Scale'].default_value = (scale, scale, scale); L(nt, tc.outputs['Object'], mp.inputs['Vector'])
-        d = N(nt, 'ShaderNodeTexImage'); d.image = img(os.path.join(A, tid + '_diff.jpg')); L(nt, mp.outputs['Vector'], d.inputs['Vector'])
-        n = N(nt, 'ShaderNodeTexImage'); n.image = img(os.path.join(A, tid + '_nor.jpg'), True); L(nt, mp.outputs['Vector'], n.inputs['Vector'])
-        return d, n
-    d1, n1 = tex('aerial_grass_rock', .55); d2, n2 = tex('rocky_terrain_02', .7); d3, _ = tex('aerial_grass_rock', .11)
-    nz = N(nt, 'ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = .035; L(nt, tc.outputs['Object'], nz.inputs['Vector'])
-    cr = N(nt, 'ShaderNodeMapRange'); cr.inputs['From Min'].default_value, cr.inputs['From Max'].default_value = .45, .6; L(nt, nz.outputs['Fac'], cr.inputs['Value'])
-    m1 = N(nt, 'ShaderNodeMixRGB'); L(nt, cr.outputs['Result'], m1.inputs['Fac']); L(nt, d1.outputs['Color'], m1.inputs[1]); L(nt, d2.outputs['Color'], m1.inputs[2])
-    m2 = N(nt, 'ShaderNodeMixRGB'); m2.blend_type = 'MULTIPLY'; m2.inputs['Fac'].default_value = .5; L(nt, m1.outputs['Color'], m2.inputs[1]); L(nt, d3.outputs['Color'], m2.inputs[2])
-    tn = N(nt, 'ShaderNodeMixRGB'); tn.blend_type = 'MULTIPLY'; tn.inputs['Fac'].default_value = 1; tn.inputs[2].default_value = (*tint, 1); L(nt, m2.outputs['Color'], tn.inputs[1])
-    hz = N(nt, 'ShaderNodeMixRGB'); hz.inputs['Fac'].default_value = far; hz.inputs[2].default_value = (.55, .66, .82, 1); L(nt, tn.outputs['Color'], hz.inputs[1])
-    L(nt, hz.outputs['Color'], bs.inputs['Base Color']); bs.inputs['Roughness'].default_value = .92
-    try: bs.inputs['Specular IOR Level'].default_value = .2
-    except KeyError: pass
-    nm = N(nt, 'ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = .9; mn = N(nt, 'ShaderNodeMixRGB'); L(nt, cr.outputs['Result'], mn.inputs['Fac']); L(nt, n1.outputs['Color'], mn.inputs[1]); L(nt, n2.outputs['Color'], mn.inputs[2])
-    L(nt, mn.outputs['Color'], nm.inputs['Color']); L(nt, nm.outputs['Normal'], bs.inputs['Normal']); L(nt, bs.outputs['BSDF'], o.inputs['Surface'])
-    return m
+def ground_mat(name):
+    """Painted ground: three flat tones in big noise patches (no photo texture), plain diffuse."""
+    m = bpy.data.materials.new(name); nt = nodes(m); tc = N(nt, 'ShaderNodeTexCoord'); o = N(nt, 'ShaderNodeOutputMaterial')
+    nz = N(nt, 'ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = .22; nz.inputs['Detail'].default_value = 2; L(nt, tc.outputs['Object'], nz.inputs['Vector'])
+    cr = N(nt, 'ShaderNodeValToRGB'); cr.color_ramp.interpolation = 'CONSTANT'; L(nt, nz.outputs['Fac'], cr.inputs['Fac']); el = cr.color_ramp.elements
+    el[0].position, el[0].color = 0, (.3, .17, .16, 1); el[1].position, el[1].color = .56, (.48, .3, .24, 1); e = el.new(.45); e.color = (.39, .23, .2, 1)
+    df = N(nt, 'ShaderNodeBsdfDiffuse'); L(nt, cr.outputs['Color'], df.inputs['Color']); L(nt, df.outputs['BSDF'], o.inputs['Surface']); return m
 
 # ---------------- island heightfield (falls below the sea at its edge) ----------------
 def fbm(x, y):
@@ -97,27 +105,44 @@ isl.data.materials.append(ground_mat('ground'))
 # ---------------- sea ----------------
 bpy.ops.mesh.primitive_plane_add(size=3000, location=(0, 0, -.4)); sea = bpy.context.object
 m = bpy.data.materials.new('sea'); nt = nodes(m); bs = N(nt, 'ShaderNodeBsdfPrincipled'); o = N(nt, 'ShaderNodeOutputMaterial')
-bs.inputs['Base Color'].default_value = (.03, .2, .32, 1); bs.inputs['Roughness'].default_value = .12
+bs.inputs['Base Color'].default_value = (.04, .06, .16, 1); bs.inputs['Roughness'].default_value = .18
 wv = N(nt, 'ShaderNodeTexWave'); wv.inputs['Scale'].default_value = .4; bp = N(nt, 'ShaderNodeBump'); bp.inputs['Strength'].default_value = .08
 L(nt, wv.outputs['Fac'], bp.inputs['Height']); L(nt, bp.outputs['Normal'], bs.inputs['Normal']); L(nt, bs.outputs['BSDF'], o.inputs['Surface']); sea.data.materials.append(m)
 
 # ---------------- rocks: Poly Haven boulder for the near/mid levels, scaled boulders as far sea stacks ----------------
-bpy.ops.import_scene.gltf(filepath=os.path.join(A, 'boulder_01.gltf')); boulder = [o for o in bpy.context.selected_objects if o.type == 'MESH'][0]
+def lowpoly_rock(seed):
+    """A faceted stylised rock: a lumpy icosphere, flattened bottom, flat shading (reads drawn, not scanned)."""
+    rr = random.Random(seed); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=.5); o = bpy.context.object
+    ph = [rr.uniform(0, 6) for _ in range(6)]
+    for v in o.data.vertices:
+        x, y, z = v.co; k = 1 + .16 * math.sin(3 * x + ph[0]) * math.cos(2.5 * y + ph[1]) + .12 * math.sin(4 * z + ph[2]) + rr.uniform(-.06, .06)
+        v.co = (x * k * 1.15, y * k, (z * k * .72 if z > -.1 else z * k * .3))
+    for f in o.data.polygons: f.use_smooth = False
+    o.location = (0, 0, -500); return o
+ROCKS = [lowpoly_rock(s0) for s0 in (3, 11, 29)]; boulder = ROCKS[0]
 boulder.location = (0, 0, -500)
+def rock_mat(name, haze=0.0):
+    """Cel rock: a hard-edged toon light terminator, two flat tones, and a flat shadow colour (no photo texture)."""
+    m = bpy.data.materials.new(name); nt = nodes(m); tc = N(nt, 'ShaderNodeTexCoord'); o = N(nt, 'ShaderNodeOutputMaterial')
+    nz = N(nt, 'ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = .7; L(nt, tc.outputs['Object'], nz.inputs['Vector'])
+    cr = N(nt, 'ShaderNodeValToRGB'); cr.color_ramp.interpolation = 'CONSTANT'; el = cr.color_ramp.elements
+    el[0].color = (.34, .26, .36, 1); el[1].position, el[1].color = .55, (.42, .32, .4, 1); L(nt, nz.outputs['Fac'], cr.inputs['Fac'])
+    hz = N(nt, 'ShaderNodeMixRGB'); hz.inputs['Fac'].default_value = haze; hz.inputs[2].default_value = (.85, .45, .45, 1); L(nt, cr.outputs['Color'], hz.inputs[1])
+    tn = N(nt, 'ShaderNodeBsdfToon'); tn.inputs['Size'].default_value = .75; tn.inputs['Smooth'].default_value = .02; L(nt, hz.outputs['Color'], tn.inputs['Color'])
+    em = N(nt, 'ShaderNodeEmission'); em.inputs['Strength'].default_value = .18 + haze * 1.6; L(nt, hz.outputs['Color'], em.inputs['Color'])
+    ad = N(nt, 'ShaderNodeAddShader'); L(nt, tn.outputs['BSDF'], ad.inputs[0]); L(nt, em.outputs['Emission'], ad.inputs[1]); L(nt, ad.outputs['Shader'], o.inputs['Surface']); return m
+ROCK = rock_mat('rock')
+for rk in ROCKS: rk.data.materials.append(ROCK)
 def rock(loc, s, rz=0, tint=None, far=0.0):
-    r = boulder.copy(); r.data = boulder.data; sc.collection.objects.link(r); r.location = loc; r.scale = (s, s, s * rnd.uniform(.8, 1.3)); r.rotation_euler[2] = rz
+    src = rnd.choice(ROCKS); r = src.copy(); r.data = src.data; sc.collection.objects.link(r); r.location = loc; r.scale = (s, s, s * rnd.uniform(.8, 1.3)); r.rotation_euler[2] = rz
     if far > 0:
-        mt = boulder.active_material.copy(); r.data = boulder.data.copy(); r.data.materials[0] = mt
-        bsdf = [n for n in mt.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'][0]
-        mix = mt.node_tree.nodes.new('ShaderNodeMixRGB'); mix.inputs['Fac'].default_value = far; mix.inputs[2].default_value = (.55, .66, .82, 1)
-        src = bsdf.inputs['Base Color'].links[0].from_socket if bsdf.inputs['Base Color'].links else None
-        if src: mt.node_tree.links.new(src, mix.inputs[1])
-        mt.node_tree.links.new(mix.outputs['Color'], bsdf.inputs['Base Color'])
+        r.data = src.data.copy(); r.data.materials.clear(); r.data.materials.append(rock_mat('far', min(.9, far * 2.2)))
+    elif s > .3: r['ink'] = 1
     return r
 rock((-1.55, -2.6, ground_h(-1.55, -2.6) - .25), 1.0, .6)   # near level: boulder by the lens, lower left
 rock((2.1, 2.6, ground_h(2.1, 2.6) - .2), 1.7, 2.0)       # middle level: behind his right
 rock((-4.5, 9, .2), 3.2, 1.0)
-for k in range(46):                          # stones scattered over the near and middle ground (texture where the lens looks)
+for k in range(22):                          # stones scattered over the near and middle ground (texture where the lens looks)
     x, y = rnd.uniform(-5, 5), rnd.uniform(-3.4, 9)
     if math.hypot(x, y) < .9: continue
     rock((x, y, ground_h(x, y) - .03), rnd.uniform(.05, .22) * (1 + max(0, y) * .05), rnd.uniform(0, 6))
@@ -160,9 +185,9 @@ nm = N(nt, 'ShaderNodeNormalMap'); L(nt, ni.outputs['Color'], nm.inputs['Color']
 bs = N(nt, 'ShaderNodeBsdfPrincipled'); bs.inputs['Roughness'].default_value = .7
 try: bs.inputs['Specular IOR Level'].default_value = .1
 except KeyError: pass
-hsv = N(nt, 'ShaderNodeHueSaturation'); hsv.inputs['Saturation'].default_value = 1.06; L(nt, ci.outputs['Color'], hsv.inputs['Color'])
+hsv = N(nt, 'ShaderNodeHueSaturation'); hsv.inputs['Saturation'].default_value = 1.12; L(nt, ci.outputs['Color'], hsv.inputs['Color'])
 L(nt, hsv.outputs['Color'], bs.inputs['Base Color']); L(nt, nm.outputs['Normal'], bs.inputs['Normal'])
-em = N(nt, 'ShaderNodeEmission'); em.inputs['Strength'].default_value = .55; L(nt, hsv.outputs['Color'], em.inputs['Color'])   # keeps the white face white
+em = N(nt, 'ShaderNodeEmission'); em.inputs['Strength'].default_value = .85; L(nt, hsv.outputs['Color'], em.inputs['Color'])   # keeps the white face white
 ad = N(nt, 'ShaderNodeAddShader'); L(nt, bs.outputs['BSDF'], ad.inputs[0]); L(nt, em.outputs['Emission'], ad.inputs[1])
 mr = N(nt, 'ShaderNodeMapRange'); mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = .35, .65; L(nt, ci.outputs['Alpha'], mr.inputs['Value'])
 tr = N(nt, 'ShaderNodeBsdfTransparent'); mx = N(nt, 'ShaderNodeMixShader'); L(nt, mr.outputs['Result'], mx.inputs['Fac']); L(nt, tr.outputs['BSDF'], mx.inputs[1]); L(nt, ad.outputs['Shader'], mx.inputs[2])
@@ -200,6 +225,9 @@ def shard(x, y, h, r, tx, ty, grow=1):
         f0 = rnd.randint(1, 18)
         for f, k in ((f0, .02), (f0 + 7, 1.12), (f0 + 11, 1.0)): o.scale = (k ** .5, k ** .5, k); o.keyframe_insert('scale', frame=f)
     return o
+for r in [o for o in sc.objects if o.get('ink')]:
+    if INK.name not in r.data.materials: r.data.materials.append(INK)
+    sm = r.modifiers.new('ink', 'SOLIDIFY'); sm.thickness = .03; sm.use_flip_normals = True; sm.material_offset = 1; sm.offset = 1
 C0 = Vector((.4, 4.2))
 for k in range(16):   # an eruption of shards behind him, leaning outward from its centre
     a = rnd.uniform(0, 2 * math.pi); dist = rnd.uniform(.3, 3.2); x, y = C0.x + math.cos(a) * dist * 1.4, C0.y + math.sin(a) * dist
@@ -246,6 +274,11 @@ bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=.012); g0 = bpy.con
 for k in range(110):
     p = g0.copy(); sc.collection.objects.link(p); x, y, z = rnd.uniform(-3, 3), rnd.uniform(-1.5, 6), rnd.uniform(0, 3.2); p.visible_shadow = False
     for f, dz in ((1, 0), (120, rnd.uniform(.4, 1.1))): p.location = (x + dz * .3, y, FEET.z + z + dz); p.keyframe_insert('location', frame=f)
+
+for o in sc.objects:
+    if o.name.startswith(('card', 'Cone', 'frost', 'Ico')) or (o.active_material and o.active_material.name in ('ice', 'glint', 'frost')): o.pass_index = 1
+card.pass_index = 1
+# (a Kuwahara paint filter on the world was tried and dropped: it turned the rocks into blocky smears)
 
 # ---------------- render ----------------
 fl = []

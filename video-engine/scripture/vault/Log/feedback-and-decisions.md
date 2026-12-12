@@ -148,6 +148,12 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   hand with a glowing ice crystal, the other hand in his pocket, dusk sunset sky, a low backlight sun with long shadows,
   ice shards erupting behind him (glassy, ink outline), frost cracking across the ground, ankle mist, drifting glitter,
   a lower and harder camera push. CLAUDE.md rule 12 now names this card-in-3D approach as the house style.
+- "His coloring needs work and the environment is a bit too hyper realistic": the card now gets hand-painted cel colouring
+  (`shade()` in `tools/rickcard.py`: a hard cool lilac shadow shape on the side away from the sun and a thin warm sunset
+  rim on the lit edge, per part), richer purple, cleaner skin, and the card is mostly self-lit so its colours read true.
+  The world went stylised: a painted procedural dusk sky with flat clouds and a sun glow (the photo HDRI only lights the
+  scene), flat three-tone ground, faceted low-poly rocks with toon shading and ink outlines (the scanned boulder looked
+  speckled). A Kuwahara paint filter on the world was tried and dropped (blocky smears).
 
 ## Standing decisions
 
