@@ -27,6 +27,10 @@ Read `docs/motion-analysis.md` before writing shots. In short:
 10. **Cinematic light** (upgraded reference): every set has a mood, not daylight. Deep coloured skies (night navy,
     burning sunset, dusk), a warm or cold key with a contrasting rim on the characters, bloom on fire and VFX,
     a strong grade with a vignette (`EP.look`), and embers or particles in the air.
+11. **Act the emotion, not just the motion** (user feedback on the mocap test). Faces match the stakes: in war nobody
+    smiles, background fighters included (anger, strain, fear). A rescue run is a faster sprint with a worried,
+    desperate face. Actions that chain (run into a blow, get hit) are one continuous motion with no stop or reset in
+    between. Powers show on the attacking body (a lava fist is lava).
 
 **Gate:** `python3 tools/motioncheck.py build/X.timed.json` must report 0 fails before any
 full render. Also run `tools/framecheck.py` and `tools/stagecheck.py`. Show the user a

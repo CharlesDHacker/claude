@@ -32,6 +32,11 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   follows them: "Both"). Decision: retarget real motion capture onto the paper rig, put a fighting crowd, runners and
   blasts behind the hero, follow the hero with the camera, and change place every shot. A 10 s test comes first.
 
+- **Mocap test: "sick", but no feeling in the run.** The user liked the 10 s motion-capture test but felt nothing as he ran.
+  Realism rules from the user: a brother about to be punched runs faster with a worried, desperate face; nobody smiles
+  in a war (background fighters included); stepping in front of the punch must be one fluid motion, running straight into
+  it and being hit at once, with no stop first; the punch must show the lava. Then asked for new video ideas and the cast needed.
+
 ## Standing decisions
 
 - Final MP4s under 100 MB, -14 LUFS.
