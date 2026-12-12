@@ -20,5 +20,7 @@ Rules that come out of it:
 3. **Build varies by width, not height.** Kids, adults and big characters are all 3 to 4.2 H tall; what changes is the
    torso width (1.1x, 1.4x, 2x head) and the leg thickness (sticks, columns, pillars).
 4. **Fists are big**: about 0.4 H, half again as thick as the arm tube.
-5. **Legs are straight and close together.** Adults: long trouser columns (2 H). Kids: short shorts over thin stick legs.
+5. **Leg width follows the clothes, not the build** (user). Bare skin legs are thin sticks (0.14 H); clothed legs take the
+   shape of the clothing: trousers are straight columns about 0.38 H wide that nearly touch, shorts are wide tubes over
+   sticks. In `art/rickman.js`: `legs: 'pants' | 'shorts' | 'bare'`, `legW`, `stickW`.
 6. Everything is a flat cut-out with a visible card edge, dark outline and a coloured rim light.
