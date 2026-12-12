@@ -124,15 +124,17 @@
     if (!H.side) [-1, 1].forEach(s => { g.beginPath(); g.ellipse(s * R * .3, -R * .05, R * .14, R * .08, 0, 0, 7); H.ink(g, '#f4f2ea', 3); H.circ(g, s * R * .3, -R * .05, R * .035); g.fillStyle = K; g.fill(); });
     g.restore(); };
   T2.iceSuit = (g, S, H) => { const { torW, T0 } = H; if (H.BACK) return; g.save();
-    // purple shirt V with the yellow tie, then purple vest buttons, epaulettes on the coat
-    g.beginPath(); g.moveTo(-torW * .26, T0 - 6); g.lineTo(torW * .26, T0 - 6); g.lineTo(0, T0 + 150); g.closePath(); H.ink(g, '#5a2474', 4);
-    g.beginPath(); g.moveTo(-14, T0); g.lineTo(14, T0); g.lineTo(20, T0 + 110); g.lineTo(0, T0 + 140); g.lineTo(-20, T0 + 110); g.closePath(); H.ink(g, '#ecc840', 3);
-    g.fillStyle = '#5a2474'; [0, 1, 2, 3].forEach(k => { g.beginPath(); g.arc(0, T0 + 190 + k * 70, 9, 0, 7); g.fill(); });
-    if (H.coat) epaulettes(g, H, torW, T0); g.restore(); };
+    if (!H.coat) { // drawn over the vest: narrow yellow tie in the shirt's V, purple vest buttons
+      g.beginPath(); g.moveTo(-10, T0 + 4); g.lineTo(10, T0 + 4); g.lineTo(14, T0 + 80); g.lineTo(0, T0 + 100); g.lineTo(-14, T0 + 80); g.closePath(); H.ink(g, '#ecc840', 3);
+      g.fillStyle = '#3e1f5c'; [0, 1, 2, 3, 4].forEach(k => { g.beginPath(); g.arc(torW * .05, T0 + 150 + k * 62, 8, 0, 7); g.fill(); });
+      g.restore(); return; }
+    epaulettes(g, H, torW, T0); g.restore(); };
+  // layered like the reference: purple long-sleeved shirt -> white sleeveless vest (small V) -> long white coat over the shoulders
   PAPER.iceSuit = { skin: '#8a5a3c', build: .98, vshape: .3, armS: 1.0, legH: 640, hair: { col: '#16121a', style: 'afro', span: .86, size: 1.3 },
-    face: { iris: '#1a1410', eyes: 'almond', brow: '#16121a', browW: 1.5, noBlush: true, nose: 'long' }, hat2d: 'sleepMask', torso2d: 'iceSuit',
-    layers: [{ type: 'shirt', col: '#5a2474', sleeve: 'long', collar: false }, { type: 'jacket', col: '#f2f0f6', open: .2, buttons: false }, { type: 'coat', col: '#f4f2ec', open: .62, len: .95, sleeve: 'none', band: '#e0dcd0', buttons: false }],
-    bottom: { col: '#f2f0f6' }, legLow: '#f2f0f6', shoes: '#2a2430', hands: '#8a5a3c' };
+    face: { iris: '#1a1410', eyes: 'almond', brow: '#16121a', browW: 1.6, noBlush: true, nose: 'long' }, hat2d: 'sleepMask', torso2d: 'iceSuit',
+    layers: [{ type: 'shirt', col: '#4a2a6e', sleeve: 'long', collarCol: '#4a2a6e' }, { type: 'jacket', col: '#eeecf4', open: .13, sleeve: 'none', buttons: false, collar: false },
+      { type: 'coat', col: '#f6f4ee', open: .8, len: .2, sleeve: 'none', band: '#e2ded4', buttons: false }],
+    bottom: { col: '#eeecf4' }, legLow: '#eeecf4', shoes: '#2a2430', hands: '#8a5a3c' };
   PAPER['iceSuit@ice'] = Object.assign({}, PAPER.iceSuit, { hands: '#bfe6ff' });
 
   // ================= strawKid =================

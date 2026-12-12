@@ -101,6 +101,10 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   (OP08). Added `iceSuit` to `art/op08cast.js` (afro with new `span`/`size` options in `art/paper2d.js` so the curls sit
   behind the head, sleepMask hat with printed eyes, purple shirt and tie, white vest, white coat with epaulettes,
   `iceSuit@ice` frosted hands). Lineup still beside the magma admiral: `docs/design/op09_cast_paper.jpg`. Rule 12 rewritten.
+- User: the paper ice admiral looked off; "Clothes should look layered". Rebuilt as three outlined layers like the
+  reference: purple long-sleeved shirt -> white sleeveless vest (small V, purple buttons, narrow yellow tie) -> long white
+  coat over the shoulders to the shins (coat `len` counts up from the feet: .2 = shins, .95 = hips) with epaulettes.
+  Bored half-lidded face (`expr: tired`). Note: in the paper style the user WANTS visible clothing layers.
 
 ## Standing decisions
 
