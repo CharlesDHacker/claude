@@ -117,6 +117,10 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   better this session was their own improved sheet (`docs/design/iceSuit_target.webp`, traced: "Alot more like it").
 - Decision (user picked it): the user's sheet style is the house style. Characters = sheet -> trace -> animate.
   ElevenLabs balance 2026-12-12: 5,414 of 10,000 credits left (free tier), kept for narration.
+- User: "Make an entire fresh new look" -> "Nothing eleven lab generated" (no AI images). Three code-drawn style
+  directions (`docs/design/fresh_styles_v1.png`): "worse than our old designs, make it better". Next: the sheet-traced
+  admiral (`RICK_LOOKS.iceSuit.draw`) with a rich finish (`o.rich`): soft blurred core shadow and a cool rim on every
+  shape, lit stage. Still: `docs/design/admiral_polished_v1.png`.
 
 ## Standing decisions
 

@@ -275,7 +275,15 @@
       fist: '#835a43', fistSh: '#6a4635', pants: '#e2dfea', pantsSh: '#c2bccf', shoe: '#24202c', capeIn: '#22212f', gold: '#e6c35a', goldSh: '#c99d38', goldLn: '#9c7624' };
     const ln = (g, w, c = K.ink) => { g.lineWidth = w; g.strokeStyle = c; g.lineJoin = 'round'; g.lineCap = 'round'; };
     const poly = (g, P) => { g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); };
-    const shape = (g, path, fill, w) => { path(); g.fillStyle = fill; g.fill(); if (w) { ln(g, w); g.stroke(); } };
+    // "rich" finish: every shape gets a soft core shadow on the side away from the key light (upper left) and a cool rim on
+    // the lit edge, both as blurred inner shadows clipped to the shape (no hard bands, no gradients across the figure)
+    let RICH = 0, RR = 100;
+    function innerShade(g, path, col, dx, dy, blur) { g.save(); path(); g.clip(); path(); g.rect(-1e5, -1e5, 2e5, 2e5);
+      g.shadowColor = col; g.shadowBlur = blur; g.shadowOffsetX = dx; g.shadowOffsetY = dy; g.fillStyle = '#000'; g.fill('evenodd'); g.restore(); }
+    function finish(g, path) { if (!RICH) return; const d = RR * .16;
+      innerShade(g, path, 'rgba(40,20,70,.38)', -d, -d * .5, RR * .22);   // core shadow on the right / lower side
+      innerShade(g, path, 'rgba(150,200,255,.55)', d * .5, d * .35, RR * .05); }  // thin cool rim on the upper-left edge
+    const shape = (g, path, fill, w) => { path(); g.fillStyle = fill; g.fill(); finish(g, path); if (w) { ln(g, w); g.stroke(); } };
     // a straight-ish limb (two segments, soft joint) of width w0 -> w1, drawn as one outlined shape
     function seg2(g, a, b, c, w0, w1, fill, shade, lw) {
       const pts = [], N = 14, q = [b[0], b[1]];
@@ -304,12 +312,13 @@
       const ang = (i, k) => { const p0 = pts[Math.max(0, i - 1)], p1 = pts[Math.min(N, i + 1)]; return Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) + k; };
       const path = () => { g.beginPath(); L.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.arc(pts[N][0], pts[N][1], W[N], ang(N, -Math.PI / 2), ang(N, Math.PI / 2));
         for (let i = N; i >= 0; i--) g.lineTo(Rr[i][0], Rr[i][1]); g.arc(pts[0][0], pts[0][1], W[0], ang(0, Math.PI / 2), ang(0, Math.PI * 1.5)); g.closePath(); };
-      path(); g.fillStyle = fill; g.fill();
+      path(); g.fillStyle = fill; g.fill(); finish(g, path);
       if (shade) { g.save(); path(); g.clip(); g.beginPath(); pts.forEach((p, i) => { const r = Rr[i], x = p[0] * .2 + r[0] * .8, y = p[1] * .2 + r[1] * .8; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.lineWidth = (w0 + w1) * .22; g.strokeStyle = shade; g.lineCap = 'round'; g.stroke(); g.restore(); }
       path(); ln(g, lw); g.stroke(); return pts;
     }
     window.RICK_LOOKS.iceSuit.draw = function (g, o, Pm) {
-      const R = o.R || 100, ex = o.expr || 'bored', lw = R * .06, thin = R * .028, yaw = o.yaw || 0, cy = Math.cos(yaw), sy = Math.sin(yaw), t = o.t || 0;
+      RICH = o.rich ? 1 : 0; RR = o.R || 100;
+      const R = o.R || 100, ex = o.expr || 'bored', lw = R * (o.rich ? .05 : .06), thin = R * .028, yaw = o.yaw || 0, cy = Math.cos(yaw), sy = Math.sin(yaw), t = o.t || 0;
       const J = j => [Pm[j * 3], Pm[j * 3 + 1], Pm[j * 3 + 2]];
       const dir = (a, b) => { const A = J(a), B = J(b), d = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], l = Math.hypot(...d) || 1; return [(d[0] * cy + d[2] * sy) / l, -d[1] / l, (-d[0] * sy + d[2] * cy) / l]; };
       const S = v => v * R;
@@ -352,7 +361,7 @@
         g.quadraticCurveTo(...T(1.14, -4.5), ...T(1.06, -3.75)); g.quadraticCurveTo(...T(1.04, -3.5), ...T(.8, -3.48)); g.quadraticCurveTo(...T(.3, -3.42), ...T(0, -3.3));
         g.quadraticCurveTo(...T(-.3, -3.42), ...T(-.8, -3.48)); g.quadraticCurveTo(...T(-1.04, -3.5), ...T(-1.06, -3.75)); g.quadraticCurveTo(...T(-1.14, -4.5), ...T(-1.08, -5.3));
         g.quadraticCurveTo(...T(-1.08, -5.74), ...T(-.62, -5.76)); g.closePath(); };
-      vest(); g.fillStyle = K.white; g.fill();
+      vest(); g.fillStyle = K.white; g.fill(); finish(g, vest);
       g.save(); vest(); g.clip(); g.fillStyle = K.whiteSh; g.beginPath(); g.moveTo(...T(.72, -5.8)); g.quadraticCurveTo(...T(.84, -4.5), ...T(.7, -3.3)); g.lineTo(...T(1.3, -3.3)); g.lineTo(...T(1.3, -5.8)); g.closePath(); g.fill();
       g.fillStyle = K.shirt; g.beginPath(); g.moveTo(...T(-.42, -5.82)); g.lineTo(...T(.42, -5.82)); g.quadraticCurveTo(...T(.1, -5.4), ...T(0, -5.1)); g.quadraticCurveTo(...T(-.1, -5.4), ...T(-.42, -5.82)); g.fill();
       [-1, 1].forEach(k => { g.fillStyle = K.white; rpoly(g, [T(k * .42, -5.78), T(k * .14, -5.5), T(k * .28, -5.42), T(k * .05, -5.1), T(k * .6, -5.5)], S(.06)); g.fill(); ln(g, thin); g.stroke(); });
