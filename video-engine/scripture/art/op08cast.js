@@ -8,6 +8,8 @@
 //  magmaSuit      tall stern admiral: white cap with a teal band, heavy brow, purple flame tattoo on the neck, open red floral
 //                 shirt collar, maroon double-breasted suit with gold buttons, a pink rose on the lapel, black gloves,
 //                 white coat over the shoulders with gold fringed epaulettes. @magma: glowing lava hands.
+//  iceSuit        tall lanky admiral: big black curly hair, green sleep mask with printed eyes on the forehead, white vest
+//                 suit, purple shirt and sleeves, yellow tie, white coat over the shoulders with gold fringed epaulettes. @ice: frosted hands.
 //  strawKid       wiry boy: straw hat with a red band, spiky black hair, stitched scar under the left eye, open yellow vest,
 //                 red shorts with white fluffy cuffs, sandals.
 //  marine1-3 navy grunts, con1-3 escaped prisoners in striped uniforms.
@@ -111,6 +113,27 @@
     layers: [{ type: 'shirt', col: '#c8402a', sleeve: 'long' }, { type: 'jacket', col: '#5e171c', open: .26 }, { type: 'coat', col: '#f4f2ec', open: .62, len: .95, sleeve: 'none', band: '#e0dcd0', buttons: false }],
     bottom: { col: '#5e171c' }, legLow: '#5e171c', shoes: '#16141a', hands: '#1a1a20' };
   PAPER['magmaSuit@magma'] = Object.assign({}, PAPER.magmaSuit, { hands: '#ff7a1a' });
+
+  // ================= iceSuit =================
+  // tall lanky admiral: big black curly hair, green sleep mask with two printed eyes pushed up on the forehead, white vest suit
+  // with purple buttons, purple shirt and sleeves, yellow tie, long white coat worn over the shoulders with gold fringed epaulettes
+  H2.sleepMask = (g, S, hx, hy, R, H) => { g.save(); g.translate(hx, hy - R * .52);
+    const band = () => { g.beginPath(); g.moveTo(-R * 1.0, -R * .14); g.quadraticCurveTo(0, -R * .3, R * 1.0, -R * .14); g.lineTo(R * .98, R * .16); g.quadraticCurveTo(0, 0, -R * .98, R * .16); g.closePath(); };
+    band(); H.ink(g, '#6e9a74', 5);
+    g.save(); band(); g.clip(); g.strokeStyle = 'rgba(30,70,40,.55)'; g.lineWidth = 3; for (let i = -6; i <= 6; i++) { g.beginPath(); g.moveTo(i * R * .2, -R * .3); g.lineTo(i * R * .2 + R * .3, R * .2); g.moveTo(i * R * .2, R * .2); g.lineTo(i * R * .2 + R * .3, -R * .3); g.stroke(); } g.restore();
+    if (!H.side) [-1, 1].forEach(s => { g.beginPath(); g.ellipse(s * R * .3, -R * .05, R * .14, R * .08, 0, 0, 7); H.ink(g, '#f4f2ea', 3); H.circ(g, s * R * .3, -R * .05, R * .035); g.fillStyle = K; g.fill(); });
+    g.restore(); };
+  T2.iceSuit = (g, S, H) => { const { torW, T0 } = H; if (H.BACK) return; g.save();
+    // purple shirt V with the yellow tie, then purple vest buttons, epaulettes on the coat
+    g.beginPath(); g.moveTo(-torW * .26, T0 - 6); g.lineTo(torW * .26, T0 - 6); g.lineTo(0, T0 + 150); g.closePath(); H.ink(g, '#5a2474', 4);
+    g.beginPath(); g.moveTo(-14, T0); g.lineTo(14, T0); g.lineTo(20, T0 + 110); g.lineTo(0, T0 + 140); g.lineTo(-20, T0 + 110); g.closePath(); H.ink(g, '#ecc840', 3);
+    g.fillStyle = '#5a2474'; [0, 1, 2, 3].forEach(k => { g.beginPath(); g.arc(0, T0 + 190 + k * 70, 9, 0, 7); g.fill(); });
+    if (H.coat) epaulettes(g, H, torW, T0); g.restore(); };
+  PAPER.iceSuit = { skin: '#8a5a3c', build: .98, vshape: .3, armS: 1.0, legH: 640, hair: { col: '#16121a', style: 'afro', span: .86, size: 1.3 },
+    face: { iris: '#1a1410', eyes: 'almond', brow: '#16121a', browW: 1.5, noBlush: true, nose: 'long' }, hat2d: 'sleepMask', torso2d: 'iceSuit',
+    layers: [{ type: 'shirt', col: '#5a2474', sleeve: 'long', collar: false }, { type: 'jacket', col: '#f2f0f6', open: .2, buttons: false }, { type: 'coat', col: '#f4f2ec', open: .62, len: .95, sleeve: 'none', band: '#e0dcd0', buttons: false }],
+    bottom: { col: '#f2f0f6' }, legLow: '#f2f0f6', shoes: '#2a2430', hands: '#8a5a3c' };
+  PAPER['iceSuit@ice'] = Object.assign({}, PAPER.iceSuit, { hands: '#bfe6ff' });
 
   // ================= strawKid =================
   PAPER.strawKid = { build: .72, thighW: 60, shinW: 17, armS: .86, skin: '#f2cfa8', hair: { col: '#16121a', style: 'spiky' }, face: { iris: '#2a1a14', scar: 'stitch' }, hatCord: '#e8dcc0',

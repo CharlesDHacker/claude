@@ -97,6 +97,10 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   the coat's full width on every row), blotchy hair highlights (softened toward the hair colour). SVG now 1 MB.
 - User: "disregard this just go back to the old one". Reverted the tracer, SVG and motion test to the first traced
   version (commit 4bc555d): the cleanup pass made it look worse to the user. Keep the original trace detail.
+- Then: "Not the traced i mean just go back to our original ones". Decision: back to the original paper-doll cast style
+  (OP08). Added `iceSuit` to `art/op08cast.js` (afro with new `span`/`size` options in `art/paper2d.js` so the curls sit
+  behind the head, sleepMask hat with printed eyes, purple shirt and tie, white vest, white coat with epaulettes,
+  `iceSuit@ice` frosted hands). Lineup still beside the magma admiral: `docs/design/op09_cast_paper.jpg`. Rule 12 rewritten.
 
 ## Standing decisions
 

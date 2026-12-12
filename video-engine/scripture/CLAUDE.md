@@ -31,13 +31,10 @@ Read `docs/motion-analysis.md` before writing shots. In short:
     smiles, background fighters included (anger, strain, fear). A rescue run is a faster sprint with a worried,
     desperate face. Actions that chain (run into a blow, get hit) are one continuous motion with no stop or reset in
     between. Powers show on the attacking body (a lava fist is lava).
-12. **Characters are NEVER 3D** (user, 2026-12-12: "I never want it in 3d NEVER"). Characters are flat 2D canvas drawings
-    (`art/rickman.js`: Rick bean body, the creator's thick sleeves and big fists, clothing as one silhouette). No 3D models,
-    no gradient shading. Do NOT use the `rick/lib/flat.js` flat-actor look: the user rejected it on 2026-12-09 and again on
-    2026-12-12. Only the world/backgrounds may be 3D.
-    When the user gives a reference drawing, TRACE it: measure it on a grid in head units, sample its colours, draw at those
-    coordinates and verify with a 55% overlay on the reference before showing anything (see `RICK_LOOKS.iceSuit.draw`).
-    Shapes are round and soft: no straight edges or hard corners on a character (curves, bowed sides, round caps).
+12. **Characters: our original paper-doll style** (user, 2026-12-12: "just go back to our original ones"). Characters are
+    the p3d paper dolls (`PAPER` looks in `art/*cast.js`, e.g. `art/op08cast.js`), rendered with `type: "paper"`, `skel: 1`.
+    The Rick-clips experiments (`art/rickman.js`, `rick/lib/flat.js`, the traced SVG sheet) are shelved, not used in videos.
+    Never 3D character models (only the world may be 3D).
 
 **Gate:** `python3 tools/motioncheck.py build/X.timed.json` must report 0 fails before any
 full render. Also run `tools/framecheck.py` and `tools/stagecheck.py`. Show the user a
