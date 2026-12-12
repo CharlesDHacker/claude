@@ -71,6 +71,11 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   pushed through generic proportion knobs. Fix (method to keep): measure the reference on a grid in head-half-width units,
   sample its colours, draw every shape at those coordinates (`RICK_LOOKS.iceSuit.draw` in `art/rickman.js`), and check by
   overlaying the drawing on the reference at 55%. Arms and legs still follow mocap joints. Sheet: `docs/design/iceSuit_traced_v5.jpg`.
+- User: "ours is more squared and stiff, theirs is more circular and looks so much more appealing". Every part redrawn with
+  curves: round head, bumpy round afro, vest with round shoulders, bowed sides and a curved hem, bowed cape edges with round
+  corners, tapered round-ended sleeves and trousers, dome shoes, round fists with curled fingers, curved collar blades,
+  swinging epaulette fringe and a breathing bob. Rule of thumb: no straight edge or hard corner anywhere on a character.
+  Sheet: `docs/design/iceSuit_round_v6.jpg`.
 
 ## Standing decisions
 

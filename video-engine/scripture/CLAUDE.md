@@ -37,6 +37,7 @@ Read `docs/motion-analysis.md` before writing shots. In short:
     2026-12-12. Only the world/backgrounds may be 3D.
     When the user gives a reference drawing, TRACE it: measure it on a grid in head units, sample its colours, draw at those
     coordinates and verify with a 55% overlay on the reference before showing anything (see `RICK_LOOKS.iceSuit.draw`).
+    Shapes are round and soft: no straight edges or hard corners on a character (curves, bowed sides, round caps).
 
 **Gate:** `python3 tools/motioncheck.py build/X.timed.json` must report 0 fails before any
 full render. Also run `tools/framecheck.py` and `tools/stagecheck.py`. Show the user a
