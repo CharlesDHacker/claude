@@ -1135,7 +1135,7 @@ RIGS = {
  'elder_stache': dict(bx=.06, hw=.68, sleeve=LIN((26, 24, 34)), leg=LIN((26, 24, 34)), skin=LIN((214, 150, 120)), shoe=LIN((20, 18, 24))),
  'elder_tall': dict(bx=.06, hw=.68, sleeve=LIN((30, 34, 70)), leg=LIN((30, 34, 70)), skin=LIN((224, 180, 146)), shoe=LIN((20, 18, 24))),
  'cloneShark': dict(iris=(250, 190, 60), cuffs=(((90, 255, 170), 1.6, 1.2, .2),), bx=.06, hw=1.05, sleeve=LIN((236, 234, 228)), leg=LIN((236, 234, 228)), skin=LIN((176, 118, 80)), shoe=LIN((40, 40, 52)), wide=1.45),
- 'cloneHawk': dict(iris=(245, 130, 40), cuffs=(((236, 236, 244), .8, 1.45, .14), ((90, 255, 170), 1.6, 1.2, .34)), bx=.06, hw=.62, sleeve=LIN((244, 244, 246)), leg=LIN((30, 28, 36)), skin=LIN((150, 96, 64)), shoe=LIN((40, 40, 52)), prop='sword', prop_sides=(1,), always_prop=1),
+ 'cloneHawk': dict(iris=(245, 130, 40), sword3d=1, cuffs=(((236, 236, 244), .8, 1.45, .14), ((90, 255, 170), 1.6, 1.2, .34)), bx=.06, hw=.62, sleeve=LIN((244, 244, 246)), leg=LIN((30, 28, 36)), skin=LIN((150, 96, 64)), shoe=LIN((40, 40, 52))),
  'cloneSnake': dict(fem=1, iris=(240, 200, 40), cuffs=(((90, 255, 170), 1.6, 1.3, .18),), bx=.06, hw=.6, sleeve=LIN((150, 96, 64)), leg=LIN((150, 96, 64)), skin=LIN((150, 96, 64)), shoe=LIN((40, 40, 52))),
  'cloneBear': dict(iris=(250, 200, 70), bx=.06, hw=1.08, sleeve=LIN((26, 26, 40)), leg=LIN((240, 240, 244)), skin=LIN((116, 80, 62)), shoe=LIN((40, 40, 52)), wide=1.6),
  'genius': dict(bx=.06, hw=.74, sleeve=LIN((246, 246, 250)), leg=LIN((60, 56, 80)), skin=LIN((232, 190, 150)), shoe=LIN((40, 36, 48))),
@@ -1399,6 +1399,21 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
     pw = cdef.get('power'); prop_sides = R.get('prop_sides', (-1, 1)) if ((pw or R.get('always_prop')) and R.get('prop')) else ()          # powered up: both fists are wrapped (lava, or ice hugging the hand)
     for sd in prop_sides:
         pm_, _ = card_mat(body_look + '_prop', MAG); anchor = M2(0, 0); props[sd] = quad_obj('prop', body_look + '_prop', pm_, anchor, pl, .015, mx); outline_card(props[sd], body_look + '_prop', anchor, mx, .015 + (.0015 if sd > 0 else 0), rimc)
+    SW = None
+    if R.get('sword3d'):   # a real 3D sword in the right hand: black blade with white diagonal bands, a gold guard, a white wrapped grip
+        SW = bpy.data.objects.new('sword', None); sc.collection.objects.link(SW); SW.parent = pl
+        bladem = bpy.data.materials.new('swordblade'); ntb = nodes(bladem); tcb = N(ntb, 'ShaderNodeTexCoord'); xb = N(ntb, 'ShaderNodeSeparateXYZ'); L(ntb, tcb.outputs['Object'], xb.inputs[0])
+        fb = mth(ntb, 'FRACT', mth(ntb, 'MULTIPLY', mth(ntb, 'ADD', xb.outputs['Y'], mth(ntb, 'MULTIPLY', xb.outputs['X'], 1.4)), 7.5)); cb = mixrgb(ntb, mth(ntb, 'GREATER_THAN', fb, .7), (.06, .07, .11), (.9, .93, 1.0))
+        tb_ = N(ntb, 'ShaderNodeBsdfToon'); L(ntb, cb, tb_.inputs['Color']); gb_ = N(ntb, 'ShaderNodeBsdfGlossy'); gb_.inputs['Roughness'].default_value = .2; finish(ntb, addsh(ntb, mixsh(ntb, .3, tb_.outputs[0], gb_.outputs[0]), emission(ntb, cb, .35)))   # diagonal white bands, a little metal shine
+        gripm = stripe_mat('swordgrip', (.96, .96, .98), (.62, .62, .7), 30.0, 0); goldm = toon_mat('swordgold', (1.0, .8, .25), .5)
+        bm = bmesh.new(); L_, W_, T_ = 1.0, .075, .016
+        pts = [(-W_ / 2, .1, 0), (W_ / 2, .1, 0), (W_ / 2, .1 + L_ * .9, 0), (0, .1 + L_, 0), (-W_ / 2, .1 + L_ * .9, 0)]
+        top_ = [bm.verts.new((x, y, T_ / 2)) for x, y, _ in pts]; bot_ = [bm.verts.new((x, y, -T_ / 2)) for x, y, _ in pts]; bm.faces.new(top_); bm.faces.new(bot_[::-1])
+        for i in range(5): bm.faces.new([top_[i], top_[(i + 1) % 5], bot_[(i + 1) % 5], bot_[i]])
+        bl = _mesh_obj('blade', bm, (0, 0, 0), bladem); bl.rotation_euler[2] = math.radians(-8); bl.parent = SW; inkhull(bl, inkm, .006); bl.visible_shadow = False
+        gd = cyl('guard', (0, .09, 0), .075, .028, goldm, 32, (math.radians(90), 0, 0), sm=True); gd.parent = SW; inkhull(gd, inkm, .006)
+        gp = cyl('grip', (0, -.03, 0), .026, .24, gripm, 20, (math.radians(90), 0, 0), sm=True); gp.parent = SW; inkhull(gp, inkm, .005)
+        pm_ = ball('pommel', (0, -.16, 0), .032, goldm); pm_.parent = SW
     tmax = .36 if MAG else .48; tv.outputs[0].default_value = -1; acts = cdef.get('acts', []); x0, y0 = cdef.get('x', 0), cdef.get('y', 0)
     A1, A2, L1, L2 = .8 * U, .74 * U, 1.12 * U, 1.06 * U; dface = cdef.get('mood') or DEFFACE.get(look, 'neutral')
     SP = None                                           # spring state: every channel chases its target, overshoots a little and settles
@@ -1431,6 +1446,7 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
             for (objs, k_) in cuffs[sd]:
                 for o in objs: o.location.x, o.location.y = T[0] + (E[0] - T[0]) * k_ + o['ox'], T[1] + (E[1] - T[1]) * k_ + o['oy']; o.keyframe_insert('location', frame=f)
             if sd in props: po = props[sd]; po.location = (T[0], T[1] + .03, .015 + (.0015 if sd > 0 else 0)); po.keyframe_insert('location', frame=f)
+            if SW is not None and sd == 1: SW.location = (T[0], T[1] + .02, .03); SW.keyframe_insert('location', frame=f)
             Hh = M2(bx + sd * (.06 if face else .28), 2.98); F = M2(*c['f'][sd])
             K, F = ik2(Hh, F, L1, L2, (lambda e: e[0]) if face else (lambda e, sd=sd: sd * e[0] * (1 if abs(F[0] - Hh[0]) < .25 * U else 0) + e[0] * (F[0] - Hh[0])))   # side-on: knees bend forward; front-on: outward
             Hh, K, F = XM(Hh), XM(K), XM(F)
@@ -1462,7 +1478,21 @@ def burst(cam, t0, big=False, loc=(0, -.5, 1.35), k=1.0):
         o = bpy.data.objects.new('burst', me); bpy.context.scene.collection.objects.link(o); o.data.materials.append(emit_mat('burst', col, 1.6)); o.location = (loc[0], loc[1] + dy, loc[2])
         o.constraints.new('COPY_ROTATION').target = cam; o.visible_shadow = False; f0 = int(t0 * FPS) + 1
         for f, sc_ in ((f0 - 1, 0), (f0, .7 * k), (f0 + 2, 1.25 * k), (f0 + 4, 0)): o.scale = (sc_, sc_, sc_); o.keyframe_insert('scale', frame=max(1, f))
+    f0 = int(t0 * FPS) + 1; rng_ = random.Random(int(t0 * 100))
+    rg = torus('shockring', (loc[0], loc[1] - .05, loc[2]), .5, .035, emit_mat('ring', (1, 1, 1), 2.0), (math.radians(90), 0, 0), 48); rg.constraints.new('COPY_ROTATION').target = cam; rg.visible_shadow = False      # a white shockwave ring that races out
+    for f, sc_ in ((f0 - 1, 0), (f0, .4), (f0 + 5, 2.6 if big else 1.8), (f0 + 6, 0)): rg.scale = (sc_, sc_, sc_); rg.keyframe_insert('scale', frame=max(1, f))
+    for j in range(10):                                                    # debris chunks and sparks flying out
+        a = j / 10 * 2 * math.pi + rng_.uniform(-.3, .3); sp = rng_.uniform(.9, 1.6) * (1.6 if big else 1.0)
+        ch = ball('debris', loc, rng_.uniform(.03, .07), emit_mat('spark', (1, .85, .4), 1.8) if j % 3 == 0 else toon_mat('debris', (.35, .3, .32), .3), ico=1); ch.visible_shadow = False
+        ch.scale = (0, 0, 0); ch.keyframe_insert('scale', frame=max(1, f0 - 1)); ch.scale = (1, 1, 1); ch.keyframe_insert('scale', frame=f0)
+        ch.location = loc; ch.keyframe_insert('location', frame=f0); ch.location = (loc[0] + math.cos(a) * sp, loc[1] - .2, loc[2] + math.sin(a) * sp - .25); ch.keyframe_insert('location', frame=f0 + 8)
+        ch.scale = (0, 0, 0); ch.keyframe_insert('scale', frame=f0 + 9)
 
+# per-set mood for the creator's finish (lift/gamma/gain colour balance, the haze colour distance fades into, mist start/depth in metres)
+MOOD = {
+ 'jungle': dict(lift=(.98, .97, 1.04), gamma=(1.0, 1.0, 1.02), gain=(1.08, 1.02, .94), haze=(.62, .8, 1.0), haze_k=.32, mist=(10, 70), sat=1.18, contrast=10, vig=.42, bloom=.55),
+ 'lab':    dict(lift=(.9, 1.0, 1.08), gamma=(.94, 1.0, 1.04), gain=(.9, 1.04, 1.06), haze=(.24, .52, .58), haze_k=.6, mist=(4, 22), sat=1.15, contrast=14, vig=.5, bloom=.7),
+}
 KEYDIR = [None]
 # ---------------- one shot ----------------
 def build(i, sh, nfr):
@@ -1484,7 +1514,8 @@ def build(i, sh, nfr):
     tgt = bpy.data.objects.new('tgt', None); sc.collection.objects.link(tgt)
     con = cam.constraints.new('TRACK_TO'); con.target = tgt; con.track_axis = 'TRACK_NEGATIVE_Z'; con.up_axis = 'UP_Y'
     cn = sh.get('cam', 'push'); far = sh['set'] in ('island', 'fists')
-    cam.data.dof.use_dof = not far; cam.data.dof.aperture_fstop = 4.0; cam.data.clip_end = 3000
+    cam.data.dof.use_dof = not far; cam.data.dof.aperture_fstop = 2.2 if sh['set'] in MOOD else 4.0;      # shallow focus: the background softens behind the cast
+    cam.data.clip_end = 3000
     for f in range(1, nfr + 1):
         t = (f - 1) / FPS; e = ss((f - 1) / max(1, nfr - 1))
         if cn in ('bike_follow', 'bike_wide'):
@@ -1512,7 +1543,34 @@ def build(i, sh, nfr):
         ng = bpy.data.node_groups.new('comp', 'CompositorNodeTree'); sc.compositing_node_group = ng; ng.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor')
         rl = ng.nodes.new('CompositorNodeRLayers'); go = ng.nodes.new('NodeGroupOutput'); gl = ng.nodes.new('CompositorNodeGlare')
         gl.inputs['Type'].default_value = 'Bloom'; gl.inputs['Threshold'].default_value = 1.25; gl.inputs['Strength'].default_value = .35; gl.inputs['Size'].default_value = .55
-        ng.links.new(rl.outputs['Image'], gl.inputs['Image']); ng.links.new(gl.outputs['Image'], go.inputs[0])
+        MD = MOOD.get(sh['set'])
+        if not MD:
+            ng.links.new(rl.outputs['Image'], gl.inputs['Image']); ng.links.new(gl.outputs['Image'], go.inputs[0])
+        else:
+            # the reference creator's finish (docs/ref/op10 notes): every scene has a mood colour, distance fades into haze, bright things glow,
+            # contrast and saturation are pushed, and the corners fall off to dark
+            sc.view_layers[0].use_pass_mist = True; ms = sc.world.mist_settings; ms.start, ms.depth, ms.falloff = MD['mist'][0], MD['mist'][1], 'QUADRATIC'
+            def mix(blend, fac, a, b):
+                m_ = ng.nodes.new('ShaderNodeMix'); m_.data_type = 'RGBA'; m_.blend_type = blend
+                if isinstance(fac, float): m_.inputs[0].default_value = fac
+                else: ng.links.new(fac, m_.inputs[0])
+                for i_, v_ in ((6, a), (7, b)):
+                    if isinstance(v_, tuple): m_.inputs[i_].default_value = (*v_, 1)
+                    else: ng.links.new(v_, m_.inputs[i_])
+                return m_.outputs[2]
+            mm = ng.nodes.new('ShaderNodeMath'); mm.operation = 'MULTIPLY'; ng.links.new(rl.outputs['Mist'], mm.inputs[0]); mm.inputs[1].default_value = MD['haze_k']
+            hz = mix('MIX', mm.outputs[0], rl.outputs['Image'], MD['haze'])
+            ng.links.new(hz, gl.inputs['Image']); gl.inputs['Strength'].default_value = MD.get('bloom', .5); gl.inputs['Threshold'].default_value = .95
+            cb = ng.nodes.new('CompositorNodeColorBalance'); ng.links.new(gl.outputs['Image'], cb.inputs['Image'])
+            for nm_, v_ in (('Lift', MD['lift']), ('Gamma', MD['gamma']), ('Gain', MD['gain'])):
+                for i_ in cb.inputs:
+                    if i_.name == nm_ and i_.type == 'RGBA': i_.default_value = (*v_, 1)
+            hs_ = ng.nodes.new('CompositorNodeHueSat'); ng.links.new(cb.outputs['Image'], hs_.inputs['Image']); hs_.inputs['Saturation'].default_value = MD.get('sat', 1.15)
+            bc = ng.nodes.new('CompositorNodeBrightContrast'); ng.links.new(hs_.outputs['Image'], bc.inputs['Image']); bc.inputs['Contrast'].default_value = MD.get('contrast', 10)
+            el = ng.nodes.new('CompositorNodeEllipseMask'); el.inputs['Size'].default_value = (.95, .72); bl_ = ng.nodes.new('CompositorNodeBlur'); bl_.inputs['Size'].default_value = (220, 220)
+            ng.links.new(el.outputs['Mask'], bl_.inputs['Image']); vm = ng.nodes.new('ShaderNodeMapRange'); ng.links.new(bl_.outputs['Image'], vm.inputs['Value']); vm.inputs['To Min'].default_value = 1 - MD.get('vig', .42)
+            out_ = mix('MULTIPLY', 1.0, bc.outputs['Image'], vm.outputs['Result'])
+            ng.links.new(out_, go.inputs[0])
     except Exception as e: print('no bloom:', e)
     return sc
 

@@ -864,8 +864,6 @@ def clone():
                 lk = spline([(s_ * .8, -.62), (s_ * 1.12, -.5), (s_ * 1.18, .3), (s_ * 1.12, 1.0), (s_ * 1.2, 1.5), (s_ * 1.06, 1.85), (s_ * 1.0, 1.5), (s_ * .9, 1.0), (s_ * .86, .3)], n=12)
                 inked(hl, lk, (222, 234, 228, 255), w=.035, heavy=(0, 0)); shade(hl, lk, .06, tone=(.78, .82, .88))
                 clip_paint(hl, lk, lambda d_, l, s_=s_: ([ln(d_, [(s_ * (.9 + .08 * k), -.5), (s_ * (.95 + .07 * k), .5), (s_ * (.98 + .06 * k), 1.2), (s_ * (1.06 + .03 * k), 1.75)], (170, 192, 190, 255), .014, 10) for k in range(3)], ln(d_, [(s_ * 1.0, -.35), (s_ * 1.05, .2)], (252, 255, 254, 255), .03, 6)))
-        if BASE == 'cloneHawk':    # the dark marks running down from under each eye (docs/ref/op10/swordsman_ref.webp)
-            for s_ in (-1, 1): d.polygon(spline([(s_ * .34, .12), (s_ * .42, .14), (s_ * .38, .42)], n=8), fill=(62, 34, 26, 255))
         if BASE == 'cloneShark':   # two lower tusks
             for s_ in (-1, 1): d.polygon([P(s_ * .46, .66), P(s_ * .3, .66), P(s_ * .4, .34)], fill=(250, 248, 240, 255), outline=INK)
         if BASE == 'cloneSnake':   # golden snake earrings: a U-shaped snake body hanging from the lobe, its head curling up at the front (snakegirl_ref.jpg)

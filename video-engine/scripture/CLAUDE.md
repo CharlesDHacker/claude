@@ -66,6 +66,9 @@ Read `docs/motion-analysis.md` before writing shots. In short:
       Build set pieces with bmesh/data API helpers (`box`, `cyl`, `ball`), never `bpy.ops` in a loop (minutes per shot).
     - **Powers wrap the body part** (user: no ice shard held in the hand): the ice is a block round the fist, the lava is the fist.
     - **Show a moving test clip** (mp4 of one key beat) to the user before any long render. Stills hide dead poses.
+    - **Atmosphere like the creator** (`docs/creator-atmosphere.md`): every set gets a `MOOD` (colour grade, haze into distance,
+      bloom, pushed saturation and contrast, dark vignette) and shallow focus on the cast; impacts throw a shockwave ring, debris and sparks.
+      Characters' looks come from their usual design (not a one-off scene), and sets are filled only with detailed reference-style pieces.
     - **Report progress** on long jobs: a short status with a time estimate at every step ("give me constant updates").
 
 **Gate:** `python3 tools/motioncheck.py build/X.timed.json` must report 0 fails before any
