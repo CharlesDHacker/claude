@@ -68,10 +68,26 @@ def ink_mat():
     finish(nt, mixsh(nt, g.outputs['Backfacing'], emission(nt, INKC, 1), tr.outputs[0])); return m
 def inkhull(o, ink, th=.035):
     o.data.materials.append(ink); sm = o.modifiers.new('ink', 'SOLIDIFY'); sm.thickness = th; sm.use_flip_normals = True; sm.material_offset = 1; sm.offset = 1
+def _mesh_obj(name, bm, loc, mat, rot=None, smooth=False):
+    # Primitives are built through the data API, not bpy.ops: every operator call re-evaluates the whole scene, so a detailed set took minutes.
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    if smooth:
+        for p_ in me.polygons: p_.use_smooth = True
+    if mat: me.materials.append(mat)
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); o.location = loc
+    if rot: o.rotation_euler = rot
+    return o
 def box(name, loc, size, mat):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=loc); o = bpy.context.object; o.name = name; o.data.transform(__import__('mathutils').Matrix.Diagonal((*size, 1))); o.data.materials.append(mat); return o
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, vec=size, verts=bm.verts); return _mesh_obj(name, bm, loc, mat)
 def plane(name, loc, sx, sy, mat):
-    bpy.ops.mesh.primitive_plane_add(size=1, location=loc); o = bpy.context.object; o.name = name; o.data.transform(__import__('mathutils').Matrix.Diagonal((sx, sy, 1, 1))); o.data.materials.append(mat); return o
+    bm = bmesh.new(); bm.faces.new([bm.verts.new((x * sx, y * sy, 0)) for x, y in ((-.5, -.5), (.5, -.5), (.5, .5), (-.5, .5))]); return _mesh_obj(name, bm, loc, mat)
+def cyl(name, loc, r, depth, mat, verts=16, rot=None, r2=None):
+    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=verts, radius1=r, radius2=r if r2 is None else r2, depth=depth); return _mesh_obj(name, bm, loc, mat, rot)
+def ball(name, loc, r, mat, ico=None):
+    bm = bmesh.new()
+    if ico is None: bmesh.ops.create_uvsphere(bm, u_segments=14, v_segments=8, radius=r)
+    else: bmesh.ops.create_icosphere(bm, subdivisions=ico, radius=r)
+    return _mesh_obj(name, bm, loc, mat, smooth=ico is None)
 def kf(o, path, f, v):
     setattr(o, path, v); o.keyframe_insert(path, frame=f)
 
@@ -288,9 +304,8 @@ def puffs(rnd, cam, n, box_, size, col, emit=.55, rise=0.0, nfr=1, ink=None, gro
     for k in range(n):
         cx, cy, cz = (rnd.uniform(*box_[i]) for i in range(3)); sz = rnd.uniform(*size); e = bpy.data.objects.new('puff', None); bpy.context.scene.collection.objects.link(e); e.location = (cx, cy, cz)
         for j in range(rnd.randint(5, 8)):
-            bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=8, radius=sz * rnd.uniform(.35, .6), location=(rnd.uniform(-sz, sz) * .8, rnd.uniform(-sz, sz) * .3, rnd.uniform(-sz, sz) * .28)); o = bpy.context.object
-            o.data.materials.append(m); o.parent = e; o.visible_shadow = False
-            for p_ in o.data.polygons: p_.use_smooth = True
+            r_ = sz * rnd.uniform(.35, .6); o = ball('puffball', (rnd.uniform(-sz, sz) * .8, rnd.uniform(-sz, sz) * .3, rnd.uniform(-sz, sz) * .28), r_, m)
+            o.parent = e; o.visible_shadow = False
             if ink: inkhull(o, ink, sz * .03)
         if rise or grow is not None:
             f0 = 1 if grow is None else int(grow * FPS) + rnd.randint(0, 8)
@@ -322,7 +337,7 @@ def win_mat(name, wallc, sx=1.7, sz=2.4):
 def hiproof(loc, w, d, h, mat, ink, top=.18):
     """A hip roof (castle style): a 4-sided frustum stretched to the footprint."""
     from mathutils import Matrix
-    bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=.7071, radius2=.7071 * top, depth=1, location=loc); o = bpy.context.object
+    o = cyl('hiproof', loc, .7071, 1, None, 4, r2=.7071 * top)
     o.data.transform(Matrix.Rotation(math.pi / 4, 4, 'Z')); o.data.transform(Matrix.Diagonal((w, d, h, 1))); o.data.materials.append(mat); inkhull(o, ink, .07); return o
 SILC = (.012, .012, .045)
 def sil_mat(look):
@@ -363,36 +378,146 @@ def set_duel(sh, rnd, cam, nfr, ink):
     veils(rnd, cam, mist_mat((.8, .88, 1.0), .45), 4, ((-3.5, -.6), (-1.2, 2.5), (.2, .3)), (2.5, 4), 0, nfr)
     veils(rnd, cam, mist_mat((.42, .22, .2), .6), 4, ((.6, 3.5), (-1.2, 3), (.4, 1.8)), (2, 3.5), .7, nfr)
     motes(rnd, (.8, .95, 1), 6, 50, ((-3.5, -.2), (-1.5, 6), (0, 3.2)), (.4, 1.1), nfr); motes(rnd, (1.0, .38, .06), 14, 50, ((.2, 3.5), (-1.5, 6), (0, 3.2)), (1.4, 3.0), nfr)
+def navy_sign():
+    """The keep's brush-lettered sign as a texture: two big characters with a gull emblem between them (as on the user's reference of the base)."""
+    from PIL import Image, ImageDraw, ImageFont
+    out = os.path.join(CARD, 'hq_sign_v3.png')
+    if not os.path.exists(out):
+        Wd, Ht = 2000, 520; im = Image.new('RGBA', (Wd, Ht), (0, 0, 0, 0)); d = ImageDraw.Draw(im); col = (26, 26, 34, 255)
+        f = ImageFont.truetype('/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf', 400)
+        for ch, x in (('海', 330), ('軍', 1670)): d.text((x, Ht // 2 - 20), ch, font=f, fill=col, anchor='mm', stroke_width=18, stroke_fill=col)
+        for s_ in (-1, 1):                                                       # the emblem: two wings sweeping out from a knot, with two tails
+            d.arc([1000 + min(0, s_ * 250), 150, 1000 + max(0, s_ * 250), 400], 180, 360, fill=col, width=50)
+            d.line([(1000 + s_ * 250 - s_ * 22, 270), (1000 + s_ * 300, 350)], fill=col, width=40); d.line([(1000 + s_ * 30, 300), (1000 + s_ * 80, 430)], fill=col, width=34)
+        d.ellipse([955, 225, 1045, 315], fill=col); im.save(out)
+    return out
+def wall_quad(name, cx, y, cz, w, h, mat):
+    """A flat panel standing on a wall, facing the yard (-y), with plain 0..1 UVs."""
+    me = bpy.data.meshes.new(name); me.from_pydata([(cx - w / 2, y, cz - h / 2), (cx + w / 2, y, cz - h / 2), (cx + w / 2, y, cz + h / 2), (cx - w / 2, y, cz + h / 2)], [], [(0, 1, 2, 3)])
+    uv = me.uv_layers.new(); [setattr(uv.data[i], 'uv', q) for i, q in enumerate(((0, 0), (1, 0), (1, 1), (0, 1)))]
+    o = bpy.data.objects.new(name, me); o.data.materials.append(mat); bpy.context.scene.collection.objects.link(o); o.visible_shadow = False; return o
+def brick_mat(name, col, bw=1.5, bh=.62, emit=.42):
+    """Flat cartoon masonry: stone blocks in two close tones with a darker joint line (reads as built wall, not a blank box)."""
+    if name in _TM: return _TM[name]
+    m = bpy.data.materials.new(name); nt = nodes(m); tc = N(nt, 'ShaderNodeTexCoord'); xyz = N(nt, 'ShaderNodeSeparateXYZ'); L(nt, tc.outputs['Object'], xyz.inputs[0])
+    cb = N(nt, 'ShaderNodeCombineXYZ'); L(nt, mth(nt, 'ADD', xyz.outputs['X'], xyz.outputs['Y']), cb.inputs[0]); L(nt, xyz.outputs['Z'], cb.inputs[1])
+    b = N(nt, 'ShaderNodeTexBrick'); L(nt, cb.outputs[0], b.inputs['Vector']); c = vivid(col, 1.15)
+    b.inputs['Color1'].default_value = (*c, 1); b.inputs['Color2'].default_value = (*[v * .93 for v in c], 1); b.inputs['Mortar'].default_value = (*[v * .7 for v in c], 1)
+    b.inputs['Scale'].default_value = 1; b.inputs['Mortar Size'].default_value = .035; b.inputs['Mortar Smooth'].default_value = 0; b.inputs['Brick Width'].default_value = bw; b.inputs['Row Height'].default_value = bh
+    t = N(nt, 'ShaderNodeBsdfToon'); t.inputs['Size'].default_value = .62; t.inputs['Smooth'].default_value = .03; L(nt, b.outputs['Color'], t.inputs['Color'])
+    finish(nt, addsh(nt, t.outputs[0], emission(nt, b.outputs['Color'], emit))); _TM[name] = m; return m
+def prism(name, y0, y1, z0, z1, wb, wt, mat):
+    """A wall block whose sides lean in (wide at the foot, narrower at the top), front and back upright."""
+    v = [(-wb, y0, z0), (wb, y0, z0), (wb, y1, z0), (-wb, y1, z0), (-wt, y0, z1), (wt, y0, z1), (wt, y1, z1), (-wt, y1, z1)]
+    me = bpy.data.meshes.new(name); me.from_pydata(v, [], [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7), (3, 2, 1, 0)])
+    o = bpy.data.objects.new(name, me); o.data.materials.append(mat); bpy.context.scene.collection.objects.link(o); return o
+def yard_detail(rnd, ink):
+    """The yard floor is not a blank sheet: painted patches, a worn stone path, pebbles, cracks and grass tufts."""
+    lite, darkp = toon_mat('sandlite', (.8, .66, .46), .34), toon_mat('sanddark', (.5, .37, .25), .3)
+    for k in range(26):                                                          # big flat painted patches, lighter and darker dirt
+        o = cyl('patch', (rnd.uniform(-11, 11), rnd.uniform(-7, 14), .008 + k * .0004), 1, .012, lite if k % 3 else darkp, 10)
+        o.scale = (rnd.uniform(.5, 1.9), rnd.uniform(.25, .8), 1); o.rotation_euler[2] = rnd.uniform(-.5, .5); o.visible_shadow = False
+    slab = [toon_mat('slab%d' % k, c, .2) for k, c in enumerate(((.6, .56, .5), (.54, .51, .47), (.66, .62, .55)))]      # worn flagstones, a little greyer than the dirt, never white
+    for iy in range(22):                                                         # a worn stone path up the middle to the stairs
+        for ix in range(4):
+            if rnd.random() < .12: continue
+            o = box('slab', (-2.13 + ix * 1.42 + (.7 if iy % 2 else 0) - .35, -6.5 + iy * 1.0, .015), (1.3 + rnd.uniform(-.08, .05), .9 + rnd.uniform(-.06, .04), .03), slab[rnd.randrange(3)])
+            o.rotation_euler[2] = rnd.uniform(-.03, .03); o.visible_shadow = False; inkhull(o, ink, .012)
+    for k in range(22):                                                          # cracks and scuffs in the dirt
+        x, y = rnd.choice((-1, 1)) * rnd.uniform(3.2, 10), rnd.uniform(-6, 13); a = rnd.uniform(0, 3.14)
+        for j in range(3):
+            c = plane('crack', (x + math.cos(a) * j * .42, y + math.sin(a) * j * .42, .022), rnd.uniform(.35, .6), .045, darkp); c.rotation_euler[2] = a + rnd.uniform(-.5, .5); c.visible_shadow = False
+    peb = [toon_mat('peb%d' % k, c, .3) for k, c in enumerate(((.5, .47, .44), (.66, .6, .52), (.38, .32, .28)))]
+    for k in range(110):                                                         # pebbles and small stones
+        x, y = rnd.uniform(-10, 10), rnd.uniform(-6.5, 14)
+        if abs(x) < 3.0 and rnd.random() < .75: continue
+        r = rnd.uniform(.05, .16) * (2.2 if k % 17 == 0 else 1); o = ball('pebble', (x, y, r * .3), r, peb[k % 3], ico=1)
+        o.scale = (1, rnd.uniform(.6, 1), rnd.uniform(.4, .65)); o.rotation_euler[2] = rnd.uniform(0, 3); o.visible_shadow = False
+        if r > .14: inkhull(o, ink, .012)
+    grass = toon_mat('tuft', (.16, .6, .2), .35)
+    for k in range(46):                                                          # grass tufts along the path edge and the wall foot
+        x, y = (rnd.choice((-1, 1)) * rnd.uniform(2.9, 3.5), rnd.uniform(-6, 14)) if k % 2 else (rnd.choice((-1, 1)) * rnd.uniform(3.6, 11), rnd.uniform(11.5, 14.2))
+        for j in range(4): cyl('blade', (x + rnd.uniform(-.12, .12), y + rnd.uniform(-.1, .1), .16), .045, rnd.uniform(.26, .42), grass, 4, (rnd.uniform(-.35, .35), rnd.uniform(-.35, .35), 0), 0.004).visible_shadow = False
 def set_hq(sh, rnd, cam, nfr, ink):
-    ground('floor', lambda nt, tc: sh_cel(nt, tc, (.6, .44, .3), .3, .1, .4))
-    wallm = win_mat('keepwall', (.95, .74, .36)); wall = toon_mat('plainwall', vivid((.9, .68, .32)), .34); roof = toon_mat('roof', (.06, .3, .95), .4); gold = toon_mat('gold', (1.0, .78, .15), .4); dark = toon_mat('door', (.12, .08, .22), .2)
-    Y = 24.0; z = 0.0
-    for (w, d, h) in ((30, 12, 11), (21, 9.5, 8), (13, 7.5, 7)):                 # the keep: three stacked tiers, each under a blue hip roof
-        t_ = box('tier', (0, Y, z + h / 2), (w, d, h), wallm); inkhull(t_, ink, .07); hiproof((0, Y, z + h + .9), w + 3.6, d + 3.6, 1.8, roof, ink, .72); z += h + 1.2
-    hiproof((0, Y, z + 2.2), 10.5, 7, 4.4, roof, ink, .05); cone((0, Y, z + 5.4), .35, 2.4, gold, 8)                                     # pointed top roof with a gold finial
-    box('plate', (0, Y - 4.82, 16.6), (7.5, .14, 3.2), roof); bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=1.15, depth=.1, location=(0, Y - 4.95, 16.6), rotation=(math.radians(90), 0, 0)); bpy.context.object.data.materials.append(toon_mat('emblem', (.97, .97, 1), .45))
-    g = box('gate', (0, Y - 7.5, 4), (9, 3, 8), wall); inkhull(g, ink, .06); hiproof((0, Y - 7.5, 8.9), 11.5, 5.5, 1.8, roof, ink, .5)        # gate house with a tall arched door
-    box('door', (0, Y - 9.03, 2.6), (3.6, .1, 5.2), dark); bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=1.8, depth=.1, location=(0, Y - 9.03, 5.2), rotation=(math.radians(90), 0, 0)); bpy.context.object.data.materials.append(dark)
+    """The navy base, built from the user's reference picture: a huge pale stone keep with leaning sides and the brush sign with the
+    gull emblem, a red-and-white castle of dark roofs on top, round white towers with green tops and a little town climbing up to it,
+    stairs up the middle, a grey-blue brick wall with black dome cannons, tall rock peaks with red lookouts either side. The yard in
+    front is detailed dirt (path, pebbles, cracks, tufts) and marines patrol it, so the background is never still."""
+    ground('floor', lambda nt, tc: sh_cel(nt, tc, (.7, .55, .38), .32, .1, .4)); yard_detail(rnd, ink)
+    stone = brick_mat('keepstone', (.9, .9, .88), 2.2, .9, .5); pale = brick_mat('palestone', (.96, .95, .92), 1.4, .6, .52); bluew = brick_mat('bluebrick', (.56, .68, .84), 1.5, .55, .4)
+    white = toon_mat('plaster', (.97, .95, .9), .6); roof = toon_mat('slate', (.1, .15, .27), .32); eave = toon_mat('eave', (.04, .05, .1), .2); red = toon_mat('rail', (.8, .1, .08), .45)
+    gold = toon_mat('gold', (1.0, .78, .15), .4); dark = toon_mat('door', (.08, .09, .16), .2); green = (.2, .62, .22); iron = toon_mat('iron', (.07, .07, .09), .12)
+    def bastion(x, y, r, h, bush=True):
+        t = cyl('bastion', (x, y, h / 2), r, h, pale, 18); inkhull(t, ink, .06); c = cyl('bastioncap', (x, y, h - .1), r * 1.07, .5, white, 18); inkhull(c, ink, .05)
+        for k in range(3): wall_quad('slit', x + (k - 1) * r * .5, y - r * (1.0 if k == 1 else .88) - .02, h * .62, .28, .9, dark)
+        if bush: puffs(rnd, cam, 1, ((x - .1, x + .1), (y - .1, y + .1), (h + r * .25, h + r * .3)), (r * .7, r * .8), green, .4, 0, nfr, ink)
+    def house(x, y, z, k):
+        w, d, h = rnd.uniform(1.7, 2.6), rnd.uniform(1.6, 2.2), rnd.uniform(1.4, 2.3); b = box('house', (x, y, z + h / 2), (w, d, h), white); inkhull(b, ink, .035)
+        hiproof((x, y, z + h + .45), w + .5, d + .5, .9, hroof[k % 3], ink, .25); wall_quad('hwin', x + rnd.uniform(-.3, .3), y - d / 2 - .02, z + h * .55, .4, .5, dark)
+    hroof = [toon_mat('hroof%d' % k, c, .38) for k, c in enumerate(((.78, .24, .16), (.22, .36, .62), (.7, .32, .2)))]
+    # --- the wall across the yard: grey-blue brick, black dome cannons on top, a gate in the middle between two round towers
     for s_ in (-1, 1):
-        box('doortrim', (s_ * 2.05, Y - 9.06, 2.9), (.35, .12, 5.8), gold)
-        wl = box('rampart', (s_ * 24.5, 15.6, 2.6), (31, 1.6, 5.2), wall); inkhull(wl, ink, .06)                                        # crenellated outer wall
-        for k in range(10): box('merlon', (s_ * (10.5 + k * 3.1), 15.6, 5.75), (1.6, 1.6, 1.1), wall)
-        bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=3.3, depth=18, location=(s_ * 19.5, 21, 9)); tw_ = bpy.context.object; tw_.data.materials.append(wallm); inkhull(tw_, ink, .07)   # round corner towers
-        cn_ = cone((s_ * 19.5, 21, 20.6), 4.3, 5.2, roof, 14); inkhull(cn_, ink, .07); box('fpole', (s_ * 19.5, 21, 25.2), (.14, .14, 4.5), dark); box('tflag', (s_ * 19.5 + 1.3, 21, 26.4), (2.4, .06, 1.5), roof)
-    for s in (-1, 1): p = box('post', (s * 5.5, 9, 2.2), (.5, .5, 4.4), wall); inkhull(p, ink, .03); box('cap', (s * 5.5, 9, 4.6), (.8, .8, .35), gold)
-    blue, wood, iron, white = toon_mat('banner', (.16, .3, .66), .3), tex_mat('wood', 'brown_planks_03', (.5, .32, .16), 1.2), toon_mat('iron', (.12, .12, .16), .15), toon_mat('white', (.95, .95, .97), .3)
-    for k in range(3): st = box('step', (0, 11.4 - k * .9, .25 * (3 - k) / 2), (17 + k * 1.6, 1, .25 * (3 - k)), wall); inkhull(st, ink, .03)      # wide steps up to the keep
-    for x in (-11, -8, 8, 11):                                                                                   # banners on poles
-        p = box('pole', (x, 10.5, 3.5), (.16, .16, 7), iron); b = box('ban', (x + .75, 10.5, 5.6), (1.3, .05, 2.6), blue); box('stripe', (x + .75, 10.46, 5.6), (1.3, .05, .35), white)
-    for x, y in ((-6.5, 6.5), (6.5, 6.5), (-9.5, 8.2), (9.5, 8.2)): put('cannon_01', (x, y, 0), 2.3, math.radians(180) + (.25 if x < 0 else -.25))     # real cannons
-    for x, y in ((-4.6, 7.6), (-5.4, 8.0), (4.8, 7.7), (5.6, 8.1), (3.6, 9.2), (-3.4, 9.4), (-7.8, 5.2), (7.9, 5.4)): put('wooden_crate_01', (x, y, 0), rnd.uniform(.7, 1.0), rnd.uniform(0, 1.5))
-    for x, y in ((-4.0, 8.4), (4.2, 8.5), (-8.6, 6.0), (8.6, 6.1), (5.0, 9.0), (-2.6, 9.9)): put('barrel_03', (x, y, 0), 1.05, rnd.uniform(0, 3))
-    for x in (-10.5, -3.6, 3.6, 10.5): put('street_lamp_01', (x, 9.6, 0), 4.6, 0)
+        wl = box('yardwall', (s_ * 14.5, 15.2, 1.7), (22, 1.8, 3.4), bluew); inkhull(wl, ink, .06); cp = box('coping', (s_ * 14.5, 15.2, 3.5), (22.3, 2.1, .3), white); inkhull(cp, ink, .04)
+        for k in range(4):
+            x = s_ * (6.6 + k * 5.2); dm = ball('dome', (x, 15.2, 3.65), .95, iron); dm.scale.z = .8; inkhull(dm, ink, .04); cyl('barrel', (x, 14.3, 3.95), .26, 1.5, iron, 10, (math.radians(80), 0, 0))
+        bastion(s_ * 4.6, 15.4, 1.9, 5.4); bastion(s_ * 24, 15.4, 2.6, 6.2)
+    # --- the town: three terraces stepping up to the keep, round towers at their corners, little houses, stairs up the middle
+    for (y0, y1, zt, hwid) in ((20, 32, 4.6, 20), (32, 44, 8.0, 18), (44, 56, 11.0, 16)):
+        for s_ in (-1, 1): t = box('terrace', (s_ * (hwid + 2.6) / 2, (y0 + y1) / 2, zt / 2), (hwid - 2.6, y1 - y0, zt), pale); inkhull(t, ink, .06)      # split left and right of the stair
+        for s_ in (-1, 1): bastion(s_ * (hwid - .5), y0 + .6, 2.9, zt + 2.6); bastion(s_ * hwid * .52, y0 + .2, 2.1, zt + 1.5, bush=bool(zt < 9))
+        for k in range(14 if zt < 11 else 0): house(rnd.choice((-1, 1)) * rnd.uniform(3.6, hwid - 3.5), rnd.uniform(y0 + 2.2, y1 - 1.5), zt, k)
+        puffs(rnd, cam, 5, ((-hwid + 2, hwid - 2), (y0 + 2, y1 - 2), (zt + .5, zt + .9)), (.7, 1.2), green, .4, 0, nfr, ink)                                # trees between the houses
+    stepm, riser = toon_mat('step', (.78, .76, .72), .38), toon_mat('riser', (.42, .42, .46), .25)
+    for (ya, yb, za, zb) in ((16.2, 21.5, 0, 4.6), (27, 32.5, 4.6, 8.0), (39, 44.5, 8.0, 11.0)):                                                          # the stair: three flights with pale side walls
+        n = 7
+        for k in range(n):
+            zt_ = za + (zb - za) * (k + 1) / n; st = box('stair', (0, ya + (k + .5) * (yb - ya) / n, zt_ / 2), (4.6, (yb - ya) / n + .02, zt_), stepm); st.visible_shadow = False
+            box('riser', (0, ya + k * (yb - ya) / n - .02, zt_ - .06), (4.6, .04, .12), riser).visible_shadow = False
+        for s_ in (-1, 1): sw = box('stairwall', (s_ * 2.55, (ya + yb) / 2, (zb + 1.0) / 2), (.5, yb - ya + .4, zb + 1.0), pale); inkhull(sw, ink, .04)
+    box('landing', (0, 24.2, 2.3), (4.6, 5.6, 4.6), stepm).visible_shadow = False; box('landing1', (0, 35.7, 4.0), (4.6, 6.6, 8.0), stepm).visible_shadow = False; box('landing2', (0, 50.2, 5.5), (4.6, 11.6, 11.0), stepm).visible_shadow = False
+    wall_quad('gate', 0, 55.92, 13.2, 3.0, 4.4, dark); cyl('gatearch', (0, 55.92, 15.4), 1.5, .08, dark, 24, (math.radians(90), 0, 0))
+    # --- the keep: leaning sides, the sign, buttresses at its foot, a row of cannon ports and a red rail along its top
+    kp = prism('keep', 56, 70, 11, 26, 15.5, 12.2, stone); inkhull(kp, ink, .09)
+    wall_quad('sign', 0, 55.9, 20.0, 20.5, 5.33, flat_card_mat(navy_sign(), (.012, .012, .02)))
+    for k in range(9):
+        if k == 4: continue
+        x = (k - 4) * 3.3; bt = prism('buttress', 54.6, 56.1, 11, 16.4 - abs(k - 4) * .12, .62, .34, white); bt.location.x = x; inkhull(bt, ink, .04)
+    for k in range(8): cyl('port', ((k - 3.5) * 2.9, 55.93, 24.2), .62, .1, dark, 14, (math.radians(90), 0, 0))
+    rl = box('toprail', (0, 63, 26.35), (25.4, 14.8, .7), red); inkhull(rl, ink, .05)
+    for s_ in (-1, 1): tr = box('turret', (s_ * 11.2, 57.6, 27.9), (2.3, 2.3, 3.2), white); inkhull(tr, ink, .05); hiproof((s_ * 11.2, 57.6, 30.0), 3.3, 3.3, 1.5, hroof[0], ink, .1)
+    # --- the castle on top: white storeys with red posts and rails under dark curved roofs, a gold finial
+    z = 26.7
+    for i, (w, d, h) in enumerate(((16, 9, 3.4), (11.5, 7, 3.0), (7.5, 5, 2.6))):
+        t_ = box('storey', (0, 63, z + h / 2), (w, d, h), white); inkhull(t_, ink, .05); box('redband', (0, 63, z + h - .35), (w + .12, d + .12, .5), red); box('redfoot', (0, 63, z + .3), (w + .5, d + .5, .6), red)
+        for k in range(int(w / 1.6) + 1): box('redpost', (-w / 2 + k * w / int(w / 1.6), 63 - d / 2 - .1, z + h / 2), (.26, .2, h), red)
+        for k in range(int(w / 3.2)): wall_quad('cwin', -w / 2 + (k + .5) * w / int(w / 3.2), 63 - d / 2 - .06, z + h * .5, .8, h * .42, dark)
+        ev = box('eave', (0, 63, z + h + .18), (w + 3.0, d + 3.0, .36), eave); inkhull(ev, ink, .04); hiproof((0, 63, z + h + .36 + .8), w + 2.4, d + 2.4, 1.6, roof, ink, .58)
+        gb = cone((0, 63 - d / 2 - 1.0, z + h + 1.0), 1.5, 1.6, roof, 3, rot=(0, 0, math.radians(90))); gb.scale = (1, .5, 1)                                       # a little gable on the front of each roof
+        for s_ in (-1, 1): cone((s_ * (w / 2 + 1.6), 63 - d / 2 - 1.6, z + h + .75), .32, 1.7, eave, 5, rot=(math.radians(-28), s_ * math.radians(38), 0))
+        z += h + 1.5
+    hiproof((0, 63, z + 1.4), 6.4, 4.4, 3.4, roof, ink, .05); cone((0, 63, z + 4.0), .32, 2.2, gold, 8)
+    # --- rock peaks either side, each with a red lookout and a flag; mist round their feet
+    rock, rock2 = toon_mat('peak', (.74, .6, .42), .34), toon_mat('peak2', (.58, .44, .3), .3); flagm = toon_mat('flag', (.1, .11, .16), .2)
+    for (px_, py_, pr_, ph_, m_) in ((-29, 58, 11.5, 41, rock), (-17.5, 47, 5.2, 25, rock2), (30, 60, 12, 38, rock), (18.5, 49, 5.2, 23, rock2), (-44, 76, 12, 26, rock2), (45, 78, 13, 24, rock2)):
+        pk = cyl('peak', (px_, py_, ph_ / 2), pr_, ph_, m_, 7, r2=pr_ * .2); pk.rotation_euler[2] = rnd.uniform(0, 1); inkhull(pk, ink, .09)
+        sh2 = cyl('shoulder', (px_ + pr_ * .3, py_ - pr_ * .25, ph_ * .3), pr_ * .62, ph_ * .6, rock2 if m_ is rock else rock, 6, r2=pr_ * .1); sh2.rotation_euler[2] = rnd.uniform(0, 1); inkhull(sh2, ink, .07)      # a shoulder, so it is not a plain cone
+        if ph_ > 22.5:
+            lk = box('lookout', (px_, py_, ph_ + 1.2), (2.4, 2.4, 2.4), red); inkhull(lk, ink, .05); box('lkwin', (px_, py_ - 1.22, ph_ + 1.3), (1.5, .06, 1.1), white); hiproof((px_, py_, ph_ + 3.0), 3.8, 3.8, 1.3, roof, ink, .3)
+            box('fpole', (px_ + .9, py_, ph_ + 5.2), (.12, .12, 3.6), iron); fl = cone((px_ + 1.9, py_, ph_ + 6.3), .8, 2.0, flagm, 3, rot=(0, math.radians(90), 0)); fl.scale.y = .08
+    puffs(rnd, cam, 7, ((-40, -12), (40, 62), (1.5, 5)), (3.5, 6), (1, 1, 1), .75, 0, nfr, ink); puffs(rnd, cam, 7, ((12, 40), (40, 62), (1.5, 5)), (3.5, 6), (1, 1, 1), .75, 0, nfr, ink)
+    puffs(rnd, cam, 10, ((-90, 90), (85, 150), (26, 60)), (8, 15), (1, 1, 1), .65, 1.5, nfr, ink)                                         # big white clouds behind
+    # --- yard dressing
+    blue, whitem = toon_mat('banner', (.16, .3, .66), .3), toon_mat('white', (.95, .95, .97), .3)
+    for x in (-11, -8, 8, 11): p = box('pole', (x, 10.5, 3.5), (.16, .16, 7), iron); b = box('ban', (x + .75, 10.5, 5.6), (1.3, .05, 2.6), blue); box('stripe', (x + .75, 10.46, 5.6), (1.3, .05, .35), whitem)
+    for x, y in ((-6.8, 10.5), (6.8, 10.5), (-9.5, 9.2), (9.5, 9.2)): put('cannon_01', (x, y, 0), 2.3, math.radians(180) + (.25 if x < 0 else -.25))
+    for x, y in ((-4.9, 10.6), (-5.6, 11.0), (5.0, 10.7), (5.8, 11.1), (-7.9, 11.2), (7.9, 11.4)): put('wooden_crate_01', (x, y, 0), rnd.uniform(.7, 1.0), rnd.uniform(0, 1.5))
+    for x, y in ((-4.2, 11.4), (4.3, 11.5), (-8.7, 10.0), (8.7, 10.1)): put('barrel_03', (x, y, 0), 1.05, rnd.uniform(0, 3))
+    for x in (-10.5, -3.4, 3.4, 10.5): put('street_lamp_01', (x, 12.6, 0), 4.6, 0)
     sea(-.6, (.04, .2, .45))
-    for x, y, rz in ((-46, 60, .5), (48, 70, -.4)): put('dutch_ship_medium', (x, y, -1.2), 30, rz)
-    puffs(rnd, cam, 9, ((-70, 70), (50, 130), (22, 50)), (7, 14), (1, 1, 1), .6, 1.5, nfr, ink)                                         # warships moored behind the fortress
-    cs = [(x, y) for y in (4.2, 5.6, 7.0) for x in (-6.2, -4.7, -3.2, -1.7, 1.7, 3.2, 4.7, 6.2) if rnd.random() < .7]
-    crowd('marine', [(x + rnd.uniform(-.25, .25), y) for x, y in cs], cam, KEYDIR[0], nfr, ink)                   # ranks of marines watching
+    crowd('marine', [(x + rnd.uniform(-.15, .15), 9.4) for x in (-6.4, -4.8, -3.2, 3.2, 4.8, 6.4)], cam, KEYDIR[0], nfr, ink)           # a rank of guards standing by the gate
+    # patrols: two files of marines marching across the yard in opposite directions (user: "have the soldiers walking in the background so it's active")
+    for k, x in enumerate((-5.2, -3.3, -1.1, 1.4)): toon(dict(look='marine', face=1, x=x, y=5.4, acts=[['walk', -1.2, 1, 1.05]]), cam, KEYDIR[0], nfr, ink, 3.1 + k * 1.7)
+    for k, x in enumerate((5.6, 3.5, 1.5, -1.2)): toon(dict(look='marine', face=-1, x=x, y=7.2, acts=[['walk', -1.2, 1, 1.05]]), cam, KEYDIR[0], nfr, ink, 9.3 + k * 2.3)
 def set_elders(sh, rnd, cam, nfr, ink):
     plane('floor', (0, 0, 0), 60, 60, tex_mat('hallfloor', 'marble_01', (.08, .08, .34), 3, .6, .16)); plane('carpet', (0, 1.5, .01), 4.5, 30, flat_mat('carpet', (.1, .42, .22), .9))
     wall = tex_mat('hallwall', 'marble_01', (.07, .06, .2), 4, .3, .4, .12); box('wall', (0, 8, 7), (44, .5, 14), wall)
@@ -626,6 +751,7 @@ def card(c, cam, key_dir, nfr, ink):
     root = bpy.data.objects.new('root_' + look, None); sc.collection.objects.link(root)
     o = bpy.data.objects.new('card_' + look, mesh('card')); o.data.materials.append(m); sc.collection.objects.link(o); o.parent = root
     o.constraints.new('COPY_ROTATION').target = cam; o.visible_shadow = False
+    outline_card(o, look, (0, 0), -1 if FLIP else 1, 0, RIM_OF.get(base))          # single-card characters (crowd, the rider) get the same border and edge
     tw = bpy.data.objects.new('twin_' + look, mesh('twin')); tw.data.materials.append(m); sc.collection.objects.link(tw); tw.parent = root
     tw.rotation_euler = (math.radians(90), 0, -math.atan2(-key_dir.x, -key_dir.y))
     for k in ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_volume_scatter'): setattr(tw, k, False)
@@ -647,12 +773,73 @@ def card(c, cam, key_dir, nfr, ink):
     return root
 
 
+
+# ======================= outlines, the way our old videos drew them =======================
+# Every character part gets one bold EVEN ink line; behind the whole character sits a cream "sticker" border and, behind
+# that, an orange edge offset to one side. All three are real layers on the character's plane, so they follow every pose.
+def halo_png(look, grow_m, tag, band=None):
+    """A grown copy of a card's silhouette (flat white, anti-aliased edge). With band=(dx, dy) in card pixels it is instead the
+    rim band: the grown silhouette minus itself shifted by (dx, dy), which is exactly how the old engine cut its rim light.
+    Returns (path, pad in card pixels)."""
+    from PIL import Image
+    from scipy import ndimage as ndi
+    meta = json.load(open(os.path.join(CARD, look + '.json'))); mpp = U / meta['R']; r = max(0, grow_m / mpp); pad = int(r) + 4
+    src = os.path.join(CARD, look + '.png'); bt = ('_%d_%d' % (round(band[0] * 10), round(band[1] * 10))) if band else ''
+    out = os.path.join(CARD, 'halo', '%s_%s_%d%s_%d.png' % (look, tag, int(r * 10), bt, int(os.path.getmtime(src))))
+    if not os.path.exists(out):
+        os.makedirs(os.path.dirname(out), exist_ok=True); a = np.asarray(Image.open(src))[..., 3] > 110
+        a = np.pad(a, pad); dist = ndi.distance_transform_edt(~a); al = np.clip(r - dist + .5, 0, 1).astype(np.float32)
+        if band: al = np.clip(al - ndi.shift(al, (band[1], band[0]), order=1, mode='constant', cval=0), 0, 1)
+        Image.fromarray(np.dstack([np.full(a.shape, 255, np.uint8)] * 3 + [(al * 255).astype(np.uint8)]), 'RGBA').save(out)
+    return out, pad
+_PAINTED = {}
+def painted_ink_m(look):
+    """How thick the ink already painted round a card is (metres on the plane): the lower quartile of the dark runs at its edge,
+    capped so black hair does not count as outline."""
+    if look not in _PAINTED:
+        from PIL import Image
+        meta = json.load(open(os.path.join(CARD, look + '.json'))); im = np.asarray(Image.open(os.path.join(CARD, look + '.png'))).astype(np.float32)
+        a = im[..., 3] > 110; lum = im[..., :3].mean(-1); H_, W_ = a.shape; runs = []
+        for y in range(0, H_, max(1, H_ // 80)):
+            xs = np.where(a[y])[0]
+            if len(xs) < 10: continue
+            for x, st in ((xs[0], 1), (xs[-1], -1)):
+                n = 0
+                while 0 <= x < W_ and a[y, x] and lum[y, x] < 70: n += 1; x += st
+                if n: runs.append(n)
+        px = float(np.percentile(runs, 25)) if runs else 0.0; _PAINTED[look] = min(px, .022 * 1.44 * meta['R']) * U / meta['R']
+    return _PAINTED[look]
+def flat_card_mat(path, col):
+    m = bpy.data.materials.new('halo'); nt = nodes(m); t = N(nt, 'ShaderNodeTexImage'); t.image = img(path); t.interpolation = 'Cubic'; t.extension = 'CLIP'
+    tr = N(nt, 'ShaderNodeBsdfTransparent'); finish(nt, mixsh(nt, maprange(nt, t.outputs['Alpha'], .35, .65), tr.outputs[0], emission(nt, col, 1))); return m
+def outline_card(card_obj, look, pivot, mx, zc, rim_col=None, head=False):
+    """The old engine's finish on one painted card. On the card: its ink line fattened to the old weight (a grown copy just behind)
+    and the rim-light band laid over the outer part of that ink on the lit side (just in front). Behind the whole figure: the dark
+    contour ring and the cream sticker border. All are children of the card, so they hinge with it."""
+    fat = max(0.0, OL['head' if head else 'part'] * HW - painted_ink_m(look)); inkw, stw = OL['ink'] * HW, OL['stick'] * HW; rc = rim_col or CUR['rim']
+    meta = json.load(open(os.path.join(CARD, look + '.json'))); ppm = meta['R'] / U
+    def lay(tag, grow, col, z, band=None):
+        path, pad = halo_png(look, grow, tag, band); o = quad_obj('halo', look, flat_card_mat(path, col), pivot, card_obj, 0, mx, pad); o.location = (0, 0, z)
+    lay('pink', fat, INKC[:3], -.0015)
+    lay('rim', fat, rc, .0008, (-CUR['d'] * mx * OL['rim'][0] * HW * ppm, OL['rim'][1] * HW * ppm))
+    lay('ink', fat + inkw, OL['ink_col'], -.020 - zc); lay('st', fat + inkw + stw, OL['stick_col'], -.030 - zc)
+
 # ======================= the toon rig (docs/ref/rick-style-short/characters.md section 4) =======================
 # One rig for every person: a body card and a head card on a camera-facing plane, arms and legs as 2-bone IK tubes,
 # hand discs, feet, a held prop. Everything is posed per frame from acting channels, so nobody stands in one pose.
 U = 2.4 / 6.4                                    # metres per head unit
 def M2(x, y): return ((x - .09) * U, (5.15 - y) * U)          # painter units (y down, origin head) -> plane metres (y up, origin feet)
 LIN = lambda c: tuple(((v / 255) ** 2.2) for v in c)
+HW = 2 * .72 * U                                  # head width in metres: outline sizes are fractions of it
+# Outline spec taken from the old engine (p3d/engine3d.js finish(): rim light on the lit side, then ring(4.5u, '#160c08') ink and
+# ring(9u, 'rgba(255,246,228,.92)') cream behind the figure) and measured on old frames; sizes as fractions of head width.
+# Measured (outline audit, 2026-12-13): part ink 9/272 of head width (head line 11/272), rim band = silhouette minus itself shifted
+# (7, 3)/272 and painted OVER the ink on the lit side (a 2/272 hairline of ink stays between band and fill), contour ring 4.5/272,
+# cream 4.5/272 beyond it. `sil` is the thin old ink kept for shadow figures.
+OL = dict(part=.033, head=.039, hair=.007, sil=.016, ink=.0166, stick=.018, rim=(.0257, .011), ink_col=LIN((22, 12, 8)), stick_col=LIN((240, 222, 190)))
+RIMS = {'dusk': LIN((176, 222, 255)), 'magma': LIN((240, 120, 48)), 'day': LIN((250, 206, 150)), 'hall': LIN((200, 218, 255))}    # the rim takes the scene's light colour, as before
+RIM_OF = {'iceAdm': LIN((140, 222, 255)), 'iceAdm_nap': LIN((140, 222, 255)), 'iceBack': LIN((140, 222, 255)), 'magmaAdm': LIN((236, 104, 28))}   # the two admirals carry their own element's colour
+CUR = dict(rim=RIMS['day'], d=-1)                 # d: which side the light is on (-1 = viewer's left, matching the painted cel shadows on the lower right)
 RIGS = {
  'iceAdm': dict(bx=.08, hw=.66, sleeve=LIN((98, 58, 162)), leg=LIN((240, 238, 246)), skin=LIN((152, 98, 66)), shoe=LIN((36, 30, 44)), prop='crystal'),
  'magmaAdm': dict(bx=.06, hw=.8, sleeve=LIN((142, 30, 36)), leg=LIN((142, 30, 36)), skin=LIN((200, 146, 104)), shoe=LIN((26, 22, 30)), prop='fist', wide=1.25),
@@ -674,18 +861,18 @@ def ik2(S, T, l1, l2, prefer):
     c = [(S[0] + ux * a - uy * h * k, S[1] + uy * a + ux * h * k) for k in (1, -1)]
     return max(c, key=prefer), T
 def limb_mat(col, ink):
-    m = bpy.data.materials.new('limb'); nt = nodes(m); lw = N(nt, 'ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .5
-    b = N(nt, 'ShaderNodeBsdfDiffuse'); b.inputs['Color'].default_value = (*col, 1)
-    finish(nt, mixsh(nt, maprange(nt, lw.outputs['Facing'], .62, .7), addsh(nt, b.outputs[0], emission(nt, col, .4)), emission(nt, INKC, 1))); return m
+    """Flat cartoon fill for arms and legs (their ink line is a separate, slightly fatter tube behind them)."""
+    m = bpy.data.materials.new('limb'); nt = nodes(m); t = N(nt, 'ShaderNodeBsdfToon'); t.inputs['Color'].default_value = (*col, 1); t.inputs['Size'].default_value = .7; t.inputs['Smooth'].default_value = .02
+    finish(nt, addsh(nt, t.outputs[0], emission(nt, col, .75))); return m
 def disc_obj(name, rx, ry, mat, inkm, parent, z):
     out = []
     for k, (m_, g) in enumerate(((inkm, 1.0), (mat, .8))):
         me = bpy.data.meshes.new(name); n = 20; me.from_pydata([(0, 0, 0)] + [(math.cos(i / n * 6.2832) * rx * g, math.sin(i / n * 6.2832) * ry * g, 0) for i in range(n)], [], [(0, i + 1, (i + 1) % n + 1) for i in range(n)])
         o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); o.data.materials.append(m_); o.parent = parent; o.location.z = z + k * .002; o.visible_shadow = False; out.append(o)
     return out
-def quad_obj(name, look, mat, pivot, parent, z, mx=1):
+def quad_obj(name, look, mat, pivot, parent, z, mx=1, pad=0):
     """A painted card as a quad on the plane, with its object origin at pivot (plane metres) so it can hinge there."""
-    meta = json.load(open(os.path.join(CARD, look + '.json'))); mpp = U / meta['R']; w, h, fx, fy = meta['w'] * mpp, meta['h'] * mpp, meta['feet_x'] * mpp, meta['feet_y'] * mpp
+    meta = json.load(open(os.path.join(CARD, look + '.json'))); mpp = U / meta['R']; w, h, fx, fy = (meta['w'] + 2 * pad) * mpp, (meta['h'] + 2 * pad) * mpp, (meta['feet_x'] + pad) * mpp, (meta['feet_y'] + pad) * mpp
     px, py = pivot; me = bpy.data.meshes.new(name); me.from_pydata([(-fx - .09 * U * 0 - px, -(h - fy) - py, 0), (w - fx - px, -(h - fy) - py, 0), (w - fx - px, fy - py, 0), (-fx - px, fy - py, 0)], [], [(0, 1, 2, 3)])
     uv = me.uv_layers.new(); [setattr(uv.data[i], 'uv', q) for i, q in enumerate(((0, 0), (1, 0), (1, 1), (0, 1)))]
     if mx < 0:
@@ -774,7 +961,8 @@ def setlimb(sp, a, j, b, f):
     r = .22; p0 = (j[0] + (a[0] - j[0]) * r, j[1] + (a[1] - j[1]) * r); p1 = (j[0] + (b[0] - j[0]) * r, j[1] + (b[1] - j[1]) * r); pts = [a]
     for k in range(5): t = k / 4; pts.append(((1 - t) ** 2 * p0[0] + 2 * t * (1 - t) * j[0] + t * t * p1[0], (1 - t) ** 2 * p0[1] + 2 * t * (1 - t) * j[1] + t * t * p1[1]))
     pts.append(b)
-    for pt, q in zip(sp.points, pts): pt.co = (q[0], q[1], 0, 1); pt.keyframe_insert('co', frame=f)
+    for sp_ in (sp if isinstance(sp, (list, tuple)) else [sp]):
+        for pt, q in zip(sp_.points, pts): pt.co = (q[0], q[1], 0, 1); pt.keyframe_insert('co', frame=f)
 
 # ---------------- the face rig: eyes, lids, pupils, brows and mouth are separate parts, so expressions change with the action
 # channels: eo eye openness, sl lid slant (deg, + = angry), by brow raise, ba brow angle (deg, + = angry), ms mouth curve (+ smile / - frown),
@@ -846,9 +1034,39 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
     wide = R.get('wide', 1.0)
     def curve(name, mat, r, z, parent=None, n=7):
         cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r; cu.bevel_resolution = 4; cu.use_fill_caps = True; sp = cu.splines.new('POLY'); sp.points.add(n - 1)
-        o = bpy.data.objects.new(name, cu); sc.collection.objects.link(o); o.data.materials.append(mat); o.parent = parent or pl; o.location.z = z; o.visible_shadow = False; return o, sp
-    arms = {sd: curve('arm', sleeve, .16 * U * wide, (-.02 if (face and sd < 0) else .03)) for sd in (-1, 1)}; legs = {sd: curve('leg', legm, .185 * U * wide, .012) for sd in (-1, 1)}
-    hands = {sd: disc_obj('hand', .2 * U, .19 * U, skin, inkm, pl, .05) for sd in (-1, 1)}; feet = {sd: disc_obj('foot', .34 * U, .14 * U, shoe, inkm, pl, .02) for sd in (-1, 1)}
+        o = bpy.data.objects.new(name, cu); sc.collection.objects.link(o); o.data.materials.append(mat); o.parent = parent or pl; o.location.z = z; o.visible_shadow = False
+        o.scale = (1, 1, FLAT)         # pressed flat like a paper cut-out, so the outline layers behind it stack by depth and never swallow it
+        return o, sp
+    PARTM, HAIRM, INKM, STM = OL['sil' if SIL else 'part'] * HW, OL['hair'] * HW, OL['ink'] * HW, OL['stick'] * HW; RIMX, RIMY = CUR['d'] * OL['rim'][0] * HW, OL['rim'][1] * HW
+    FLAT, DZ = .012, .0015                                # tube flattening, and the depth step between one part's own layers
+    rimc = RIM_OF.get(look, CUR['rim']); contm, stickm, rimm = emit_mat('contour', OL['ink_col'], 1), emit_mat('sticker', OL['stick_col'], 1), emit_mat('rimlight', rimc, 1)
+    def flatcopy(name, data, mat, loc):
+        o = bpy.data.objects.new(name, data); sc.collection.objects.link(o); o.parent = pl; o.location = loc; o.scale = (1, 1, FLAT); o.visible_shadow = False
+        if mat: o.material_slots[0].link = 'OBJECT'; o.material_slots[0].material = mat
+        return o
+    def limb(name, mat, r, z):
+        """A limb, the way the old engine drew a part. On the limb: fill, a hairline of ink, the rim-light band (the hairline tube
+        shifted toward the light, so it only shows on the lit side) and the full ink line behind those. Far behind the whole
+        figure: the dark contour ring and the cream sticker border. Shadow figures get the fill and a thin ink only."""
+        o, sp = curve(name, mat, r, z); sps = [sp]
+        if SIL: io, isp = curve(name + '_ink', inkm, r + PARTM, z - 3 * DZ); return o, sps + [isp]
+        ho, hsp = curve(name + '_hair', inkm, r + HAIRM, z - DZ); flatcopy(name + '_rim', ho.data, rimm, (RIMX, RIMY, z - 2 * DZ))
+        io, isp = curve(name + '_ink', inkm, r + PARTM, z - 3 * DZ)
+        co, csp = curve(name + '_cont', contm, r + PARTM + INKM, -.020); so, ssp = curve(name + '_st', stickm, r + PARTM + INKM + STM, -.030)
+        return o, sps + [hsp, isp, csp, ssp]
+    def blobpart(name, rx, ry, mat, z):
+        """Hand or foot: the same stack as a limb, as discs. Offsets ride in custom props."""
+        k0 = max(.5, 1 - .016 * HW / min(rx, ry)); fx_, fy_ = rx * k0, ry * k0; out = []
+        layers = [(mat, 0, z, 0, 0), (inkm, PARTM, z - 3 * DZ / 3, 0, 0)] if SIL else [(mat, 0, z, 0, 0), (inkm, HAIRM, z - DZ / 3, 0, 0), (rimm, HAIRM, z - 2 * DZ / 3, RIMX, RIMY), (inkm, PARTM, z - DZ, 0, 0), (contm, PARTM + INKM, -.020, 0, 0), (stickm, PARTM + INKM + STM, -.030, 0, 0)]
+        for m_, g, zz, ox, oy in layers:
+            me = bpy.data.meshes.new(name); n = 22; me.from_pydata([(0, 0, 0)] + [(math.cos(i / n * 6.2832) * (fx_ + g), math.sin(i / n * 6.2832) * (fy_ + g), 0) for i in range(n)], [], [(0, i + 1, (i + 1) % n + 1) for i in range(n)])
+            o = bpy.data.objects.new(name, me); sc.collection.objects.link(o); o.data.materials.append(m_); o.parent = pl; o.location.z = zz; o.visible_shadow = False; o['ox'] = ox; o['oy'] = oy; out.append(o)
+        return out
+    # every part has its own depth slot (its layers take 3 * DZ below it), so no part's ink can cut through another part
+    arms = {sd: limb('arm', sleeve, .16 * U * wide - .003, (-.006 if (face and sd < 0) else (.034 if sd < 0 else .040))) for sd in (-1, 1)}; legs = {sd: limb('leg', legm, .185 * U * wide - .003, (.006 if sd < 0 else .0125)) for sd in (-1, 1)}
+    hands = {sd: blobpart('hand', .2 * U, .19 * U, skin, (.050 if sd < 0 else .053)) for sd in (-1, 1)}; feet = {sd: blobpart('foot', .34 * U, .14 * U, shoe, (.0185 if sd < 0 else .021)) for sd in (-1, 1)}
+    if not SIL: outline_card(body, body_look, hip, mx, 0, rimc); outline_card(head, head_look, neck, mx, .015, rimc, head=True)
+    if os.environ.get('OP09_NOBODY'): body.hide_render = head.hide_render = True          # debug: limbs and outline layers only
     props = {}; su = .72 * U
     def HP(hx, hy): q = M2(hx * .72, hy * .72 + .3); return ((q[0] - neck[0]) * mx, q[1] - neck[1])      # head art units -> the head object's own space
     FR = None
@@ -869,9 +1087,9 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
         tg = bpy.data.objects.new('teeth', None); sc.collection.objects.link(tg); tg.parent = head; tg.location = (*FR['mc'], .009); FR['teeth'] = tg
         rect_obj('tb', mw * su * 1.2, .22 * su, inkm, tg, 0); rect_obj('tw', mw * su * 1.06, .14 * su, white, tg, .001)
         for k_ in (-1, 0, 1): rect_obj('tl', .018 * su, .14 * su, inkm, tg, .002).location.x = k_ * mw * su * .27
-    pw = cdef.get('power'); prop_sides = ((-1, 1) if MAG else (-1,)) if (pw and R.get('prop')) else ()
+    pw = cdef.get('power'); prop_sides = (-1, 1) if (pw and R.get('prop')) else ()          # powered up: both fists are wrapped (lava, or ice hugging the hand)
     for sd in prop_sides:
-        pm_, _ = card_mat(body_look + '_prop', MAG); anchor = M2(0, 0) if MAG else M2(-1.18, 1.0); props[sd] = quad_obj('prop', body_look + '_prop', pm_, anchor, pl, .06, mx)
+        pm_, _ = card_mat(body_look + '_prop', MAG); anchor = M2(0, 0); props[sd] = quad_obj('prop', body_look + '_prop', pm_, anchor, pl, .06, mx); outline_card(props[sd], body_look + '_prop', anchor, mx, .06 + (.01 if sd > 0 else 0), rimc)
     tmax = .36 if MAG else .48; tv.outputs[0].default_value = -1; acts = cdef.get('acts', []); x0, y0 = cdef.get('x', 0), cdef.get('y', 0)
     A1, A2, L1, L2 = .8 * U, .74 * U, 1.12 * U, 1.06 * U; dface = cdef.get('mood') or DEFFACE.get(look, 'neutral')
     SP = None                                           # spring state: every channel chases its target, overshoots a little and settles
@@ -899,14 +1117,14 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
             E, T = ik2(S, T, A1, A2, lambda e, sd=sd: -e[1] * 1.0 + sd * e[0] * .6)            # elbow hangs down and out
             S, E, T = XM(S), XM(E), XM(T)
             setlimb(arms[sd][1], S, E, T, f)
-            show_hand = sd not in props or not MAG
-            for o in hands[sd]: o.location.x, o.location.y = T; o.scale = (1, 1, 1) if show_hand else (0, 0, 0); o.keyframe_insert('location', frame=f)
-            if sd in props: po = props[sd]; po.location = (T[0], T[1] + (.04 if MAG else .02), .06 + (.01 if sd > 0 else 0)); po.keyframe_insert('location', frame=f)
+            show_hand = sd not in props
+            for o in hands[sd]: o.location.x, o.location.y = T[0] + o['ox'], T[1] + o['oy']; o.scale = (1, 1, 1) if show_hand else (0, 0, 0); o.keyframe_insert('location', frame=f)
+            if sd in props: po = props[sd]; po.location = (T[0], T[1] + .03, .06 + (.01 if sd > 0 else 0)); po.keyframe_insert('location', frame=f)
             Hh = M2(bx + sd * (.06 if face else .28), 2.98); F = M2(*c['f'][sd])
             K, F = ik2(Hh, F, L1, L2, (lambda e: e[0]) if face else (lambda e, sd=sd: sd * e[0] * (1 if abs(F[0] - Hh[0]) < .25 * U else 0) + e[0] * (F[0] - Hh[0])))   # side-on: knees bend forward; front-on: outward
             Hh, K, F = XM(Hh), XM(K), XM(F)
             setlimb(legs[sd][1], Hh, K, F, f)
-            for o in feet[sd]: o.location.x, o.location.y = F[0] + (mx * .16 * U if face else sd * .1 * U), F[1] + .03; o.keyframe_insert('location', frame=f)
+            for o in feet[sd]: o.location.x, o.location.y = F[0] + (mx * .16 * U if face else sd * .1 * U) + o['ox'], F[1] + .03 + o['oy']; o.keyframe_insert('location', frame=f)
         if FR:                                                                                  # pose the face
             fc = face_at(acts, t, dface, seed); op = max(.05, fc['eo'])
             for E_ in FR['eyes']:
@@ -941,7 +1159,7 @@ def build(i, sh, nfr):
     sc.render.engine = 'CYCLES'; cy = sc.cycles; cy.device = 'CPU'; cy.samples = SAMPLES; cy.seed = 0; cy.use_animated_seed = False; cy.use_adaptive_sampling = False
     try: cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'
     except TypeError: cy.use_denoising = False
-    cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transmission_bounces, cy.transparent_max_bounces = 5, 2, 2, 4, 12
+    cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transmission_bounces, cy.transparent_max_bounces = 5, 2, 2, 4, 96      # every card and outline layer is a see-through quad: a ray can cross dozens where two characters overlap (12 left black bars there)
     cy.sample_clamp_indirect = 8; cy.caustics_reflective = cy.caustics_refractive = False; sc.render.use_persistent_data = True
     sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1080, 1920, PCT
     sc.render.fps = FPS; sc.frame_start, sc.frame_end = 1, nfr; sc.render.image_settings.file_format = 'PNG'
@@ -949,7 +1167,7 @@ def build(i, sh, nfr):
     builder, sky = SETS[sh['set']]
     if sh['set'] == 'island' and sh.get('state') in ('green', 'gas', 'sealed'): sky = 'day'
     if sh['set'] == 'island' and sky == 'dusk': SKIES['dusk_i'] = SKIES['dusk']; sky = 'dusk_i'
-    bg, key_dir = world(sky); ink = ink_mat(); KEYDIR[0] = key_dir
+    bg, key_dir = world(sky); ink = ink_mat(); KEYDIR[0] = key_dir; CUR['rim'] = RIMS[sky.replace('_i', '')]
     cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
     tgt = bpy.data.objects.new('tgt', None); sc.collection.objects.link(tgt)
     con = cam.constraints.new('TRACK_TO'); con.target = tgt; con.track_axis = 'TRACK_NEGATIVE_Z'; con.up_axis = 'UP_Y'
@@ -995,5 +1213,20 @@ for i in rng:
     if not todo: continue
     sc = build(i, sh, nfr)
     for f in todo:
-        sc.frame_set(f); sc.render.filepath = os.path.join(OUT, ('s%02d.png' % i) if ONLY == 'still' else 'f%05d.png' % (g0 + f - 1)); bpy.ops.render.render(write_still=True); print('shot', i, 'frame', f, '/', nfr, flush=True)
+        sc.frame_set(f)
+        if os.environ.get('OP09_HIDE'):         # debug: hide objects by name prefix, and render only a window of the frame
+            for ob in sc.objects:
+                if any(ob.name.startswith(q) for q in os.environ['OP09_HIDE'].split(',')): ob.hide_render = True
+        if os.environ.get('OP09_BORDER'): sc.render.use_border = True; sc.render.border_min_x, sc.render.border_min_y, sc.render.border_max_x, sc.render.border_max_y = map(float, os.environ['OP09_BORDER'].split(','))
+        if os.environ.get('OP09_PROBE'):        # debug: which objects cover this point of the frame? "x,y" as fractions from the top-left
+            from bpy_extras.object_utils import world_to_camera_view
+            px_, py_ = map(float, os.environ['OP09_PROBE'].split(',')); dg = bpy.context.evaluated_depsgraph_get(); hits = []
+            for ob in sc.objects:
+                if ob.type not in ('MESH', 'CURVE', 'FONT') or ob.hide_render: continue
+                oe = ob.evaluated_get(dg); cs = [world_to_camera_view(sc, sc.camera, oe.matrix_world @ Vector(c)) for c in oe.bound_box]
+                xs, ys, zs = [c.x for c in cs], [1 - c.y for c in cs], [c.z for c in cs]
+                if min(xs) <= px_ <= max(xs) and min(ys) <= py_ <= max(ys) and min(zs) > 0: hits.append((min(zs), ob.name, ob.parent.name if ob.parent else '-', round(min(xs), 3), round(max(xs), 3), round(min(ys), 3), round(max(ys), 3), tuple(round(v, 4) for v in ob.location), ob.visible_camera))
+            for h in sorted(hits): print('PROBE', h, flush=True)
+            continue
+        sc.render.filepath = os.path.join(OUT, ('s%02d.png' % i) if ONLY == 'still' else 'f%05d.png' % (g0 + f - 1)); bpy.ops.render.render(write_still=True); print('shot', i, 'frame', f, '/', nfr, flush=True)
 print('ALL DONE', flush=True)

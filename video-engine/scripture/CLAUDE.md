@@ -54,7 +54,19 @@ Read `docs/motion-analysis.md` before writing shots. In short:
       ticks, puff clouds and smoke, cut-out flames. No photo textures, no HDRI skies, no AgX.
     - **Stage it like the creator**: a distinct visual for every phrase, intro labels, signature props (giant fists clash,
       warning board), silhouettes for shadowy figures.
+    - **Outlines are the old videos' four layers** (user: "the outlining looks off compared to our old videos"; measured, as
+      fractions of head width): even part ink 0.033 (head 0.039); the rim-light band laid OVER the ink on the lit side (shift
+      0.0257 across, 0.011 up); an even dark contour 0.0166; an even cream sticker border 0.018. Constants: `OL`. Keep
+      `transparent_max_bounces` high (96): stacked see-through layers otherwise render as black bars.
+    - **Background people move** (user: "have the soldiers walking in the background so it's active"): patrols walk across base
+      shots in side profile; never leave a crowd that only stands.
+    - **Named places come from the user's reference, with detail** ("you have an image of how the base looks like", "add detail to
+      the dirt too and buildings"): the base is `docs/ref/op09/base_ref.png` (stone keep with the sign, castle top, round towers,
+      town, peaks with lookouts). No blank ground (path, patches, pebbles, cracks, tufts) and no blank walls (masonry, windows).
+      Build set pieces with bmesh/data API helpers (`box`, `cyl`, `ball`), never `bpy.ops` in a loop (minutes per shot).
+    - **Powers wrap the body part** (user: no ice shard held in the hand): the ice is a block round the fist, the lava is the fist.
     - **Show a moving test clip** (mp4 of one key beat) to the user before any long render. Stills hide dead poses.
+    - **Report progress** on long jobs: a short status with a time estimate at every step ("give me constant updates").
 
 **Gate:** `python3 tools/motioncheck.py build/X.timed.json` must report 0 fails before any
 full render. Also run `tools/framecheck.py` and `tools/stagecheck.py`. Show the user a

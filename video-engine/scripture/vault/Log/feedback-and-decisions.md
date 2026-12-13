@@ -216,6 +216,30 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   overshoots and settles, with a 12-frame pre-roll; (3) more acts (charge, kick, uppercut, cheer, shrug, wave, talk, laugh,
   facepalm, headshake); (4) the creator's staging: intro labels, the giant ice fist vs lava fist clash, a visual per phrase.
   Rule: show a MOVING test clip of a key beat before any long render (stills hide dead poses).
+- "I think the outlining looks off compared to our old videos" (2026-12-13): the Blender rig had a thin painted line, a
+  facing-ratio ink trick on the limbs and no sticker border. Audited the old engine (`p3d/engine3d.js` `finish()`,
+  `art/paper2d.js`) and ten old frames. The old look is four layers, as fractions of head width: an even part ink line
+  0.033 (head 0.039); a rim-light band cut as the silhouette minus itself shifted (0.0257, 0.011) toward the light and painted
+  OVER the ink on the lit side, leaving a 0.007 hairline; an even dark contour ring 0.0166; an even cream sticker border
+  about 0.018 beyond it. No dark edge outside the cream. Rebuilt in `tools/blender/op09_render.py` (`OL`, `outline_card`,
+  `limb`, `blobpart`): cards get their ink fattened to that weight plus a rim band overlay, limbs and hands are stacks of flat
+  tubes and discs, and the contour and cream sit behind the whole figure. Bug found on the way: where many see-through layers
+  stack (two characters overlapping) Cycles ran out of transparent bounces and drew black bars; the limit is now 96.
+- "He doesn't need an ice shard in his hand while fighting, just make it wrap around his hand" (2026-12-13): the ice
+  admiral's power prop is now one faceted ice block hugging each fist (`ice_fist` in `tools/rickcard.py`), on both hands.
+- "Have the soldiers walking in the background so it's active. And you have an image of how the base looks like" + the
+  reference picture of the base + "Add detail to the dirt too and buildings" (2026-12-13): the base set (`set_hq`) is rebuilt
+  from the picture (`docs/ref/op09/base_ref.png`): a pale stone keep with leaning sides, the brush sign with the gull emblem,
+  cannon ports and a red rail along its top, a red-and-white castle of dark curved roofs above it, round white towers with
+  green tops, a town of little houses on three terraces, stairs up the middle, a grey-blue brick wall with black dome
+  cannons, tan rock peaks with red lookouts and flags, white clouds. Walls are painted masonry (`brick_mat`), the yard has a
+  worn flagstone path, dirt patches, cracks, pebbles and grass tufts (`yard_detail`). Two files of marines patrol the yard in
+  side profile with the walk cycle (`marine_siderig`), plus a standing rank of guards. Rules: background people move; no
+  blank ground and no blank walls; build named places from the user's reference, not from a generic idea of them.
+  Speed lesson: building a detailed set with `bpy.ops` primitives took 3 minutes a shot (every operator re-evaluates the
+  scene); the same set built through bmesh and the data API takes about 8 seconds.
+- "Give me constant updates on when the video will be done" (2026-12-13): post a short status with a time estimate at
+  every step of a long job, and render in chunks so each chunk end is an update.
 
 ## Standing decisions
 

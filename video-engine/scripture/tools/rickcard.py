@@ -55,7 +55,9 @@ def mask_of(poly):
 def fill(img, poly, col):
     l = layer(); ImageDraw.Draw(l).polygon(poly, fill=col); img.alpha_composite(l)
 def inked(img, poly, col, w=0.055, heavy=(0.045, 0.06)):
-    """Brush-weight outline: a black back-shape shifted toward the bottom-right (heavy side) + a thin even line."""
+    """Brush-weight outline: a black back-shape shifted toward the bottom-right (heavy side) + a thin even line.
+    Rig parts get an EVEN line instead (user: the outlining looked off next to the old videos, which had one bold even line)."""
+    if RIG: heavy = (0, 0); w = max(w, .075)
     m = mask_of(poly); a = np.asarray(m) > 0
     back = ndi.shift(a.astype(np.float32), (heavy[1] * R, heavy[0] * R), order=1) > .5
     grow = ndi.binary_dilation(a, iterations=max(1, int(w * .45 * R)))
@@ -105,6 +107,7 @@ SHADE, RIM = (.70, .64, .86), (255, 168, 96)
 def shade(img, part, k, rim=.032, tone=SHADE, rimcol=RIM, rim_a=.85):
     """Cel colouring on one part: a hard cool shadow shape on the side away from the light (the part minus a copy of
     itself moved toward the light) and a thin warm sunset rim on the lit edge."""
+    if RIG: rim_a = 0          # no rim line inside the outline on rig parts: the scene adds the cream border and orange edge outside it
     a = mask_of(part) if isinstance(part, list) else part
     a = np.asarray(a) > 0 if not isinstance(a, np.ndarray) else a
     lit = ndi.shift(a.astype(np.float32), (LIGHT[1] * k * R, LIGHT[0] * k * R), order=0) > .5
@@ -125,7 +128,7 @@ def squeeze(im, cx, k):
     r = im.resize((int(W * k), H), Image.LANCZOS); out = layer(); out.alpha_composite(r, (int(P(cx, 0)[0] * (1 - k)), 0)); return out
 def side_head(kind):
     """A head in side profile, facing screen right: nose forward, one eye, the ear, hair or cap seen from the side."""
-    hl = layer(); SKc = (152, 98, 66, 255) if kind == 'ice' else (200, 146, 104, 255); HAIR = (30, 26, 38, 255)
+    hl = layer(); SKc = {'ice': (152, 98, 66, 255), 'magma': (200, 146, 104, 255)}.get(kind, (214, 160, 120, 255)); HAIR = (30, 26, 38, 255); MG = kind == 'magma'
     if kind == 'ice':   # the afro: a big mass behind and over the skull
         curls = [(math.cos(a) * 1.12 - .28, -.2 + math.sin(a) * 1.1, .36 + .05 * (i % 3)) for i, a in enumerate(np.linspace(math.pi * .5, math.pi * 2.02, 16))] + [(-.35, -.2, .9)]
         hb = layer(); dh = ImageDraw.Draw(hb)
@@ -150,19 +153,38 @@ def side_head(kind):
     else:
         clip_paint(hl, head, lambda d_, l: d_.polygon(spline([(-1.2, -.7), (-.4, -.66), (-.42, .0), (-.7, .3), (-1.2, .3)], n=6), fill=(22, 18, 26, 255)))       # short hair at the back and the sideburn
         scar = blob(.12, .32, .2, .26, ((3, .12, .5), (5, .06, 1.3)), rot=.3)
-        clip_paint(hl, head, lambda d_, l: (d_.polygon(scar, fill=(168, 104, 80, 255)), [d_.ellipse([P(x_ - .035, y_ - .025), P(x_ + .035, y_ + .025)], fill=(222, 176, 146, 255)) for x_, y_ in ((.06, .22), (.18, .4))]))
+        if MG: clip_paint(hl, head, lambda d_, l: (d_.polygon(scar, fill=(168, 104, 80, 255)), [d_.ellipse([P(x_ - .035, y_ - .025), P(x_ + .035, y_ + .025)], fill=(222, 176, 146, 255)) for x_, y_ in ((.06, .22), (.18, .4))]))
         if FACE_PAINT: w0, w1 = P(ex - .15, ey - .06), P(ex + .15, ey + .14); d.chord([w0[0], w0[1] - .02 * R, w1[0], w1[1] + .04 * R], 0, 180, fill=(246, 240, 232, 255))
         if FACE_PAINT: a_, b_ = P(ex - .05, ey), P(ex + .15, ey + .16); d.pieslice([a_[0], a_[1] - .08 * R, b_[0], b_[1] - .08 * R], 0, 180, fill=INK)
         if FACE_PAINT: d.line([P(ex - .17, ey - .03), P(ex + .17, ey + .04)], fill=INK, width=int(.07 * R)); d.polygon([P(ex - .22, ey - .32), P(ex + .2, ey - .17), P(ex + .2, ey - .09), P(ex - .22, ey - .24)], fill=INK)   # glare: brow slants down to the nose
         if FACE_PAINT: teeth = [(.46, .47), (.88, .45), (.86, .6), (.48, .61)]; d.polygon([P(*q) for q in teeth], fill=(244, 240, 228, 255)); d.line([P(*q) for q in teeth] + [P(*teeth[0])], fill=INK, width=int(.03 * R))
         for x_ in ((.58, .7, .8) if FACE_PAINT else ()): d.line([P(x_, .47), P(x_, .6)], fill=(120, 110, 104, 255), width=int(.014 * R))                                                # gritted teeth
-        clip_paint(hl, blob(.2, .2, 1.3, 1.3), lambda d_, l: d_.polygon(spline([(.3, .72), (.74, .7), (.72, .9), (.54, 1.12), (.32, .94)], n=8), fill=(18, 14, 20, 255)))  # goatee
+        if MG: clip_paint(hl, blob(.2, .2, 1.3, 1.3), lambda d_, l: d_.polygon(spline([(.3, .72), (.74, .7), (.72, .9), (.54, 1.12), (.32, .94)], n=8), fill=(18, 14, 20, 255)))  # goatee
         crown = spline([(-.96, -.4), (-.96, -1.0), (-.46, -1.3), (.5, -1.3), (.92, -1.02), (.96, -.4)], n=10)
         inked(hl, crown, (244, 242, 236, 255), w=.05, heavy=(.03, .03)); shade(hl, crown, .2, tone=(.74, .74, .86))
         clip_paint(hl, crown, lambda d_, l: d_.polygon(spline([(-1.1, -.7), (1.1, -.7), (1.1, -.42), (-1.1, -.42)], n=4), fill=(58, 168, 154, 255)))
         clip_paint(hl, crown, lambda d_, l: d_.line(spline([(.3, -.72), (.36, -1.05), (.34, -1.4)], n=8, closed=False), fill=(46, 70, 140, 255), width=int(.07 * R)))
         brim = blob(.62, -.36, .95, .13, ((2, .03, 0),)); inked(hl, brim, (42, 138, 126, 255), w=.04, heavy=(.02, .03)); shade(hl, brim, .05, tone=(.7, .7, .8))
     HS, DY = .72, .3; h2 = hl.resize((int(W * HS), int(H * HS)), Image.LANCZOS); out = layer(); out.alpha_composite(h2, (int(CX - CX * HS), int(CY - CY * HS + DY * R))); return out
+
+
+def ice_fist(img, cx, cy, r):
+    """Ice wrapped round a fist: ONE chunky faceted block hugging the hand like a frozen glove, with three stubby points
+    (user: no loose shard in the hand while fighting, the ice wraps the hand)."""
+    rs_ = np.random.RandomState(int(r * 1000) + 7); n = 9
+    ang = [k * 2 * math.pi / n + rs_.uniform(-.14, .14) - .5 for k in range(n)]; rad = [r * (1.0 if k % 3 == 0 else rs_.uniform(.74, .84)) for k in range(n)]
+    out = [(cx + math.cos(a) * q, cy + math.sin(a) * q * .94) for a, q in zip(ang, rad)]; inner = [(cx + (x - cx) * .5 - r * .05, cy + (y - cy) * .5 - r * .06) for x, y in out]
+    poly = [P(*q) for q in out]; inked(img, poly, (186, 230, 255, 255), w=.05, heavy=(.0, .0))
+    def paint(d, l):
+        for k in range(n):                                    # one flat tone per facet: light on the upper left, deeper blue on the lower right
+            a, b = out[k], out[(k + 1) % n]; lit = math.cos(math.atan2((a[1] + b[1]) / 2 - cy, (a[0] + b[0]) / 2 - cx) - math.radians(225))
+            d.polygon([P(*a), P(*b), P(*inner[(k + 1) % n]), P(*inner[k])], fill=(242, 252, 255, 255) if lit > .35 else (204, 236, 255, 255) if lit > -.35 else (146, 202, 244, 255))
+        d.polygon([P(*q) for q in inner], fill=(224, 245, 255, 255)); lw = max(2, int(.02 * R))
+        for k in range(n): d.line([P(*out[k]), P(*inner[k])], fill=(104, 176, 234, 255), width=lw)
+        d.line([P(*q) for q in inner + inner[:1]], fill=(104, 176, 234, 255), width=lw)
+        d.polygon([P(cx - r * .34, cy - r * .3), P(cx - r * .06, cy - r * .4), P(cx - r * .14, cy - r * .1)], fill=(255, 255, 255, 255))      # glint
+        d.line([P(cx + r * .08, cy + r * .16), P(cx + r * .3, cy + r * .3)], fill=(255, 255, 255, 255), width=lw)
+    clip_paint(img, poly, paint)
 
 def ice_crystals(img):
     for (cx, cy, ln, wd, rot) in ((-1.18, .38, .62, .13, 0), (-1.42, .62, .4, .1, -.55), (-.94, .6, .42, .1, .5), (-1.26, .78, .26, .08, -.2), (-1.06, .8, .24, .08, .3)):
@@ -277,7 +299,7 @@ def ice_admiral():
     hl = img.resize((int(W * HS), int(H * HS)), Image.LANCZOS); out = layer()
     out.alpha_composite(hl, (int(CX - CX * HS), int(CY - CY * HS + DY * R)))
     if RIG:
-        EXTRA['head'] = side_head('ice') if SIDE else out; pr = layer(); soft(pr, blob(-1.18, .45, .62, .75), (150, 230, 255, 255), .22, .75); ice_crystals(pr); EXTRA['prop'] = pr; return squeeze(body_img, bx, .6) if SIDE else body_img
+        EXTRA['head'] = side_head('ice') if SIDE else out; pr = layer(); soft(pr, blob(0, 0, .5, .5), (150, 230, 255, 255), .18, .5); ice_fist(pr, 0, 0, .27); EXTRA['prop'] = pr; return squeeze(body_img, bx, .6) if SIDE else body_img
     body_img.alpha_composite(out)
     img = body_img
     if NAP:   # arms folded across his chest
@@ -535,7 +557,7 @@ def g_head(img, skin, mood='calm', back=None, front=None, hat=None, face_extra=N
     return hl
 def g_place_head(body_img, hl, HS=.72, DY=.3):
     h2 = hl.resize((int(W * HS), int(H * HS)), Image.LANCZOS); out = layer(); out.alpha_composite(h2, (int(CX - CX * HS), int(CY - CY * HS + DY * R)))
-    if RIG: EXTRA['head'] = out; return
+    if RIG: EXTRA['head'] = side_head(BASE) if (SIDE and BASE == 'marine') else out; return      # marines also come in profile (they walk across the yard)
     body_img.alpha_composite(out)
 def HU(x, y, HS=.72, DY=.3): return (x * HS, y * HS + DY)      # head units -> body units (after the head is scaled down)
 def cap_marine(band=(58, 168, 154, 255), stripes=True, low=-.42):
@@ -664,6 +686,7 @@ def ice_back():
 
 LOOKS = {'iceAdm': ice_admiral, 'magmaAdm': magma_admiral, 'marine': marine, 'fleetAdm': fleet_admiral, 'elder': elder, 'iceBack': ice_back}
 img = LOOKS[BASE]()
+if RIG and SIDE and BASE == 'marine': img = squeeze(img, .06, .6)
 def emit(NAME, img, KIND, GLOWP):
     a = np.asarray(img)[..., 3]; ys, xs = np.nonzero(a > 12); x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
     pad = 6 * SS; x0, y0 = max(0, x0 - pad), max(0, y0 - pad); x1, y1 = min(W - 1, x1 + pad), min(H - 1, y1 + pad)
