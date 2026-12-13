@@ -67,64 +67,134 @@ def peaks(name, kind):
     return out
 
 
+def score(name, kind):
+    """Per-frame 'this is the gesture' score for a take: how far the arms are from hanging at rest (the most expressive key
+    pose, pose-to-pose), or a specific shape for point / raise / wave."""
+    key = (name, kind)
+    if key in _S: return _S[key]
+    c = clip(name); P = c['P']; sc = {}
+    for side, (s, e, w) in ((1, (J['lsh'], J['lel'], J['lwr'])), (-1, (J['rsh'], J['rel'], J['rwr']))):
+        arm = np.linalg.norm(P[:, e] - P[:, s], axis=1) + np.linalg.norm(P[:, w] - P[:, e], axis=1)
+        ext = np.linalg.norm(P[:, w] - P[:, s], axis=1) / np.maximum(arm, 1e-6); up = P[:, w, 1] - P[:, s, 1]
+        rest = P[:, s] + np.array([0, -1, 0]) * arm[:, None]; away = np.linalg.norm(P[:, w] - rest, axis=1) / np.maximum(arm, 1e-6)
+        if kind == 'raise': v = (P[:, w, 1] - P[:, J['headend'], 1]) * 4 + ext
+        elif kind == 'wave': v = up * 3 + .5 * ext
+        elif kind == 'point': v = ext * 2 - np.abs(up) * 2
+        else: v = away
+        sc[side] = v
+    both = (sc[1] + sc[-1]) * .5
+    _S[key] = (sc, both); return _S[key]
+_S = {}
+
+
+def best(name, kind, R, side=None):
+    """A key-pose time in the take (and the hand side it uses): one of the strongest local peaks of the score."""
+    c = clip(name); sc, both = score(name, kind); fps = c['fps']; a, b = int((c['u0'] + .5) * fps), int((c['u1'] - .9) * fps); gap = int(.7 * fps)
+    cand = []
+    for sd in ((side,) if side in (-1, 1) and kind in PEAK else (1, -1)):
+        v = sc[sd] if kind in PEAK else both
+        for i in range(a, b):
+            if v[i] == v[max(a, i - gap):i + gap].max(): cand.append((float(v[i]), i / fps, sd))
+        if kind not in PEAK: break
+    cand.sort(reverse=True); cand = cand[:4] or [(0, (c['u0'] + c['u1']) / 2, 1)]
+    _, t, sd = cand[R.randrange(len(cand))]; return t, sd
+
+
+def calm(name, nsec, R):
+    """Start of the calmest stretch of an idle take (hands barely moving): the moving-hold layer."""
+    c = clip(name); P = c['P']; fps = c['fps']; v = np.linalg.norm(np.diff(P[:, [15, 19]], axis=0), axis=2).sum(1)
+    L = int((nsec + 1.5) * fps); a, b = int(c['u0'] * fps), int(c['u1'] * fps) - L
+    if b <= a: return c['u0']
+    cs = np.concatenate([[0], np.cumsum(v)]); cost = [(cs[i + L] - cs[i], i) for i in range(a, b, max(1, fps // 4))]; cost.sort()
+    return cost[R.randrange(min(3, len(cost)))][1] / fps
+
+
+IDLE = ['stand', 'waitbus', 'lookaround']
+REST = {1: np.array([.16, -1.0]), -1: np.array([-.16, -1.0])}     # arms hanging relaxed, a little out from the body
+
+
 class Mo:
-    """One actor's motion: segments [(t0, clip, u0, mirror)], each playing until the next one starts."""
-    def __init__(self, acts, mood, seed, nsec, ex=1.35):
-        R = random.Random(int(seed * 1000) + 17); self.ex = ex; segs = []
-        base = BASE.get(mood, BASE['neutral']); self.base = base[R.randrange(len(base))]
-
-        def add_base(t):
-            c = clip(self.base); span = max(.1, c['u1'] - c['u0'] - (nsec - t) - .2)
-            segs.append((t, self.base, c['u0'] + R.random() * span, R.random() < .5))
-        add_base(-1.0)
-        timed = sorted([a for a in acts if a[0] in ACTMAP], key=lambda a: a[1])
+    """Pose-to-pose acting on captured motion (docs/ref/rick-style-short/animation.md 1.9, 2.1, 2.6):
+    an idle layer (the calmest stretch of a standing take: weight shifts, breathing, small head moves, arms damped) runs
+    the whole shot; each act plays ONE gesture from a take that performs it, from a short wind-up into its most expressive
+    key pose, then HOLDS that pose as a moving hold (the idle layer keeps the body alive) until the beat ends, and settles
+    back. 'talk' becomes a new held gesture about every .9 s. Nothing plays that the narration did not ask for."""
+    def __init__(self, acts, mood, seed, nsec, ex=1.3):
+        R = random.Random(int(seed * 1000) + 17); self.ex = ex
+        self.idle = IDLE[R.randrange(len(IDLE))]; self.iu = calm(self.idle, nsec, R); self.imir = R.random() < .5
+        timed = sorted([a for a in acts if a[0] in ACTMAP], key=lambda a: a[1]); beats = []
         for k, a in enumerate(timed):
-            name, t0 = a[0], max(-.4, a[1]); g = a[2:]; cl = ACTMAP[name][R.randrange(len(ACTMAP[name]))]; c = clip(cl); mir = False
-            if name in PEAK:
-                side = g[0] if g and g[0] in (-1, 1) else 1; pk = peaks(cl, name) or [((c['u0'] + c['u1']) / 2, side)]
-                pt, ps = pk[R.randrange(len(pk))]; u0 = max(c['u0'], pt - .45); mir = ps != side
-            else:
-                u0 = c['u0'] + R.random() * max(.05, c['u1'] - c['u0'] - 2.0)
-            segs.append((t0, cl, u0, mir))
-            nxt = timed[k + 1][1] if k + 1 < len(timed) else 1e9
+            name, t0 = a[0], max(-.3, a[1]); g = a[2:]
+            nxt = timed[k + 1][1] if k + 1 < len(timed) else nsec + 1
             until = g[-1] if (g and isinstance(g[-1], (int, float)) and name not in PEAK and g[-1] > t0) else None
-            end = min(nxt, t0 + (c['u1'] - u0), until if until else 1e9, t0 + (1.6 if name in PEAK or name in ('shrug', 'wave') else 1e9))
-            if end < nxt - .05 and end < nsec: add_base(end)
-        self.segs = segs
+            end = min(nxt, until or 1e9, t0 + (1.7 if name != 'talk' else 9))
+            ts = [t0]
+            if name == 'talk':
+                while ts[-1] + .9 < end - .35: ts.append(ts[-1] + .9)
+            for n_, tb in enumerate(ts):
+                cl = ACTMAP[name][R.randrange(len(ACTMAP[name]))]; side = g[0] if g and g[0] in (-1, 1) else None
+                pk, ps = best(cl, name, R, side); mir = (side is not None and name in PEAK and ps != side)
+                lead = .3 if name in ('point', 'raise', 'shrug', 'charge', 'fists') else .38
+                te = ts[n_ + 1] if n_ + 1 < len(ts) else end
+                beats.append(dict(t0=tb, te=te, cl=cl, u0=pk - lead, uh=pk + .06, mir=mir, live=name in ('laugh', 'fists', 'shiver', 'cheer')))
+        self.beats = beats
 
-    def raw(self, t):
-        S = self.segs; k = max(i for i, s in enumerate(S) if s[0] <= t) if t >= S[0][0] else 0
-        t0, cl, u0, mir = S[k]; P = pose(cl, u0 + (t - t0), mir); c = clip(cl); H, F = c['H0'], c['F0'] * (-1 if mir else 1)
-        if k > 0 and t - t0 < FADE:            # crossfade from the segment that was playing
-            p0, pc, pu, pm = S[k - 1]; Q = pose(pc, pu + (t - p0), pm); w = (t - t0) / FADE; w = w * w * (3 - 2 * w); cq = clip(pc)
-            P = Q * (1 - w) + P * w; H = cq['H0'] * (1 - w) + H * w; F = cq['F0'] * (-1 if pm else 1) * (1 - w) + F * w
-        return P, H, F
+    def idle_pose(self, t):
+        return pose(self.idle, self.iu + t, self.imir), clip(self.idle)
 
     def at(self, t, side_view=False):
-        """2D rig targets at time t. Bone directions carry their own foreshortening (length 1 = the bone seen side-on)."""
-        P, H0, F0 = self.raw(t); ax = 2 if side_view else 0; ex = self.ex
-
-        def d2(a, b):
+        ax = 2 if side_view else 0; ex = self.ex
+        PI, ci = self.idle_pose(t)
+        # which beat (if any) shapes the arms, and how strongly: in over the wind-up, held, out over .4 s after it ends
+        PA, w, wprev = None, 0.0, None
+        for k, b in enumerate(self.beats):
+            if t < b['t0'] - .02 or t > b['te'] + .4: continue
+            dt = t - b['t0']
+            u = b['u0'] + dt if (b['live'] or b['u0'] + dt < b['uh']) else b['uh'] + .12 * math.sin(dt * 2.2)   # moving hold: a breath of drift
+            if b['live'] and b['u0'] + dt > b['uh'] + 1.2: u = b['uh'] + 1.2 - .12 * math.sin(dt * 2.2)
+            P = pose(b['cl'], u, b['mir'])
+            win = 1.0 if dt > 0 else 0.0
+            if k > 0 and self.beats[k - 1]['te'] >= b['t0'] - .05 and dt < .3:
+                pass                                                            # chained beat: no settle back to idle in between
+            elif dt < .3: win = (dt / .3) ** .6 if dt > 0 else 0.0
+            wout = 1.0 if t <= b['te'] else 1 - (t - b['te']) / .4
+            wb = max(0.0, min(win, wout)); wb = wb * wb * (3 - 2 * wb)
+            if PA is None or wb >= w:
+                if PA is not None and wb < 1: PA = P * wb + PA * (1 - wb); w = 1.0
+                else: PA, w = P, wb
+        def d2(P, a, b):
             v = P[b] - P[a]; L = np.linalg.norm(v) or 1e-6; return np.array([v[ax], v[1]]) / L
         def rot(v, ang): c_, s_ = math.cos(ang), math.sin(ang); return np.array([v[0] * c_ - v[1] * s_, v[0] * s_ + v[1] * c_])
-        def angdown(v): return math.atan2(v[0], -v[1])          # 0 = hanging straight down, + = swung toward +x
-        sp = d2(J['hip'], J['neck']); lean = math.degrees(math.atan2(sp[0], sp[1])) * 1.5
-        hd = d2(J['neck'], J['headend']); tilt = -(math.degrees(math.atan2(hd[0], hd[1])) * 1.4 - lean * .6) * .7
-        out = dict(lean=max(-24, min(24, lean)), tilt=max(-22, min(22, tilt)), arm={}, leg={})
-        for sd, (s, e, w) in ((1, (J['lsh'], J['lel'], J['lwr'])), (-1, (J['rsh'], J['rel'], J['rwr']))):
-            u, v = d2(s, e), d2(e, w); a_u = angdown(u); a_v = angdown(v)
-            nu = rot(u, (ex - 1) * a_u); nv = rot(v, (ex - 1) * a_u + (ex - 1) * .5 * (a_v - a_u))   # swing the whole arm further out
-            out['arm'][sd] = (nu, nv)
+        def angdown(v): return math.atan2(v[0], -v[1])
+        def lerpd(a, b, k): v = a * (1 - k) + b * k; return v / (np.linalg.norm(v) or 1) * (np.linalg.norm(a) * (1 - k) + np.linalg.norm(b) * k)
+        sp_i = d2(PI, J['hip'], J['neck']); lean = math.degrees(math.atan2(sp_i[0], sp_i[1])) * .9
+        hd_i = d2(PI, J['neck'], J['headend']); tilt = -(math.degrees(math.atan2(hd_i[0], hd_i[1])) - lean) * .6
+        out = dict(arm={}, leg={})
+        if PA is not None and w > 0:
+            sp_a = d2(PA, J['hip'], J['neck']); la = math.degrees(math.atan2(sp_a[0], sp_a[1])) * 1.4
+            hd_a = d2(PA, J['neck'], J['headend']); ta = -(math.degrees(math.atan2(hd_a[0], hd_a[1])) * 1.3 - la * .6) * .7
+            lean = lean * (1 - w) + la * w; tilt = tilt * (1 - w) + ta * w
+        out['lean'] = max(-20, min(20, lean)); out['tilt'] = max(-18, min(18, tilt))
+        for sd, (s, e, wr) in ((1, (J['lsh'], J['lel'], J['lwr'])), (-1, (J['rsh'], J['rel'], J['rwr']))):
+            ui, vi = d2(PI, s, e), d2(PI, e, wr)
+            if side_view: r = np.array([.05, -1.0]); r /= np.linalg.norm(r)
+            else: r = REST[sd] / np.linalg.norm(REST[sd])
+            ui, vi = lerpd(r * np.linalg.norm(ui), ui, .3), lerpd(r * np.linalg.norm(vi), vi, .3)   # idle arms: mostly at rest, a little sway
+            if PA is not None and w > 0:
+                ua, va = d2(PA, s, e), d2(PA, e, wr); a_u = angdown(ua); a_v = angdown(va)
+                ua = rot(ua, (ex - 1) * a_u); va = rot(va, (ex - 1) * a_u + (ex - 1) * .5 * (a_v - a_u))
+                ui, vi = lerpd(ui, ua, w), lerpd(vi, va, w)
+            out['arm'][sd] = (ui, vi)
         for sd, (h, k_, a) in ((1, (J['lhip'], J['lknee'], J['lank'])), (-1, (J['rhip'], J['rknee'], J['rank']))):
-            out['leg'][sd] = (d2(h, k_), d2(k_, a))
-        out['drop'] = P[J['hip'], 1] - H0                                   # leg lengths: + hips higher than standing
-        fx = (P[J['lank'], ax] + P[J['rank'], ax]) * .5
-        out['plant'] = -(fx - (0 if side_view else F0))                     # shift so the feet stay planted while the hips sway
+            out['leg'][sd] = (d2(PI, h, k_), d2(PI, k_, a))
+        out['drop'] = (PI[J['hip'], 1] - ci['H0']) * .8
+        fx = (PI[J['lank'], ax] + PI[J['rank'], ax]) * .5
+        out['plant'] = -(fx - (0 if side_view else ci['F0'] * (-1 if self.imir else 1)))
         return out
 
 
 if __name__ == '__main__':
     m = Mo([['talk', .5], ['point', 1.6, 1], ['laugh', 3.0], ['salute', 4.2]], 'angry', 3.4, 6.0)
-    for s in m.segs: print('seg', [round(x, 2) if isinstance(x, float) else x for x in s])
+    for b in m.beats: print('beat', {k: (round(v, 2) if isinstance(v, float) else v) for k, v in b.items()})
     for t in (0, .5, .7, 1.6, 2.0, 3.1, 5.0):
         o = m.at(t); print(t, 'lean %.1f tilt %.1f drop %.3f plant %.3f' % (o['lean'], o['tilt'], o['drop'], o['plant']), 'L hand dir', np.round(o['arm'][1][1], 2))

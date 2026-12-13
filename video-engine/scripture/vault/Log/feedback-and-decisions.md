@@ -269,6 +269,11 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   crossed arms, hands on hips, timed punches). Each actor gets its own base take at its own offset, so no two move alike;
   point/raise/wave windows are found in the takes and land on the word. OP10's acting was rewritten to 1.16 acts/s per character.
   Rule: never drive a character from a handful of preset poses; captured motion underneath, acts on top.
+- **"The clip looks unnatural when they just do random movements."** The first mocap pass played whole takes, so characters
+  fidgeted with gestures nobody asked for. Rebuilt as the creator's pose-to-pose acting (`docs/ref/rick-style-short/animation.md`
+  1.9, 2.1, 2.6): a calm idle layer (the stillest stretch of a standing take, arms damped toward rest) runs the whole shot;
+  each act plays ONE gesture, a short wind-up into the take's most expressive key pose, then holds it as a moving hold and
+  settles back when the beat ends; talking is a new held gesture about every .9 s. Rule: motion only where the narration asks for it.
 
 ## Standing decisions
 

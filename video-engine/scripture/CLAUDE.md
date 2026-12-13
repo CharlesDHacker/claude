@@ -49,7 +49,9 @@ Read `docs/motion-analysis.md` before writing shots. In short:
       and all you do is animate it switching around"): `tools/blender/mocap_rig.py` retargets the CMU acting library
       (`mocap/lib`, `tools/mocap_lib.py`) onto `toon()`: legs, hips, lean and head always, arms unless an act places a hand on
       purpose. Acts in `MR.ACTMAP` (talk, laugh, point, raise, wave, shrug, cheer, fists, charge, pocket, shock, sad, flex...)
-      switch to a take that performs them; give every character a new act every 0.6-1 s. `"nomo": 1` turns it off for an actor.
+      play ONE gesture from a take that performs them (wind-up into its key pose, then a moving hold), over a calm idle layer;
+      never let whole takes run (user: "unnatural when they just do random movements"). Give every character a new act every
+      0.6-1 s, chosen for the words. `"nomo": 1` turns it off for an actor.
     - **Faces act**: heads are painted with no face; eyes, lids, pupils, brows and mouth are separate animated parts
       (`FACES`, `face_at()`). Every action carries an expression; faces swap in 2 frames; blinks are automatic.
     - **Motion is fluid**: every channel goes through a spring (overshoot, settle, head lag) with a pre-roll; a new action
