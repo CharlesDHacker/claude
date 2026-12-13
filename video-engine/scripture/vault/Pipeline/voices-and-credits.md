@@ -21,5 +21,6 @@ tags: [pipeline, voice, elevenlabs]
 | OP08 narration take (316 words, 98 s) | 1,785 | about 5,400 left |
 | OP09 narration take (210 words, 65.4 s) | 1,183 | 4,231 left |
 | OP09 island add-on take (56 words, 17.4 s) | 310 | 3,921 left |
+| OP10 narration take (192 words, 59.2 s) | 1,119 | 2,802 left |
 
 Related: [narration rules](narration-rules.md), [environment limits](../Log/environment-limits.md)

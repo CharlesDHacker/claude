@@ -705,7 +705,53 @@ def set_fists(sh, rnd, cam, nfr, ink):
         for f in range(fi, nfr + 1, 2): u = (f - fi) / FPS; o.location = (vx * u, vy * u, Z + vz * u - 6 * u * u); o.keyframe_insert('location', frame=f); o.rotation_euler[0] += .5; o.keyframe_insert('rotation_euler', frame=f)
     bpy.ops.mesh.primitive_torus_add(major_radius=1, minor_radius=.07, location=(0, -1.6, Z), rotation=(math.radians(90), 0, 0)); rg = bpy.context.object; rg.data.materials.append(emit_mat('ring', (1, 1, .9), 2)); rg.visible_shadow = False
     for f, k_ in ((fi - 1, 0), (fi, 1.5), (fi + 6, 7), (fi + 9, 0)): rg.scale = (k_, k_, k_); rg.keyframe_insert('scale', frame=max(1, f))
-SETS = dict(fists=(set_fists, 'dusk'), ice=(set_ice, 'dusk'), magma=(set_magma, 'magma'), duel=(set_duel, 'dusk'), hq=(set_hq, 'day'), elders=(set_elders, 'hall'), sea=(set_sea, 'day'), island=(set_island, 'dusk'))
+
+# ======================= OP10 sets: the future island's jungle and the cloning lab =======================
+def palm(x, y, h, rnd, ink):
+    trunk = toon_mat('palmtrunk', (.55, .36, .2), .3); leaf = toon_mat('palmleaf', (.12, .62, .26), .4); lean = rnd.uniform(-.18, .18)
+    for k in range(6):
+        z0 = k * h / 6; c = cyl('trunk', (x + math.sin(lean) * z0, y, z0 + h / 12), .32 - k * .025, h / 6 + .05, trunk, 8); inkhull(c, ink, .03)
+    tx, tz = x + math.sin(lean) * h, h
+    for k in range(7):
+        a = k * 2 * math.pi / 7 + rnd.uniform(-.2, .2); lf = cyl('frond', (tx + math.cos(a) * 1.3, y + math.sin(a) * 1.3, tz - .25), .55, 2.8, leaf, 4, (math.radians(70), 0, a + math.pi / 2), .04)
+        lf.scale = (1, .35, 1); inkhull(lf, ink, .03)
+def set_jungle(sh, rnd, cam, nfr, ink):
+    ground('floor', lambda nt, tc: sh_cel(nt, tc, (.3, .66, .3), .34, .12, .35))
+    for k in range(30): o = cyl('patch', (rnd.uniform(-9, 9), rnd.uniform(-5, 10), .008), 1, .01, toon_mat('grasspatch', (.24, .55, .24), .3), 10); o.scale = (rnd.uniform(.4, 1.4), rnd.uniform(.25, .7), 1); o.visible_shadow = False
+    grass = toon_mat('tuft', (.2, .7, .26), .38)
+    for k in range(70):
+        x, y = rnd.uniform(-6, 6), rnd.uniform(-4, 8)
+        if abs(x) < 2.2 and -1 < y < 1.5: continue
+        for j in range(3): cyl('blade', (x + rnd.uniform(-.1, .1), y + rnd.uniform(-.08, .08), .14), .045, rnd.uniform(.22, .4), grass, 4, (rnd.uniform(-.35, .35), rnd.uniform(-.35, .35), 0), .004).visible_shadow = False
+    for (x, y, h) in ((-4.2, 3.5, 6.5), (4.5, 4.2, 7.2), (-7.5, 8, 8), (7.8, 9, 7.5), (-2.8, 12, 9), (3.2, 14, 8.5), (-10, 4, 6), (10.5, 5, 6.5)): palm(x, y, h, rnd, ink)
+    puffs(rnd, cam, 10, ((-12, 12), (6, 16), (.6, 1.6)), (1.0, 2.0), (.14, .5, .22), .38, 0, nfr, ink)          # jungle bushes
+    puffs(rnd, cam, 6, ((-14, 14), (3, 6), (.3, .8)), (.6, 1.1), (.2, .6, .26), .38, 0, nfr, ink)
+    lab = toon_mat('labwhite', (.96, .94, .98), .55); pinkm = toon_mat('labpink', (.95, .45, .72), .45); glow = emit_mat('labglow', (.5, .95, 1.0), 1.4)
+    d = ball('dome', (0, 40, -4), 16, lab); d.scale.z = .8; inkhull(d, ink, .12)                                      # the future island's great lab dome
+    for k in range(8): cyl('domering', (0, 40, 2 + k * 1.4), 15.6 - k * 1.6, .35, pinkm, 32)
+    c = cyl('tower', (-14, 46, 10), 2, 20, lab, 12); inkhull(c, ink, .08); ball('towertop', (-14, 46, 20.5), 2.6, glow)
+    c = cyl('tower2', (16, 50, 8), 1.6, 16, lab, 12); inkhull(c, ink, .08); ball('towertop2', (16, 50, 16.4), 2.2, pinkm)
+    puffs(rnd, cam, 8, ((-60, 60), (60, 120), (18, 40)), (6, 12), (1, 1, 1), .65, 1.5, nfr, ink)
+    motes(rnd, (1.0, .6, .2), 6, 40, ((-3, 3), (-1.5, 5), (0, 3)), (.6, 1.4), nfr)
+def set_lab(sh, rnd, cam, nfr, ink):
+    fm = bpy.data.materials.new('labtiles'); ntf = nodes(fm); tcf = N(ntf, 'ShaderNodeTexCoord'); ck = N(ntf, 'ShaderNodeTexChecker'); L(ntf, tcf.outputs['Object'], ck.inputs['Vector']); ck.inputs['Scale'].default_value = .5
+    ck.inputs['Color1'].default_value = (.32, .36, .62, 1); ck.inputs['Color2'].default_value = (.22, .25, .5, 1); tf = N(ntf, 'ShaderNodeBsdfToon'); L(ntf, ck.outputs['Color'], tf.inputs['Color']); finish(ntf, addsh(ntf, tf.outputs[0], emission(ntf, ck.outputs['Color'], .22)))
+    plane('floor', (0, 0, 0), 60, 60, fm); wall = toon_mat('labwall', (.5, .46, .78), .25); box('backwall', (0, 7, 5), (30, .4, 10), wall)
+    for s_ in (-1, 1): box('sidewall', (s_ * 9, 2, 5), (.4, 14, 10), wall)
+    trim, screen = toon_mat('labtrim', (.95, .45, .72), .5), emit_mat('screen', (.25, .8, 1.0), .9)
+    box('trimband', (0, 6.78, 3.2), (30, .06, .25), trim)
+    for k in range(-3, 4):                                                       # wall screens with DNA ladders
+        sc_ = box('screen', (k * 2.6, 6.76, 5.2), (1.9, .05, 1.3), screen)
+        for j in range(6): box('rung', (k * 2.6 + .5 * math.sin(j * 1.1), 6.72, 4.75 + j * .18), (.5, .03, .04), emit_mat('rung', (.05, .2, .4), 1))
+    liquid = bpy.data.materials.new('tankliquid'); nl = nodes(liquid); tr = N(nl, 'ShaderNodeBsdfTransparent'); finish(nl, mixsh(nl, .65, tr.outputs[0], emission(nl, (.2, .9, .45), .9)))
+    dark = emit_mat('tankkid', (.04, .12, .08), 1); metal = toon_mat('tankmetal', (.55, .58, .68), .35)
+    for i, (x, y) in enumerate(((0, 1.6), (-2.2, 2.4), (2.2, 2.4), (-4.3, 3.6), (4.3, 3.6), (-6.2, 5), (6.2, 5))):         # cloning tanks, each with a small curled-up figure
+        cyl('tankbase', (x, y, .25), .75, .5, metal, 20); cyl('tankcap', (x, y, 3.15), .75, .35, metal, 20); t = cyl('tank', (x, y, 1.7), .65, 2.6, liquid, 24); t.visible_shadow = False
+        b = ball('kid', (x, y + .05, 1.45), .26, dark); b.scale.z = 1.5; ball('kidhead', (x, y + .05, 2.0), .2, dark)
+        for j in range(4): ball('bubble', (x + rnd.uniform(-.4, .4), y - .3, rnd.uniform(.8, 2.8)), .05, emit_mat('bubble', (.85, 1, .9), 1.5))
+    motes(rnd, (.6, 1.0, .8), 3, 40, ((-4, 4), (-1, 5), (.3, 3)), (.4, .9), nfr)
+
+SETS = dict(jungle=(set_jungle, 'day'), lab=(set_lab, 'day'), fists=(set_fists, 'dusk'), ice=(set_ice, 'dusk'), magma=(set_magma, 'magma'), duel=(set_duel, 'dusk'), hq=(set_hq, 'day'), elders=(set_elders, 'hall'), sea=(set_sea, 'day'), island=(set_island, 'dusk'))
 
 # ---------------- cameras: (pos0, pos1, target0, target1, lens) ----------------
 def mir(c): f = lambda p: (-p[0], p[1], p[2]); return (f(c[0]), f(c[1]), f(c[2]), f(c[3]), c[4])
@@ -898,7 +944,7 @@ HW = 2 * .72 * U                                  # head width in metres: outlin
 # cream 4.5/272 beyond it. `sil` is the thin old ink kept for shadow figures.
 OL = dict(part=.033, head=.039, hair=.007, sil=.016, ink=.0166, stick=.018, rim=(.0257, .011), ink_col=LIN((22, 12, 8)), stick_col=LIN((240, 222, 190)))
 RIMS = {'dusk': LIN((176, 222, 255)), 'magma': LIN((240, 120, 48)), 'day': LIN((250, 206, 150)), 'hall': LIN((200, 218, 255))}    # the rim takes the scene's light colour, as before
-RIM_OF = {'iceAdm': LIN((140, 222, 255)), 'iceAdm_nap': LIN((140, 222, 255)), 'iceBack': LIN((140, 222, 255)), 'magmaAdm': LIN((236, 104, 28))}   # the two admirals carry their own element's colour
+RIM_OF = {'cloneShark': LIN((255, 150, 60)), 'cloneHawk': LIN((255, 150, 60)), 'cloneSnake': LIN((255, 150, 60)), 'cloneBear': LIN((255, 150, 60)), 'iceAdm': LIN((140, 222, 255)), 'iceAdm_nap': LIN((140, 222, 255)), 'iceBack': LIN((140, 222, 255)), 'magmaAdm': LIN((236, 104, 28))}   # the two admirals carry their own element's colour
 CONT_Z, STICK_Z = -.0040, -.0048                 # depth of the contour ring and the cream border behind a figure's plane. Kept within millimetres of the parts:
 #   20-30 mm back, perspective slid the rings toward the frame centre and the ring vanished on every outward-facing edge.
 PINK = (.009, .006, .012)                         # part ink: near-black, as in the old videos (the earlier slate read grey on white)
@@ -912,6 +958,11 @@ RIGS = {
  'elder_robe': dict(bx=.06, hw=.68, sleeve=LIN((236, 230, 216)), leg=LIN((236, 230, 216)), skin=LIN((222, 180, 150)), shoe=LIN((20, 18, 24))),
  'elder_stache': dict(bx=.06, hw=.68, sleeve=LIN((26, 24, 34)), leg=LIN((26, 24, 34)), skin=LIN((214, 150, 120)), shoe=LIN((20, 18, 24))),
  'elder_tall': dict(bx=.06, hw=.68, sleeve=LIN((30, 34, 70)), leg=LIN((30, 34, 70)), skin=LIN((224, 180, 146)), shoe=LIN((20, 18, 24))),
+ 'cloneShark': dict(bx=.06, hw=1.05, sleeve=LIN((236, 234, 228)), leg=LIN((236, 234, 228)), skin=LIN((176, 118, 80)), shoe=LIN((40, 40, 52)), wide=1.45),
+ 'cloneHawk': dict(bx=.06, hw=.62, sleeve=LIN((244, 244, 246)), leg=LIN((30, 28, 36)), skin=LIN((150, 96, 64)), shoe=LIN((40, 40, 52)), prop='sword', prop_sides=(1,), always_prop=1),
+ 'cloneSnake': dict(bx=.06, hw=.6, sleeve=LIN((150, 96, 64)), leg=LIN((150, 96, 64)), skin=LIN((150, 96, 64)), shoe=LIN((40, 40, 52))),
+ 'cloneBear': dict(bx=.06, hw=1.08, sleeve=LIN((26, 26, 40)), leg=LIN((240, 240, 244)), skin=LIN((116, 80, 62)), shoe=LIN((40, 40, 52)), wide=1.6),
+ 'genius': dict(bx=.06, hw=.74, sleeve=LIN((246, 246, 250)), leg=LIN((60, 56, 80)), skin=LIN((232, 190, 150)), shoe=LIN((40, 36, 48))),
  'elder_wig': dict(bx=.06, hw=.68, sleeve=LIN((22, 20, 28)), leg=LIN((22, 20, 28)), skin=LIN((210, 150, 120)), shoe=LIN((20, 18, 24))),
 }
 def sm(x): x = min(1, max(0, x)); return x * x * (3 - 2 * x)
@@ -1043,7 +1094,7 @@ FACES = {
  'smug': dict(eo=.56, sl=0, by=.05, ba=-5, ms=.7, mo=0, mt=0, pw=1), 'sleep': dict(eo=.05, sl=0, by=0, ba=-5, ms=0, mo=.42, mt=0, pw=1),
  'sad': dict(eo=.7, sl=-8, by=.02, ba=-17, ms=-.7, mo=0, mt=0, pw=1),
 }
-DEFFACE = {'iceAdm': 'bored', 'iceAdm_nap': 'sleep', 'magmaAdm': 'angry', 'fleetAdm': 'kind', 'marine': 'alert'}
+DEFFACE = {'cloneShark': 'angry', 'cloneHawk': 'bored', 'cloneSnake': 'smug', 'cloneBear': 'neutral', 'genius': 'happy', 'iceAdm': 'bored', 'iceAdm_nap': 'sleep', 'magmaAdm': 'angry', 'fleetAdm': 'kind', 'marine': 'alert'}
 def face_at(acts, t, default, seed):
     """Expression at time t. Acts set faces by themselves (a punch is rage -> shout, a hit is pain); ['face', t, name] sets one by hand.
     Faces swap in 2 frames (the creator's rule: no slow melts)."""
@@ -1157,7 +1208,7 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
         tg = bpy.data.objects.new('teeth', None); sc.collection.objects.link(tg); tg.parent = head; tg.location = (*FR['mc'], .0009); FR['teeth'] = tg
         rect_obj('tb', mw * su * 1.2, .22 * su, inkm, tg, 0); rect_obj('tw', mw * su * 1.06, .14 * su, white, tg, .0001)
         for k_ in (-1, 0, 1): rect_obj('tl', .018 * su, .14 * su, inkm, tg, .0002).location.x = k_ * mw * su * .27
-    pw = cdef.get('power'); prop_sides = (-1, 1) if (pw and R.get('prop')) else ()          # powered up: both fists are wrapped (lava, or ice hugging the hand)
+    pw = cdef.get('power'); prop_sides = R.get('prop_sides', (-1, 1)) if ((pw or R.get('always_prop')) and R.get('prop')) else ()          # powered up: both fists are wrapped (lava, or ice hugging the hand)
     for sd in prop_sides:
         pm_, _ = card_mat(body_look + '_prop', MAG); anchor = M2(0, 0); props[sd] = quad_obj('prop', body_look + '_prop', pm_, anchor, pl, .015, mx); outline_card(props[sd], body_look + '_prop', anchor, mx, .015 + (.0015 if sd > 0 else 0), rimc)
     tmax = .36 if MAG else .48; tv.outputs[0].default_value = -1; acts = cdef.get('acts', []); x0, y0 = cdef.get('x', 0), cdef.get('y', 0)

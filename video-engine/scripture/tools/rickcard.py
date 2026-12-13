@@ -684,7 +684,100 @@ def ice_back():
     g_place_head(img, hl)
     return img
 
-LOOKS = {'iceAdm': ice_admiral, 'magmaAdm': magma_admiral, 'marine': marine, 'fleetAdm': fleet_admiral, 'elder': elder, 'iceBack': ice_back}
+
+# ======================= OP10: the clone kids (winged, flaming, white-haired) and the scientist =======================
+LUNA_SKIN = (150, 96, 64, 255); LUNA_HAIR = (246, 244, 236, 255); WING = (34, 34, 52, 255); WING_HI = (70, 70, 98, 255)
+def wings(img, bx, top, span=1.0, h=1.0):
+    """Two big black feathered wings spread behind the shoulders."""
+    for s_ in (-1, 1):
+        base = (bx + s_ * .35, top + .35)
+        pts = [base, (bx + s_ * 1.25 * span, top - .55 * h), (bx + s_ * 2.05 * span, top - .2 * h), (bx + s_ * 2.25 * span, top + .55 * h),
+               (bx + s_ * 1.95 * span, top + .75 * h), (bx + s_ * 2.05 * span, top + 1.15 * h), (bx + s_ * 1.6 * span, top + 1.2 * h),
+               (bx + s_ * 1.6 * span, top + 1.6 * h), (bx + s_ * 1.15 * span, top + 1.55 * h), (bx + s_ * .6, top + 1.3 * h)]
+        wg = spline(pts, n=14); inked(img, wg, WING, w=.05, heavy=(0, 0))
+        def fe(d, l, s_=s_):                                       # feather lines
+            for k in range(5):
+                a = (bx + s_ * (1.0 + .22 * k) * span, top + (.05 + .22 * k) * h); b = (bx + s_ * (.55 + .1 * k), top + (.55 + .15 * k) * h)
+                d.line([P(*a), P(*b)], fill=WING_HI, width=int(.03 * R))
+        clip_paint(img, wg, fe)
+def flames(img, pts, scale=1.0):
+    """Lunarian fire: orange tongues with yellow hearts, rising from each point."""
+    for (x, y, k) in pts:
+        k *= scale
+        outer = spline([(x - .28 * k, y), (x - .3 * k, y - .45 * k), (x - .12 * k, y - .3 * k), (x - .05 * k, y - .85 * k), (x + .1 * k, y - .4 * k), (x + .22 * k, y - .62 * k), (x + .3 * k, y - .1 * k), (x + .2 * k, y + .08 * k)], n=10)
+        inked(img, outer, (255, 128, 34, 255), w=.03, heavy=(0, 0))
+        clip_paint(img, outer, lambda d, l, x=x, y=y, k=k: d.polygon(spline([(x - .13 * k, y), (x - .05 * k, y - .5 * k), (x + .1 * k, y - .25 * k), (x + .12 * k, y)], n=8), fill=(255, 220, 90, 255)))
+def spiky_hair(hl, col=LUNA_HAIR, tall=1.0):
+    spikes = [(-1.15, -.35), (-1.25, -.85), (-.85, -.95), (-.85, -1.55 * tall), (-.4, -1.2), (-.2, -1.75 * tall), (.15, -1.25), (.45, -1.7 * tall), (.65, -1.15), (1.0, -1.45 * tall), (1.0, -.85), (1.25, -.8), (1.12, -.35)]
+    inked(hl, spline(spikes + [(.9, -.45), (0, -.62), (-.9, -.45)], n=6), col, w=.05, heavy=(0, 0))
+CLONES = {
+ 'cloneShark': dict(skin=(176, 118, 80, 255), body=(236, 234, 228, 255), hw=1.05, bh=2.25, wide=True),
+ 'cloneHawk':  dict(skin=LUNA_SKIN, body=(244, 244, 246, 255), hw=.62, bh=1.9),
+ 'cloneSnake': dict(skin=LUNA_SKIN, body=(248, 248, 250, 255), hw=.6, bh=2.1, dress=True),
+ 'cloneBear':  dict(skin=(116, 80, 62, 255), body=(26, 26, 40, 255), hw=1.08, bh=2.35),
+}
+def clone():
+    C = CLONES[BASE]; img = layer(); bx, top = .06, .78
+    wings(img, bx, top, span=1.0 if BASE in ('cloneShark', 'cloneBear') else .85)
+    flames(img, [(bx - C['hw'] * .85, top + .25, .7), (bx + C['hw'] * .85, top + .25, .7)])
+    if BASE == 'cloneShark':     # a white gi with a black belt, crossed collar
+        det = lambda d, l: (d.polygon([P(bx - .45, top - .05), P(bx + .5, top - .05), P(bx - .1, top + 1.25)], fill=C['skin']), d.line([P(bx + .5, top - .05), P(bx - .2, top + 1.35)], fill=(190, 188, 180, 255), width=int(.04 * R)),
+                            d.rectangle([P(bx - 1.2, top + 1.5), P(bx + 1.2, top + 1.72)], fill=(26, 24, 30, 255)))
+    elif BASE == 'cloneHawk':    # open white shirt, brown belt
+        det = lambda d, l: (d.polygon([P(bx - .2, top - .05), P(bx + .24, top - .05), P(bx + .02, top + .6)], fill=C['skin']), d.rectangle([P(bx - .9, top + 1.62), P(bx + .9, top + 1.78)], fill=(122, 84, 44, 255)),
+                            d.rectangle([P(bx - .08, top + 1.6), P(bx + .12, top + 1.8)], fill=(212, 170, 70, 255)))
+    elif BASE == 'cloneSnake':   # a plain white sundress with thin straps
+        det = lambda d, l: (d.polygon([P(bx - .5, top - .1), P(bx + .55, top - .1), P(bx + .45, top + .25), P(bx - .4, top + .25)], fill=C['skin']), d.line([P(bx - .25, top + .25), P(bx - .25, top - .1)], fill=C['body'], width=int(.05 * R)), d.line([P(bx + .3, top + .25), P(bx + .3, top - .1)], fill=C['body'], width=int(.05 * R)))
+    else:                        # black jacket with a big yellow star, a tall collar and a white clasp
+        def det(d, l):
+            st = [(bx + .62 * math.cos(math.radians(-90 + 36 * k)) * (1 if k % 2 == 0 else .42), top + 1.05 + .62 * math.sin(math.radians(-90 + 36 * k)) * (1 if k % 2 == 0 else .42)) for k in range(10)]
+            d.polygon([P(*q) for q in st], fill=(232, 196, 64, 255)); d.line([P(*q) for q in st + st[:1]], fill=INK, width=int(.03 * R))
+            for s_ in (-1, 1): d.rectangle([P(bx + min(s_ * .62, s_ * 1.0), top + .85), P(bx + max(s_ * .62, s_ * 1.0), top + 1.0)], fill=(232, 196, 64, 255)); d.ellipse([P(bx + s_ * .45 - .14, top + 1.75), P(bx + s_ * .45 + .14, top + 1.95)], fill=(246, 246, 246, 255))
+    if C.get('dress'):           # the dress flares out below the waist
+        sk = spline([(bx - .5, top + 1.2), (bx + .55, top + 1.2), (bx + .85, top + 2.35), (bx - .8, top + 2.35)], n=8); inked(img, sk, C['body'], w=.05, heavy=(0, 0)); shade(img, sk, .2)
+    g_body(img, C['body'], hw=C['hw'], bh=C['bh'], detail=det, tone=(.66, .62, .78))
+    def back(hl):
+        if BASE == 'cloneSnake':   # long pale hair falling behind
+            inked(hl, spline([(-1.12, -.7), (1.12, -.7), (1.2, 1.9), (.9, 2.1), (-.9, 2.1), (-1.2, 1.9)], n=10), (226, 238, 228, 255), w=.045, heavy=(0, 0))
+        flames(hl, [(-.85, -.7, .9), (.9, -.75, .9), (0, -1.25, .75)])
+        if BASE == 'cloneBear':    # round bear ears on the hat
+            for s_ in (-1, 1): inked(hl, blob(s_ * .72, -1.25, .3, .28), (246, 246, 246, 255), w=.04, heavy=(0, 0)); inked(hl, blob(s_ * .72, -1.25, .15, .14), (40, 40, 48, 255), w=.02, heavy=(0, 0))
+    def front(d, l):
+        if BASE == 'cloneSnake': d.polygon(spline([(-1.2, -1.3), (1.2, -1.3), (1.1, -.62), (.3, -.75), (-.2, -.6), (-1.1, -.66)], n=10), fill=(226, 238, 228, 255))
+    def hat(hl):
+        if BASE in ('cloneShark', 'cloneHawk'): spiky_hair(hl, tall=1.15 if BASE == 'cloneShark' else 1.0)
+        if BASE == 'cloneBear':    # a white hat with black spots, pulled low
+            cr = spline([(-1.05, -.25), (-1.0, -1.05), (-.5, -1.35), (.5, -1.35), (1.0, -1.05), (1.05, -.25)], n=10); inked(hl, cr, (246, 246, 246, 255), w=.05, heavy=(0, 0))
+            clip_paint(hl, cr, lambda d_, l: [d_.ellipse([P(x_ - .13, y_ - .1), P(x_ + .13, y_ + .1)], fill=(30, 30, 38, 255)) for x_, y_ in ((-.6, -.7), (-.1, -1.05), (.45, -.65), (.75, -1.0), (-.35, -.4), (.2, -.35))])
+            for s_ in (-1, 1): inked(hl, spline([(s_ * .95, -.3), (s_ * 1.25, -.2), (s_ * 1.2, .9), (s_ * .95, 1.0)], n=6), (220, 224, 230, 255), w=.03, heavy=(0, 0))      # pale hair below the hat
+    def extra(hl, d, head):
+        if BASE == 'cloneShark':   # two short lower tusks and gill marks
+            for s_ in (-1, 1): d.polygon([P(s_ * .42, .62), P(s_ * .3, .62), P(s_ * .36, .4)], fill=(250, 248, 240, 255), outline=INK)
+    hl = g_head(img, C['skin'], 'calm', back=back, front=front, hat=hat, face_extra=extra)
+    g_place_head(img, hl, HS=.8 if BASE in ('cloneHawk', 'cloneSnake') else .72)
+    if RIG and BASE == 'cloneHawk':   # the long black blade with a gold guard, held in the right hand
+        pr = layer(); bl = spline([(-.06, -2.6), (.06, -2.6), (.08, .0), (-.08, .0)], n=4); inked(pr, bl, (60, 66, 84, 255), w=.025, heavy=(0, 0))
+        clip_paint(pr, bl, lambda d_, l: d_.line([P(.03, -2.5), P(.03, -.1)], fill=(170, 186, 214, 255), width=int(.03 * R)))
+        inked(pr, blob(0, 0, .26, .07), (212, 170, 70, 255), w=.02, heavy=(0, 0)); inked(pr, spline([(-.05, 0), (.05, 0), (.05, .5), (-.05, .5)], n=4), (90, 60, 34, 255), w=.02, heavy=(0, 0))
+        EXTRA['prop'] = pr
+    return img
+def genius():
+    """The scientist: a lab coat, round goggles, a beard and a very tall head (his brain grew)."""
+    img = layer(); bx, top, hw = .06, .78, .74; COAT = (246, 246, 250, 255)
+    det = lambda d, l: (d.polygon(spline([(bx - .3, top - .05), (bx + .32, top - .05), (bx + .03, top + 1.0)], n=8), fill=(120, 70, 150, 255)),
+                        [d.line(spline([(bx + s_ * .36, top - .02), (bx + s_ * .2, top + .8), (bx + s_ * .1, top + 2.0)], n=10, closed=False), fill=(200, 200, 214, 255), width=int(.03 * R)) for s_ in (-1, 1)],
+                        d.rectangle([P(bx + .3, top + .9), P(bx + .62, top + 1.08)], fill=(80, 150, 220, 255)))
+    g_body(img, COAT, hw=hw, bh=2.3, detail=det)
+    shape = spline([(-.95, .4), (-1.0, -.5), (-.95, -1.5), (-.7, -2.3), (0, -2.6), (.7, -2.3), (.95, -1.5), (1.0, -.5), (.95, .4), (.5, .95), (-.5, .95)], n=14)
+    def front(d, l): d.polygon(spline([(-1.2, -2.8), (1.2, -2.8), (1.1, -1.9), (0, -2.15), (-1.1, -1.9)], n=8), fill=(180, 120, 200, 255))
+    def extra(hl, d, head):
+        clip_paint(hl, blob(0, .5, 1.3, 1.8), lambda d_, l: d_.polygon(spline([(-.65, .45), (-.3, .6), (.3, .6), (.65, .45), (.45, .85), (0, 1.1), (-.45, .85)], n=8), fill=(150, 150, 160, 255)))
+        d.rectangle([P(-1.0, -.62), P(1.0, -.5)], fill=(60, 60, 70, 255))
+    hl = g_head(img, (232, 190, 150, 255), 'calm', front=front, face_extra=extra, shape=shape)
+    g_place_head(img, hl)
+    return img
+
+LOOKS = {'iceAdm': ice_admiral, 'magmaAdm': magma_admiral, 'marine': marine, 'fleetAdm': fleet_admiral, 'elder': elder, 'iceBack': ice_back, 'cloneShark': clone, 'cloneHawk': clone, 'cloneSnake': clone, 'cloneBear': clone, 'genius': genius}
 img = LOOKS[BASE]()
 if RIG and SIDE and BASE == 'marine': img = squeeze(img, .06, .6)
 def emit(NAME, img, KIND, GLOWP):

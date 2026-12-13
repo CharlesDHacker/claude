@@ -1,7 +1,7 @@
 """Write burned-in captions + the title card for OP09 as an ASS file from the timed episode.
 Usage: python3 tools/op09_ass.py build/op09.timed.json build/op09.ass  (video 1080x1920)"""
 import sys, json, re
-D = json.load(open(sys.argv[1])); L = json.load(open('episodes/op09-duel.lines.json'))
+D = json.load(open(sys.argv[1])); L = json.load(open(sys.argv[3] if len(sys.argv) > 3 else 'episodes/op09-duel.lines.json'))
 COL = {'base': '&H00FFFFFF', 'y': '&H003AE2FF', 'r': '&H00463CFF', 'o': '&H002E9AFF'}
 def ts(t): t = max(0, t); h = int(t // 3600); m = int(t % 3600 // 60); s = t % 60; return f'{h}:{m:02d}:{s:05.2f}'
 def body(text):
