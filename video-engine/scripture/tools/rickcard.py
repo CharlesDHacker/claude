@@ -22,7 +22,8 @@ INK = (27, 22, 34, 255)
 LOOK, OUT = sys.argv[1], sys.argv[2]
 BASE, _, POSE = LOOK.partition('_')        # e.g. iceAdm_nap = the ice admiral, napping pose
 RIG = POSE.endswith('rig')                 # rig parts: body card without limbs or head, + LOOK_head (+ LOOK_prop); limbs are posed in Blender
-NAP = 'nap' in POSE; SIDE = 'side' in POSE; EXTRA = {}; VAR = POSE.replace('_rig', '').replace('rig', '')
+NAP = 'nap' in POSE; SIDE = 'side' in POSE; FACE_PAINT = not RIG; EXTRA = {}      # rig heads are painted WITHOUT eyes, brows and mouth: the scene animates those
+VAR = POSE.replace('_rig', '').replace('rig', '')
 R0 = int(sys.argv[3]) if len(sys.argv) > 3 else 160
 SS = 4; R = R0 * SS
 W, H = int(8 * R), int(9.6 * R)            # canvas 8R x 9.6R, head centre at (W/2, 3.2R)
@@ -142,19 +143,19 @@ def side_head(kind):
         clip_paint_m(hl, bm_, lambda d_, l: d_.polygon(band, fill=(92, 172, 118, 255)))
         clip_paint_m(hl, bm_, lambda d_, l: [d_.line([P(i * .2, -.85), P(i * .2 + .32, -.3)], fill=(56, 104, 70, 255), width=int(.028 * R)) or d_.line([P(i * .2, -.3), P(i * .2 + .32, -.85)], fill=(56, 104, 70, 255), width=int(.028 * R)) for i in range(-7, 7)])
         q = P(.55, -.57); d.ellipse([q[0] - .13 * R, q[1] - .08 * R, q[0] + .13 * R, q[1] + .08 * R], fill=(246, 244, 234, 255), outline=INK, width=int(.022 * R)); d.ellipse([q[0] - .035 * R, q[1] - .035 * R, q[0] + .035 * R, q[1] + .035 * R], fill=INK)
-        w0, w1 = P(ex - .15, ey - .06), P(ex + .15, ey + .14); d.chord([w0[0], w0[1] - .02 * R, w1[0], w1[1] + .04 * R], 0, 180, fill=(246, 240, 232, 255))
-        a_, b_ = P(ex - .05, ey), P(ex + .15, ey + .16); d.pieslice([a_[0], a_[1] - .08 * R, b_[0], b_[1] - .08 * R], 0, 180, fill=INK)
-        d.line([P(ex - .17, ey), P(ex + .17, ey)], fill=INK, width=int(.07 * R)); d.polygon([P(ex - .2, ey - .3), P(ex + .2, ey - .24), P(ex + .2, ey - .17), P(ex - .2, ey - .23)], fill=INK)
-        d.line(spline([(.5, .5), (.7, .49), (.84, .5)], n=6, closed=False), fill=INK, width=int(.055 * R))
+        if FACE_PAINT: w0, w1 = P(ex - .15, ey - .06), P(ex + .15, ey + .14); d.chord([w0[0], w0[1] - .02 * R, w1[0], w1[1] + .04 * R], 0, 180, fill=(246, 240, 232, 255))
+        if FACE_PAINT: a_, b_ = P(ex - .05, ey), P(ex + .15, ey + .16); d.pieslice([a_[0], a_[1] - .08 * R, b_[0], b_[1] - .08 * R], 0, 180, fill=INK)
+        if FACE_PAINT: d.line([P(ex - .17, ey), P(ex + .17, ey)], fill=INK, width=int(.07 * R)); d.polygon([P(ex - .2, ey - .3), P(ex + .2, ey - .24), P(ex + .2, ey - .17), P(ex - .2, ey - .23)], fill=INK)
+        if FACE_PAINT: d.line(spline([(.5, .5), (.7, .49), (.84, .5)], n=6, closed=False), fill=INK, width=int(.055 * R))
     else:
         clip_paint(hl, head, lambda d_, l: d_.polygon(spline([(-1.2, -.7), (-.4, -.66), (-.42, .0), (-.7, .3), (-1.2, .3)], n=6), fill=(22, 18, 26, 255)))       # short hair at the back and the sideburn
         scar = blob(.12, .32, .2, .26, ((3, .12, .5), (5, .06, 1.3)), rot=.3)
         clip_paint(hl, head, lambda d_, l: (d_.polygon(scar, fill=(168, 104, 80, 255)), [d_.ellipse([P(x_ - .035, y_ - .025), P(x_ + .035, y_ + .025)], fill=(222, 176, 146, 255)) for x_, y_ in ((.06, .22), (.18, .4))]))
-        w0, w1 = P(ex - .15, ey - .06), P(ex + .15, ey + .14); d.chord([w0[0], w0[1] - .02 * R, w1[0], w1[1] + .04 * R], 0, 180, fill=(246, 240, 232, 255))
-        a_, b_ = P(ex - .05, ey), P(ex + .15, ey + .16); d.pieslice([a_[0], a_[1] - .08 * R, b_[0], b_[1] - .08 * R], 0, 180, fill=INK)
-        d.line([P(ex - .17, ey - .03), P(ex + .17, ey + .04)], fill=INK, width=int(.07 * R)); d.polygon([P(ex - .22, ey - .32), P(ex + .2, ey - .17), P(ex + .2, ey - .09), P(ex - .22, ey - .24)], fill=INK)   # glare: brow slants down to the nose
-        teeth = [(.46, .47), (.88, .45), (.86, .6), (.48, .61)]; d.polygon([P(*q) for q in teeth], fill=(244, 240, 228, 255)); d.line([P(*q) for q in teeth] + [P(*teeth[0])], fill=INK, width=int(.03 * R))
-        for x_ in (.58, .7, .8): d.line([P(x_, .47), P(x_, .6)], fill=(120, 110, 104, 255), width=int(.014 * R))                                                # gritted teeth
+        if FACE_PAINT: w0, w1 = P(ex - .15, ey - .06), P(ex + .15, ey + .14); d.chord([w0[0], w0[1] - .02 * R, w1[0], w1[1] + .04 * R], 0, 180, fill=(246, 240, 232, 255))
+        if FACE_PAINT: a_, b_ = P(ex - .05, ey), P(ex + .15, ey + .16); d.pieslice([a_[0], a_[1] - .08 * R, b_[0], b_[1] - .08 * R], 0, 180, fill=INK)
+        if FACE_PAINT: d.line([P(ex - .17, ey - .03), P(ex + .17, ey + .04)], fill=INK, width=int(.07 * R)); d.polygon([P(ex - .22, ey - .32), P(ex + .2, ey - .17), P(ex + .2, ey - .09), P(ex - .22, ey - .24)], fill=INK)   # glare: brow slants down to the nose
+        if FACE_PAINT: teeth = [(.46, .47), (.88, .45), (.86, .6), (.48, .61)]; d.polygon([P(*q) for q in teeth], fill=(244, 240, 228, 255)); d.line([P(*q) for q in teeth] + [P(*teeth[0])], fill=INK, width=int(.03 * R))
+        for x_ in ((.58, .7, .8) if FACE_PAINT else ()): d.line([P(x_, .47), P(x_, .6)], fill=(120, 110, 104, 255), width=int(.014 * R))                                                # gritted teeth
         clip_paint(hl, blob(.2, .2, 1.3, 1.3), lambda d_, l: d_.polygon(spline([(.3, .72), (.74, .7), (.72, .9), (.54, 1.12), (.32, .94)], n=8), fill=(18, 14, 20, 255)))  # goatee
         crown = spline([(-.96, -.4), (-.96, -1.0), (-.46, -1.3), (.5, -1.3), (.92, -1.02), (.96, -.4)], n=10)
         inked(hl, crown, (244, 242, 236, 255), w=.05, heavy=(.03, .03)); shade(hl, crown, .2, tone=(.74, .74, .86))
@@ -263,15 +264,15 @@ def ice_admiral():
         q = P(s * .3, -.56 + BD); d = ImageDraw.Draw(img); d.ellipse([q[0] - .14 * R, q[1] - .08 * R, q[0] + .14 * R, q[1] + .08 * R], fill=(246, 244, 234, 255), outline=INK, width=int(.022 * R)); d.ellipse([q[0] - .035 * R, q[1] - .035 * R, q[0] + .035 * R, q[1] + .035 * R], fill=INK)
     # face: half-closed eyes (black half-oval under a thick slanted lid), heavy wedge brows, small flat mouth
     d = ImageDraw.Draw(img)
-    for (ex, ey), s in ((((-.27, -.02), -1), ((.25, -.04), 1)) if not NAP else ()):
+    for (ex, ey), s in ((((-.27, -.02), -1), ((.25, -.04), 1)) if not (NAP or RIG) else ()):
         w0, w1 = P(ex - .15, ey - .06), P(ex + .15, ey + .14); d.chord([w0[0], w0[1] - .02 * R, w1[0], w1[1] + .04 * R], 0, 180, fill=(246, 240, 232, 255))
         a, b = P(ex - .11, ey + .0), P(ex + .11, ey + .16); d.pieslice([a[0], a[1] - .08 * R, b[0], b[1] - .08 * R], 0, 180, fill=INK)
         d.line([P(ex - .17, ey + .01 + s * .0), P(ex + .17, ey - .01)], fill=INK, width=int(.07 * R))
         d.polygon([P(ex - s * .2, ey - .3), P(ex + s * .14, ey - .26), P(ex + s * .16, ey - .19), P(ex - s * .2, ey - .24)], fill=INK)
-    if NAP:
+    if NAP and FACE_PAINT:
         q = P(.02, .5); d.ellipse([q[0] - .07 * R, q[1] - .06 * R, q[0] + .07 * R, q[1] + .06 * R], fill=(70, 30, 36, 255), outline=INK, width=int(.03 * R))   # snoring
         for s in (-1, 1): d.polygon([P(s * .46, -.24), P(s * .1, -.2), P(s * .1, -.14), P(s * .46, -.18)], fill=INK)                          # relaxed brows
-    else: d.line(spline([(-.2, .47), (0, .45), (.2, .48)], n=8, closed=False), fill=INK, width=int(.055 * R))
+    elif FACE_PAINT: d.line(spline([(-.2, .47), (0, .45), (.2, .48)], n=8, closed=False), fill=INK, width=int(.055 * R))
     HS, DY = .72, .3                                  # head at 72 % size, sitting down on the collar
     hl = img.resize((int(W * HS), int(H * HS)), Image.LANCZOS); out = layer()
     out.alpha_composite(hl, (int(CX - CX * HS), int(CY - CY * HS + DY * R)))
@@ -421,13 +422,13 @@ def magma_admiral():
     scar = blob(-.6, .22, .2, .3, ((3, .12, .5), (5, .06, 1.3)), rot=.3)
     clip_paint(img, head, lambda d_, l: d_.polygon(scar, fill=(168, 104, 80, 255)))
     clip_paint(img, head, lambda d_, l: [d_.ellipse([P(x_ - .035, y_ - .025), P(x_ + .035, y_ + .025)], fill=(222, 176, 146, 255)) for x_, y_ in ((-.66, .1), (-.56, .3), (-.64, .38))])
-    for s_ in (-1, 1):
+    for s_ in ((-1, 1) if FACE_PAINT else ()):
         ex, ey = s_ * .27, -.02
         w0, w1 = P(ex - .15, ey - .06), P(ex + .15, ey + .14); d.chord([w0[0], w0[1] - .02 * R, w1[0], w1[1] + .04 * R], 0, 180, fill=(246, 240, 232, 255))
         a_, b_ = P(ex - .11, ey + .0), P(ex + .11, ey + .16); d.pieslice([a_[0], a_[1] - .08 * R, b_[0], b_[1] - .08 * R], 0, 180, fill=INK)
         d.line([P(ex + s_ * .17, ey - .03), P(ex - s_ * .17, ey + .03)], fill=INK, width=int(.07 * R))              # lid tilted down toward the nose
         d.polygon([P(ex + s_ * .2, ey - .3), P(ex - s_ * .16, ey - .2), P(ex - s_ * .17, ey - .12), P(ex + s_ * .2, ey - .22)], fill=INK)   # wedge brow
-    d.line(spline([(-.18, .5), (0, .47), (.18, .5)], n=8, closed=False), fill=INK, width=int(.055 * R))
+    if FACE_PAINT: d.line(spline([(-.18, .5), (0, .47), (.18, .5)], n=8, closed=False), fill=INK, width=int(.055 * R))
     clip_paint(img, head, lambda d_, l: d_.polygon(spline([(-.26, .7), (0, .66), (.26, .7), (.2, .88), (0, 1.06), (-.2, .88)], n=8), fill=(18, 14, 20, 255)))   # black goatee (user reference)
     # white cap with a teal band, a blue emblem and a teal brim (sits over the head, not clipped)
     crown = spline([(-.98, -.5), (-.96, -1.02), (-.5, -1.32), (.5, -1.32), (.96, -1.02), (.98, -.5)], n=10)
@@ -528,7 +529,7 @@ def g_head(img, skin, mood='calm', back=None, front=None, hat=None, face_extra=N
     inked(hl, head, skin, w=.065, heavy=(.05, .06)); shade(hl, head, .34, rim=.03, tone=(.66, .56, .62), rim_a=.45)
     if front: clip_paint(hl, head, front)
     d = ImageDraw.Draw(hl)
-    if mood: g_face(hl, d, mood)
+    if mood and FACE_PAINT: g_face(hl, d, mood)
     if face_extra: face_extra(hl, d, head)
     if hat: hat(hl)
     return hl

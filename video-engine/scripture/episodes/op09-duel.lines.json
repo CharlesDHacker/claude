@@ -62,6 +62,22 @@
    ]
   },
   {
+   "id": "N04b",
+   "who": "nar",
+   "say": "Punk Hazard used to be a green island where Doctor Vegapunk ran the Government's biggest lab, until a chemical weapon exploded, poisoned everything, and got the whole island sealed off.",
+   "cap": [
+    "{y:The island} used to be",
+    "a {o:green island}",
+    "where {y:the scientist}",
+    "ran the Government's {o:biggest lab,}",
+    "until a {r:chemical weapon}",
+    "{r:exploded,}",
+    "{r:poisoned} everything,",
+    "and got the whole island",
+    "{o:sealed off.}"
+   ]
+  },
+  {
    "id": "N05",
    "who": "nar",
    "say": "It didn't last ten minutes, it lasted ten straight days of ice against magma, with no break.",
@@ -94,6 +110,21 @@
     "when {y:the crew} landed there,",
     "it {r:still hadn't}",
     "{o:cooled down.}"
+   ]
+  },
+  {
+   "id": "N07b",
+   "who": "nar",
+   "say": "Today a lake sits right where they clashed, and it splits the island into a volcano on one side and a blizzard on the other.",
+   "cap": [
+    "{o:Today} a {y:lake}",
+    "sits right where",
+    "they {r:clashed,}",
+    "and it {r:splits} the island",
+    "into a {r:volcano}",
+    "on one side",
+    "and a {y:blizzard}",
+    "on the other."
    ]
   },
   {

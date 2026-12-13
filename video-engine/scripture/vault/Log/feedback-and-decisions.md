@@ -198,6 +198,24 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   camera-facing plane, posed every frame from acting channels (`acting()`: pocket, raise, point, fists, cross, salute, hips,
   punch with anticipation, recoil, walk, shake, nod, snore, hop, drop, enter, exit) plus always-on sway and head tilt.
   Still missing versus the creator: face changes per beat (one painted face per head), 3/4 and side views, lip flap.
+- (circled bow legs) "Yo wth is this. Notice when characters look at each other we see their side profile": side-profile
+  heads and narrowed bodies for both admirals (`LOOK_siderig`), mirrored rig without negative scale, fighting stance,
+  straight-boned limbs with a rounded joint (no hooked bezier noodles).
+- "I still dislike the backgrounds", "their backgrounds mog ours", "Their colors are more vibrant... not just realism slop",
+  "We have dull colors": the world is now FLAT VIVID CEL like the creator's (`sh_cel`, Standard view transform, clean gradient
+  skies, flat cyan sea with white wave ticks, puff clouds/smoke/snow trees, cut-out flames, fat orange lava cracks). Photo
+  textures, HDRI skies and the AgX grade are out. This reverses the Poly Haven texture step taken earlier the same day.
+- "Make the buildings look better. And have the elders be silhouettes, explain more about the island too": tiered fortress
+  with hip roofs, window-grid walls, gate house, ramparts and towers; the five elders are dark silhouettes with glowing eyes
+  in a dark hall with light shafts; two new narration lines about the island (green lab island, chemical weapon, sealed off;
+  the lake that splits it) with new shots (lab domes, purple gas, KEEP OUT board, lake). Add-on take: 310 credits.
+- "Did you even learn anything from their structures? I see nothing changed just lighting poses. In our old style we
+  actually had expressiveness, fluid movements": the biggest miss of the day. Fixed with (1) a face rig: heads painted with no
+  face, then eyes, lids, pupils, brows and mouth as separate animated parts with 13 expressions that the acts drive (punch =
+  rage then shout, hit = pain, hop = shock) plus blinks; (2) springs on hands, feet, lean, head and squash so every move
+  overshoots and settles, with a 12-frame pre-roll; (3) more acts (charge, kick, uppercut, cheer, shrug, wave, talk, laugh,
+  facepalm, headshake); (4) the creator's staging: intro labels, the giant ice fist vs lava fist clash, a visual per phrase.
+  Rule: show a MOVING test clip of a key beat before any long render (stills hide dead poses).
 
 ## Standing decisions
 
