@@ -7,7 +7,7 @@ from mathutils import Vector
 
 argv = sys.argv[sys.argv.index('--') + 1:]
 TIMED, OUT, PCT, SAMPLES = argv[0], argv[1], int(argv[2]), int(argv[3]); ONLY = argv[4] if len(argv) > 4 else ''
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); CARD = os.path.join(ROOT, 'build', 'rickshot')
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); CARD = os.path.join(ROOT, 'build', 'rickshot'); A = os.path.join(ROOT, 'build', 'assets', 'ph')
 FPS = 24; D = json.load(open(TIMED)); SH = D['shots']; TOTAL = D['total']; os.makedirs(OUT, exist_ok=True)
 ss = lambda t: t * t * t * (t * (t * 6 - 15) + 10)
 INKC = (.03, .025, .05, 1)
@@ -69,22 +69,87 @@ def ink_mat():
 def inkhull(o, ink, th=.035):
     o.data.materials.append(ink); sm = o.modifiers.new('ink', 'SOLIDIFY'); sm.thickness = th; sm.use_flip_normals = True; sm.material_offset = 1; sm.offset = 1
 def box(name, loc, size, mat):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=loc); o = bpy.context.object; o.name = name; o.scale = size; o.data.materials.append(mat); return o
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc); o = bpy.context.object; o.name = name; o.data.transform(__import__('mathutils').Matrix.Diagonal((*size, 1))); o.data.materials.append(mat); return o
 def plane(name, loc, sx, sy, mat):
     bpy.ops.mesh.primitive_plane_add(size=1, location=loc); o = bpy.context.object; o.name = name; o.data.transform(__import__('mathutils').Matrix.Diagonal((sx, sy, 1, 1))); o.data.materials.append(mat); return o
 def kf(o, path, f, v):
     setattr(o, path, v); o.keyframe_insert(path, frame=f)
 
+
+# ---------------- the creator's world method (docs/ref/rick-style-short/world.md): real Poly Haven textures supply the
+# detail (luminance), the colour is ours; ready-made Poly Haven models before any hand-built box; real cloudy skies.
+import numpy as np
+_LUM = {}
+def lum_stats(im):
+    if im.name not in _LUM:
+        px = np.empty(im.size[0] * im.size[1] * 4, np.float32); im.pixels.foreach_get(px); px = px.reshape(-1, 4)[::7]
+        l = px[:, 0] * .2126 + px[:, 1] * .7152 + px[:, 2] * .0722; _LUM[im.name] = (float(l.mean()), float(l.std()) + 1e-4)
+    return _LUM[im.name]
+def sh_tex(nt, tc, tex, col, size=1.0, contrast=.8, rough=.85, bump=.35, coord='Object'):
+    """Principled shader: box-projected Poly Haven texture as luminance x our colour, at two scales against tiling."""
+    im = img(os.path.join(A, tex, 'Diffuse.jpg')); mean, std = lum_stats(im); outs = []
+    for sc_, rot in ((1 / size, 0.0), (.37 / size, 1.1)):
+        mp = N(nt, 'ShaderNodeMapping'); mp.inputs['Scale'].default_value = (sc_, sc_, sc_); mp.inputs['Rotation'].default_value[2] = rot; L(nt, tc.outputs[coord], mp.inputs['Vector'])
+        t = N(nt, 'ShaderNodeTexImage'); t.image = im; t.projection = 'BOX'; t.projection_blend = .25; L(nt, mp.outputs[0], t.inputs['Vector']); outs.append(t.outputs['Color'])
+    nz = N(nt, 'ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = .05; L(nt, tc.outputs[coord], nz.inputs['Vector'])
+    both = mixrgb(nt, maprange(nt, nz.outputs['Fac'], .4, .6), outs[0], outs[1])
+    bw = N(nt, 'ShaderNodeRGBToBW'); L(nt, both, bw.inputs[0]); k = maprange(nt, bw.outputs[0], mean - 2.2 * std, mean + 2.2 * std, 1 - contrast, 1 + contrast)
+    cm = N(nt, 'ShaderNodeVectorMath'); cm.operation = 'SCALE'; cm.inputs[0].default_value = col[:3]; L(nt, k, cm.inputs['Scale'])
+    b = N(nt, 'ShaderNodeBsdfPrincipled'); b.inputs['Roughness'].default_value = rough; L(nt, cm.outputs[0], b.inputs['Base Color'])
+    bp = N(nt, 'ShaderNodeBump'); bp.inputs['Strength'].default_value = bump; bp.inputs['Distance'].default_value = .03; L(nt, bw.outputs[0], bp.inputs['Height']); L(nt, bp.outputs['Normal'], b.inputs['Normal'])
+    return b.outputs[0]
+_TM = {}
+def tex_mat(name, tex, col, size=1.0, contrast=.8, rough=.85, emit=0.0):
+    if name in _TM: return _TM[name]
+    m = bpy.data.materials.new(name); nt = nodes(m); tc = N(nt, 'ShaderNodeTexCoord'); sh = sh_tex(nt, tc, tex, col, size, contrast, rough)
+    if emit: sh = addsh(nt, sh, emission(nt, col, emit))
+    finish(nt, sh); _TM[name] = m; return m
+KITS = {}
+def kit(aid, tint=None, tint_mix=1.0):
+    """Import a Poly Haven glTF once per scene: bake transforms, sit it on z = 0, keep its meshes for cheap linked copies."""
+    if aid in KITS: return KITS[aid]
+    before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=os.path.join(A, aid, aid + '.gltf')); bpy.context.view_layer.update()
+    new = [o for o in bpy.data.objects if o not in before]; datas = []; lo = [1e9] * 3; hi = [-1e9] * 3
+    for o in new:
+        if o.type != 'MESH': continue
+        o.data.transform(o.matrix_world); datas.append(o.data)
+        for v in o.data.vertices:
+            for i in range(3): lo[i] = min(lo[i], v.co[i]); hi[i] = max(hi[i], v.co[i])
+    from mathutils import Matrix
+    for d in datas: d.transform(Matrix.Translation((-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2])))
+    for o in new: bpy.data.objects.remove(o)
+    if tint:
+        for d in datas:
+            for m in d.materials:
+                if not m or not m.use_nodes: continue
+                for b in [n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED']:
+                    lk = b.inputs['Base Color'].links
+                    if not lk: b.inputs['Base Color'].default_value = (*tint, 1); continue
+                    src = lk[0].from_socket; bw = m.node_tree.nodes.new('ShaderNodeRGBToBW'); m.node_tree.links.new(src, bw.inputs[0])
+                    k = m.node_tree.nodes.new('ShaderNodeVectorMath'); k.operation = 'SCALE'; k.inputs[0].default_value = [c * 2.2 for c in tint]; m.node_tree.links.new(bw.outputs[0], k.inputs['Scale'])
+                    mx = m.node_tree.nodes.new('ShaderNodeMixRGB'); mx.inputs[0].default_value = tint_mix; m.node_tree.links.new(src, mx.inputs[1]); m.node_tree.links.new(k.outputs[0], mx.inputs[2]); m.node_tree.links.new(mx.outputs[0], b.inputs['Base Color'])
+    KITS[aid] = (datas, max(hi[i] - lo[i] for i in range(3))); return KITS[aid]      # sized by the longest side
+def put(aid, loc, h, rz=0.0, tint=None, tint_mix=1.0, squash=1.0):
+    datas, h0 = kit(aid, tint, tint_mix); e = bpy.data.objects.new(aid, None); bpy.context.scene.collection.objects.link(e); k = h / h0
+    for d in datas: o = bpy.data.objects.new(aid, d); bpy.context.scene.collection.objects.link(o); o.parent = e
+    e.location = loc; e.scale = (k, k, k * squash); e.rotation_euler[2] = rz; return e
+def scatter_kit(rnd, aid, n, xr, yr, hr, tint=None, tint_mix=1.0, sink=.12, clear=True):
+    for k in range(n):
+        x, y, h = rnd.uniform(*xr), rnd.uniform(*yr), rnd.uniform(*hr)
+        if clear and (math.hypot(x, y) < 1.4 or (y < 2.4 and abs(x) < 3.4)): continue
+        put(aid, (x, y, -h * sink), h, rnd.uniform(0, 6.28), tint, tint_mix, rnd.uniform(.8, 1.15))
+
 # ---------------- shaders shared by the sets ----------------
 def sh_frost(nt, tc, scale=3.2):
     vo = N(nt, 'ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = scale; L(nt, tc.outputs['Object'], vo.inputs['Vector'])
     c = mixrgb(nt, maprange(nt, vo.outputs['Distance'], 0, .035), (.5, .75, .92), (.8, .92, 1.0))
-    b = N(nt, 'ShaderNodeBsdfPrincipled'); b.inputs['Roughness'].default_value = .2; L(nt, c, b.inputs['Base Color']); return b.outputs[0]
+    b = N(nt, 'ShaderNodeBsdfPrincipled'); b.inputs['Roughness'].default_value = .2; L(nt, c, b.inputs['Base Color'])
+    nz = N(nt, 'ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = .35 * scale / 3.2; nz.inputs['Detail'].default_value = 3; L(nt, tc.outputs['Object'], nz.inputs['Vector'])
+    return mixsh(nt, maprange(nt, nz.outputs['Fac'], .5, .56), b.outputs[0], sh_tex(nt, tc, 'snow_02', (.74, .82, .98), 2.5 * 3.2 / scale, .5, .8))
 def sh_lava(nt, tc, scale=3.2, em=2.0, width=.009):
     vo = N(nt, 'ShaderNodeTexVoronoi'); vo.feature = 'DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value = scale; L(nt, tc.outputs['Object'], vo.inputs['Vector'])
     crack = mth(nt, 'SUBTRACT', 1, maprange(nt, vo.outputs['Distance'], 0, width))
-    b = N(nt, 'ShaderNodeBsdfPrincipled'); b.inputs['Base Color'].default_value = (.03, .018, .018, 1); b.inputs['Roughness'].default_value = .85
-    return addsh(nt, b.outputs[0], emission(nt, (1.0, .35, .06), mth(nt, 'MULTIPLY', crack, em)))
+    return addsh(nt, sh_tex(nt, tc, 'burned_ground_01', (.075, .05, .05), 2.0 if scale >= 1 else 14.0, .9, .9), emission(nt, (1.0, .35, .06), mth(nt, 'MULTIPLY', crack, em)))
 def sh_tones(nt, tc, tones, scale=.22):
     nz = N(nt, 'ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = scale; nz.inputs['Detail'].default_value = 2; L(nt, tc.outputs['Object'], nz.inputs['Vector'])
     cr = N(nt, 'ShaderNodeValToRGB'); cr.color_ramp.interpolation = 'CONSTANT'; L(nt, nz.outputs['Fac'], cr.inputs['Fac']); el = cr.color_ramp.elements
@@ -103,23 +168,18 @@ SKIES = {
  'day': dict(h=(.78, .9, 1.0), z=(.08, .26, .72), mid=((.08, (.62, .82, 1.0)), (.3, (.24, .5, .92))), cloud=((1, 1, 1), (.9, .93, 1), (1, 1, 1)), sun=(1, .97, .85), key=(1.0, .93, .8), kdir=(.35, -.55, -.75), ken=3.2, fill=(.7, .82, 1.0)),
  'hall': dict(h=(.72, .8, .95), z=(.55, .62, .9), mid=((.3, (.66, .74, .95)),), cloud=((.7, .78, .95), (.6, .68, .92), (.66, .74, .95)), sun=(.9, .95, 1), key=(.95, .95, 1.0), kdir=(.25, -.5, -.8), ken=3.2, fill=(.7, .75, 1.0)),
 }
+HDR = dict(dusk=('sky_sunset_4k.hdr', 14, (.86, .78, 1.22), 1.5, .62, .35), magma=('sky_sunset_4k.hdr', 14, (1.25, .38, .3), 1.3, .4, .3), dusk_i=('sky_sunset_4k.hdr', 215, (.86, .78, 1.22), 1.5, .62, .4),
+           day=('sky_day_4k.hdr', 200, (1, 1, 1), 1.25, 1.0, .5), hall=('sky_day_4k.hdr', 200, (1, 1, 1.05), 1.1, 1.0, .6))
 def world(kind):
-    S = SKIES[kind]; w = bpy.data.worlds.new('w'); bpy.context.scene.world = w; nt = nodes(w)
-    tc = N(nt, 'ShaderNodeTexCoord'); sx = N(nt, 'ShaderNodeSeparateXYZ'); L(nt, tc.outputs['Generated'], sx.inputs[0])
-    ramp = N(nt, 'ShaderNodeValToRGB'); L(nt, sx.outputs['Z'], ramp.inputs['Fac']); el = ramp.color_ramp.elements
-    el[0].position, el[0].color = 0, (*S['h'], 1); el[1].position, el[1].color = .62, (*S['z'], 1)
-    for pos, col in S['mid']: e = el.new(pos); e.color = (*col, 1)
-    cv = N(nt, 'ShaderNodeVectorMath'); cv.operation = 'MULTIPLY'; cv.inputs[1].default_value = (1.6, 1.6, 7.0); L(nt, tc.outputs['Generated'], cv.inputs[0])
-    cn = N(nt, 'ShaderNodeTexNoise'); cn.inputs['Scale'].default_value = 1.4; cn.inputs['Detail'].default_value = 3; cn.inputs['Roughness'].default_value = .45; L(nt, cv.outputs[0], cn.inputs['Vector'])
-    cm = mth(nt, 'MULTIPLY', maprange(nt, cn.outputs['Fac'], .55, .575), maprange(nt, sx.outputs['Z'], .03, .1))
-    cr = N(nt, 'ShaderNodeValToRGB'); L(nt, sx.outputs['Z'], cr.inputs['Fac']); e2 = cr.color_ramp.elements
-    e2[0].position, e2[0].color = .04, (*S['cloud'][0], 1); e2[1].position, e2[1].color = .35, (*S['cloud'][1], 1); e = e2.new(.13); e.color = (*S['cloud'][2], 1)
-    sky = mixrgb(nt, cm, ramp.outputs['Color'], cr.outputs['Color'])
-    sun_to = Vector([-c for c in S['kdir']]).normalized()
-    dt = N(nt, 'ShaderNodeVectorMath'); dt.operation = 'DOT_PRODUCT'; dt.inputs[1].default_value = sun_to; L(nt, tc.outputs['Generated'], dt.inputs[0])
-    glow = mth(nt, 'POWER', maprange(nt, dt.outputs['Value'], .93, 1.0), 3)
-    col = mixrgb(nt, glow, sky, S['sun'], 'ADD')
-    bg = N(nt, 'ShaderNodeBackground'); L(nt, col, bg.inputs['Color']); out = N(nt, 'ShaderNodeOutputWorld'); L(nt, bg.outputs[0], out.inputs['Surface'])
+    S = SKIES[kind]; f, rot, tint, sat, cam_s, lit_s = HDR[kind]; w = bpy.data.worlds.new('w'); bpy.context.scene.world = w; nt = nodes(w)
+    tc = N(nt, 'ShaderNodeTexCoord'); mp = N(nt, 'ShaderNodeMapping'); mp.inputs['Rotation'].default_value[2] = math.radians(rot); L(nt, tc.outputs['Generated'], mp.inputs['Vector'])
+    env = N(nt, 'ShaderNodeTexEnvironment'); env.image = img(os.path.join(A, f)); L(nt, mp.outputs[0], env.inputs['Vector'])
+    hs = N(nt, 'ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = sat; L(nt, env.outputs['Color'], hs.inputs['Color'])
+    col = mixrgb(nt, 1.0, hs.outputs['Color'], tint, 'MULTIPLY')
+    bg = N(nt, 'ShaderNodeBackground'); L(nt, col, bg.inputs['Color']); bg.inputs['Strength'].default_value = cam_s
+    bl = N(nt, 'ShaderNodeBackground'); L(nt, col, bl.inputs['Color']); bl.inputs['Strength'].default_value = lit_s
+    lp = N(nt, 'ShaderNodeLightPath'); out = N(nt, 'ShaderNodeOutputWorld')
+    L(nt, mixsh(nt, mth(nt, 'MAXIMUM', lp.outputs['Is Camera Ray'], lp.outputs['Is Glossy Ray']), bl.outputs[0], bg.outputs[0]), out.inputs['Surface'])
     sc = bpy.context.scene
     def sun(name, d, energy, angle, c, shadow=True):
         l = bpy.data.lights.new(name, 'SUN'); l.energy = energy; l.angle = math.radians(angle); l.color = c
@@ -181,6 +241,44 @@ def motes(rnd, col, strength, n, box_, rise, nfr, radius=.012):
         p = g0.copy(); bpy.context.scene.collection.objects.link(p); x, y, z = (rnd.uniform(*box_[i]) for i in range(3)); p.visible_shadow = False
         dz = rnd.uniform(*rise); p.location = (x, y, z); p.keyframe_insert('location', frame=1); p.location = (x + dz * .3, y, z + dz); p.keyframe_insert('location', frame=max(2, nfr))
 
+
+# ---------------- set dressing: fill the world at every depth ----------------
+def cone(loc, r, h, mat, verts=6, r2=0.0, rot=(0, 0, 0)):
+    bpy.ops.mesh.primitive_cone_add(vertices=verts, radius1=r, radius2=r2, depth=h, location=loc, rotation=rot); o = bpy.context.object; o.data.materials.append(mat); return o
+def far_peaks(rnd, mat, n, xr, yr, hr, top=None):
+    for k in range(n):
+        x, y, h = rnd.uniform(*xr), rnd.uniform(*yr), rnd.uniform(*hr); o = cone((x, y, h / 2 - 1), h * rnd.uniform(.35, .6), h, mat, rnd.choice((5, 6, 7)), h * .04, (0, 0, rnd.uniform(0, 6)))
+        if top: bpy.ops.mesh.primitive_cylinder_add(vertices=7, radius=h * .06, depth=.5, location=(x, y, h - 1)); bpy.context.object.data.materials.append(top)
+def scatter_rocks(rnd, mat, ink, n, xr, yr, sr, hull=True):
+    for k in range(n):
+        x, y, sz = rnd.uniform(*xr), rnd.uniform(*yr), rnd.uniform(*sr)
+        if math.hypot(x, y) < 1.3 or (y < 2.2 and abs(x) < 3.2): continue      # keep the lens side and the actors clear
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=.5, location=(x, y, sz * .18)); o = bpy.context.object; o.scale = (sz * rnd.uniform(.8, 1.4), sz, sz * rnd.uniform(.5, .9)); o.rotation_euler[2] = rnd.uniform(0, 6); o.data.materials.append(mat)
+        if hull and sz > .5: inkhull(o, ink, .03)
+def dress_ice(rnd, ink, xr=(-14, 14), near=True):
+    icem = ice_mat(); pale = tex_mat('farice', 'snow_field_aerial', (.6, .72, .95), 14, .5, .8, .25); snow = tex_mat('snowdrift', 'snow_02', (.82, .88, 1.0), 2, .4, .8, .15)
+    far_peaks(rnd, pale, 16, (xr[0] * 6, xr[1] * 6), (45, 150), (14, 46))
+    for (cx, cy, n, hm) in ((xr[0] * .45, 9, 7, 3.4), (xr[1] * .5, 12, 8, 4.2), (xr[0] * .75, 18, 9, 6), (xr[1] * .25, 21, 9, 6.5), (xr[0] * .2, 30, 10, 9)):
+        spikes(rnd, icem, ink, (cx, cy), n, spread=2.4, hmax=hm, xclamp=xr)
+    scatter_kit(rnd, 'boulder_01', 16, xr, (-2.5, 28), (.4, 2.2), (.72, .8, .96), .85); scatter_kit(rnd, 'moon_rock_01', 22, xr, (-2.5, 22), (.15, .7), (.8, .88, 1.0), .9); scatter_rocks(rnd, icem, ink, 10, xr, (1, 20), (.3, 1.0))
+    for k in range(10):   # snow drifts
+        x, y = rnd.uniform(*xr), rnd.uniform(3, 30); bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=6, radius=1, location=(x, y, -.1)); o = bpy.context.object; o.scale = (rnd.uniform(2, 5), rnd.uniform(1.5, 3), rnd.uniform(.3, .7)); o.data.materials.append(snow)
+def dress_magma(rnd, ink, xr=(-14, 14)):
+    rockm = lavarock_mat(); dark = tex_mat('farrock', 'rocky_terrain_02', (.12, .06, .06), 12, .8, .9, .1); hot = emit_mat('hot', (1.0, .4, .06), 6); pool = emit_mat('pool', (1.0, .3, .04), 1.2)
+    far_peaks(rnd, dark, 12, (xr[0] * 6, xr[1] * 6), (45, 150), (14, 40), top=hot)
+    for (cx, cy, n, hm) in ((xr[0] * .45, 9, 7, 3.2), (xr[1] * .5, 12, 8, 4), (xr[0] * .75, 18, 9, 5.5), (xr[1] * .25, 22, 9, 6), (xr[0] * .2, 30, 10, 8)):
+        spikes(rnd, rockm, ink, (cx, cy), n, spread=2.4, hmax=hm, xclamp=xr)
+    scatter_kit(rnd, 'namaqualand_boulder_02', 16, xr, (-2.5, 28), (.4, 2.2), (.09, .06, .06), .9); scatter_kit(rnd, 'moon_rock_01', 22, xr, (-2.5, 22), (.15, .7), (.1, .07, .07), .9)
+    scatter_kit(rnd, 'dead_tree_trunk', 6, xr, (4, 24), (1.4, 2.6), (.06, .04, .04), .9, sink=.02)
+    for k in range(14):   # lava pools and streams
+        x, y = rnd.uniform(*xr), rnd.uniform(-1.5, 28)
+        if math.hypot(x, y) < 1.6: continue
+        bpy.ops.mesh.primitive_cylinder_add(vertices=10, radius=1, depth=.03, location=(x, y, .015)); o = bpy.context.object; o.scale = (rnd.uniform(.5, 2.2), rnd.uniform(.4, 1.3), 1); o.rotation_euler[2] = rnd.uniform(0, 3); o.data.materials.append(pool)
+    for k in range(6):    # fire fountains far off
+        x, y = rnd.uniform(xr[0] * 2, xr[1] * 2), rnd.uniform(26, 60); cone((x, y, 3), .7, 7, hot, 5)
+def crowd(look, spots, cam, key_dir, nfr, ink):
+    for k, (x, y) in enumerate(spots): card(dict(look=look, x=x, y=y, flip=bool(k % 2), moves=[]), cam, key_dir, nfr, ink)
+
 # ---------------- sets ----------------
 def ground(name, build_shader, size=400, z=0):
     m = bpy.data.materials.new(name); nt = nodes(m); tc = N(nt, 'ShaderNodeTexCoord'); finish(nt, build_shader(nt, tc)); return plane(name, (0, 0, z), size, size, m), m
@@ -192,42 +290,66 @@ def sea(z=-.4, col=(.04, .1, .3)):
 def set_ice(sh, rnd, cam, nfr, ink):
     ground('floor', lambda nt, tc: sh_frost(nt, tc))
     spikes(rnd, ice_mat(), ink, (.4, 4.2), 16, grow=0.0 if sh.get('cast') else None)
-    rk = toon_mat('rock', (.38, .3, .4))
-    for (x, y, s) in ((-3.4, 2.4, 1.6), (3.6, 6, 2.6), (-5, 9, 3.2)): o = low_rock(int(x * 7), rk, ink); o.location = (x, y, s * .2); o.scale = (s, s, s)
+    dress_ice(rnd, ink)
     veils(rnd, cam, mist_mat((.8, .88, 1.0), .45), 6, ((-2.5, 2.5), (-1.2, 2.5), (.2, .3)), (2.5, 4), 0, nfr)
     motes(rnd, (.8, .95, 1), 6, 90, ((-3, 3), (-1.5, 6), (0, 3.2)), (.4, 1.1), nfr)
 def set_magma(sh, rnd, cam, nfr, ink):
     ground('floor', lambda nt, tc: sh_lava(nt, tc))
     spikes(rnd, lavarock_mat(), ink, (.4, 4.2), 14, grow=0.0 if sh.get('cast') else None)
+    dress_magma(rnd, ink)
     veils(rnd, cam, mist_mat((.42, .22, .2), .6), 7, ((-2.5, 2.5), (-1.2, 3), (.4, 1.8)), (2, 3.5), .7, nfr)
     motes(rnd, (1.0, .38, .06), 14, 90, ((-3, 3), (-1.5, 6), (0, 3.2)), (1.4, 3.0), nfr)
 def set_duel(sh, rnd, cam, nfr, ink):
     ground('floor', lambda nt, tc: mixsh(nt, split_fac(nt, tc), sh_frost(nt, tc), sh_lava(nt, tc)))
     spikes(rnd, ice_mat(), ink, (-3.2, 4.6), 12, spread=2.6, xclamp=(-9, -.9)); spikes(rnd, lavarock_mat(), ink, (3.2, 4.6), 12, spread=2.6, xclamp=(.9, 9))
+    dress_ice(rnd, ink, (-14, -1.2)); dress_magma(rnd, ink, (1.2, 14))
     veils(rnd, cam, mist_mat((.8, .88, 1.0), .45), 4, ((-3.5, -.6), (-1.2, 2.5), (.2, .3)), (2.5, 4), 0, nfr)
     veils(rnd, cam, mist_mat((.42, .22, .2), .6), 4, ((.6, 3.5), (-1.2, 3), (.4, 1.8)), (2, 3.5), .7, nfr)
     motes(rnd, (.8, .95, 1), 6, 50, ((-3.5, -.2), (-1.5, 6), (0, 3.2)), (.4, 1.1), nfr); motes(rnd, (1.0, .38, .06), 14, 50, ((.2, 3.5), (-1.5, 6), (0, 3.2)), (1.4, 3.0), nfr)
 def set_hq(sh, rnd, cam, nfr, ink):
-    def floor(nt, tc):
-        ck = N(nt, 'ShaderNodeTexChecker'); ck.inputs['Scale'].default_value = .5; ck.inputs['Color1'].default_value = (.36, .37, .46, 1); ck.inputs['Color2'].default_value = (.29, .3, .4, 1); L(nt, tc.outputs['Object'], ck.inputs['Vector'])
-        d = N(nt, 'ShaderNodeBsdfDiffuse'); L(nt, ck.outputs['Color'], d.inputs['Color']); return d.outputs[0]
-    ground('floor', floor)
-    wall, roof, win, gold = toon_mat('wall', (.9, .9, .94)), toon_mat('roof', (.2, .36, .7)), flat_mat('win', (.12, .16, .3), .3), toon_mat('gold', (.85, .68, .2))
+    ground('floor', lambda nt, tc: sh_tex(nt, tc, 'cobblestone_floor_01', (.46, .45, .5), 2.2, .7, .8))
+    wall, roof, win, gold = tex_mat('wall', 'beige_wall_001', (.82, .82, .88), 3, .35, .8, .12), tex_mat('roof', 'grey_roof_tiles', (.16, .3, .62), 2.5, .7, .6, .1), flat_mat('win', (.1, .14, .28), .25), toon_mat('gold', (.85, .68, .2))
     for (x, w, h, y) in ((0, 16, 10, 15), (-13, 7, 15, 17), (13, 7, 15, 17), (-24, 10, 8, 19), (24, 10, 8, 19)):
         o = box('keep', (x, y, h / 2), (w, 5, h), wall); inkhull(o, ink, .05); r = box('roof', (x, y, h + .5), (w + 1.2, 6.2, 1), roof); inkhull(r, ink, .05)
         for k in range(int(w // 2.2)):
             for j in range(int(h // 3)): box('w', (x - w / 2 + 1.3 + k * 2.2, y - 2.52, 2 + j * 3), (.8, .05, 1.4), win)
     for s in (-1, 1): p = box('post', (s * 5.5, 9, 2.2), (.5, .5, 4.4), wall); inkhull(p, ink, .03); box('cap', (s * 5.5, 9, 4.6), (.8, .8, .35), gold)
     fl = box('flag', (0, 12.4, 8.2), (3.2, .05, 2), toon_mat('flag', (.2, .36, .7)))
+    blue, wood, iron, white = toon_mat('banner', (.16, .3, .66), .3), tex_mat('wood', 'brown_planks_03', (.5, .32, .16), 1.2), toon_mat('iron', (.12, .12, .16), .15), toon_mat('white', (.95, .95, .97), .3)
+    for k in range(3): st = box('step', (0, 11.4 - k * .9, .25 * (3 - k) / 2), (17 + k * 1.6, 1, .25 * (3 - k)), wall); inkhull(st, ink, .03)      # wide steps up to the keep
+    for x in (-11, -8, 8, 11):                                                                                   # banners on poles
+        p = box('pole', (x, 10.5, 3.5), (.16, .16, 7), iron); b = box('ban', (x + .75, 10.5, 5.6), (1.3, .05, 2.6), blue); box('stripe', (x + .75, 10.46, 5.6), (1.3, .05, .35), white)
+    for x, y in ((-6.5, 6.5), (6.5, 6.5), (-9.5, 8.2), (9.5, 8.2)): put('cannon_01', (x, y, 0), 2.3, math.radians(180) + (.25 if x < 0 else -.25))     # real cannons
+    for x, y in ((-4.6, 7.6), (-5.4, 8.0), (4.8, 7.7), (5.6, 8.1), (3.6, 9.2), (-3.4, 9.4), (-7.8, 5.2), (7.9, 5.4)): put('wooden_crate_01', (x, y, 0), rnd.uniform(.7, 1.0), rnd.uniform(0, 1.5))
+    for x, y in ((-4.0, 8.4), (4.2, 8.5), (-8.6, 6.0), (8.6, 6.1), (5.0, 9.0), (-2.6, 9.9)): put('barrel_03', (x, y, 0), 1.05, rnd.uniform(0, 3))
+    for x in (-10.5, -3.6, 3.6, 10.5): put('street_lamp_01', (x, 9.6, 0), 4.6, 0)
+    sea(-.6, (.04, .2, .45))
+    for x, y, rz in ((-46, 60, .5), (48, 70, -.4)): put('dutch_ship_medium', (x, y, -1.2), 30, rz)                                         # warships moored behind the fortress
+    for x in (-18, -6, 6, 18):                                                                                   # watchtowers with roofs
+        t = box('tower', (x, 22, 11), (3, 3, 22), wall); inkhull(t, ink, .06); cone((x, 22, 23.5), 2.8, 3.5, roof, 4, 0, (0, 0, math.radians(45)))
+    cs = [(x, y) for y in (4.2, 5.6, 7.0) for x in (-6.2, -4.7, -3.2, -1.7, 1.7, 3.2, 4.7, 6.2) if rnd.random() < .7]
+    crowd('marine', [(x + rnd.uniform(-.25, .25), y) for x, y in cs], cam, KEYDIR[0], nfr, ink)                   # ranks of marines watching
 def set_elders(sh, rnd, cam, nfr, ink):
-    m = bpy.data.materials.new('hallfloor'); nt = nodes(m); b = N(nt, 'ShaderNodeBsdfPrincipled'); b.inputs['Base Color'].default_value = (.1, .12, .42, 1); b.inputs['Roughness'].default_value = .25; finish(nt, b.outputs[0])
-    plane('floor', (0, 0, 0), 60, 60, m); plane('carpet', (0, 1.5, .01), 4.5, 30, flat_mat('carpet', (.1, .42, .22), .9))
-    wall = toon_mat('hallwall', (.74, .78, .93), .35); box('wall', (0, 8, 7), (44, .5, 14), wall)
+    plane('floor', (0, 0, 0), 60, 60, tex_mat('hallfloor', 'marble_01', (.14, .17, .5), 3, .6, .16)); plane('carpet', (0, 1.5, .01), 4.5, 30, flat_mat('carpet', (.1, .42, .22), .9))
+    wall = tex_mat('hallwall', 'marble_01', (.72, .76, .92), 4, .3, .4, .25); box('wall', (0, 8, 7), (44, .5, 14), wall)
+    for s_ in (-1, 1): box('sidewall', (s_ * 16, 0, 7), (.5, 30, 14), wall)
+    box('ceiling', (0, 0, 14), (44, 30, .4), wall)
     glass = emit_mat('glass', (.75, .92, 1.0), 2.2); gold = toon_mat('gold', (.85, .68, .2), .3)
     for k in range(-4, 5):
         x = k * 3.1; box('win', (x, 7.7, 5.2), (1.3, .08, 6), glass)
         bpy.ops.mesh.primitive_cylinder_add(radius=.65, depth=.08, location=(x, 7.7, 8.2), rotation=(math.radians(90), 0, 0)); bpy.context.object.data.materials.append(glass)
     for s in (-1, 1): p = box('pillar', (s * 5.2, 5.5, 5), (.7, .7, 10), gold); inkhull(p, ink, .03)
+    red, green = toon_mat('drape', (.55, .1, .14), .3), toon_mat('throne', (.1, .45, .25), .25)
+    for k in range(-4, 4): box('drape', (k * 3.1 + 1.55, 7.68, 6.2), (.7, .06, 7.5), red); box('tassel', (k * 3.1 + 1.55, 7.64, 2.3), (.9, .06, .25), gold)
+    for x in (-8.5, -3, 3, 8.5):                                             # marble columns down the hall
+        for y in (1.5, 4.5): bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=.4, depth=11, location=(x * 1.25, y, 5.5)); cl = bpy.context.object; cl.data.materials.append(wall); inkhull(cl, ink, .03); box('base', (x * 1.25, y, .2), (1.1, 1.1, .4), gold)
+    for x in (-3.4, 0, 3.4):                                                 # real chandeliers, lit
+        put('Chandelier_01', (x, 3.2, 7.6), 2.6); box('chain', (x, 3.2, 12), (.05, .05, 4), gold)
+        lt = bpy.data.lights.new('chand', 'POINT'); lt.energy = 260; lt.color = (1, .86, .62); lt.shadow_soft_size = .5; lo = bpy.data.objects.new('chand', lt); bpy.context.scene.collection.objects.link(lo); lo.location = (x, 3.0, 7.2)
+    for x in (-6.4, 6.4): box('plinth', (x, 6.4, .6), (.8, .8, 1.2), wall); put('marble_bust_01', (x, 6.4, 1.2), 1.1, math.radians(180))
+    if len(sh.get('cast', [])) >= 5:                                         # an armchair throne behind each of the five
+        for c in sh['cast']: put('ArmChair_01', (c['x'], c.get('y', 0) + .95, 0), 1.6, math.radians(180), (.1, .42, .22), .85)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=.7, location=(-4.2, 3.2, 1.5)); gb = bpy.context.object; gb.data.materials.append(toon_mat('globe', (.2, .45, .8), .3)); inkhull(gb, ink, .03); box('stand', (-4.2, 3.2, .4), (.3, .3, .8), gold)
 def set_sea(sh, rnd, cam, nfr, ink):
     sea(-.3, (.03, .16, .42))
     m = bpy.data.materials.new('road'); nt = nodes(m); tc = N(nt, 'ShaderNodeTexCoord'); finish(nt, sh_frost(nt, tc, 2.2))
@@ -237,8 +359,13 @@ def set_sea(sh, rnd, cam, nfr, ink):
     im = toon_mat('isle', (.2, .3, .5), .5)
     bpy.ops.mesh.primitive_cone_add(vertices=7, radius1=40, radius2=4, depth=60, location=(25, 330, 28)); bpy.context.object.data.materials.append(im)
     bpy.ops.mesh.primitive_cone_add(vertices=9, radius1=90, radius2=40, depth=10, location=(25, 330, 4)); bpy.context.object.data.materials.append(im)
-    chunk = ice_mat()
-    for k in range(14): x = rnd.choice((-1, 1)) * rnd.uniform(1.5, 2.6); y = rnd.uniform(-4, 22); o = box('chunk', (x, y, -.12), (rnd.uniform(.3, .8), rnd.uniform(.3, .8), .3), chunk); o.rotation_euler = (rnd.uniform(-.2, .2), rnd.uniform(-.2, .2), rnd.uniform(0, 3))
+    chunk = ice_mat(); foam = emit_mat('foam', (.9, .96, 1), .9); put('dutch_ship_medium', (-34, 120, -1), 26, .6)
+    for k in range(90): plane('cap', (rnd.uniform(-40, 40), rnd.uniform(-6, 120), -.27), rnd.uniform(.6, 2.4), rnd.uniform(.08, .16), foam)          # whitecaps
+    for k in range(7): x = rnd.choice((-1, 1)) * rnd.uniform(9, 45); y = rnd.uniform(25, 140); h_ = rnd.uniform(2, 7); cone((x, y, h_ * .4), h_ * .7, h_, chunk, 5, h_ * .1, (0, 0, rnd.uniform(0, 6)))   # icebergs
+    for k in range(9):                                                             # gulls
+        gx, gy, gz = rnd.uniform(-9, 9), rnd.uniform(14, 50), rnd.uniform(5, 13); me = bpy.data.meshes.new('gull'); me.from_pydata([(-.9, 0, .25), (0, 0, 0), (.9, 0, .25), (0, 0, .12)], [], [(0, 1, 3), (1, 2, 3)]); g = bpy.data.objects.new('gull', me); bpy.context.scene.collection.objects.link(g); g.data.materials.append(foam)
+        g.location = (gx, gy, gz); g.keyframe_insert('location', frame=1); g.location = (gx + rnd.uniform(-3, 3), gy + 2, gz + .4); g.keyframe_insert('location', frame=max(2, nfr))
+    for k in range(46): x = rnd.choice((-1, 1)) * rnd.uniform(1.5, 2.6); y = rnd.uniform(-4, 22); o = box('chunk', (x, y, -.12), (rnd.uniform(.3, .8), rnd.uniform(.3, .8), .3), chunk); o.rotation_euler = (rnd.uniform(-.2, .2), rnd.uniform(-.2, .2), rnd.uniform(0, 3))
 BIKE_Y0, BIKE_V = 0.0, 2.6
 def bike(root, ink):
     fr, tyre = toon_mat('bikeframe', (.16, .3, .22), .25), toon_mat('tyre', (.05, .05, .07), .1)
@@ -262,7 +389,7 @@ def set_island(sh, rnd, cam, nfr, ink):
     bm.to_mesh(me); bm.free(); isl = bpy.data.objects.new('isle', me); bpy.context.scene.collection.objects.link(isl)
     m = bpy.data.materials.new('isle'); nt = nodes(m); tc = N(nt, 'ShaderNodeTexCoord'); val = N(nt, 'ShaderNodeValue')
     both = mixsh(nt, split_fac(nt, tc, 1.2, 6), sh_frost(nt, tc, .22), sh_lava(nt, tc, .2, 3.0, .08))
-    green = sh_tones(nt, tc, ((.16, .34, .12), (.3, .46, .16), (.42, .36, .2)), .09)
+    green = sh_tex(nt, tc, 'aerial_grass_rock', (.3, .46, .2), 30, .7, .9)
     finish(nt, mixsh(nt, val.outputs[0], green, both)); isl.data.materials.append(m)
     f_on, f_full = (int(.15 * FPS), int(1.3 * FPS)) if state == 'transform' else (1, 1)
     val.outputs[0].default_value = 0 if state in ('green', 'transform') else 1
@@ -287,13 +414,25 @@ def set_island(sh, rnd, cam, nfr, ink):
         for k in range(40):
             a = rnd.uniform(0, 6.28); d = rnd.uniform(3, 33); x, y = math.cos(a) * d, math.sin(a) * d
             bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=1.6, radius2=0, depth=4.5, location=(x, y, h(x, y) + 2.2)); bpy.context.object.data.materials.append(tree)
+    rk_ = tex_mat('searock', 'rocky_terrain_02', (.34, .32, .4), 8, .8, .9, .08); foam = emit_mat('foam', (.9, .96, 1), .8)
+    for k in range(22): a = rnd.uniform(-.9, 4.0); d = rnd.uniform(44, 70); hh = rnd.uniform(1.5, 6); cone((math.cos(a) * d, math.sin(a) * d, hh * .3), hh * .6, hh, rk_, 5, hh * .12, (0, 0, a))   # sea stacks
+    bpy.ops.mesh.primitive_torus_add(major_radius=41.5, minor_radius=.8, major_segments=64, location=(0, 0, -.4)); fr_ = bpy.context.object; fr_.scale = (1, 1, .15); fr_.data.materials.append(foam)          # surf
+    for k in range(70): plane('cap', (rnd.uniform(-130, 130), rnd.uniform(-130, 130), -.37), rnd.uniform(2, 6), rnd.uniform(.25, .5), foam)
+    if state != 'green':
+        pale = ice_mat(); pool = emit_mat('river', (1.0, .35, .05), 4)
+        for k in range(8): a = rnd.uniform(1.9, 3.6); d = rnd.uniform(46, 75); hh = rnd.uniform(3, 9); cone((math.cos(a) * d, math.sin(a) * d, hh * .35), hh * .8, hh, pale, 5, hh * .15, (0, 0, a))  # icebergs off the frozen side
+        for (x, y, r_, ln) in ((20, 6, .3, 22), (16, -12, -.5, 16), (28, -2, 1.2, 14), (10, 16, 1.9, 12)):    # lava rivers running to the sea
+            rv_ = plane('river', (x + math.cos(r_) * ln / 2, y + math.sin(r_) * ln / 2, 3.1), ln, 1.4, pool); rv_.rotation_euler[2] = r_; grow(rv_)
+        for k in range(18): a = rnd.uniform(-1.3, 1.3); d = rnd.uniform(6, 36); o_ = cone((math.cos(a) * d, math.sin(a) * d, 4), 1.2, 4.5, rockm, 5); grow(o_)                          # basalt spires
+    else:
+        hill = toon_mat('hill', (.2, .42, .16), .2); hut, rf = toon_mat('hut', (.9, .86, .74), .3), toon_mat('hutroof', (.7, .3, .2), .3)
+        for k in range(9): a = rnd.uniform(0, 6.28); d = rnd.uniform(6, 28); bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=6, radius=1, location=(math.cos(a) * d, math.sin(a) * d, 2.6)); o_ = bpy.context.object; o_.scale = (rnd.uniform(4, 8), rnd.uniform(3, 6), rnd.uniform(1.5, 3.5)); o_.data.materials.append(hill)
+        for k in range(60): a = rnd.uniform(0, 6.28); d = rnd.uniform(3, 35); x, y = math.cos(a) * d, math.sin(a) * d; cone((x, y, h(x, y) + 2.2), 1.5, 4.4, tree, 6)
+        for k in range(9): x, y = -8 + (k % 3) * 3.2 + rnd.uniform(-.5, .5), -20 + (k // 3) * 3.2; box('hut', (x, y, h(x, y) + 1), (2, 2, 2), hut); cone((x, y, h(x, y) + 2.8), 1.9, 1.6, rf, 4, 0, (0, 0, .785))
     fx = ' '.join(sh.get('fx', []))
     if 'smoke' in fx or state == 'transform': veils(rnd, cam, mist_mat((.2, .1, .1), .5, .55), 8, ((8, 34), (-20, 18), (14, 26)), (16, 26), 7, nfr)
     if 'ship' in fx:
-        hull = box('hull', (0, 0, 0), (2.2, 6, 1.6), toon_mat('hull', (.55, .32, .16), .3)); inkhull(hull, ink, .08)
-        sail = box('sail', (0, .4, 4.2), (3.6, .12, 4.2), toon_mat('sail', (.96, .95, .9), .4)); mast = box('mast', (0, .2, 3.4), (.2, .2, 6), toon_mat('mast', (.4, .25, .12), .2))
-        e = bpy.data.objects.new('ship', None); bpy.context.scene.collection.objects.link(e)
-        for o in (hull, sail, mast): o.parent = e
+        e = put('dutch_ship_medium', (0, 0, 0), 11, math.radians(90))
         e.location = (-3, -84, .3); e.keyframe_insert('location', frame=1); e.location = (-2, -72, .3); e.keyframe_insert('location', frame=max(2, nfr))
 SETS = dict(ice=(set_ice, 'dusk'), magma=(set_magma, 'magma'), duel=(set_duel, 'dusk'), hq=(set_hq, 'day'), elders=(set_elders, 'hall'), sea=(set_sea, 'day'), island=(set_island, 'dusk'))
 
@@ -394,9 +533,10 @@ def burst(cam, t0, big=False):
         o.constraints.new('COPY_ROTATION').target = cam; o.visible_shadow = False; f0 = int(t0 * FPS) + 1
         for f, sc_ in ((f0 - 1, 0), (f0, .7), (f0 + 2, 1.25), (f0 + 4, 0)): o.scale = (sc_, sc_, sc_); o.keyframe_insert('scale', frame=max(1, f))
 
+KEYDIR = [None]
 # ---------------- one shot ----------------
 def build(i, sh, nfr):
-    bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; rnd = random.Random(7 + i)
+    bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; rnd = random.Random(7 + i); _TM.clear(); KITS.clear(); _LUM.clear()
     sc.render.engine = 'CYCLES'; cy = sc.cycles; cy.device = 'CPU'; cy.samples = SAMPLES; cy.seed = 0; cy.use_animated_seed = False; cy.use_adaptive_sampling = False
     try: cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'
     except TypeError: cy.use_denoising = False
@@ -408,7 +548,8 @@ def build(i, sh, nfr):
     except Exception as e: print('look', e)
     builder, sky = SETS[sh['set']]
     if sh['set'] == 'island' and sh.get('state') == 'green': sky = 'day'
-    bg, key_dir = world(sky); ink = ink_mat()
+    if sh['set'] == 'island' and sky == 'dusk': SKIES['dusk_i'] = SKIES['dusk']; sky = 'dusk_i'
+    bg, key_dir = world(sky); ink = ink_mat(); KEYDIR[0] = key_dir
     cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
     tgt = bpy.data.objects.new('tgt', None); sc.collection.objects.link(tgt)
     con = cam.constraints.new('TRACK_TO'); con.target = tgt; con.track_axis = 'TRACK_NEGATIVE_Z'; con.up_axis = 'UP_Y'
