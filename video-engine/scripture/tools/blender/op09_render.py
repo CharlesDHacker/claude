@@ -402,8 +402,8 @@ def brick_mat(name, col, bw=1.5, bh=.62, emit=.42):
     m = bpy.data.materials.new(name); nt = nodes(m); tc = N(nt, 'ShaderNodeTexCoord'); xyz = N(nt, 'ShaderNodeSeparateXYZ'); L(nt, tc.outputs['Object'], xyz.inputs[0])
     cb = N(nt, 'ShaderNodeCombineXYZ'); L(nt, mth(nt, 'ADD', xyz.outputs['X'], xyz.outputs['Y']), cb.inputs[0]); L(nt, xyz.outputs['Z'], cb.inputs[1])
     b = N(nt, 'ShaderNodeTexBrick'); L(nt, cb.outputs[0], b.inputs['Vector']); c = vivid(col, 1.15)
-    b.inputs['Color1'].default_value = (*c, 1); b.inputs['Color2'].default_value = (*[v * .93 for v in c], 1); b.inputs['Mortar'].default_value = (*[v * .7 for v in c], 1)
-    b.inputs['Scale'].default_value = 1; b.inputs['Mortar Size'].default_value = .035; b.inputs['Mortar Smooth'].default_value = 0; b.inputs['Brick Width'].default_value = bw; b.inputs['Row Height'].default_value = bh
+    b.inputs['Color1'].default_value = (*c, 1); b.inputs['Color2'].default_value = (*[v * .93 for v in c], 1); b.inputs['Mortar'].default_value = (*[v * .56 for v in c], 1)
+    b.inputs['Scale'].default_value = 1; b.inputs['Mortar Size'].default_value = .05; b.inputs['Mortar Smooth'].default_value = 0; b.inputs['Brick Width'].default_value = bw; b.inputs['Row Height'].default_value = bh
     t = N(nt, 'ShaderNodeBsdfToon'); t.inputs['Size'].default_value = .62; t.inputs['Smooth'].default_value = .03; L(nt, b.outputs['Color'], t.inputs['Color'])
     finish(nt, addsh(nt, t.outputs[0], emission(nt, b.outputs['Color'], emit))); _TM[name] = m; return m
 def prism(name, y0, y1, z0, z1, wb, wt, mat):
@@ -421,8 +421,8 @@ def yard_detail(rnd, ink):
     for iy in range(22):                                                         # a worn stone path up the middle to the stairs
         for ix in range(4):
             if rnd.random() < .12: continue
-            o = box('slab', (-2.13 + ix * 1.42 + (.7 if iy % 2 else 0) - .35, -6.5 + iy * 1.0, .015), (1.3 + rnd.uniform(-.08, .05), .9 + rnd.uniform(-.06, .04), .03), slab[rnd.randrange(3)])
-            o.rotation_euler[2] = rnd.uniform(-.03, .03); o.visible_shadow = False; inkhull(o, ink, .012)
+            o = box('slab', (-2.13 + ix * 1.42 + (.7 if iy % 2 else 0) - .35, -6.0 + iy * 1.0, .006), (1.3 + rnd.uniform(-.08, .05), .9 + rnd.uniform(-.06, .04), .012), slab[rnd.randrange(3)])
+            o.rotation_euler[2] = rnd.uniform(-.03, .03); o.visible_shadow = False; inkhull(o, ink, .006)
     for k in range(22):                                                          # cracks and scuffs in the dirt
         x, y = rnd.choice((-1, 1)) * rnd.uniform(3.2, 10), rnd.uniform(-6, 13); a = rnd.uniform(0, 3.14)
         for j in range(3):
@@ -430,7 +430,7 @@ def yard_detail(rnd, ink):
     peb = [toon_mat('peb%d' % k, c, .3) for k, c in enumerate(((.5, .47, .44), (.66, .6, .52), (.38, .32, .28)))]
     for k in range(110):                                                         # pebbles and small stones
         x, y = rnd.uniform(-10, 10), rnd.uniform(-6.5, 14)
-        if abs(x) < 3.0 and rnd.random() < .75: continue
+        if abs(x) < 3.0 and rnd.random() < .3: continue
         r = rnd.uniform(.05, .16) * (2.2 if k % 17 == 0 else 1); o = ball('pebble', (x, y, r * .3), r, peb[k % 3], ico=1)
         o.scale = (1, rnd.uniform(.6, 1), rnd.uniform(.4, .65)); o.rotation_euler[2] = rnd.uniform(0, 3); o.visible_shadow = False
         if r > .14: inkhull(o, ink, .012)
@@ -438,6 +438,18 @@ def yard_detail(rnd, ink):
     for k in range(46):                                                          # grass tufts along the path edge and the wall foot
         x, y = (rnd.choice((-1, 1)) * rnd.uniform(2.9, 3.5), rnd.uniform(-6, 14)) if k % 2 else (rnd.choice((-1, 1)) * rnd.uniform(3.6, 11), rnd.uniform(11.5, 14.2))
         for j in range(4): cyl('blade', (x + rnd.uniform(-.12, .12), y + rnd.uniform(-.1, .1), .16), .045, rnd.uniform(.26, .42), grass, 4, (rnd.uniform(-.35, .35), rnd.uniform(-.35, .35), 0), 0.004).visible_shadow = False
+    wear = toon_mat('slabwear', (.74, .7, .62), .22); chip = toon_mat('slabcrack', (.3, .27, .25), .15)
+    for k in range(40):                                                          # the stones themselves: worn pale patches and hairline cracks
+        x, y = rnd.uniform(-2.7, 2.7), rnd.uniform(-5.5, 11)
+        if k % 2: o = cyl('wear', (x, y, .0135), 1, .002, wear, 9); o.scale = (rnd.uniform(.16, .4), rnd.uniform(.08, .2), 1); o.rotation_euler[2] = rnd.uniform(-.6, .6); o.visible_shadow = False
+        else:
+            a = rnd.uniform(0, 3.14)
+            for j in range(3): c = plane('slabcrack', (x + math.cos(a) * j * .2, y + math.sin(a) * j * .2, .014), rnd.uniform(.18, .3), .022, chip); c.rotation_euler[2] = a + rnd.uniform(-.6, .6); c.visible_shadow = False
+    for k in range(60):                                                          # grass and moss pushing up through the joints, most of it near the lens
+        x, y = rnd.uniform(-2.8, 2.8), -6.5 + rnd.randrange(0, 12 if k % 3 else 20) + rnd.uniform(-.05, .05)
+        for j in range(3): cyl('jointgrass', (x + rnd.uniform(-.09, .09), y + rnd.uniform(-.03, .03), .09), .03, rnd.uniform(.12, .24), grass, 4, (rnd.uniform(-.4, .4), rnd.uniform(-.4, .4), 0), 0.003).visible_shadow = False
+    for k in range(44):                                                          # small stones scattered on the path where the camera looks
+        x, y = rnd.uniform(-2.6, 2.6), rnd.uniform(-5, 3.5); r = rnd.uniform(.03, .075); o = ball('pathpebble', (x, y, .012 + r * .3), r, peb[k % 3], ico=1); o.scale = (1, rnd.uniform(.6, 1), rnd.uniform(.4, .6)); o.visible_shadow = False
 def set_hq(sh, rnd, cam, nfr, ink):
     """The navy base, built from the user's reference picture: a huge pale stone keep with leaning sides and the brush sign with the
     gull emblem, a red-and-white castle of dark roofs on top, round white towers with green tops and a little town climbing up to it,
@@ -451,10 +463,10 @@ def set_hq(sh, rnd, cam, nfr, ink):
         t = cyl('bastion', (x, y, h / 2), r, h, pale, 18); inkhull(t, ink, .06); c = cyl('bastioncap', (x, y, h - .1), r * 1.07, .5, white, 18); inkhull(c, ink, .05)
         for k in range(3): wall_quad('slit', x + (k - 1) * r * .5, y - r * (1.0 if k == 1 else .88) - .02, h * .62, .28, .9, dark)
         if bush: puffs(rnd, cam, 1, ((x - .1, x + .1), (y - .1, y + .1), (h + r * .25, h + r * .3)), (r * .7, r * .8), green, .4, 0, nfr, ink)
-    def house(x, y, z, k):
-        w, d, h = rnd.uniform(1.7, 2.6), rnd.uniform(1.6, 2.2), rnd.uniform(1.4, 2.3); b = box('house', (x, y, z + h / 2), (w, d, h), white); inkhull(b, ink, .035)
+    def house(x, y, z, k, tall=1.0):
+        w, d, h = rnd.uniform(1.7, 2.6), rnd.uniform(1.6, 2.2), rnd.uniform(1.4, 2.3) * tall; b = box('house', (x, y, z + h / 2), (w, d, h), hwall[k % 3]); inkhull(b, ink, .035)
         hiproof((x, y, z + h + .45), w + .5, d + .5, .9, hroof[k % 3], ink, .25); wall_quad('hwin', x + rnd.uniform(-.3, .3), y - d / 2 - .02, z + h * .55, .4, .5, dark)
-    hroof = [toon_mat('hroof%d' % k, c, .38) for k, c in enumerate(((.78, .24, .16), (.22, .36, .62), (.7, .32, .2)))]
+    hroof = [toon_mat('hroof%d' % k, c, .38) for k, c in enumerate(((.78, .24, .16), (.22, .36, .62), (.7, .32, .2)))]; hwall = [toon_mat('hwall%d' % k, c, .45) for k, c in enumerate(((.97, .93, .84), (.9, .86, .78), (.98, .9, .78)))]
     # --- the wall across the yard: grey-blue brick, black dome cannons on top, a gate in the middle between two round towers
     for s_ in (-1, 1):
         wl = box('yardwall', (s_ * 14.5, 15.2, 1.7), (22, 1.8, 3.4), bluew); inkhull(wl, ink, .06); cp = box('coping', (s_ * 14.5, 15.2, 3.5), (22.3, 2.1, .3), white); inkhull(cp, ink, .04)
@@ -466,6 +478,11 @@ def set_hq(sh, rnd, cam, nfr, ink):
         for s_ in (-1, 1): t = box('terrace', (s_ * (hwid + 2.6) / 2, (y0 + y1) / 2, zt / 2), (hwid - 2.6, y1 - y0, zt), pale); inkhull(t, ink, .06)      # split left and right of the stair
         for s_ in (-1, 1): bastion(s_ * (hwid - .5), y0 + .6, 2.9, zt + 2.6); bastion(s_ * hwid * .52, y0 + .2, 2.1, zt + 1.5, bush=bool(zt < 9))
         for k in range(14 if zt < 11 else 0): house(rnd.choice((-1, 1)) * rnd.uniform(3.6, hwid - 3.5), rnd.uniform(y0 + 2.2, y1 - 1.5), zt, k)
+        for s_ in (-1, 1):                                                       # a packed row right at the terrace edge, tall enough to be seen from the yard
+            x = 3.9
+            while x < hwid - 4.2:
+                if abs(x - hwid * .52) > 2.6: house(s_ * x, y0 + 1.5 + rnd.uniform(0, .5), zt, rnd.randrange(3), rnd.uniform(1.3, 2.1))
+                x += rnd.uniform(2.3, 2.9)
         puffs(rnd, cam, 5, ((-hwid + 2, hwid - 2), (y0 + 2, y1 - 2), (zt + .5, zt + .9)), (.7, 1.2), green, .4, 0, nfr, ink)                                # trees between the houses
     stepm, riser = toon_mat('step', (.78, .76, .72), .38), toon_mat('riser', (.42, .42, .46), .25)
     for (ya, yb, za, zb) in ((16.2, 21.5, 0, 4.6), (27, 32.5, 4.6, 8.0), (39, 44.5, 8.0, 11.0)):                                                          # the stair: three flights with pale side walls
@@ -482,7 +499,9 @@ def set_hq(sh, rnd, cam, nfr, ink):
     for k in range(9):
         if k == 4: continue
         x = (k - 4) * 3.3; bt = prism('buttress', 54.6, 56.1, 11, 16.4 - abs(k - 4) * .12, .62, .34, white); bt.location.x = x; inkhull(bt, ink, .04)
-    for k in range(8): cyl('port', ((k - 3.5) * 2.9, 55.93, 24.2), .62, .1, dark, 14, (math.radians(90), 0, 0))
+    for k in range(8): cyl('port', ((k - 3.5) * 2.9, 55.93, 24.2), .62, .1, dark, 14, (math.radians(90), 0, 0)); cyl('gun', ((k - 3.5) * 2.9, 55.3, 24.15), .3, 1.5, iron, 10, (math.radians(84), 0, 0))       # a gun in every port
+    for k in range(10):
+        if k not in (4, 5): wall_quad('keepwin', (k - 4.5) * 2.75, 55.9, 13.6, .7, 1.5, dark)                                                              # a row of windows low on the keep
     rl = box('toprail', (0, 63, 26.35), (25.4, 14.8, .7), red); inkhull(rl, ink, .05)
     for s_ in (-1, 1): tr = box('turret', (s_ * 11.2, 57.6, 27.9), (2.3, 2.3, 3.2), white); inkhull(tr, ink, .05); hiproof((s_ * 11.2, 57.6, 30.0), 3.3, 3.3, 1.5, hroof[0], ink, .1)
     # --- the castle on top: white storeys with red posts and rails under dark curved roofs, a gold finial
@@ -497,38 +516,50 @@ def set_hq(sh, rnd, cam, nfr, ink):
         z += h + 1.5
     hiproof((0, 63, z + 1.4), 6.4, 4.4, 3.4, roof, ink, .05); cone((0, 63, z + 4.0), .32, 2.2, gold, 8)
     # --- rock peaks either side, each with a red lookout and a flag; mist round their feet
-    rock, rock2 = toon_mat('peak', (.74, .6, .42), .34), toon_mat('peak2', (.58, .44, .3), .3); flagm = toon_mat('flag', (.1, .11, .16), .2)
+    rock, rock2, rock3 = toon_mat('peak', (.74, .6, .42), .34), toon_mat('peak2', (.58, .44, .3), .3), toon_mat('peak3', (.86, .74, .56), .38); flagm = toon_mat('flag', (.1, .11, .16), .2)
     for (px_, py_, pr_, ph_, m_) in ((-29, 58, 11.5, 41, rock), (-17.5, 47, 5.2, 25, rock2), (30, 60, 12, 38, rock), (18.5, 49, 5.2, 23, rock2), (-44, 76, 12, 26, rock2), (45, 78, 13, 24, rock2)):
         pk = cyl('peak', (px_, py_, ph_ / 2), pr_, ph_, m_, 7, r2=pr_ * .2); pk.rotation_euler[2] = rnd.uniform(0, 1); inkhull(pk, ink, .09)
-        sh2 = cyl('shoulder', (px_ + pr_ * .3, py_ - pr_ * .25, ph_ * .3), pr_ * .62, ph_ * .6, rock2 if m_ is rock else rock, 6, r2=pr_ * .1); sh2.rotation_euler[2] = rnd.uniform(0, 1); inkhull(sh2, ink, .07)      # a shoulder, so it is not a plain cone
+        sh2 = cyl('shoulder', (px_ + pr_ * .3, py_ - pr_ * .25, ph_ * .3), pr_ * .62, ph_ * .6, rock2 if m_ is rock else rock, 6, r2=pr_ * .1); sh2.rotation_euler[2] = rnd.uniform(0, 1); inkhull(sh2, ink, .07)
+        for j in range(4):                                                       # crags and ledges: buttresses of rock climbing the peak, so it is not a smooth cone
+            a = rnd.uniform(0, 6.28); hh = ph_ * rnd.uniform(.3, .82); rr = pr_ * rnd.uniform(.22, .4); cg = cyl('crag', (px_ + math.cos(a) * pr_ * .42, py_ + math.sin(a) * pr_ * .34 - pr_ * .12, hh / 2), rr, hh, (rock2, rock, rock3)[j % 3], 5, r2=rr * .18); cg.rotation_euler = (rnd.uniform(-.07, .07), rnd.uniform(-.07, .07), rnd.uniform(0, 2)); inkhull(cg, ink, .07)
+        cap = cyl('peakcap', (px_, py_, ph_ * .86), pr_ * .36, ph_ * .28, rock3, 7, r2=pr_ * .21); cap.rotation_euler[2] = rnd.uniform(0, 1); inkhull(cap, ink, .06)      # a shoulder, so it is not a plain cone
         if ph_ > 22.5:
-            lk = box('lookout', (px_, py_, ph_ + 1.2), (2.4, 2.4, 2.4), red); inkhull(lk, ink, .05); box('lkwin', (px_, py_ - 1.22, ph_ + 1.3), (1.5, .06, 1.1), white); hiproof((px_, py_, ph_ + 3.0), 3.8, 3.8, 1.3, roof, ink, .3)
+            dk_ = box('lkdeck', (px_, py_, ph_ + .2), (3.0, 3.0, .3), red); inkhull(dk_, ink, .04); hiproof((px_, py_, ph_ + 3.1), 3.9, 3.9, 1.3, roof, ink, .3)                # an open red frame: deck, four posts, rails
+            for ax in (-1, 1):
+                for ay in (-1, 1): box('lkpost', (px_ + ax * 1.2, py_ + ay * 1.2, ph_ + 1.4), (.2, .2, 2.4), red)
+                box('lkrail', (px_, py_ + ax * 1.2, ph_ + 1.1), (2.6, .12, .14), red); box('lkrail', (px_ + ax * 1.2, py_, ph_ + 1.1), (.12, 2.6, .14), red); box('lkrail2', (px_, py_ + ax * 1.2, ph_ + 2.3), (2.6, .12, .14), red)
             box('fpole', (px_ + .9, py_, ph_ + 5.2), (.12, .12, 3.6), iron); fl = cone((px_ + 1.9, py_, ph_ + 6.3), .8, 2.0, flagm, 3, rot=(0, math.radians(90), 0)); fl.scale.y = .08
     puffs(rnd, cam, 7, ((-40, -12), (40, 62), (1.5, 5)), (3.5, 6), (1, 1, 1), .75, 0, nfr, ink); puffs(rnd, cam, 7, ((12, 40), (40, 62), (1.5, 5)), (3.5, 6), (1, 1, 1), .75, 0, nfr, ink)
     puffs(rnd, cam, 10, ((-90, 90), (85, 150), (26, 60)), (8, 15), (1, 1, 1), .65, 1.5, nfr, ink)                                         # big white clouds behind
     # --- yard dressing
     blue, whitem = toon_mat('banner', (.16, .3, .66), .3), toon_mat('white', (.95, .95, .97), .3)
     for x in (-11, -8, 8, 11): p = box('pole', (x, 10.5, 3.5), (.16, .16, 7), iron); b = box('ban', (x + .75, 10.5, 5.6), (1.3, .05, 2.6), blue); box('stripe', (x + .75, 10.46, 5.6), (1.3, .05, .35), whitem)
-    for x, y in ((-6.8, 10.5), (6.8, 10.5), (-9.5, 9.2), (9.5, 9.2)): put('cannon_01', (x, y, 0), 2.3, math.radians(180) + (.25 if x < 0 else -.25))
     for x, y in ((-4.9, 10.6), (-5.6, 11.0), (5.0, 10.7), (5.8, 11.1), (-7.9, 11.2), (7.9, 11.4)): put('wooden_crate_01', (x, y, 0), rnd.uniform(.7, 1.0), rnd.uniform(0, 1.5))
     for x, y in ((-4.2, 11.4), (4.3, 11.5), (-8.7, 10.0), (8.7, 10.1)): put('barrel_03', (x, y, 0), 1.05, rnd.uniform(0, 3))
     for x in (-10.5, -3.4, 3.4, 10.5): put('street_lamp_01', (x, 12.6, 0), 4.6, 0)
     sea(-.6, (.04, .2, .45))
-    crowd('marine', [(x + rnd.uniform(-.15, .15), 9.4) for x in (-6.4, -4.8, -3.2, 3.2, 4.8, 6.4)], cam, KEYDIR[0], nfr, ink)           # a rank of guards standing by the gate
+    for k, (x, a_) in enumerate(((-5.4, [['hips', 0.0]]), (-3.5, [['salute', .5, 1.6]]), (3.5, [['pocket', 0.0], ['nod', .8, .6]]), (5.4, [['cross', 0.0]]))):                # guards by the gate: rigs that shift and breathe, not frozen cards
+        toon(dict(look='marine', x=x, y=9.4, acts=a_), cam, KEYDIR[0], nfr, ink, 20.5 + k * 3.3)
     # patrols: two files of marines marching across the yard in opposite directions (user: "have the soldiers walking in the background so it's active")
     for k, x in enumerate((-5.2, -3.3, -1.1, 1.4)): toon(dict(look='marine', face=1, x=x, y=5.4, acts=[['walk', -1.2, 1, 1.05]]), cam, KEYDIR[0], nfr, ink, 3.1 + k * 1.7)
     for k, x in enumerate((5.6, 3.5, 1.5, -1.2)): toon(dict(look='marine', face=-1, x=x, y=7.2, acts=[['walk', -1.2, 1, 1.05]]), cam, KEYDIR[0], nfr, ink, 9.3 + k * 2.3)
 def set_elders(sh, rnd, cam, nfr, ink):
-    plane('floor', (0, 0, 0), 60, 60, tex_mat('hallfloor', 'marble_01', (.08, .08, .34), 3, .6, .16)); plane('carpet', (0, 1.5, .01), 4.5, 30, flat_mat('carpet', (.1, .42, .22), .9))
+    fm = bpy.data.materials.new('halltiles'); ntf = nodes(fm); tcf = N(ntf, 'ShaderNodeTexCoord'); ck = N(ntf, 'ShaderNodeTexChecker'); L(ntf, tcf.outputs['Object'], ck.inputs['Vector']); ck.inputs['Scale'].default_value = .62
+    ck.inputs['Color1'].default_value = (.05, .06, .3, 1); ck.inputs['Color2'].default_value = (.12, .14, .5, 1); tf = N(ntf, 'ShaderNodeBsdfToon'); L(ntf, ck.outputs['Color'], tf.inputs['Color']); finish(ntf, addsh(ntf, tf.outputs[0], emission(ntf, ck.outputs['Color'], .3)))
+    plane('floor', (0, 0, 0), 60, 60, fm); plane('carpet', (0, 1.5, .01), 4.5, 30, toon_mat('carpet', (.1, .42, .22), .3))       # checkered marble, a green runner with gold edges and a row of diamonds
+    for s_ in (-1, 1): plane('carpetedge', (s_ * 2.05, 1.5, .012), .22, 30, toon_mat('carpetgold', (.85, .62, .14), .35))
+    for k in range(-9, 9): dm_ = plane('diamond', (0, k * 1.5 + .4, .013), .7, .7, toon_mat('carpetdia', (.06, .3, .15), .25)); dm_.rotation_euler[2] = math.radians(45)
     wall = tex_mat('hallwall', 'marble_01', (.07, .06, .2), 4, .3, .4, .12); box('wall', (0, 8, 7), (44, .5, 14), wall)
     for s_ in (-1, 1): box('sidewall', (s_ * 16, 0, 7), (.5, 30, 14), wall)
     box('ceiling', (0, 0, 14), (44, 30, .4), wall)
-    glass = emit_mat('glass', (.62, .88, 1.0), 2.6); gold = toon_mat('gold', (.55, .42, .12), .12)
-    shm = bpy.data.materials.new('shaft'); nts = nodes(shm); trs = N(nts, 'ShaderNodeBsdfTransparent'); finish(nts, mixsh(nts, .13, trs.outputs[0], emission(nts, (.62, .88, 1.0), 1.2)))
+    glass = emit_mat('glass', (.55, .82, 1.0), 1.35); gold = toon_mat('gold', (.55, .42, .12), .12); bar = emit_mat('winbar', (.04, .05, .2), 1)
+    shm = bpy.data.materials.new('shaft'); nts = nodes(shm); trs = N(nts, 'ShaderNodeBsdfTransparent'); finish(nts, mixsh(nts, .08, trs.outputs[0], emission(nts, (.62, .88, 1.0), 1.2)))
     for k in range(-4, 5):
         x = k * 3.1; box('win', (x, 7.7, 4.5), (2.0, .08, 7.4), glass)
         bpy.ops.mesh.primitive_cylinder_add(radius=1.0, depth=.08, location=(x, 7.7, 8.2), rotation=(math.radians(90), 0, 0)); bpy.context.object.data.materials.append(glass)
-        sf = box('shaft', (x + .6, 3.6, 3.9), (1.9, 9.5, .02), shm); sf.rotation_euler = (math.radians(48), 0, math.radians(-8)); sf.visible_shadow = False      # light pouring in
+        sf = box('shaft', (x + .5, 5.5, 3.2), (1.7, 5.6, .02), shm); sf.rotation_euler = (math.radians(48), 0, math.radians(-8)); sf.visible_shadow = False      # light pouring in: short, so it stays behind the figures
+        box('mullion', (x, 7.63, 4.5), (.1, .06, 7.4), bar); [box('transom', (x, 7.63, zz), (2.0, .06, .1), bar) for zz in (2.4, 4.4, 6.4)]                   # window bars, so the glass is not one white hole
+        pool = plane('pool', (x + .7, 3.4, .014), 1.6, 2.6, shm); pool.rotation_euler[2] = math.radians(-8)                                               # the light landing on the floor
     for s in (-1, 1): p = box('pillar', (s * 5.2, 5.5, 5), (.7, .7, 10), gold); inkhull(p, ink, .03)
     red, green = toon_mat('drape', (.55, .1, .14), .3), toon_mat('throne', (.1, .45, .25), .25)
     for k in range(-4, 4): box('drape', (k * 3.1 + 1.55, 7.68, 6.2), (.7, .06, 7.5), red); box('tassel', (k * 3.1 + 1.55, 7.64, 2.3), (.9, .06, .25), gold)
@@ -679,16 +710,17 @@ SETS = dict(fists=(set_fists, 'dusk'), ice=(set_ice, 'dusk'), magma=(set_magma, 
 # ---------------- cameras: (pos0, pos1, target0, target1, lens) ----------------
 def mir(c): f = lambda p: (-p[0], p[1], p[2]); return (f(c[0]), f(c[1]), f(c[2]), f(c[3]), c[4])
 CAMS = {
- 'low_push': ((-.7, -4.3, 1.05), (-.25, -3.2, 1.15), (0, 0, 1.45), (0, 0, 1.5), 30),
- 'push': ((.5, -4.5, 1.5), (.15, -3.35, 1.5), (0, 0, 1.4), (0, 0, 1.45), 30),
+ 'low_push': ((-.7, -3.8, 1.05), (-.25, -3.0, 1.15), (0, 0, 1.45), (0, 0, 1.5), 30),
+ 'push': ((.5, -3.9, 1.5), (.15, -3.0, 1.5), (0, 0, 1.4), (0, 0, 1.45), 30),
  'close_push': ((-.35, -3.0, 1.75), (-.1, -2.3, 1.8), (0, 0, 1.85), (0, 0, 1.9), 32),
  'face_push': ((.3, -2.5, 1.85), (.05, -1.75, 1.9), (0, 0, 1.95), (0, 0, 1.98), 34),
  'hero_low': ((.6, -3.6, .55), (.25, -2.9, .65), (0, 0, 1.55), (0, 0, 1.6), 28),
- 'two_push': ((-.3, -3.5, 1.55), (.08, -2.85, 1.6), (0, 0, 1.5), (0, 0, 1.55), 28),
+ 'two_push': ((-.3, -3.6, 1.55), (.08, -3.15, 1.6), (0, 0, 1.5), (0, 0, 1.55), 28),
+ 'two_fight': ((-.3, -4.7, 1.55), (.1, -4.2, 1.6), (0, 0, 1.45), (0, 0, 1.5), 28),        # room for the recoil: nobody is knocked out of frame
  'two_wide': ((.7, -5.5, 1.8), (.2, -4.6, 1.65), (0, 0, 1.4), (0, 0, 1.4), 28),
  'two_low': ((-.5, -4.2, .6), (0, -3.6, .7), (0, 0, 1.5), (0, 0, 1.5), 28),
- 'wide_push': ((-.6, -6.6, 1.7), (0, -5.6, 1.6), (0, .3, 1.5), (0, .3, 1.5), 26),
- 'pan_r': ((-.8, -4.4, 1.5), (.9, -4.2, 1.5), (0, 0, 1.4), (1.7, 0, 1.4), 30),
+ 'wide_push': ((-.5, -5.0, 1.7), (0, -4.3, 1.6), (0, .3, 1.45), (0, .3, 1.45), 26),
+ 'pan_r': ((-.8, -3.7, 1.5), (.9, -3.55, 1.5), (0, 0, 1.4), (1.7, 0, 1.4), 30),
  'establish': ((-3.5, -7.5, 2.4), (-1.2, -5.6, 1.9), (0, 3.5, 1.6), (0, 3.5, 1.9), 26),
  'crane_island': ((0, -105, 60), (12, -86, 44), (0, 0, 2), (0, 0, 4), 35),
  'orbit_island_low': ((-62, -72, 16), (-34, -84, 21), (0, 0, 6), (0, 0, 6), 35),
@@ -731,8 +763,9 @@ def card_mat(look, MAG):
     t0 = mth(nt, 'SUBTRACT', tv.outputs[0], .012); t1 = mth(nt, 'SUBTRACT', tv.outputs[0], .035)
     rv = N(nt, 'ShaderNodeMapRange'); L(nt, gi.outputs['Color'], rv.inputs['Value']); L(nt, t0, rv.inputs['From Min']); L(nt, tv.outputs[0], rv.inputs['From Max']); rv.inputs['To Min'].default_value, rv.inputs['To Max'].default_value = 1, 0
     rb = N(nt, 'ShaderNodeMapRange'); L(nt, gi.outputs['Color'], rb.inputs['Value']); L(nt, t1, rb.inputs['From Min']); L(nt, t0, rb.inputs['From Max'])
-    fa = mth(nt, 'MULTIPLY', fi.outputs['Alpha'], rv.outputs['Result']); rim = mth(nt, 'MULTIPLY', mth(nt, 'MULTIPLY', rb.outputs['Result'], rv.outputs['Result']), .85)
-    col = mixrgb(nt, rim, mixrgb(nt, fa, hs.outputs['Color'], fi.outputs['Color']), (.2, .015, .01) if MAG else (.03, .14, .42))
+    fa = mth(nt, 'MULTIPLY', fi.outputs['Alpha'], rv.outputs['Result']); rim = mth(nt, 'MULTIPLY', mth(nt, 'MULTIPLY', mth(nt, 'MULTIPLY', rb.outputs['Result'], rv.outputs['Result']), .85), fi.outputs['Alpha'])   # the reveal edge exists only where the power layer does
+    dk = N(nt, 'ShaderNodeMixRGB'); dk.blend_type = 'SUBTRACT'; dk.use_clamp = True; dk.inputs[0].default_value = 1; L(nt, hs.outputs['Color'], dk.inputs[1]); dk.inputs[2].default_value = (.012, .012, .012, 1)      # painted ink lines down to near-black
+    col = mixrgb(nt, rim, mixrgb(nt, fa, dk.outputs['Color'], fi.outputs['Color']), (.2, .015, .01) if MAG else (.03, .14, .42))
     b = N(nt, 'ShaderNodeBsdfPrincipled'); b.inputs['Roughness'].default_value = .7; L(nt, col, b.inputs['Base Color']); L(nt, nm.outputs['Normal'], b.inputs['Normal'])
     sh = addsh(nt, b.outputs[0], emission(nt, col, .85))
     sh = addsh(nt, sh, emission(nt, col, mth(nt, 'ADD', mth(nt, 'MULTIPLY', gw.outputs['Color'], 2.2 if MAG else 7.0), mth(nt, 'MULTIPLY', fa, 1.0 if MAG else 0.0))))
@@ -743,24 +776,24 @@ def pedal_legs(root, cam, nfr, rim_col):
     """The bike rider's legs, really pedalling: two 2-bone tube legs from the hips to feet that go round the crank, half a turn apart
     (seen from behind, the knees pump out and in). Same outline stack as every other limb."""
     sc = bpy.context.scene; pl = bpy.data.objects.new('ridelegs', None); sc.collection.objects.link(pl); pl.parent = root; pl.constraints.new('COPY_ROTATION').target = cam
-    legm = limb_mat(LIN((240, 238, 246)), None); inkm = emit_mat('inkflat', INKC[:3], 1); shoe = emit_mat('shoe', LIN((36, 30, 44)), .8)
+    legm = limb_mat(LIN((240, 238, 246)), None); inkm = emit_mat('inkflat', PINK, 1); shoe = emit_mat('shoe', LIN((36, 30, 44)), .8)
     contm, stickm, rimm = emit_mat('contour', OL['ink_col'], 1), emit_mat('sticker', OL['stick_col'], 1), emit_mat('rimlight', rim_col or CUR['rim'], 1)
-    P_, H_, I_, S_ = OL['part'] * HW, OL['hair'] * HW, OL['ink'] * HW, OL['stick'] * HW; RX, RY = CUR['d'] * OL['rim'][0] * HW, OL['rim'][1] * HW; DZ = .0015; r = .185 * U - .003
+    P_, H_, I_, S_ = OL['part'] * HW, OL['hair'] * HW, OL['ink'] * HW, OL['stick'] * HW; RX, RY = CUR['d'] * OL['rim'][0] * HW, OL['rim'][1] * HW; DZ = .0004; r = .185 * U - .003
     def curve(name, mat, rad, z):
         cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = rad; cu.bevel_resolution = 4; cu.use_fill_caps = True; sp = cu.splines.new('POLY'); sp.points.add(6)
-        o = bpy.data.objects.new(name, cu); sc.collection.objects.link(o); o.data.materials.append(mat); o.parent = pl; o.location.z = z; o.scale = (1, 1, .012); o.visible_shadow = False; return o, sp
-    legs, feet = {}, {}
+        o = bpy.data.objects.new(name, cu); sc.collection.objects.link(o); o.data.materials.append(mat); o.parent = pl; o.location.z = z; o.scale = (1, 1, .003); o.visible_shadow = False; return o, sp
+    legs, feet = {}, {}; EXT = (0, 0, -(abs(RX) + RY), 0, 0, 0)
     for sd in (-1, 1):
-        z = -.006 - (.006 if sd < 0 else 0); o, sp = curve('rleg', legm, r, z); ho, hsp = curve('rleg_hair', inkm, r + H_, z - DZ)
-        rc = bpy.data.objects.new('rleg_rim', ho.data); sc.collection.objects.link(rc); rc.parent = pl; rc.location = (RX, RY, z - 2 * DZ); rc.scale = (1, 1, .012); rc.visible_shadow = False; rc.material_slots[0].link = 'OBJECT'; rc.material_slots[0].material = rimm
-        io, isp = curve('rleg_ink', inkm, r + P_, z - 3 * DZ); co, csp = curve('rleg_cont', contm, r + P_ + I_, -.020); so, ssp = curve('rleg_st', stickm, r + P_ + I_ + S_, -.030)
-        legs[sd] = [sp, hsp, isp, csp, ssp]; feet[sd] = disc_obj('rshoe', .2 * U, .11 * U, shoe, inkm, pl, -.004) + disc_obj('rshoe_o', .2 * U + I_ + S_, .11 * U + I_ + S_, contm, stickm, pl, -.031)
+        z = -.0006 - (.0014 if sd < 0 else 0); o, sp = curve('rleg', legm, r, z); ho, hsp = curve('rleg_hair', inkm, r + H_, z - DZ)
+        rc, rsp = curve('rleg_rim', rimm, r + H_, z - 2 * DZ); rc.location = (RX, RY, z - 2 * DZ)
+        io, isp = curve('rleg_ink', inkm, r + P_, z - 3 * DZ); co, csp = curve('rleg_cont', contm, r + P_ + I_, CONT_Z); so, ssp = curve('rleg_st', stickm, r + P_ + I_ + S_, STICK_Z)
+        legs[sd] = [sp, hsp, rsp, isp, csp, ssp]; feet[sd] = disc_obj('rshoe', .2 * U, .11 * U, shoe, inkm, pl, .0003) + disc_obj('rshoe_c', .2 * U + I_, .11 * U + I_, contm, contm, pl, CONT_Z) + disc_obj('rshoe_s', .2 * U + I_ + S_, .11 * U + I_ + S_, stickm, stickm, pl, STICK_Z)
     L1 = L2 = .33
     for f in range(1, nfr + 1):
         ph = 2 * math.pi * 1.3 * (f - 1) / FPS
         for sd in (-1, 1):
             a = ph + (0 if sd < 0 else math.pi); Hh = (sd * .1, .99); F = (sd * .17, .50 + .16 * math.sin(a)); K, F = ik2(Hh, F, L1, L2, lambda e, sd=sd: sd * e[0])
-            setlimb(legs[sd], Hh, K, F, f)
+            setlimb(legs[sd], Hh, K, F, f, EXT)
             for o in feet[sd]: o.location.x, o.location.y = F[0] + sd * .02, F[1] - .03; o.keyframe_insert('location', frame=f)
 def card(c, cam, key_dir, nfr, ink):
     sc = bpy.context.scene; look = c['look']
@@ -847,9 +880,9 @@ def outline_card(card_obj, look, pivot, mx, zc, rim_col=None, head=False):
     meta = json.load(open(os.path.join(CARD, look + '.json'))); ppm = meta['R'] / U
     def lay(tag, grow, col, z, band=None):
         path, pad = halo_png(look, grow, tag, band); o = quad_obj('halo', look, flat_card_mat(path, col), pivot, card_obj, 0, mx, pad); o.location = (0, 0, z)
-    lay('pink', fat, INKC[:3], -.0015)
-    lay('rim', fat, rc, .0008, (-CUR['d'] * mx * OL['rim'][0] * HW * ppm, OL['rim'][1] * HW * ppm))
-    lay('ink', fat + inkw, OL['ink_col'], -.020 - zc); lay('st', fat + inkw + stw, OL['stick_col'], -.030 - zc)
+    lay('pink', fat, PINK, -.0004)
+    lay('rim', fat, rc, .0002, (-CUR['d'] * mx * OL['rim'][0] * HW * ppm, OL['rim'][1] * HW * ppm))
+    lay('ink', fat + inkw, OL['ink_col'], CONT_Z - zc); lay('st', fat + inkw + stw, OL['stick_col'], STICK_Z - zc)
 
 # ======================= the toon rig (docs/ref/rick-style-short/characters.md section 4) =======================
 # One rig for every person: a body card and a head card on a camera-facing plane, arms and legs as 2-bone IK tubes,
@@ -866,6 +899,9 @@ HW = 2 * .72 * U                                  # head width in metres: outlin
 OL = dict(part=.033, head=.039, hair=.007, sil=.016, ink=.0166, stick=.018, rim=(.0257, .011), ink_col=LIN((22, 12, 8)), stick_col=LIN((240, 222, 190)))
 RIMS = {'dusk': LIN((176, 222, 255)), 'magma': LIN((240, 120, 48)), 'day': LIN((250, 206, 150)), 'hall': LIN((200, 218, 255))}    # the rim takes the scene's light colour, as before
 RIM_OF = {'iceAdm': LIN((140, 222, 255)), 'iceAdm_nap': LIN((140, 222, 255)), 'iceBack': LIN((140, 222, 255)), 'magmaAdm': LIN((236, 104, 28))}   # the two admirals carry their own element's colour
+CONT_Z, STICK_Z = -.0040, -.0048                 # depth of the contour ring and the cream border behind a figure's plane. Kept within millimetres of the parts:
+#   20-30 mm back, perspective slid the rings toward the frame centre and the ring vanished on every outward-facing edge.
+PINK = (.009, .006, .012)                         # part ink: near-black, as in the old videos (the earlier slate read grey on white)
 CUR = dict(rim=RIMS['day'], d=-1)                 # d: which side the light is on (-1 = viewer's left, matching the painted cel shadows on the lower right)
 RIGS = {
  'iceAdm': dict(bx=.08, hw=.66, sleeve=LIN((98, 58, 162)), leg=LIN((240, 238, 246)), skin=LIN((152, 98, 66)), shoe=LIN((36, 30, 44)), prop='crystal'),
@@ -895,7 +931,7 @@ def disc_obj(name, rx, ry, mat, inkm, parent, z):
     out = []
     for k, (m_, g) in enumerate(((inkm, 1.0), (mat, .8))):
         me = bpy.data.meshes.new(name); n = 20; me.from_pydata([(0, 0, 0)] + [(math.cos(i / n * 6.2832) * rx * g, math.sin(i / n * 6.2832) * ry * g, 0) for i in range(n)], [], [(0, i + 1, (i + 1) % n + 1) for i in range(n)])
-        o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); o.data.materials.append(m_); o.parent = parent; o.location.z = z + k * .002; o.visible_shadow = False; out.append(o)
+        o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); o.data.materials.append(m_); o.parent = parent; o.location.z = z + k * .0002; o.visible_shadow = False; out.append(o)
     return out
 def quad_obj(name, look, mat, pivot, parent, z, mx=1, pad=0):
     """A painted card as a quad on the plane, with its object origin at pivot (plane metres) so it can hinge there."""
@@ -918,7 +954,7 @@ def acting(R, acts, t, seed):
     for a in acts:
         k, t0 = a[0], a[1]; tt = t - t0; g = a[2:]
         def hold(rise=.2):   # eased in, optionally eased out at an "until" time given as the last number
-            w = sm(tt / rise)
+            w = sm(tt / rise) if t0 > 1e-6 else 1.0         # an act that starts at (or before) the cut is already in its pose on frame 1
             if g and isinstance(g[-1], (int, float)) and k in ('pocket', 'fists', 'cross', 'salute', 'hips', 'cheer', 'shrug', 'talk', 'charge', 'wave', 'facepalm', 'laugh'): w *= 1 - sm((t - g[-1]) / .25)
             return w
         if k == 'pocket': w = hold(); to(-1, (bx - .05, 2.8) if SD else (sx[-1] + .14, 2.82), w); to(1, (bx + .2, 2.8) if SD else (sx[1] - .14, 2.82), w)
@@ -960,7 +996,7 @@ def acting(R, acts, t, seed):
                 c['f'][d_][0] += d_ * (-.25 * ant + 1.25 * thr); c['f'][d_][1] -= .5 * ant + 1.25 * thr; c['lean'] += d_ * 4 * ant - d_ * 13 * thr; c['squash'] -= .05 * ant; to(-1, (bx - .5, 1.6), thr); to(1, (bx + .5, 1.7), thr)
         elif k == 'recoil':  # dir of the knock-back: head snaps, arms fly, a stagger step, then recover
             d_ = g[0]; w = bump(tt, .55); w2 = bump(tt, .22)
-            c['lean'] += d_ * 16 * w; c['dx'] += d_ * .4 * w; c['squash'] -= .09 * w2; c['tilt'] += d_ * 14 * w2 + d_ * 5 * w; c['hop'] += .08 * w2
+            c['lean'] += d_ * 11 * w; c['dx'] += d_ * .28 * w; c['squash'] -= .09 * w2; c['tilt'] += d_ * 14 * w2 + d_ * 5 * w; c['hop'] += .08 * w2
             to(-1, (bx + .1 + d_ * .5, 1.15) if SD else (bx - .8, 1.3), w); to(1, (bx + .4 + d_ * .5, .95) if SD else (bx + .8, 1.2), w); c['f'][d_][0] += d_ * .3 * w
         elif k == 'walk':    # dir, speed (m/s), optional stop time
             d_, v_ = g[0], g[1]; te = g[2] if len(g) > 2 else 1e9
@@ -983,13 +1019,17 @@ def acting(R, acts, t, seed):
         elif k == 'exit' and tt > 0: c['dx'] += g[0] * 8 * min(1.5, tt / .7) ** 2
         elif k == 'turn' and tt > 0: c['flip'] = max(.08, abs(1 - 2 * min(1, tt / .17)))
     return c
-def setlimb(sp, a, j, b, f):
-    """Two straight bones with a small rounded corner at the joint (a quadratic fillet), keyed on frame f."""
+def setlimb(sp, a, j, b, f, ext=None):
+    """Two straight bones with a small rounded corner at the joint (a quadratic fillet), keyed on frame f.
+    ext: for each spline, how far past both end points it runs (an outline tube is longer than its fill, so cut ends get a line)."""
     r = .22; p0 = (j[0] + (a[0] - j[0]) * r, j[1] + (a[1] - j[1]) * r); p1 = (j[0] + (b[0] - j[0]) * r, j[1] + (b[1] - j[1]) * r); pts = [a]
     for k in range(5): t = k / 4; pts.append(((1 - t) ** 2 * p0[0] + 2 * t * (1 - t) * j[0] + t * t * p1[0], (1 - t) ** 2 * p0[1] + 2 * t * (1 - t) * j[1] + t * t * p1[1]))
     pts.append(b)
-    for sp_ in (sp if isinstance(sp, (list, tuple)) else [sp]):
-        for pt, q in zip(sp_.points, pts): pt.co = (q[0], q[1], 0, 1); pt.keyframe_insert('co', frame=f)
+    da = math.hypot(a[0] - j[0], a[1] - j[1]) or 1e-6; db = math.hypot(b[0] - j[0], b[1] - j[1]) or 1e-6
+    for n_, sp_ in enumerate(sp if isinstance(sp, (list, tuple)) else [sp]):
+        g = ext[n_] if ext else 0; pp = list(pts)
+        if g: pp[0] = (a[0] + (a[0] - j[0]) / da * g, a[1] + (a[1] - j[1]) / da * g); pp[-1] = (b[0] + (b[0] - j[0]) / db * g, b[1] + (b[1] - j[1]) / db * g)
+        for pt, q in zip(sp_.points, pp): pt.co = (q[0], q[1], 0, 1); pt.keyframe_insert('co', frame=f)
 
 # ---------------- the face rig: eyes, lids, pupils, brows and mouth are separate parts, so expressions change with the action
 # channels: eo eye openness, sl lid slant (deg, + = angry), by brow raise, ba brow angle (deg, + = angry), ms mouth curve (+ smile / - frown),
@@ -1053,10 +1093,10 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
     if SIL: bm_ = sil_mat(body_look); hm_ = sil_mat(head_look)
     hip = M2(R['bx'], 2.96); neck = M2(0, 1.02); bx, hw = R['bx'], R['hw']
     mx = -1 if face < 0 else 1; XM = lambda q: (q[0] * mx, q[1])
-    body = quad_obj('body', body_look, bm_, hip, pl, 0, mx); head = quad_obj('head', head_look, hm_, neck, pl, .015, mx)
+    body = quad_obj('body', body_look, bm_, hip, pl, 0, mx); head = quad_obj('head', head_look, hm_, neck, pl, .0015, mx)
     tw = quad_obj('twin', body_look, bm_, (0, 0), None, 0); tw.visible_shadow = True; tw.rotation_euler = (math.radians(90), 0, -math.atan2(-key_dir.x, -key_dir.y))
     for k in ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_volume_scatter'): setattr(tw, k, False)
-    sleeve, legm, skin, shoe = limb_mat(R['sleeve'], ink), limb_mat(R['leg'], ink), emit_mat('skin', R['skin'], .9), emit_mat('shoe', R['shoe'], .8); inkm = emit_mat('inkflat', INKC[:3], 1)
+    sleeve, legm, skin, shoe = limb_mat(R['sleeve'], ink), limb_mat(R['leg'], ink), emit_mat('skin', R['skin'], .9), emit_mat('shoe', R['shoe'], .8); inkm = emit_mat('inkflat', PINK if not SIL else INKC[:3], 1)
     if SIL: sleeve = legm = skin = shoe = emit_mat('silflat', SILC, 1)
     wide = R.get('wide', 1.0)
     def curve(name, mat, r, z, parent=None, n=7):
@@ -1065,34 +1105,37 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
         o.scale = (1, 1, FLAT)         # pressed flat like a paper cut-out, so the outline layers behind it stack by depth and never swallow it
         return o, sp
     PARTM, HAIRM, INKM, STM = OL['sil' if SIL else 'part'] * HW, OL['hair'] * HW, OL['ink'] * HW, OL['stick'] * HW; RIMX, RIMY = CUR['d'] * OL['rim'][0] * HW, OL['rim'][1] * HW
-    FLAT, DZ = .012, .0015                                # tube flattening, and the depth step between one part's own layers
+    FLAT, DZ = .003, .0004                                # tube flattening, and the depth step between one part's own layers
     rimc = RIM_OF.get(look, CUR['rim']); contm, stickm, rimm = emit_mat('contour', OL['ink_col'], 1), emit_mat('sticker', OL['stick_col'], 1), emit_mat('rimlight', rimc, 1)
     def flatcopy(name, data, mat, loc):
         o = bpy.data.objects.new(name, data); sc.collection.objects.link(o); o.parent = pl; o.location = loc; o.scale = (1, 1, FLAT); o.visible_shadow = False
         if mat: o.material_slots[0].link = 'OBJECT'; o.material_slots[0].material = mat
         return o
     def limb(name, mat, r, z):
-        """A limb, the way the old engine drew a part. On the limb: fill, a hairline of ink, the rim-light band (the hairline tube
-        shifted toward the light, so it only shows on the lit side) and the full ink line behind those. Far behind the whole
-        figure: the dark contour ring and the cream sticker border. Shadow figures get the fill and a thin ink only."""
+        """A limb, the way the old engine drew a part. On the limb: fill, a hairline of ink, the rim-light band (a copy of the
+        hairline tube shifted toward the light, so it only shows on the lit side) and the full ink line behind those. Just behind
+        the whole figure: the dark contour ring and the cream sticker border. The rim copy is a little SHORTER than the limb
+        (third item returned: how far each tube runs past the end points), so it never pokes out past a cut end onto the body.
+        Shadow figures get the fill and a thin ink only."""
         o, sp = curve(name, mat, r, z); sps = [sp]
-        if SIL: io, isp = curve(name + '_ink', inkm, r + PARTM, z - 3 * DZ); return o, sps + [isp]
-        ho, hsp = curve(name + '_hair', inkm, r + HAIRM, z - DZ); flatcopy(name + '_rim', ho.data, rimm, (RIMX, RIMY, z - 2 * DZ))
+        if SIL: io, isp = curve(name + '_ink', inkm, r + PARTM, z - 3 * DZ); return o, sps + [isp], (0, 0)
+        ho, hsp = curve(name + '_hair', inkm, r + HAIRM, z - DZ); ro, rsp = curve(name + '_rim', rimm, r + HAIRM, z - 2 * DZ); ro.location = (RIMX, RIMY, z - 2 * DZ)
         io, isp = curve(name + '_ink', inkm, r + PARTM, z - 3 * DZ)
-        co, csp = curve(name + '_cont', contm, r + PARTM + INKM, -.020); so, ssp = curve(name + '_st', stickm, r + PARTM + INKM + STM, -.030)
-        return o, sps + [hsp, isp, csp, ssp]
+        co, csp = curve(name + '_cont', contm, r + PARTM + INKM, CONT_Z); so, ssp = curve(name + '_st', stickm, r + PARTM + INKM + STM, STICK_Z)
+        return o, sps + [hsp, rsp, isp, csp, ssp], (0, 0, -(abs(RIMX) + RIMY), 0, 0, 0)
     def blobpart(name, rx, ry, mat, z):
         """Hand or foot: the same stack as a limb, as discs. Offsets ride in custom props."""
         k0 = max(.5, 1 - .016 * HW / min(rx, ry)); fx_, fy_ = rx * k0, ry * k0; out = []
-        layers = [(mat, 0, z, 0, 0), (inkm, PARTM, z - 3 * DZ / 3, 0, 0)] if SIL else [(mat, 0, z, 0, 0), (inkm, HAIRM, z - DZ / 3, 0, 0), (rimm, HAIRM, z - 2 * DZ / 3, RIMX, RIMY), (inkm, PARTM, z - DZ, 0, 0), (contm, PARTM + INKM, -.020, 0, 0), (stickm, PARTM + INKM + STM, -.030, 0, 0)]
+        layers = [(mat, 0, z, 0, 0), (inkm, PARTM, z - 3 * DZ / 3, 0, 0)] if SIL else [(mat, 0, z, 0, 0), (inkm, HAIRM, z - DZ / 3, 0, 0), (rimm, HAIRM, z - 2 * DZ / 3, RIMX, RIMY), (inkm, PARTM, z - DZ, 0, 0), (contm, PARTM + INKM, CONT_Z, 0, 0), (stickm, PARTM + INKM + STM, STICK_Z, 0, 0)]
         for m_, g, zz, ox, oy in layers:
             me = bpy.data.meshes.new(name); n = 22; me.from_pydata([(0, 0, 0)] + [(math.cos(i / n * 6.2832) * (fx_ + g), math.sin(i / n * 6.2832) * (fy_ + g), 0) for i in range(n)], [], [(0, i + 1, (i + 1) % n + 1) for i in range(n)])
             o = bpy.data.objects.new(name, me); sc.collection.objects.link(o); o.data.materials.append(m_); o.parent = pl; o.location.z = zz; o.visible_shadow = False; o['ox'] = ox; o['oy'] = oy; out.append(o)
         return out
-    # every part has its own depth slot (its layers take 3 * DZ below it), so no part's ink can cut through another part
-    arms = {sd: limb('arm', sleeve, .16 * U * wide - .003, (-.006 if (face and sd < 0) else (.034 if sd < 0 else .040))) for sd in (-1, 1)}; legs = {sd: limb('leg', legm, .185 * U * wide - .003, (.006 if sd < 0 else .0125)) for sd in (-1, 1)}
-    hands = {sd: blobpart('hand', .2 * U, .19 * U, skin, (.050 if sd < 0 else .053)) for sd in (-1, 1)}; feet = {sd: blobpart('foot', .34 * U, .14 * U, shoe, (.0185 if sd < 0 else .021)) for sd in (-1, 1)}
-    if not SIL: outline_card(body, body_look, hip, mx, 0, rimc); outline_card(head, head_look, neck, mx, .015, rimc, head=True)
+    # every part has its own depth slot 1.5 mm apart (its layers take 3 * DZ = 1.2 mm below it), so no part's ink can cut through another part:
+    # far arm -1.5, body 0, head 1.5 (face parts up to 2.8), legs 3 / 4.5, feet 6 / 7.5, arms 9 / 10.5, hands 12 / 13.5, fists 15 / 16.5 (mm)
+    arms = {sd: limb('arm', sleeve, .16 * U * wide - .003, (-.0015 if (face and sd < 0) else (.009 if sd < 0 else .0105))) for sd in (-1, 1)}; legs = {sd: limb('leg', legm, .185 * U * wide - .003, (.003 if sd < 0 else .0045)) for sd in (-1, 1)}
+    hands = {sd: blobpart('hand', .2 * U, .19 * U, skin, (.012 if sd < 0 else .0135)) for sd in (-1, 1)}; feet = {sd: blobpart('foot', .34 * U * (1 + (wide - 1) * .7), .14 * U, shoe, (.006 if sd < 0 else .0075)) for sd in (-1, 1)}
+    if not SIL: outline_card(body, body_look, hip, mx, 0, rimc); outline_card(head, head_look, neck, mx, .0015, rimc, head=True)
     if os.environ.get('OP09_NOBODY'): body.hide_render = head.hide_render = True          # debug: limbs and outline layers only
     props = {}; su = .72 * U
     def HP(hx, hy): q = M2(hx * .72, hy * .72 + .3); return ((q[0] - neck[0]) * mx, q[1] - neck[1])      # head art units -> the head object's own space
@@ -1100,23 +1143,23 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
     if SIL:   # two pale eyes glowing out of the dark
         eg = emit_mat('sileye', (.85, .95, 1.0), 2.2)
         for ex_ in (-.27, .27):
-            for o_ in disc_obj('eye', .075 * U, .035 * U, eg, eg, head, .004): o_.location.x, o_.location.y = HP(ex_, -.02)
+            for o_ in disc_obj('eye', .075 * U, .035 * U, eg, eg, head, .0004): o_.location.x, o_.location.y = HP(ex_, -.02)
     else:     # the acting face
         white, mdark = emit_mat('eyewhite', (.97, .95, .9), .95), emit_mat('mouthdark', (.32, .04, .07), .9); EY = .03 if look == 'fleetAdm' else -.02
         eyes = [] if look == 'iceAdm_nap' else ([(.5, -.04, -1)] if face else [(-.27, EY, -1), (.27, EY, 1)])       # (x, y, which end of the lid is the inner one)
         FR = dict(eyes=[], mouth=(.67, .5, .3) if face else (0, .49, .4))
         for (ex_, ey_, e_) in eyes:
-            dsc = disc_obj('eye', .24 * su, .21 * su, white, inkm, head, .006); pu = disc_obj('pupil', .1 * su, .1 * su, inkm, inkm, head, .01)
-            lid = rect_obj('lid', .52 * su, .095 * su, inkm, head, .012); br = rect_obj('brow', .54 * su, .12 * su, inkm, head, .013)
+            dsc = disc_obj('eye', .24 * su, .21 * su, white, inkm, head, .0006); pu = disc_obj('pupil', .1 * su, .1 * su, inkm, inkm, head, .001)
+            lid = rect_obj('lid', .52 * su, .095 * su, inkm, head, .0012); br = rect_obj('brow', .54 * su, .12 * su, inkm, head, .0013)
             FR['eyes'].append(dict(c=HP(ex_, ey_), e=e_, dsc=dsc, pu=pu, lid=lid, br=br, by=HP(ex_, ey_ - .37)[1]))
         mxp, myp, mw = FR['mouth']; FR['mc'] = HP(mxp, myp); FR['mw'] = mw * su
-        FR['line'] = curve('mouth', inkm, .03 * su, .008, head, 5); FR['open'] = disc_obj('mopen', .19 * su, .17 * su, mdark, inkm, head, .008)
-        tg = bpy.data.objects.new('teeth', None); sc.collection.objects.link(tg); tg.parent = head; tg.location = (*FR['mc'], .009); FR['teeth'] = tg
-        rect_obj('tb', mw * su * 1.2, .22 * su, inkm, tg, 0); rect_obj('tw', mw * su * 1.06, .14 * su, white, tg, .001)
-        for k_ in (-1, 0, 1): rect_obj('tl', .018 * su, .14 * su, inkm, tg, .002).location.x = k_ * mw * su * .27
+        FR['line'] = curve('mouth', inkm, .03 * su, .0008, head, 5); FR['open'] = disc_obj('mopen', .19 * su, .17 * su, mdark, inkm, head, .0008)
+        tg = bpy.data.objects.new('teeth', None); sc.collection.objects.link(tg); tg.parent = head; tg.location = (*FR['mc'], .0009); FR['teeth'] = tg
+        rect_obj('tb', mw * su * 1.2, .22 * su, inkm, tg, 0); rect_obj('tw', mw * su * 1.06, .14 * su, white, tg, .0001)
+        for k_ in (-1, 0, 1): rect_obj('tl', .018 * su, .14 * su, inkm, tg, .0002).location.x = k_ * mw * su * .27
     pw = cdef.get('power'); prop_sides = (-1, 1) if (pw and R.get('prop')) else ()          # powered up: both fists are wrapped (lava, or ice hugging the hand)
     for sd in prop_sides:
-        pm_, _ = card_mat(body_look + '_prop', MAG); anchor = M2(0, 0); props[sd] = quad_obj('prop', body_look + '_prop', pm_, anchor, pl, .06, mx); outline_card(props[sd], body_look + '_prop', anchor, mx, .06 + (.01 if sd > 0 else 0), rimc)
+        pm_, _ = card_mat(body_look + '_prop', MAG); anchor = M2(0, 0); props[sd] = quad_obj('prop', body_look + '_prop', pm_, anchor, pl, .015, mx); outline_card(props[sd], body_look + '_prop', anchor, mx, .015 + (.0015 if sd > 0 else 0), rimc)
     tmax = .36 if MAG else .48; tv.outputs[0].default_value = -1; acts = cdef.get('acts', []); x0, y0 = cdef.get('x', 0), cdef.get('y', 0)
     A1, A2, L1, L2 = .8 * U, .74 * U, 1.12 * U, 1.06 * U; dface = cdef.get('mood') or DEFFACE.get(look, 'neutral')
     SP = None                                           # spring state: every channel chases its target, overshoots a little and settles
@@ -1138,19 +1181,19 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
         th = -math.radians(c['lean']); ct, st = math.cos(th), math.sin(th)
         def lean_pt(p):  dx_, dy_ = p[0] - hip[0], p[1] - hip[1]; return (hip[0] + dx_ * ct - dy_ * st, hip[1] + dx_ * st + dy_ * ct)
         body.rotation_euler[2] = th * mx; body.keyframe_insert('rotation_euler', frame=f)
-        nk = lean_pt(neck); head.location = ((nk[0] + c['hd'][0] * U) * mx, nk[1] + c['hd'][1] * U, .015); head.rotation_euler[2] = (th * .6 - math.radians(c['tilt'])) * mx; head.keyframe_insert('location', frame=f); head.keyframe_insert('rotation_euler', frame=f)
+        nk = lean_pt(neck); head.location = ((nk[0] + c['hd'][0] * U) * mx, nk[1] + c['hd'][1] * U, .0015); head.rotation_euler[2] = (th * .6 - math.radians(c['tilt'])) * mx; head.keyframe_insert('location', frame=f); head.keyframe_insert('rotation_euler', frame=f)
         for sd in (-1, 1):
             S = lean_pt(M2(bx + sd * (hw - .1), 1.22)); T = M2(*c['h'][sd]); T = (T[0] + (nk[0] - neck[0]) * .5, T[1])
             E, T = ik2(S, T, A1, A2, lambda e, sd=sd: -e[1] * 1.0 + sd * e[0] * .6)            # elbow hangs down and out
             S, E, T = XM(S), XM(E), XM(T)
-            setlimb(arms[sd][1], S, E, T, f)
+            setlimb(arms[sd][1], S, E, T, f, arms[sd][2])
             show_hand = sd not in props
             for o in hands[sd]: o.location.x, o.location.y = T[0] + o['ox'], T[1] + o['oy']; o.scale = (1, 1, 1) if show_hand else (0, 0, 0); o.keyframe_insert('location', frame=f)
-            if sd in props: po = props[sd]; po.location = (T[0], T[1] + .03, .06 + (.01 if sd > 0 else 0)); po.keyframe_insert('location', frame=f)
+            if sd in props: po = props[sd]; po.location = (T[0], T[1] + .03, .015 + (.0015 if sd > 0 else 0)); po.keyframe_insert('location', frame=f)
             Hh = M2(bx + sd * (.06 if face else .28), 2.98); F = M2(*c['f'][sd])
             K, F = ik2(Hh, F, L1, L2, (lambda e: e[0]) if face else (lambda e, sd=sd: sd * e[0] * (1 if abs(F[0] - Hh[0]) < .25 * U else 0) + e[0] * (F[0] - Hh[0])))   # side-on: knees bend forward; front-on: outward
             Hh, K, F = XM(Hh), XM(K), XM(F)
-            setlimb(legs[sd][1], Hh, K, F, f)
+            setlimb(legs[sd][1], Hh, K, F, f, legs[sd][2])
             for o in feet[sd]: o.location.x, o.location.y = F[0] + (mx * .16 * U if face else sd * .1 * U) + o['ox'], F[1] + .03 + o['oy']; o.keyframe_insert('location', frame=f)
         if FR:                                                                                  # pose the face
             fc = face_at(acts, t, dface, seed); op = max(.05, fc['eo'])
@@ -1162,7 +1205,7 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
                 br = E_['br']; br.location.x, br.location.y = cx_, E_['by'] + fc['by'] * su + (.05 * su if (dface == 'smug' and E_['e'] > 0) else 0); br.rotation_euler[2] = math.radians(fc['ba']) * e_; br.keyframe_insert('location', frame=f); br.keyframe_insert('rotation_euler', frame=f)
             mcx, mcy = FR['mc']; mw_ = FR['mw']; opened = fc['mo'] > .08; teeth = fc['mt'] > .5
             for i_, pt in enumerate(FR['line'][1].points): u_ = i_ / 4 * 2 - 1; pt.co = (u_ * mw_ / 2, fc['ms'] * .11 * su * (u_ * u_ - .5), 0, 1); pt.keyframe_insert('co', frame=f)
-            ln = FR['line'][0]; ln.location = (mcx, mcy, .008); ln.scale = (0, 0, 0) if (opened or teeth) else (1, 1, 1); ln.keyframe_insert('scale', frame=f)
+            ln = FR['line'][0]; ln.location = (mcx, mcy, .0008); ln.scale = (0, 0, 0) if (opened or teeth) else (1, 1, 1); ln.keyframe_insert('scale', frame=f)
             for o in FR['open']: o.location.x, o.location.y = mcx, mcy - .03 * su; o.scale = (.8 + .25 * fc['mo'], fc['mo'], 1) if (opened and not teeth) else (0, 0, 0); o.keyframe_insert('scale', frame=f)
             FR['teeth'].scale = (1, 1, 1) if teeth else (0, 0, 0); FR['teeth'].keyframe_insert('scale', frame=f)
     if MAG and pw:
@@ -1211,7 +1254,7 @@ def build(i, sh, nfr):
     builder(sh, rnd, cam, nfr, ink)
     for k_, c in enumerate(sh.get('cast', [])): (toon(c, cam, key_dir, nfr, ink, 1.7 * k_ + i) if c['look'] in RIGS or c['look'] == 'iceAdm_nap' else card(c, cam, key_dir, nfr, ink))
     for fx in sh.get('fx', []):
-        if fx.startswith('bursts:'): [burst(cam, float(x)) for x in fx[7:].split(',')]
+        if fx.startswith('bursts:'): [burst(cam, float(x.split('@')[0]), False, (float(x.split('@')[1]) if '@' in x else 0, -.5, 1.5)) for x in fx[7:].split(',')]      # 't@x': time and where across the frame
         elif fx.startswith('bigburst:'): burst(cam, float(fx[9:]), True)
         elif fx == 'blizzard': motes(rnd, (1, 1, 1), 2.2, 340, ((-9, 9), (-3, 14), (.2, 7.5)), (-3.2, -1.4), nfr, radius=.03)
         elif fx == 'daynight':   # ten days go by: the sky dims and brightens
@@ -1219,10 +1262,10 @@ def build(i, sh, nfr):
         elif fx == 'zzz':
             zm = emit_mat('zzz', (1, 1, 1), 2.5)
             for k in range(3):
-                bpy.ops.object.text_add(location=(.55 + k * .22, -.3, 2.25 + k * .3)); z = bpy.context.object; z.data.body = 'Z'; z.data.extrude = .01; z.data.materials.append(zm); z.constraints.new('COPY_ROTATION').target = cam; z.visible_shadow = False
+                bpy.ops.object.text_add(location=(.32 + k * .15, -.3, 2.25 + k * .3)); z = bpy.context.object; z.data.body = 'Z'; z.data.extrude = .01; z.data.materials.append(zm); z.constraints.new('COPY_ROTATION').target = cam; z.visible_shadow = False
                 f0 = 1 + k * 9
                 for f, s_ in ((f0, 0.0), (f0 + 6, .22 + k * .07), (f0 + 40, .26 + k * .07)): z.scale = (s_, s_, s_); z.keyframe_insert('scale', frame=f)
-                z.keyframe_insert('location', frame=f0); z.location.z += .5; z.location.x += .2; z.keyframe_insert('location', frame=f0 + 60)
+                z.keyframe_insert('location', frame=f0); z.location.z += .5; z.location.x += .08; z.keyframe_insert('location', frame=f0 + 60)
     try:
         ng = bpy.data.node_groups.new('comp', 'CompositorNodeTree'); sc.compositing_node_group = ng; ng.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor')
         rl = ng.nodes.new('CompositorNodeRLayers'); go = ng.nodes.new('NodeGroupOutput'); gl = ng.nodes.new('CompositorNodeGlare')
