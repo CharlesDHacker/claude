@@ -738,7 +738,45 @@ def stripe_mat(name, c1, c2, k=2.2, slant=.6):
 def glass_mat(name, col=(.7, .9, 1.0), a=.78):
     m = bpy.data.materials.new(name); nt = nodes(m); tr = N(nt, 'ShaderNodeBsdfTransparent'); lw = N(nt, 'ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .35
     e = emission(nt, col, .9); finish(nt, mixsh(nt, mth(nt, 'MAXIMUM', 1 - a, mth(nt, 'MULTIPLY', lw.outputs['Facing'], .8)), tr.outputs[0], e)); return m
+
+# ======================= the living world (docs/ref/op10/creator_living_world.mp4): buildings bounce to the beat, windows light up in
+# waves and flicker, signs blink, round towers turn, rings spin, balloons bob, lights pool on the ground =======================
+LIVE = dict(nfr=1, beat=60 / 96)          # set per shot by the jungle/lab builders; the music bed runs at 96 BPM
+def emit_strength(m):
+    for n_ in m.node_tree.nodes:
+        if n_.type == 'EMISSION': return n_.inputs['Strength']
+def anim_emit(m, base, amp, period, phase=0.0, kind='pulse'):
+    """Key a material's emission strength over the shot: 'pulse' (smooth glow), 'flicker' (lights catching), 'wave' (off, then on and staying on)."""
+    st = emit_strength(m); nfr = LIVE['nfr']
+    if st is None: return
+    for f in range(1, nfr + 1, 2):
+        t = (f - 1) / FPS
+        if kind == 'pulse': v = base + amp * (.5 + .5 * math.sin((t / period + phase) * 2 * math.pi))
+        elif kind == 'flicker': v = base + amp * (1 if math.sin(t * 37 + phase * 11) + math.sin(t * 13 + phase * 5) > -.3 else .15)
+        else: v = base * .15 + (base + amp - base * .15) * min(1, max(0, (t - phase) / .25))
+        st.default_value = v; st.keyframe_insert('default_value', frame=f)
+def live_group(fn, x, y, bounce=.035, spin=0.0, phase=0.0):
+    """Build something with fn(), gather what it made under one empty at its foot, and key a squash-and-stretch bounce on the beat
+    (and an optional slow turn), so the city moves like the reference's."""
+    before = set(bpy.data.objects); fn(); new = [o for o in bpy.data.objects if o not in before and o.parent is None]
+    e = bpy.data.objects.new('livegroup', None); bpy.context.scene.collection.objects.link(e); e.location = (x, y, 0)
+    for o in new: o.parent = e; o.matrix_parent_inverse = e.matrix_world.inverted()
+    nfr, beat = LIVE['nfr'], LIVE['beat']
+    for f in range(1, nfr + 1, 2):
+        t = (f - 1) / FPS; b = (t / beat + phase) % 1.0; pop = math.exp(-b * 6) * math.sin(b * math.pi * 2.5)
+        e.scale = (1 - bounce * .5 * pop, 1 - bounce * .5 * pop, 1 + bounce * pop); e.keyframe_insert('scale', frame=f)
+        if spin: e.rotation_euler[2] = spin * t; e.keyframe_insert('rotation_euler', frame=f)
+    return e
+def light_pool(x, y, r, col, strength=.8):
+    """A soft glowing pool of light on the ground (under lamps, in front of doors, round glowing tanks)."""
+    m = bpy.data.materials.new('pool'); nt = nodes(m); tc = N(nt, 'ShaderNodeTexCoord'); gr = N(nt, 'ShaderNodeTexGradient'); gr.gradient_type = 'SPHERICAL'
+    mp = N(nt, 'ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1 / r, 1 / r, 1); L(nt, tc.outputs['Object'], mp.inputs['Vector']); L(nt, mp.outputs['Vector'], gr.inputs['Vector'])
+    tr = N(nt, 'ShaderNodeBsdfTransparent'); add = N(nt, 'ShaderNodeAddShader'); L(nt, tr.outputs[0], add.inputs[0]); L(nt, emission(nt, col, strength), add.inputs[1])
+    finish(nt, mixsh(nt, gr.outputs['Fac'], tr.outputs[0], add.outputs[0]));
+    o = cyl('lightpool', (x, y, .02), r, .002, m, 40); o.visible_shadow = False; return o
 def windows_ring(x, y, z, r, n, h, mat):
+    if emit_strength(mat) is not None and LIVE['nfr'] > 1:   # every ring of windows gets its own lights: some switch on in a wave, some flicker
+        mat = mat.copy(); k_ = random.random(); anim_emit(mat, .5, 1.1, 1.0, k_ * 1.2, 'wave' if k_ < .5 else 'flicker')
     for k in range(n):
         a = k / n * 2 * math.pi; w_ = box('win', (x + math.cos(a) * r, y + math.sin(a) * r, z), (.06, 2 * math.pi * r / n * .45, h), mat); w_.rotation_euler[2] = a; w_.visible_shadow = False
 def palm2(x, y, h, rnd, ink):
@@ -796,7 +834,8 @@ def controller_sign(x, y, z, ink):
     box('signpost', (x, y + .1, z / 2), (.25, .25, z), toon_mat('tgrey', (.6, .62, .7), .35))
 def ring_chain(pts, gold):
     for i in range(len(pts) - 1):
-        a, b = pts[i], pts[i + 1]; ang = math.atan2(b[1] - a[1], b[0] - a[0]); torus('chainring', a, .6, .1, gold, (math.pi / 2, 0, ang + (math.pi / 2 if i % 2 else 0)), 28)
+        a, b = pts[i], pts[i + 1]; ang = math.atan2(b[1] - a[1], b[0] - a[0]); o = torus('chainring', a, .6, .1, gold, (math.pi / 2, 0, ang + (math.pi / 2 if i % 2 else 0)), 28)
+        for f in (1, max(2, LIVE['nfr'])): o.rotation_euler[1] = (f / FPS) * 2.2 + i * .4; o.keyframe_insert('rotation_euler', frame=f)      # each ring turns as the chain floats
 PASTEL = ((.35, .78, .85), (.98, .55, .45), (1.0, .82, .38), (.66, .55, .92), (.45, .62, .98), (.55, .85, .55), (.98, .62, .8))
 def fut_building(x, y, rnd, ink, kind=None, h=None):
     """One retro-future building, smooth and dressed: round tower with disc floors, rounded block with portholes and a roof dome,
@@ -831,10 +870,10 @@ def fut_building(x, y, rnd, ink, kind=None, h=None):
 def city_fill(rnd, ink):
     """Fill the space behind the plaza with MORE of the detailed reference buildings (glass domes on gold saucers, blue domed towers,
     bulb towers, block towers, kiosks), not generic shapes (user: the generic filler looked worse than the hero buildings)."""
-    for (x, y, k) in ((-5.6, 14.5, .55), (6.2, 15.5, .6), (11.5, 21, .7), (-12, 16, .6), (2.5, 31, .75)): dome_saucer(x, y, k, rnd, ink)
-    for (x, y, h) in ((8.5, 30, 12), (-4.5, 31, 15), (-14, 34, 10)): blue_tower(x, y, h, rnd, ink)
-    bulb_tower(-8.5, 42, ink); block_tower(11, 13.5, ink, rnd)
-    for (x, y) in ((-3.6, 11), (3.8, 11.5), (-8.2, 12)): fut_building(x, y, rnd, ink, 'kiosk')
+    for j, (x, y, k) in enumerate(((-5.6, 14.5, .55), (6.2, 15.5, .6), (11.5, 21, .7), (-12, 16, .6), (2.5, 31, .75))): live_group(lambda x=x, y=y, k=k: dome_saucer(x, y, k, rnd, ink), x, y, .03, .25 * (1 if j % 2 else -1), j * .17)
+    for j, (x, y, h) in enumerate(((8.5, 30, 12), (-4.5, 31, 15), (-14, 34, 10))): live_group(lambda x=x, y=y, h=h: blue_tower(x, y, h, rnd, ink), x, y, .025, .12, .3 + j * .21)
+    live_group(lambda: bulb_tower(-8.5, 42, ink), -8.5, 42, .05, 0, .5); live_group(lambda: block_tower(11, 13.5, ink, rnd), 11, 13.5, .04, 0, .1)
+    for j, (x, y) in enumerate(((-3.6, 11), (3.8, 11.5), (-8.2, 12))): live_group(lambda x=x, y=y: fut_building(x, y, rnd, ink, 'kiosk'), x, y, .06, 0, j * .33)
     gold = toon_mat('gold', (1.0, .78, .2), .45)
     for (x, y) in ((-9.5, 10.5), (9.2, 10)):                              # more star poles
         st = cyl('starpole', (x, y, 2.8), .28, 5.6, toon_mat('tred', (.95, .25, .25), .5), 24, sm=True, r2=.1); inkhull(st, ink, .04); torus('starring', (x, y, 4.8), .8, .12, gold)
@@ -842,13 +881,18 @@ def city_fill(rnd, ink):
         bm = bmesh.new(); vv = [bm.verts.new((a * .7, 0, b * .7)) for a, b in star]; bm.faces.new(vv); so = _mesh_obj('star', bm, (x, y, 6.2), toon_mat('starg', (1, .82, .25), .55)); so.modifiers.new('sol', 'SOLIDIFY').thickness = .2; inkhull(so, ink, .03)
     white = toon_mat('twhite', (.95, .96, 1), .5)
     for k in range(6):                                                    # a few floating balloons
-        x, y, z = rnd.uniform(-12, 12), rnd.uniform(18, 32), rnd.uniform(10, 16); col = rnd.choice(PASTEL); b = ball('balloon', (x, y, z), .9, toon_mat('bal%d' % k, col, .5)); b.scale.z = 1.2; inkhull(b, ink, .03)
-        cyl('balstring', (x, y, z - 1.7), .02, 1.4, white, 6); cyl('balbasket', (x, y, z - 2.5), .28, .3, gold, 16, sm=True)
+        x, y, z = rnd.uniform(-12, 12), rnd.uniform(18, 32), rnd.uniform(10, 16); col = rnd.choice(PASTEL)
+        def bal(x=x, y=y, z=z, col=col, k=k):
+            b = ball('balloon', (x, y, z), .9, toon_mat('bal%d' % k, col, .5)); b.scale.z = 1.2; inkhull(b, ink, .03); cyl('balstring', (x, y, z - 1.7), .02, 1.4, white, 6); cyl('balbasket', (x, y, z - 2.5), .28, .3, gold, 16, sm=True)
+        e = live_group(bal, x, y, 0, 0)
+        for f in range(1, LIVE['nfr'] + 1, 3): e.location.z = .35 * math.sin((f / FPS) * 1.7 + k); e.keyframe_insert('location', frame=f)     # bobbing
     for s_ in (-1, 1):                                                    # hedges and lamp posts lining the plaza edge
         for k in range(5):
             x = s_ * (3.2 + k * 1.7); hd = ball('hedge', (x, 9.2, .45), .6, toon_mat('hedge', (.16, .55, .28), .38)); hd.scale = (1.3, .8, .75); inkhull(hd, ink, .03)
-            cyl('lamp', (x + s_ * .8, 8.8, 1.4), .07, 2.8, white, 12); ball('lampglobe', (x + s_ * .8, 8.8, 2.9), .25, emit_mat('lampg', (1, .95, .8), 1.3))
+            cyl('lamp', (x + s_ * .8, 8.8, 1.4), .07, 2.8, white, 12); lg_ = emit_mat('lampg', (1, .95, .8), 1.3); ball('lampglobe', (x + s_ * .8, 8.8, 2.9), .25, lg_); anim_emit(lg_, 1.0, .8, 1.6, rnd.random(), 'pulse')
+            light_pool(x + s_ * .8, 8.8, 1.3, (1, .9, .6), .5)
 def set_jungle(sh, rnd, cam, nfr, ink):
+    LIVE['nfr'] = nfr
     """The future island: a plaza in a retro-future city (see the header above)."""
     tm = bpy.data.materials.new('plaza'); nt = nodes(tm); tc = N(nt, 'ShaderNodeTexCoord'); br = N(nt, 'ShaderNodeTexBrick'); L(nt, tc.outputs['Object'], br.inputs['Vector'])
     br.inputs['Color1'].default_value = (*vivid((.62, .55, .5)), 1); br.inputs['Color2'].default_value = (*vivid((.5, .54, .68)), 1); br.inputs['Mortar'].default_value = (*vivid((.32, .3, .4)), 1)
@@ -864,7 +908,10 @@ def set_jungle(sh, rnd, cam, nfr, ink):
     puffs(rnd, cam, 6, ((-9, -6), (4, 9), (.5, 1.2)), (.7, 1.2), (.12, .5, .25), .38, 0, nfr, ink); puffs(rnd, cam, 6, ((6, 9), (4, 9), (.5, 1.2)), (.7, 1.2), (.12, .5, .25), .38, 0, nfr, ink)
     for x_, y_ in ((-3.2, 7.5), (3.4, 7.8)):                            # traffic lights
         box('tlpole', (x_, y_, 1.6), (.12, .12, 3.2), toon_mat('tgrey', (.6, .62, .7), .35)); hb = box('tlbox', (x_, y_, 3.4), (.45, .35, 1.2), toon_mat('tlgreen', (.25, .55, .35), .3)); inkhull(hb, ink, .03)
-        for j, col in enumerate(((1, .25, .2), (1, .8, .2), (.3, 1, .4))): ball('tlamp', (x_, y_ - .2, 3.75 - j * .36), .13, emit_mat('tl%d' % j, col, 1.4))
+        for j, col in enumerate(((1, .25, .2), (1, .8, .2), (.3, 1, .4))):
+            tm_ = emit_mat('tl%d' % j, col, 1.4); ball('tlamp', (x_, y_ - .2, 3.75 - j * .36), .13, tm_)
+            st_ = emit_strength(tm_)
+            for f in range(1, LIVE['nfr'] + 1, 2): st_.default_value = 2.2 if int(((f - 1) / FPS) / .8 + j * 2) % 3 == 0 else .2; st_.keyframe_insert('default_value', frame=f)     # the lights cycle
     city_fill(rnd, ink)
     dome_saucer(-1.5, 22, .9, rnd, ink); dome_saucer(9, 30, .75, rnd, ink); dome_saucer(-13, 34, .7, rnd, ink)
     blue_tower(-9, 20, 11, rnd, ink); blue_tower(14, 24, 13, rnd, ink); bulb_tower(4.5, 36, ink); block_tower(-17, 26, ink, rnd)
@@ -885,6 +932,7 @@ def set_jungle(sh, rnd, cam, nfr, ink):
     puffs(rnd, cam, 8, ((-70, 70), (80, 150), (20, 60)), (7, 13), (1, 1, 1), .68, 1.5, nfr, ink)
     motes(rnd, (1.0, .7, .3), 5, 30, ((-4, 4), (2.5, 8), (.5, 3.5)), (.6, 1.4), nfr)        # sparks stay behind the cast (one drifted across a face)
 def set_lab(sh, rnd, cam, nfr, ink):
+    LIVE['nfr'] = nfr
     """The cloning lab (see the header above)."""
     fm = bpy.data.materials.new('labfloor'); ntf = nodes(fm); tcf = N(ntf, 'ShaderNodeTexCoord'); br = N(ntf, 'ShaderNodeTexBrick'); L(ntf, tcf.outputs['Object'], br.inputs['Vector'])
     br.inputs['Color1'].default_value = (.16, .34, .4, 1); br.inputs['Color2'].default_value = (.18, .38, .44, 1); br.inputs['Mortar'].default_value = (.08, .18, .24, 1); br.inputs['Scale'].default_value = .5
@@ -898,7 +946,7 @@ def set_lab(sh, rnd, cam, nfr, ink):
     for k in range(-4, 5): box('wallpanel', (k * 3.2, 8.72, 4.5), (2.8, .06, 5.5), toon_mat('lpanel', (.26, .46, .56), .4)); box('wallstrip', (k * 3.2, 8.68, 1.3), (2.4, .05, .12), cyan)
     for (x, y, w, h) in ((-6.5, 6.5, 3.2, 4.2), (6.5, 6.0, 3.4, 4.6), (-3.2, 7.6, 2.4, 3.0), (3.4, 7.8, 2.2, 3.4)):          # machines with light strips and hazard bands
         m_ = box('machine', (x, y, h / 2), (w, 1.8, h), navy); bv = m_.modifiers.new('bevel', 'BEVEL'); bv.width = .12; bv.segments = 3; inkhull(m_, ink, .05)
-        for j in range(3): box('mstrip', (x - w * .3 + j * .25, y - .92, h * .62), (.1, .04, h * .3), cyan)
+        for j in range(3): cy_ = emit_mat('lcyanf', (.3, .95, 1.0), 1.5); anim_emit(cy_, .8, 1.2, .9, rnd.random(), 'flicker'); box('mstrip', (x - w * .3 + j * .25, y - .92, h * .62), (.1, .04, h * .3), cy_)
         box('mhaz', (x + w * .1, y - .92, h * .85), (w * .5, .05, .35), haz); box('mpanel', (x + w * .15, y - .93, h * .35), (w * .35, .04, h * .25), navy2)
     lens = (6.2, 4.6, 3.0)                                               # the bolted porthole machine
     c = cyl('porthousing', lens, 1.6, 2.2, steel, 48, (math.radians(90), 0, math.radians(20)), sm=True); inkhull(c, ink, .05)
@@ -907,14 +955,17 @@ def set_lab(sh, rnd, cam, nfr, ink):
     for k in range(14): a = k / 14 * 2 * math.pi; ball('bolt', (lens[0] - .35 + math.cos(a) * 1.35 * math.cos(math.radians(20)), lens[1] - 1.12 + math.cos(a) * 1.35 * math.sin(math.radians(20)), lens[2] + math.sin(a) * 1.35), .08, band)
     cyl('porthaz', (lens[0], lens[1], 1.0), 1.7, .5, haz, 48, sm=True)
     liquid = bpy.data.materials.new('tankliquid'); nl = nodes(liquid); tr = N(nl, 'ShaderNodeBsdfTransparent'); lw = N(nl, 'ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .4
-    finish(nl, mixsh(nl, mth(nl, 'MAXIMUM', .45, lw.outputs['Facing']), tr.outputs[0], emission(nl, (.25, 1.0, .5), 1.25)))
+    finish(nl, mixsh(nl, mth(nl, 'MAXIMUM', .45, lw.outputs['Facing']), tr.outputs[0], emission(nl, (.25, 1.0, .5), 1.25))); anim_emit(liquid, .9, .9, 1.4, 0, 'pulse')
     dark = emit_mat('tankkid', (.03, .18, .1), 1)
     for i, (x, y) in enumerate(((0, 1.6), (-2.6, 2.6), (2.6, 2.6), (-4.8, 4.0))):              # green egg capsules on hose feet
         cyl('capbase', (x, y, .55), .95, .5, steel, 40, sm=True); torus('capband', (x, y, .82), .95, .07, band); cyl('capcollar', (x, y, 1.0), .82, .35, navy, 40, sm=True)
         e = ball('capsule', (x, y, 2.35), 1.0, liquid); e.scale = (.95, .95, 1.35); e.visible_shadow = False; torus('caprim', (x, y, 3.45), .55, .08, band)
         cyl('captop', (x, y, 3.75), .55, .5, steel, 32, sm=True, r2=.3); cyl('captube', (x, y, 5.5), .12, 3.2, black, 16)
         b = ball('kid', (x, y + .05, 2.25), .3, dark); b.scale.z = 1.45; ball('kidhead', (x, y + .05, 2.9), .24, dark)
-        for j in range(6): ball('bubble', (x + rnd.uniform(-.5, .5), y - .4, rnd.uniform(1.4, 3.3)), .05, emit_mat('bubble', (.85, 1, .9), 1.5))
+        light_pool(x, y - .2, 1.9, (.3, 1, .55), .6)
+        for j in range(6):
+            bb = ball('bubble', (x + rnd.uniform(-.5, .5), y - .4, 1.4), .05, emit_mat('bubble', (.85, 1, .9), 1.5)); z0 = rnd.uniform(0, 1.9)
+            for f in range(1, nfr + 1, 3): bb.location.z = 1.4 + (z0 + (f / FPS) * .9) % 1.9; bb.keyframe_insert('location', frame=f)     # bubbles rising and looping
         for a in (0, 1.6, 3.2, 4.7):                                    # curved black hoses splaying out to the floor
             ca, sa = math.cos(a), math.sin(a); tube_curve('hose', [(x + ca * .5, y + sa * .5, .5), (x + ca * 1.0, y + sa * 1.0, .45), (x + ca * 1.35, y + sa * 1.35, .2), (x + ca * 1.45, y + sa * 1.45, .02)], .14, black, ink)
             for t_ in (.3, .7): torus('hoseband', (x + ca * (1.0 + .4 * t_), y + sa * (1.0 + .4 * t_), .38 - .3 * t_), .15, .03, band, (0, math.radians(60), a))
