@@ -1465,7 +1465,8 @@ def build(i, sh, nfr):
     sc.render.engine = 'CYCLES'; cy = sc.cycles; cy.device = 'CPU'; cy.samples = SAMPLES; cy.seed = 0; cy.use_animated_seed = False; cy.use_adaptive_sampling = False
     try: cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'
     except TypeError: cy.use_denoising = False
-    cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transmission_bounces, cy.transparent_max_bounces = 5, 2, 2, 4, 96      # every card and outline layer is a see-through quad: a ray can cross dozens where two characters overlap (12 left black bars there)
+    cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transmission_bounces, cy.transparent_max_bounces = 5, 2, 2, 4, 96
+    if os.environ.get('OP09_FAST'): cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transmission_bounces = 2, 1, 1, 1      # flat toon shading needs almost no indirect light      # every card and outline layer is a see-through quad: a ray can cross dozens where two characters overlap (12 left black bars there)
     cy.sample_clamp_indirect = 8; cy.caustics_reflective = cy.caustics_refractive = False; sc.render.use_persistent_data = True
     sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1080, 1920, PCT
     sc.render.fps = FPS; sc.frame_start, sc.frame_end = 1, nfr; sc.render.image_settings.file_format = 'PNG'
