@@ -168,8 +168,8 @@ SKIES = {
  'day': dict(h=(.78, .9, 1.0), z=(.08, .26, .72), mid=((.08, (.62, .82, 1.0)), (.3, (.24, .5, .92))), cloud=((1, 1, 1), (.9, .93, 1), (1, 1, 1)), sun=(1, .97, .85), key=(1.0, .93, .8), kdir=(.35, -.55, -.75), ken=3.2, fill=(.7, .82, 1.0)),
  'hall': dict(h=(.72, .8, .95), z=(.55, .62, .9), mid=((.3, (.66, .74, .95)),), cloud=((.7, .78, .95), (.6, .68, .92), (.66, .74, .95)), sun=(.9, .95, 1), key=(.95, .95, 1.0), kdir=(.25, -.5, -.8), ken=3.2, fill=(.7, .75, 1.0)),
 }
-HDR = dict(dusk=('sky_sunset_4k.hdr', 14, (.86, .78, 1.22), 1.5, .62, .35), magma=('sky_sunset_4k.hdr', 14, (1.25, .38, .3), 1.3, .4, .3), dusk_i=('sky_sunset_4k.hdr', 215, (.86, .78, 1.22), 1.5, .62, .4),
-           day=('sky_day_4k.hdr', 200, (1, 1, 1), 1.25, 1.0, .5), hall=('sky_day_4k.hdr', 200, (1, 1, 1.05), 1.1, 1.0, .6))
+HDR = dict(dusk=('sky_sunset_4k.hdr', 14, (.8, .62, 1.35), 2.3, .8, .45), magma=('sky_sunset_4k.hdr', 14, (1.5, .34, .2), 1.9, .55, .35), dusk_i=('sky_sunset_4k.hdr', 215, (.8, .62, 1.35), 2.3, .8, .5),
+           day=('sky_day_4k.hdr', 200, (.9, 1, 1.1), 1.7, 1.0, .55), hall=('sky_day_4k.hdr', 200, (1, 1, 1.05), 1.1, 1.0, .6))
 def world(kind):
     S = SKIES[kind]; f, rot, tint, sat, cam_s, lit_s = HDR[kind]; w = bpy.data.worlds.new('w'); bpy.context.scene.world = w; nt = nodes(w)
     tc = N(nt, 'ShaderNodeTexCoord'); mp = N(nt, 'ShaderNodeMapping'); mp.inputs['Rotation'].default_value[2] = math.radians(rot); L(nt, tc.outputs['Generated'], mp.inputs['Vector'])
@@ -279,10 +279,28 @@ def dress_magma(rnd, ink, xr=(-14, 14)):
 def crowd(look, spots, cam, key_dir, nfr, ink):
     for k, (x, y) in enumerate(spots): card(dict(look=look, x=x, y=y, flip=bool(k % 2), moves=[]), cam, key_dir, nfr, ink)
 
+
+def puffs(rnd, cam, n, box_, size, col, emit=.55, rise=0.0, nfr=1, ink=None, grow=None):
+    """Chunky cartoon clouds / smoke: clusters of flattened spheres, toon-shaded, with an ink outline."""
+    m = toon_mat('puff%d' % int(col[0] * 99 + col[2] * 7), col, emit); out = []
+    for k in range(n):
+        cx, cy, cz = (rnd.uniform(*box_[i]) for i in range(3)); sz = rnd.uniform(*size); e = bpy.data.objects.new('puff', None); bpy.context.scene.collection.objects.link(e); e.location = (cx, cy, cz)
+        for j in range(rnd.randint(5, 8)):
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=8, radius=sz * rnd.uniform(.35, .6), location=(rnd.uniform(-sz, sz) * .8, rnd.uniform(-sz, sz) * .3, rnd.uniform(-sz, sz) * .28)); o = bpy.context.object
+            o.data.materials.append(m); o.parent = e; o.visible_shadow = False
+            for p_ in o.data.polygons: p_.use_smooth = True
+            if ink: inkhull(o, ink, sz * .03)
+        if rise or grow is not None:
+            f0 = 1 if grow is None else int(grow * FPS) + rnd.randint(0, 8)
+            if grow is not None: e.scale = (.02, .02, .02); e.keyframe_insert('scale', frame=f0); e.scale = (1, 1, 1); e.keyframe_insert('scale', frame=f0 + 8)
+            e.keyframe_insert('location', frame=1); e.location.z += rise; e.location.x += rise * .25; e.keyframe_insert('location', frame=max(2, nfr))
+        out.append(e)
+    return out
+
 # ---------------- sets ----------------
 def ground(name, build_shader, size=400, z=0):
     m = bpy.data.materials.new(name); nt = nodes(m); tc = N(nt, 'ShaderNodeTexCoord'); finish(nt, build_shader(nt, tc)); return plane(name, (0, 0, z), size, size, m), m
-def sea(z=-.4, col=(.04, .1, .3)):
+def sea(z=-.4, col=(.02, .3, .8)):
     m = bpy.data.materials.new('sea'); nt = nodes(m); b = N(nt, 'ShaderNodeBsdfPrincipled'); b.inputs['Base Color'].default_value = (*col, 1); b.inputs['Roughness'].default_value = .18
     wv = N(nt, 'ShaderNodeTexWave'); wv.inputs['Scale'].default_value = .4; bp = N(nt, 'ShaderNodeBump'); bp.inputs['Strength'].default_value = .08
     L(nt, wv.outputs['Fac'], bp.inputs['Height']); L(nt, bp.outputs['Normal'], b.inputs['Normal']); finish(nt, b.outputs[0]); return plane('sea', (0, 0, z), 4000, 4000, m)
@@ -292,17 +310,20 @@ def set_ice(sh, rnd, cam, nfr, ink):
     spikes(rnd, ice_mat(), ink, (.4, 4.2), 16, grow=0.0 if sh.get('cast') else None)
     dress_ice(rnd, ink)
     veils(rnd, cam, mist_mat((.8, .88, 1.0), .45), 6, ((-2.5, 2.5), (-1.2, 2.5), (.2, .3)), (2.5, 4), 0, nfr)
+    puffs(rnd, cam, 9, ((-60, 60), (40, 120), (14, 46)), (6, 13), (1.0, .82, .9), .6, 1.5, nfr, ink)
     motes(rnd, (.8, .95, 1), 6, 90, ((-3, 3), (-1.5, 6), (0, 3.2)), (.4, 1.1), nfr)
 def set_magma(sh, rnd, cam, nfr, ink):
     ground('floor', lambda nt, tc: sh_lava(nt, tc))
     spikes(rnd, lavarock_mat(), ink, (.4, 4.2), 14, grow=0.0 if sh.get('cast') else None)
     dress_magma(rnd, ink)
-    veils(rnd, cam, mist_mat((.42, .22, .2), .6), 7, ((-2.5, 2.5), (-1.2, 3), (.4, 1.8)), (2, 3.5), .7, nfr)
+    puffs(rnd, cam, 8, ((-9, 9), (6, 26), (2.5, 9)), (1.2, 2.6), (.3, .16, .16), .35, 2.5, nfr, ink)
+    puffs(rnd, cam, 8, ((-60, 60), (40, 120), (14, 46)), (6, 13), (1.0, .5, .3), .5, 1.5, nfr, ink)
     motes(rnd, (1.0, .38, .06), 14, 90, ((-3, 3), (-1.5, 6), (0, 3.2)), (1.4, 3.0), nfr)
 def set_duel(sh, rnd, cam, nfr, ink):
     ground('floor', lambda nt, tc: mixsh(nt, split_fac(nt, tc), sh_frost(nt, tc), sh_lava(nt, tc)))
     spikes(rnd, ice_mat(), ink, (-3.2, 4.6), 12, spread=2.6, xclamp=(-9, -.9)); spikes(rnd, lavarock_mat(), ink, (3.2, 4.6), 12, spread=2.6, xclamp=(.9, 9))
     dress_ice(rnd, ink, (-14, -1.2)); dress_magma(rnd, ink, (1.2, 14))
+    puffs(rnd, cam, 5, ((-60, -4), (40, 120), (14, 46)), (6, 13), (1.0, .82, .9), .6, 1.5, nfr, ink); puffs(rnd, cam, 5, ((4, 60), (40, 120), (14, 46)), (6, 13), (1.0, .5, .3), .5, 1.5, nfr, ink); puffs(rnd, cam, 6, ((1.5, 9), (5, 22), (2.5, 8)), (1.2, 2.4), (.3, .16, .16), .35, 2.5, nfr, ink)
     veils(rnd, cam, mist_mat((.8, .88, 1.0), .45), 4, ((-3.5, -.6), (-1.2, 2.5), (.2, .3)), (2.5, 4), 0, nfr)
     veils(rnd, cam, mist_mat((.42, .22, .2), .6), 4, ((.6, 3.5), (-1.2, 3), (.4, 1.8)), (2, 3.5), .7, nfr)
     motes(rnd, (.8, .95, 1), 6, 50, ((-3.5, -.2), (-1.5, 6), (0, 3.2)), (.4, 1.1), nfr); motes(rnd, (1.0, .38, .06), 14, 50, ((.2, 3.5), (-1.5, 6), (0, 3.2)), (1.4, 3.0), nfr)
@@ -324,7 +345,8 @@ def set_hq(sh, rnd, cam, nfr, ink):
     for x, y in ((-4.0, 8.4), (4.2, 8.5), (-8.6, 6.0), (8.6, 6.1), (5.0, 9.0), (-2.6, 9.9)): put('barrel_03', (x, y, 0), 1.05, rnd.uniform(0, 3))
     for x in (-10.5, -3.6, 3.6, 10.5): put('street_lamp_01', (x, 9.6, 0), 4.6, 0)
     sea(-.6, (.04, .2, .45))
-    for x, y, rz in ((-46, 60, .5), (48, 70, -.4)): put('dutch_ship_medium', (x, y, -1.2), 30, rz)                                         # warships moored behind the fortress
+    for x, y, rz in ((-46, 60, .5), (48, 70, -.4)): put('dutch_ship_medium', (x, y, -1.2), 30, rz)
+    puffs(rnd, cam, 9, ((-70, 70), (50, 130), (22, 50)), (7, 14), (1, 1, 1), .6, 1.5, nfr, ink)                                         # warships moored behind the fortress
     for x in (-18, -6, 6, 18):                                                                                   # watchtowers with roofs
         t = box('tower', (x, 22, 11), (3, 3, 22), wall); inkhull(t, ink, .06); cone((x, 22, 23.5), 2.8, 3.5, roof, 4, 0, (0, 0, math.radians(45)))
     cs = [(x, y) for y in (4.2, 5.6, 7.0) for x in (-6.2, -4.7, -3.2, -1.7, 1.7, 3.2, 4.7, 6.2) if rnd.random() < .7]
@@ -351,7 +373,7 @@ def set_elders(sh, rnd, cam, nfr, ink):
         for c in sh['cast']: put('ArmChair_01', (c['x'], c.get('y', 0) + .95, 0), 1.6, math.radians(180), (.1, .42, .22), .85)
     bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=.7, location=(-4.2, 3.2, 1.5)); gb = bpy.context.object; gb.data.materials.append(toon_mat('globe', (.2, .45, .8), .3)); inkhull(gb, ink, .03); box('stand', (-4.2, 3.2, .4), (.3, .3, .8), gold)
 def set_sea(sh, rnd, cam, nfr, ink):
-    sea(-.3, (.03, .16, .42))
+    sea(-.3, (.02, .32, .85))
     m = bpy.data.materials.new('road'); nt = nodes(m); tc = N(nt, 'ShaderNodeTexCoord'); finish(nt, sh_frost(nt, tc, 2.2))
     road = plane('road', (0, 0, 0), 2.6, 1, m); road.data.transform(__import__('mathutils').Matrix.Translation((0, .5, 0))); tc_ = None   # origin at the back edge, grows forward
     road.location = (0, -40, 0)
@@ -359,6 +381,7 @@ def set_sea(sh, rnd, cam, nfr, ink):
     im = toon_mat('isle', (.2, .3, .5), .5)
     bpy.ops.mesh.primitive_cone_add(vertices=7, radius1=40, radius2=4, depth=60, location=(25, 330, 28)); bpy.context.object.data.materials.append(im)
     bpy.ops.mesh.primitive_cone_add(vertices=9, radius1=90, radius2=40, depth=10, location=(25, 330, 4)); bpy.context.object.data.materials.append(im)
+    puffs(rnd, cam, 10, ((-80, 80), (80, 220), (18, 50)), (8, 16), (1, 1, 1), .6, 1.5, nfr, ink)
     chunk = ice_mat(); foam = emit_mat('foam', (.9, .96, 1), .9); put('dutch_ship_medium', (-34, 120, -1), 26, .6)
     for k in range(90): plane('cap', (rnd.uniform(-40, 40), rnd.uniform(-6, 120), -.27), rnd.uniform(.6, 2.4), rnd.uniform(.08, .16), foam)          # whitecaps
     for k in range(7): x = rnd.choice((-1, 1)) * rnd.uniform(9, 45); y = rnd.uniform(25, 140); h_ = rnd.uniform(2, 7); cone((x, y, h_ * .4), h_ * .7, h_, chunk, 5, h_ * .1, (0, 0, rnd.uniform(0, 6)))   # icebergs
@@ -377,7 +400,7 @@ def bike(root, ink):
     bar((0, -.56, .37), (0, -.1, .95)); bar((0, -.1, .95), (0, .45, 1.0)); bar((0, .45, 1.0), (0, .56, .37)); bar((0, -.1, .95), (0, 0, .38)); bar((0, 0, .38), (0, -.56, .37)); bar((0, 0, .38), (0, .45, 1.0))
     bar((-.3, .45, 1.12), (.3, .45, 1.12), .02); bar((0, .45, 1.0), (0, .45, 1.12), .02); box('seat', (0, -.12, 1.0), (.2, .3, .06), tyre).parent = root
 def set_island(sh, rnd, cam, nfr, ink):
-    state = sh.get('state', 'split'); sea(-.4, (.04, .1, .3) if state != 'green' else (.03, .2, .5)); Rr = 40
+    state = sh.get('state', 'split'); sea(-.4, (.02, .32, .85)); Rr = 40
     def h(x, y):
         r = math.hypot(x, y); e = max(0, 1 - (r / Rr) ** 4)
         return 3.2 * e + .8 * math.sin(x * .21) * math.cos(y * .17) * e - (2.5 if r > Rr else 0) - max(0, (r - Rr) / 3) * 2
@@ -430,7 +453,10 @@ def set_island(sh, rnd, cam, nfr, ink):
         for k in range(60): a = rnd.uniform(0, 6.28); d = rnd.uniform(3, 35); x, y = math.cos(a) * d, math.sin(a) * d; cone((x, y, h(x, y) + 2.2), 1.5, 4.4, tree, 6)
         for k in range(9): x, y = -8 + (k % 3) * 3.2 + rnd.uniform(-.5, .5), -20 + (k // 3) * 3.2; box('hut', (x, y, h(x, y) + 1), (2, 2, 2), hut); cone((x, y, h(x, y) + 2.8), 1.9, 1.6, rf, 4, 0, (0, 0, .785))
     fx = ' '.join(sh.get('fx', []))
-    if 'smoke' in fx or state == 'transform': veils(rnd, cam, mist_mat((.2, .1, .1), .5, .55), 8, ((8, 34), (-20, 18), (14, 26)), (16, 26), 7, nfr)
+    if state != 'green':
+        puffs(rnd, cam, 12, ((8, 34), (-20, 18), (14, 34)), (4, 8), (.55, .4, .38), .4, 6, nfr, ink, grow=.3 if state == 'transform' else None)
+        puffs(rnd, cam, 8, ((-34, -6), (-22, 22), (6, 12)), (3, 6), (.95, .97, 1.0), .6, 1, nfr, ink, grow=.3 if state == 'transform' else None)
+    puffs(rnd, cam, 10, ((-140, 140), (60, 200), (20, 60)), (10, 22), (1.0, .9, .95), .6, 2, nfr, ink)
     if 'ship' in fx:
         e = put('dutch_ship_medium', (0, 0, 0), 11, math.radians(90))
         e.location = (-3, -84, .3); e.keyframe_insert('location', frame=1); e.location = (-2, -72, .3); e.keyframe_insert('location', frame=max(2, nfr))
@@ -444,7 +470,7 @@ CAMS = {
  'close_push': ((-.35, -3.0, 1.75), (-.1, -2.3, 1.8), (0, 0, 1.85), (0, 0, 1.9), 32),
  'face_push': ((.3, -2.5, 1.85), (.05, -1.75, 1.9), (0, 0, 1.95), (0, 0, 1.98), 34),
  'hero_low': ((.6, -3.6, .55), (.25, -2.9, .65), (0, 0, 1.55), (0, 0, 1.6), 28),
- 'two_push': ((-.35, -4.3, 1.45), (.1, -3.55, 1.5), (0, 0, 1.35), (0, 0, 1.4), 28),
+ 'two_push': ((-.3, -3.5, 1.55), (.08, -2.85, 1.6), (0, 0, 1.5), (0, 0, 1.55), 28),
  'two_wide': ((.7, -5.5, 1.8), (.2, -4.6, 1.65), (0, 0, 1.4), (0, 0, 1.4), 28),
  'two_low': ((-.5, -4.2, .6), (0, -3.6, .7), (0, 0, 1.5), (0, 0, 1.5), 28),
  'wide_push': ((-.6, -6.6, 1.7), (0, -5.6, 1.6), (0, .3, 1.5), (0, .3, 1.5), 26),
@@ -565,18 +591,20 @@ def disc_obj(name, rx, ry, mat, inkm, parent, z):
         me = bpy.data.meshes.new(name); n = 20; me.from_pydata([(0, 0, 0)] + [(math.cos(i / n * 6.2832) * rx * g, math.sin(i / n * 6.2832) * ry * g, 0) for i in range(n)], [], [(0, i + 1, (i + 1) % n + 1) for i in range(n)])
         o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); o.data.materials.append(m_); o.parent = parent; o.location.z = z + k * .002; o.visible_shadow = False; out.append(o)
     return out
-def quad_obj(name, look, mat, pivot, parent, z):
+def quad_obj(name, look, mat, pivot, parent, z, mx=1):
     """A painted card as a quad on the plane, with its object origin at pivot (plane metres) so it can hinge there."""
     meta = json.load(open(os.path.join(CARD, look + '.json'))); mpp = U / meta['R']; w, h, fx, fy = meta['w'] * mpp, meta['h'] * mpp, meta['feet_x'] * mpp, meta['feet_y'] * mpp
     px, py = pivot; me = bpy.data.meshes.new(name); me.from_pydata([(-fx - .09 * U * 0 - px, -(h - fy) - py, 0), (w - fx - px, -(h - fy) - py, 0), (w - fx - px, fy - py, 0), (-fx - px, fy - py, 0)], [], [(0, 1, 2, 3)])
     uv = me.uv_layers.new(); [setattr(uv.data[i], 'uv', q) for i, q in enumerate(((0, 0), (1, 0), (1, 1), (0, 1)))]
-    o = bpy.data.objects.new(name, me); o.data.materials.append(mat); bpy.context.scene.collection.objects.link(o); o.parent = parent; o.location = (px, py, z); o.visible_shadow = False; return o
+    if mx < 0:
+        for v in me.vertices: v.co.x = -v.co.x
+    o = bpy.data.objects.new(name, me); o.data.materials.append(mat); bpy.context.scene.collection.objects.link(o); o.parent = parent; o.location = (px * mx, py, z); o.visible_shadow = False; return o
 def acting(R, acts, t, seed):
     """Acting channels at time t (seconds into the shot) from a list of acts [name, t0, args...]. Units: painter head units."""
     bx, hw = R['bx'], R['hw']; sx = {-1: bx - (hw - .1), 1: bx + (hw - .1)}
     c = dict(lean=1.1 * math.sin(t * 2.1 + seed) + .5 * math.sin(t * 5.3 + seed * 2), tilt=1.6 * math.sin(t * 2.6 + seed * 3) + .8 * math.sin(t * 6.1 + seed), hop=0.0, dx=0.0, squash=1 + .014 * math.sin(t * 3.3 + seed),
              hd=[0.0, .012 * math.sin(t * 8.9 + seed)], h={-1: [sx[-1] - .16, 2.72 + .02 * math.sin(t * 3 + seed)], 1: [sx[1] + .16, 2.72 + .02 * math.sin(t * 3.4 + seed)]},
-             f={-1: [bx - .3, 5.1], 1: [bx + .34, 5.1]}, flip=1.0)
+             f={-1: [bx - R.get('fw', .32) + .02, 5.1], 1: [bx + R.get('fw', .32) + .02, 5.1]}, flip=1.0)
     def to(side, tgt, w):
         for i in (0, 1): c['h'][side][i] += (tgt[i] - c['h'][side][i]) * w
     for a in acts:
@@ -622,11 +650,13 @@ def acting(R, acts, t, seed):
     return c
 def toon(cdef, cam, key_dir, nfr, ink, seed):
     sc = bpy.context.scene; look = cdef['look']; R = RIGS[look.replace('_nap', '')]; MAG = look == 'magmaAdm'; s_ = cdef.get('s', 1)
-    head_look = 'iceAdm_naprig_head' if look == 'iceAdm_nap' else look + '_rig_head'; body_look = look.replace('_nap', '') + '_rig'
+    head_look = 'iceAdm_naprig_head' if look == 'iceAdm_nap' else look + '_rig_head'; body_look = look.replace('_nap', '') + '_rig'; face = cdef.get('face', 0)
+    if face: body_look = look + '_siderig'; head_look = body_look + '_head'; R = dict(R, hw=.36, fw=.13)      # side profile: narrow body, limbs from the middle; acts are authored facing right
     pl = bpy.data.objects.new('toon_' + look, None); sc.collection.objects.link(pl); pl.constraints.new('COPY_ROTATION').target = cam
     bm_, tv = card_mat(body_look, MAG); hm_, _ = card_mat(head_look, False)
     hip = M2(R['bx'], 2.96); neck = M2(0, 1.02); bx, hw = R['bx'], R['hw']
-    body = quad_obj('body', body_look, bm_, hip, pl, 0); head = quad_obj('head', head_look, hm_, neck, pl, .015)
+    mx = -1 if face < 0 else 1; XM = lambda q: (q[0] * mx, q[1])
+    body = quad_obj('body', body_look, bm_, hip, pl, 0, mx); head = quad_obj('head', head_look, hm_, neck, pl, .015, mx)
     tw = quad_obj('twin', body_look, bm_, (0, 0), None, 0); tw.visible_shadow = True; tw.rotation_euler = (math.radians(90), 0, -math.atan2(-key_dir.x, -key_dir.y))
     for k in ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_volume_scatter'): setattr(tw, k, False)
     sleeve, legm, skin, shoe = limb_mat(R['sleeve'], ink), limb_mat(R['leg'], ink), emit_mat('skin', R['skin'], .9), emit_mat('shoe', R['shoe'], .8); inkm = emit_mat('inkflat', INKC[:3], 1)
@@ -635,34 +665,36 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
         cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r; cu.bevel_resolution = 3; cu.use_fill_caps = True; sp = cu.splines.new('BEZIER'); sp.bezier_points.add(2)
         for p_ in sp.bezier_points: p_.handle_left_type = p_.handle_right_type = 'AUTO'
         o = bpy.data.objects.new(name, cu); sc.collection.objects.link(o); o.data.materials.append(mat); o.parent = pl; o.location.z = z; o.visible_shadow = False; return o, sp
-    arms = {sd: curve('arm', sleeve, .135 * U * wide, .03) for sd in (-1, 1)}; legs = {sd: curve('leg', legm, .15 * U * wide, .012) for sd in (-1, 1)}
+    arms = {sd: curve('arm', sleeve, .135 * U * wide, (-.02 if (face and sd < 0) else .03)) for sd in (-1, 1)}; legs = {sd: curve('leg', legm, .15 * U * wide, .012) for sd in (-1, 1)}
     hands = {sd: disc_obj('hand', .17 * U, .16 * U, skin, inkm, pl, .05) for sd in (-1, 1)}; feet = {sd: disc_obj('foot', .27 * U, .11 * U, shoe, inkm, pl, .02) for sd in (-1, 1)}
     props = {}
     pw = cdef.get('power'); prop_sides = ((-1, 1) if MAG else (-1,)) if (pw and R.get('prop')) else ()
     for sd in prop_sides:
-        pm_, _ = card_mat(body_look + '_prop', MAG); anchor = M2(0, 0) if MAG else M2(-1.18, 1.0); props[sd] = quad_obj('prop', body_look + '_prop', pm_, anchor, pl, .06)
+        pm_, _ = card_mat(body_look + '_prop', MAG); anchor = M2(0, 0) if MAG else M2(-1.18, 1.0); props[sd] = quad_obj('prop', body_look + '_prop', pm_, anchor, pl, .06, mx)
     tmax = .36 if MAG else .48; tv.outputs[0].default_value = -1; acts = cdef.get('acts', []); x0, y0 = cdef.get('x', 0), cdef.get('y', 0)
     A1, A2, L1, L2 = .8 * U, .74 * U, 1.1 * U, 1.05 * U
     for f in range(1, nfr + 1):
         t = (f - 1) / FPS; c = acting(R, acts, t, seed)
         if pw: q = min(1, max(0, (t - pw[0]) / pw[1])); tv.outputs[0].default_value = -.02 + tmax * (1 - (1 - q) ** 2); tv.outputs[0].keyframe_insert('default_value', frame=f)
-        sq = c['squash']; pl.location = (x0 + c['dx'], y0, .01 + c['hop']); pl.scale = (s_ * c['flip'] / math.sqrt(sq), s_ * sq, s_); pl.keyframe_insert('location', frame=f); pl.keyframe_insert('scale', frame=f)
-        tw.location = (x0 + c['dx'], y0, .01 + c['hop']); tw.scale = (s_, s_, s_); tw.keyframe_insert('location', frame=f)
+        sq = c['squash']; pl.location = (x0 + c['dx'] * (face or 1), y0, .01 + c['hop']); pl.scale = (s_ * c['flip'] / math.sqrt(sq), s_ * sq, s_); pl.keyframe_insert('location', frame=f); pl.keyframe_insert('scale', frame=f)
+        tw.location = (x0 + c['dx'] * (face or 1), y0, .01 + c['hop']); tw.scale = (s_, s_, s_); tw.keyframe_insert('location', frame=f)
         th = -math.radians(c['lean']); ct, st = math.cos(th), math.sin(th)
         def lean_pt(p):  dx_, dy_ = p[0] - hip[0], p[1] - hip[1]; return (hip[0] + dx_ * ct - dy_ * st, hip[1] + dx_ * st + dy_ * ct)
-        body.rotation_euler[2] = th; body.keyframe_insert('rotation_euler', frame=f)
-        nk = lean_pt(neck); head.location = (nk[0] + c['hd'][0] * U, nk[1] + c['hd'][1] * U, .015); head.rotation_euler[2] = th * .6 - math.radians(c['tilt']); head.keyframe_insert('location', frame=f); head.keyframe_insert('rotation_euler', frame=f)
+        body.rotation_euler[2] = th * mx; body.keyframe_insert('rotation_euler', frame=f)
+        nk = lean_pt(neck); head.location = ((nk[0] + c['hd'][0] * U) * mx, nk[1] + c['hd'][1] * U, .015); head.rotation_euler[2] = (th * .6 - math.radians(c['tilt'])) * mx; head.keyframe_insert('location', frame=f); head.keyframe_insert('rotation_euler', frame=f)
         for sd in (-1, 1):
             S = lean_pt(M2(bx + sd * (hw - .1), 1.22)); T = M2(*c['h'][sd]); T = (T[0] + (nk[0] - neck[0]) * .5, T[1])
             E, T = ik2(S, T, A1, A2, lambda e, sd=sd: -e[1] * 1.0 + sd * e[0] * .6)            # elbow hangs down and out
+            S, E, T = XM(S), XM(E), XM(T)
             for bp, q in zip(arms[sd][1].bezier_points, (S, E, T)): bp.co = (q[0], q[1], 0); bp.keyframe_insert('co', frame=f); bp.keyframe_insert('handle_left', frame=f); bp.keyframe_insert('handle_right', frame=f)
             show_hand = sd not in props or not MAG
             for o in hands[sd]: o.location.x, o.location.y = T; o.scale = (1, 1, 1) if show_hand else (0, 0, 0); o.keyframe_insert('location', frame=f)
             if sd in props: po = props[sd]; po.location = (T[0], T[1] + (.04 if MAG else .02), .06 + (.01 if sd > 0 else 0)); po.keyframe_insert('location', frame=f)
-            Hh = M2(bx + sd * .28, 2.98); F = M2(*c['f'][sd]); F = (F[0], F[1] - c['hop'] * 0)
-            K, F = ik2(Hh, F, L1, L2, lambda e, sd=sd: sd * e[0] * (1 if abs(F[0] - Hh[0]) < .25 * U else 0) + e[0] * (F[0] - Hh[0]))                               # knees bend outward
+            Hh = M2(bx + sd * (.1 if face else .28), 2.98); F = M2(*c['f'][sd]); F = (F[0], F[1] - c['hop'] * 0)
+            K, F = ik2(Hh, F, L1, L2, (lambda e: e[0]) if face else (lambda e, sd=sd: sd * e[0] * (1 if abs(F[0] - Hh[0]) < .25 * U else 0) + e[0] * (F[0] - Hh[0])))   # side-on: knees bend forward                               # knees bend outward
+            Hh, K, F = XM(Hh), XM(K), XM(F)
             for bp, q in zip(legs[sd][1].bezier_points, (Hh, K, F)): bp.co = (q[0], q[1], 0); bp.keyframe_insert('co', frame=f); bp.keyframe_insert('handle_left', frame=f); bp.keyframe_insert('handle_right', frame=f)
-            for o in feet[sd]: o.location.x, o.location.y = F[0] + sd * .1 * U, F[1] + .02; o.keyframe_insert('location', frame=f)
+            for o in feet[sd]: o.location.x, o.location.y = F[0] + (mx * .12 * U if face else sd * .1 * U), F[1] + .02; o.keyframe_insert('location', frame=f)
     if MAG and pw:
         for sd in (-1, 1):
             lt = bpy.data.lights.new('fist', 'POINT'); lt.energy = 9; lt.color = (1.0, .42, .12); lt.shadow_soft_size = .15; lo = bpy.data.objects.new('fist', lt); sc.collection.objects.link(lo); lo.parent = props[sd]; lo.location = (0, 0, .4)
@@ -688,8 +720,9 @@ def build(i, sh, nfr):
     cy.sample_clamp_indirect = 8; cy.caustics_reflective = cy.caustics_refractive = False
     sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1080, 1920, PCT
     sc.render.fps = FPS; sc.frame_start, sc.frame_end = 1, nfr; sc.render.image_settings.file_format = 'PNG'
-    try: sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'
+    try: sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'
     except Exception as e: print('look', e)
+    sc.view_settings.exposure = .25
     builder, sky = SETS[sh['set']]
     if sh['set'] == 'island' and sh.get('state') == 'green': sky = 'day'
     if sh['set'] == 'island' and sky == 'dusk': SKIES['dusk_i'] = SKIES['dusk']; sky = 'dusk_i'
