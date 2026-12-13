@@ -829,24 +829,21 @@ def fut_building(x, y, rnd, ink, kind=None, h=None):
             torus('fcapband', (x, y, z + hh / 2 + .3), r * 1.02, .08, gold); windows_ring(x, y, z + hh / 2 + .3, r * 1.0, 10, .35, win); z += hh
         cyl('fcapspire', (x, y, z + .9), .25, 1.6, white, 16, sm=True, r2=.05)
 def city_fill(rnd, ink):
-    """Fill the space behind the plaza: a packed street of buildings either side of the view, a second packed row behind, shops at
-    the front, a monorail curving through, balloons and signs, so no part of the frame is empty sky or bare ground."""
-    for (x, y, k) in ((-4.2, 11, 'kiosk'), (4.4, 11.5, 'kiosk'), (-7.5, 12, 'block'), (7.8, 12.5, 'round'), (-2.2, 15.5, 'capsule'), (2.6, 16, 'block'), (0.2, 18.5, 'round'),
-                      (-10.5, 14, 'round'), (10.5, 15, 'block'), (-6, 17, 'capsule'), (6.2, 18.5, 'capsule'), (-3.5, 20.5, 'block'), (3.8, 21.5, 'round'), (-8.5, 22, 'block'), (8.8, 23, 'kiosk'),
-                      (-12, 19, 'block'), (12.5, 20, 'round'), (-1.0, 27, 'block'), (6, 28, 'round'), (-6.5, 29, 'round'), (-15, 25, 'capsule'), (15.5, 26, 'block')):
-        fut_building(x + rnd.uniform(-.4, .4), y + rnd.uniform(-.5, .5), rnd, ink, k, None if k != 'kiosk' else None)
-    for k in range(18):                                                   # a second, taller packed row
-        fut_building(-24 + k * 2.9 + rnd.uniform(-.6, .6), 38 + rnd.uniform(-3, 3), rnd, ink, None, rnd.uniform(9, 20))
-    rail, white = toon_mat('rail', (.94, .95, 1), .5), toon_mat('twhite', (.95, .96, 1), .5)              # the monorail on pillars, with a train
-    pts = [(-30 + k * 3, 24 - 8 * math.sin(k * .2), 7.5 + 1.5 * math.sin(k * .3)) for k in range(21)]
-    tube_curve('monorail', pts, .35, rail, ink)
-    for q in pts[1::3]: c = cyl('railpillar', (q[0], q[1], q[2] / 2), .3, q[2], white, 20, sm=True); inkhull(c, ink, .03)
-    for j in range(4):
-        q = pts[8 + j]; car = ball('traincar', (q[0], q[1], q[2] + .7), .9, toon_mat('train', (.95, .4, .45), .45)); car.scale = (1.8, .8, .7); car.rotation_euler[2] = math.atan2(pts[9 + j][1] - q[1], pts[9 + j][0] - q[0]); inkhull(car, ink, .04)
-        for w_ in (-.5, 0, .5): cyl('trainwin', (q[0] + w_, q[1] - .62, q[2] + .85), .18, .05, emit_mat('fwin', (.75, .95, 1), .9), 16, (math.pi / 2, 0, 0))
-    for k in range(7):                                                    # floating balloons with gold baskets
-        x, y, z = rnd.uniform(-14, 14), rnd.uniform(16, 34), rnd.uniform(9, 16); col = rnd.choice(PASTEL); b = ball('balloon', (x, y, z), .9, toon_mat('bal%d' % k, col, .5)); b.scale.z = 1.2; inkhull(b, ink, .03)
-        cyl('balstring', (x, y, z - 1.7), .02, 1.4, white, 6); cyl('balbasket', (x, y, z - 2.5), .28, .3, toon_mat('gold', (1.0, .78, .2), .45), 16, sm=True)
+    """Fill the space behind the plaza with MORE of the detailed reference buildings (glass domes on gold saucers, blue domed towers,
+    bulb towers, block towers, kiosks), not generic shapes (user: the generic filler looked worse than the hero buildings)."""
+    for (x, y, k) in ((-5.6, 14.5, .55), (6.2, 15.5, .6), (11.5, 21, .7), (-12, 16, .6), (2.5, 31, .75)): dome_saucer(x, y, k, rnd, ink)
+    for (x, y, h) in ((8.5, 30, 12), (-4.5, 31, 15), (-14, 34, 10)): blue_tower(x, y, h, rnd, ink)
+    bulb_tower(-8.5, 42, ink); block_tower(11, 13.5, ink, rnd)
+    for (x, y) in ((-3.6, 11), (3.8, 11.5), (-8.2, 12)): fut_building(x, y, rnd, ink, 'kiosk')
+    gold = toon_mat('gold', (1.0, .78, .2), .45)
+    for (x, y) in ((-9.5, 10.5), (9.2, 10)):                              # more star poles
+        st = cyl('starpole', (x, y, 2.8), .28, 5.6, toon_mat('tred', (.95, .25, .25), .5), 24, sm=True, r2=.1); inkhull(st, ink, .04); torus('starring', (x, y, 4.8), .8, .12, gold)
+        star = [(math.cos(math.radians(90 + 36 * k)) * (1 if k % 2 == 0 else .45), math.sin(math.radians(90 + 36 * k)) * (1 if k % 2 == 0 else .45)) for k in range(10)]
+        bm = bmesh.new(); vv = [bm.verts.new((a * .7, 0, b * .7)) for a, b in star]; bm.faces.new(vv); so = _mesh_obj('star', bm, (x, y, 6.2), toon_mat('starg', (1, .82, .25), .55)); so.modifiers.new('sol', 'SOLIDIFY').thickness = .2; inkhull(so, ink, .03)
+    white = toon_mat('twhite', (.95, .96, 1), .5)
+    for k in range(6):                                                    # a few floating balloons
+        x, y, z = rnd.uniform(-12, 12), rnd.uniform(18, 32), rnd.uniform(10, 16); col = rnd.choice(PASTEL); b = ball('balloon', (x, y, z), .9, toon_mat('bal%d' % k, col, .5)); b.scale.z = 1.2; inkhull(b, ink, .03)
+        cyl('balstring', (x, y, z - 1.7), .02, 1.4, white, 6); cyl('balbasket', (x, y, z - 2.5), .28, .3, gold, 16, sm=True)
     for s_ in (-1, 1):                                                    # hedges and lamp posts lining the plaza edge
         for k in range(5):
             x = s_ * (3.2 + k * 1.7); hd = ball('hedge', (x, 9.2, .45), .6, toon_mat('hedge', (.16, .55, .28), .38)); hd.scale = (1.3, .8, .75); inkhull(hd, ink, .03)
@@ -871,7 +868,7 @@ def set_jungle(sh, rnd, cam, nfr, ink):
     city_fill(rnd, ink)
     dome_saucer(-1.5, 22, .9, rnd, ink); dome_saucer(9, 30, .75, rnd, ink); dome_saucer(-13, 34, .7, rnd, ink)
     blue_tower(-9, 20, 11, rnd, ink); blue_tower(14, 24, 13, rnd, ink); bulb_tower(4.5, 36, ink); block_tower(-17, 26, ink, rnd)
-    controller_sign(-5.5, 13, 3.4, ink)
+    controller_sign(-1.8, 12.5, 3.4, ink)
     st = cyl('starpole', (6.5, 15, 3.5), .35, 7, toon_mat('tred', (.95, .25, .25), .5), 24, sm=True, r2=.12); inkhull(st, ink, .04); torus('starring', (6.5, 15, 6.0), 1.0, .14, gold)
     star = [(math.cos(math.radians(90 + 36 * k)) * (1 if k % 2 == 0 else .45), math.sin(math.radians(90 + 36 * k)) * (1 if k % 2 == 0 else .45)) for k in range(10)]
     bm = bmesh.new(); vv = [bm.verts.new((x * .9, 0, y * .9)) for x, y in star]; bm.faces.new(vv); bmesh.ops.extrude_face_region(bm, geom=bm.faces[:]); bmesh.ops.translate(bm, vec=(0, .25, 0), verts=[v for v in bm.verts if v not in vv])
@@ -1139,7 +1136,7 @@ RIGS = {
  'elder_tall': dict(bx=.06, hw=.68, sleeve=LIN((30, 34, 70)), leg=LIN((30, 34, 70)), skin=LIN((224, 180, 146)), shoe=LIN((20, 18, 24))),
  'cloneShark': dict(cuffs=(((90, 255, 170), 1.6, 1.2, .2),), bx=.06, hw=1.05, sleeve=LIN((236, 234, 228)), leg=LIN((236, 234, 228)), skin=LIN((176, 118, 80)), shoe=LIN((40, 40, 52)), wide=1.45),
  'cloneHawk': dict(cuffs=(((236, 236, 244), .8, 1.45, .14), ((90, 255, 170), 1.6, 1.2, .34)), bx=.06, hw=.62, sleeve=LIN((244, 244, 246)), leg=LIN((30, 28, 36)), skin=LIN((150, 96, 64)), shoe=LIN((40, 40, 52)), prop='sword', prop_sides=(1,), always_prop=1),
- 'cloneSnake': dict(cuffs=(((90, 255, 170), 1.6, 1.3, .18),), bx=.06, hw=.6, sleeve=LIN((150, 96, 64)), leg=LIN((150, 96, 64)), skin=LIN((150, 96, 64)), shoe=LIN((40, 40, 52))),
+ 'cloneSnake': dict(fem=1, cuffs=(((90, 255, 170), 1.6, 1.3, .18),), bx=.06, hw=.6, sleeve=LIN((150, 96, 64)), leg=LIN((150, 96, 64)), skin=LIN((150, 96, 64)), shoe=LIN((40, 40, 52))),
  'cloneBear': dict(bx=.06, hw=1.08, sleeve=LIN((26, 26, 40)), leg=LIN((240, 240, 244)), skin=LIN((116, 80, 62)), shoe=LIN((40, 40, 52)), wide=1.6),
  'genius': dict(bx=.06, hw=.74, sleeve=LIN((246, 246, 250)), leg=LIN((60, 56, 80)), skin=LIN((232, 190, 150)), shoe=LIN((40, 36, 48))),
  'elder_wig': dict(bx=.06, hw=.68, sleeve=LIN((22, 20, 28)), leg=LIN((22, 20, 28)), skin=LIN((210, 150, 120)), shoe=LIN((20, 18, 24))),
@@ -1380,11 +1377,17 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
         eyes = [] if look == 'iceAdm_nap' else ([(.5, -.04, -1)] if face else [(-.27, EY, -1), (.27, EY, 1)])       # (x, y, which end of the lid is the inner one)
         FR = dict(eyes=[], mouth=(.67, .5, .3) if face else (0, .49, .4))
         for (ex_, ey_, e_) in eyes:
-            dsc = disc_obj('eye', .24 * su, .21 * su, white, inkm, head, .0006); pu = disc_obj('pupil', .1 * su, .1 * su, inkm, inkm, head, .001)
-            lid = rect_obj('lid', .52 * su, .095 * su, inkm, head, .0012); br = rect_obj('brow', .54 * su, .12 * su, inkm, head, .0013)
+            FEM = R.get('fem'); ek = 1.1 if FEM else 1.0
+            dsc = disc_obj('eye', .24 * su * ek, .21 * su * ek, white, inkm, head, .0006); pu = disc_obj('pupil', .1 * su * ek, .11 * su * ek, inkm, inkm, head, .001)
+            lid = rect_obj('lid', .52 * su * ek, .07 * su if FEM else .095 * su, inkm, head, .0012); br = rect_obj('brow', .44 * su if FEM else .54 * su, .05 * su if FEM else .12 * su, inkm, head, .0013)
+            if FEM:   # a feminine face: thin brows, lashes flicking out at the outer corner, blush, rose lips
+                sg = 1 if ex_ > 0 else -1
+                for (lx, ly, ang, ln_) in ((.27, .02, 35, .16), (.22, .06, 62, .12)): la = rect_obj('lash', ln_ * su, .04 * su, inkm, lid, .0001); la.location = (sg * lx * su, ly * su, .0001); la.rotation_euler[2] = math.radians(sg * ang)
+                for o_ in disc_obj('blush', .15 * su, .07 * su, emit_mat('blush', (.95, .45, .5), .9), emit_mat('blush', (.95, .45, .5), .9), head, .0005): o_.location.x, o_.location.y = HP(ex_ + sg * .05, ey_ + .3)
             FR['eyes'].append(dict(c=HP(ex_, ey_), e=e_, dsc=dsc, pu=pu, lid=lid, br=br, by=HP(ex_, ey_ - .37)[1]))
         mxp, myp, mw = FR['mouth']; FR['mc'] = HP(mxp, myp); FR['mw'] = mw * su
-        FR['line'] = curve('mouth', inkm, .03 * su, .0008, head, 5); FR['open'] = disc_obj('mopen', .19 * su, .17 * su, mdark, inkm, head, .0008)
+        if R.get('fem'): FR['mw'] = mw * su * .7
+        FR['line'] = curve('mouth', emit_mat('lips', (.55, .12, .18), 1) if R.get('fem') else inkm, .03 * su, .0008, head, 5); FR['open'] = disc_obj('mopen', .19 * su, .17 * su, mdark, inkm, head, .0008)
         tg = bpy.data.objects.new('teeth', None); sc.collection.objects.link(tg); tg.parent = head; tg.location = (*FR['mc'], .0009); FR['teeth'] = tg
         rect_obj('tb', mw * su * 1.2, .22 * su, inkm, tg, 0); rect_obj('tw', mw * su * 1.06, .14 * su, white, tg, .0001)
         for k_ in (-1, 0, 1): rect_obj('tl', .018 * su, .14 * su, inkm, tg, .0002).location.x = k_ * mw * su * .27

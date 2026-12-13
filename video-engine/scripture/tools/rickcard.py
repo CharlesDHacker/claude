@@ -760,9 +760,9 @@ def messy_hair(hl, tall=1.0, wide=1.0, seed=3, bangs=False):
     for (bxp, byp, tx, ty) in locks: d.line([P(bxp * .6, byp + .05), P((bxp + tx) / 2, (byp + ty) / 2), P(tx * .92 + bxp * .08, ty * .92 + byp * .08)], fill=(190, 190, 202, 255), width=max(1, int(.02 * R)))
     a = np.asarray(l).copy(); a[..., 3] = (a[..., 3] * m).astype(np.uint8); hl.alpha_composite(Image.fromarray(a))
 CLONES = {
- 'cloneShark': dict(skin=(184, 128, 92, 255), body=(214, 222, 228, 255), hw=1.12, bh=2.3),
- 'cloneHawk':  dict(skin=LUNA_SKIN, body=(248, 248, 250, 255), hw=.62, bh=1.95),
- 'cloneSnake': dict(skin=LUNA_SKIN, body=(236, 246, 246, 255), hw=.6, bh=2.0),
+ 'cloneShark': dict(skin=(184, 128, 92, 255), body=(214, 222, 228, 255), hw=1.12, bh=2.36),
+ 'cloneHawk':  dict(skin=LUNA_SKIN, body=(248, 248, 250, 255), hw=.62, bh=2.32),
+ 'cloneSnake': dict(skin=LUNA_SKIN, body=(236, 246, 246, 255), hw=.6, bh=2.32),
  'cloneBear':  dict(skin=(116, 80, 62, 255), body=(26, 26, 40, 255), hw=1.08, bh=2.35),
 }
 def place_layer(lay, HS, DY=.3):
@@ -771,8 +771,9 @@ def place_layer(lay, HS, DY=.3):
 def clone():
     global GLOW
     C = CLONES[BASE]; img = layer(); bx, top, hw, bh = .06, .78, C['hw'], C['bh']; GLOW = Image.new('L', (W, H), 0)
-    wings(img, bx, top, span=1.15 if BASE in ('cloneShark', 'cloneBear') else .85, h=1.25 if BASE in ('cloneShark', 'cloneBear') else 1.0)
-    flames(img, [(bx - hw * .9, top + .3, .85), (bx + hw * .9, top + .3, .85)], glow=GLOW)
+    big = BASE in ('cloneShark', 'cloneBear')     # the Lunarian fire burns BEHIND the back (user), rising past the shoulders and up behind the head
+    wings(img, bx, top, span=1.15 if big else .85, h=1.25 if big else 1.0)
+    flames(img, [(bx - hw * .82, top + .35, 1.9 if big else 1.55), (bx + hw * .82, top + .35, 1.9 if big else 1.55), (bx - hw * .35, top - .1, 1.7 if big else 1.4), (bx + hw * .35, top - .1, 1.7 if big else 1.4), (bx, top - .3, 2.5 if big else 2.2)], glow=GLOW)   # in front of the wings, behind the body and head
     SH_ = tuple(int(c * .8) for c in C['body'][:3]) + (255,); FOLD = tuple(int(c * .72) for c in C['body'][:3]) + (255,)
     if BASE == 'cloneShark':     # a pale grey-blue gi: crossed lapels with stitching, a black belt tied in a knot, the jacket skirt, folds
         def det(d, l):
@@ -836,7 +837,6 @@ def clone():
     def back(hl):
         if BASE == 'cloneSnake':   # the crown of the long hair behind the head, down to the jaw (the rest hangs behind the body)
             hp = spline([(-1.1, -.55), (-.8, -1.25), (0, -1.42), (.8, -1.25), (1.1, -.55), (1.18, .55), (-1.18, .55)], n=14); inked(hl, hp, (222, 234, 228, 255), w=.045, heavy=(0, 0)); shade(hl, hp, .14, tone=(.78, .82, .88))
-        flames(hl, [(-.95, -.55, 1.05), (.98, -.6, 1.05), (0, -1.25, .95)], glow=hg)
         if BASE == 'cloneBear':    # round bear ears on the hat
             for s_ in (-1, 1): inked(hl, blob(s_ * .74, -1.25, .32, .3), (246, 246, 246, 255), w=.04, heavy=(0, 0)); inked(hl, blob(s_ * .74, -1.25, .17, .15), (40, 40, 48, 255), w=.02, heavy=(0, 0))
     def front(d, l):

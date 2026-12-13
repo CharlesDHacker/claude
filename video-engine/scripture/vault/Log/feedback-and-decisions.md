@@ -249,6 +249,16 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   a controller sign, gold ring chains, palms with leaflet fronds; the lab with egg capsules on hose feet, hazard-striped
   machines, a bolted porthole, a robot arm, pipes and mist. Rule: no blank garments and no low-poly props, ever; build each
   place from the user's reference images.
+- OP10 round 2 (2026-12-13): "improve on all the wings", "the background still looks empty", the swordsman's design "needs major
+  improvements", "the old guy doesn't wear a backpack, that's just for that specific scene", "improve on the girl's hair", then
+  "the fire is behind their backs, not on their hair", "make her face look more feminine", "the legs get separated", and "the
+  quality of the buildings back then was so much better, why is this crappy now". Done: folded feathered wings (leading edge,
+  scalloped rows, sheen); the fire moved off the hair to blaze up from behind the back, in front of the wings; bangs, sideburns
+  and a popped collar for the swordsman; rolled cuffs and glowing green armbands; a parted, side-locked hairdo for the girl and a
+  feminine face option in the rig (`fem`: thin brows, lashes, blush, rose lips); clothing lengthened to the hip so legs join it;
+  the scientist's backpack removed; generic filler buildings and the monorail replaced by more of the detailed reference
+  buildings. Rules: a character's look comes from their usual design, not a one-off scene; never fill a set with generic
+  blocks, only with detailed pieces of the reference style.
 
 ## Standing decisions
 
