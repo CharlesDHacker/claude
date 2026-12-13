@@ -1451,20 +1451,28 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
     for sd in prop_sides:
         pm_, _ = card_mat(body_look + '_prop', MAG); anchor = M2(0, 0); props[sd] = quad_obj('prop', body_look + '_prop', pm_, anchor, pl, .015, mx); outline_card(props[sd], body_look + '_prop', anchor, mx, .015 + (.0015 if sd > 0 else 0), rimc)
     SW = None
-    if R.get('sword3d'):   # a real 3D sword in the right hand: black blade with white diagonal bands, a gold guard, a white wrapped grip
-        SW = bpy.data.objects.new('sword', None); sc.collection.objects.link(SW); SW.parent = pl
-        bladem = bpy.data.materials.new('swordblade'); ntb = nodes(bladem); tcb = N(ntb, 'ShaderNodeTexCoord'); xb = N(ntb, 'ShaderNodeSeparateXYZ'); L(ntb, tcb.outputs['Object'], xb.inputs[0])
-        fb = mth(ntb, 'FRACT', mth(ntb, 'MULTIPLY', mth(ntb, 'ADD', xb.outputs['Y'], mth(ntb, 'MULTIPLY', xb.outputs['X'], 1.4)), 7.5)); cb = mixrgb(ntb, mth(ntb, 'GREATER_THAN', fb, .7), (.06, .07, .11), (.9, .93, 1.0))
-        tb_ = N(ntb, 'ShaderNodeBsdfToon'); L(ntb, cb, tb_.inputs['Color']); gb_ = N(ntb, 'ShaderNodeBsdfGlossy'); gb_.inputs['Roughness'].default_value = .2; finish(ntb, addsh(ntb, mixsh(ntb, .3, tb_.outputs[0], gb_.outputs[0]), emission(ntb, cb, .35)))   # diagonal white bands, a little metal shine
-        gripm = stripe_mat('swordgrip', (.96, .96, .98), (.62, .62, .7), 30.0, 0); goldm = toon_mat('swordgold', (1.0, .8, .25), .5)
-        bm = bmesh.new(); L_, W_, T_ = 1.0, .075, .016
-        pts = [(-W_ / 2, .1, 0), (W_ / 2, .1, 0), (W_ / 2, .1 + L_ * .9, 0), (0, .1 + L_, 0), (-W_ / 2, .1 + L_ * .9, 0)]
-        top_ = [bm.verts.new((x, y, T_ / 2)) for x, y, _ in pts]; bot_ = [bm.verts.new((x, y, -T_ / 2)) for x, y, _ in pts]; bm.faces.new(top_); bm.faces.new(bot_[::-1])
-        for i in range(5): bm.faces.new([top_[i], top_[(i + 1) % 5], bot_[(i + 1) % 5], bot_[i]])
-        bl = _mesh_obj('blade', bm, (0, 0, 0), bladem); bl.rotation_euler[2] = math.radians(-8); bl.parent = SW; inkhull(bl, inkm, .006); bl.visible_shadow = False
-        gd = cyl('guard', (0, .09, 0), .075, .028, goldm, 32, (math.radians(90), 0, 0), sm=True); gd.parent = SW; inkhull(gd, inkm, .006)
-        gp = cyl('grip', (0, -.03, 0), .026, .24, gripm, 20, (math.radians(90), 0, 0), sm=True); gp.parent = SW; inkhull(gp, inkm, .005)
-        pm_ = ball('pommel', (0, -.16, 0), .032, goldm); pm_.parent = SW
+    if R.get('sword3d'):   # his real sword (docs/ref/op10/swordsman_sword_ref.jpg): a huge curved black blade longer than he is, a pale blue edge band,
+        # a long gold cross-guard, a long white wrapped grip and a gold pommel, carried over his shoulder. Built in 3D and lit with the scene.
+        SW = bpy.data.objects.new('sword', None); sc.collection.objects.link(SW); SW.parent = pl; SW.rotation_euler[2] = math.radians(-38)
+        blk, edge, goldm = toon_mat('swordblack', (.07, .07, .1), .25), emit_mat('swordedge', (.62, .84, 1.0), 1.3), toon_mat('swordgold', (1.0, .8, .25), .5)
+        L_, W_, T_, bend = 2.1, .15, .02, .18
+        def bladestrip(name, w0, w1, mat, z):
+            bm = bmesh.new(); n = 24; top, bot = [], []
+            for i in range(n + 1):
+                u = i / n; y = .28 + u * L_; xo = bend * (u ** 2)                       # a gentle curve toward the back
+                w_ = (w0 + (w1 - w0) * u) * (1 - .55 * max(0, (u - .9) / .1))         # tapers to the point
+                top.append(bm.verts.new((xo + w_, y, z))); bot.append(bm.verts.new((xo - (W_ * .5 if w0 > 0 else 0), y, z)))
+            for i in range(n): bm.faces.new([bot[i], top[i], top[i + 1], bot[i + 1]])
+            bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=T_); o = _mesh_obj(name, bm, (0, 0, 0), mat); o.parent = SW; o.visible_shadow = False; return o
+        bl = bladestrip('blade', W_ * .5, W_ * .45, blk, 0); inkhull(bl, inkm, .006)
+        ed = bladestrip('bladeedge', W_ * .5 + .065, W_ * .45 + .055, edge, -.002)            # the pale blue cutting edge showing along one side
+        gd = box('crossguard', (0, .27, 0), (.5, .045, .045), goldm); gd.parent = SW; inkhull(gd, inkm, .005)
+        for s_ in (-1, 1): c_ = box('guardcap', (s_ * .26, .27, 0), (.04, .06, .06), goldm); c_.parent = SW
+        gp = bpy.data.materials.new('swordgrip'); ntg = nodes(gp); tcg = N(ntg, 'ShaderNodeTexCoord'); xg = N(ntg, 'ShaderNodeSeparateXYZ'); L(ntg, tcg.outputs['Object'], xg.inputs[0])
+        fg = mth(ntg, 'FRACT', mth(ntg, 'MULTIPLY', mth(ntg, 'ADD', xg.outputs['Z'], mth(ntg, 'MULTIPLY', xg.outputs['X'], 1.2)), 22.0)); cg = mixrgb(ntg, mth(ntg, 'GREATER_THAN', fg, .78), (.97, .97, .98), (.55, .55, .62))
+        tg_ = N(ntg, 'ShaderNodeBsdfToon'); L(ntg, cg, tg_.inputs['Color']); finish(ntg, addsh(ntg, tg_.outputs[0], emission(ntg, cg, .45)))
+        g_ = cyl('grip', (0, .02, 0), .042, .5, gp, 20, (math.radians(90), 0, 0), sm=True); g_.parent = SW; inkhull(g_, inkm, .005)
+        pm_ = cyl('pommel', (0, -.25, 0), .036, .06, goldm, 20, (math.radians(90), 0, 0), sm=True); pm_.parent = SW; inkhull(pm_, inkm, .004)
     tmax = .36 if MAG else .48; tv.outputs[0].default_value = -1; acts = cdef.get('acts', []); x0, y0 = cdef.get('x', 0), cdef.get('y', 0)
     A1, A2, L1, L2 = .8 * U, .74 * U, 1.12 * U, 1.06 * U; dface = cdef.get('mood') or DEFFACE.get(look, 'neutral')
     SP = None                                           # spring state: every channel chases its target, overshoots a little and settles
@@ -1497,7 +1505,7 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
             for (objs, k_) in cuffs[sd]:
                 for o in objs: o.location.x, o.location.y = T[0] + (E[0] - T[0]) * k_ + o['ox'], T[1] + (E[1] - T[1]) * k_ + o['oy']; o.keyframe_insert('location', frame=f)
             if sd in props: po = props[sd]; po.location = (T[0], T[1] + .03, .015 + (.0015 if sd > 0 else 0)); po.keyframe_insert('location', frame=f)
-            if SW is not None and sd == 1: SW.location = (T[0], T[1] + .02, .03); SW.keyframe_insert('location', frame=f)
+            if SW is not None and sd == 1: SW.location = (T[0], T[1] + .02, -.0035)      # behind the head and body: the blade rests over his shoulder; SW.keyframe_insert('location', frame=f)
             Hh = M2(bx + sd * (.06 if face else .28), 2.98); F = M2(*c['f'][sd])
             K, F = ik2(Hh, F, L1, L2, (lambda e: e[0]) if face else (lambda e, sd=sd: sd * e[0] * (1 if abs(F[0] - Hh[0]) < .25 * U else 0) + e[0] * (F[0] - Hh[0])))   # side-on: knees bend forward; front-on: outward
             Hh, K, F = XM(Hh), XM(K), XM(F)
