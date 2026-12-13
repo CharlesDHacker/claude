@@ -3,6 +3,7 @@
 Frames are written as OUT_DIR/f%05d.png (global frame number at 24 fps); existing frames are skipped, so it resumes.
 "still" renders only the middle frame of every shot (a storyboard); "A-B" renders shots A..B only."""
 import bpy, bmesh, math, sys, os, json, random
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import mocap_rig as MR      # real motion capture for the rig
 from mathutils import Vector
 
 argv = sys.argv[sys.argv.index('--') + 1:]
@@ -10,6 +11,8 @@ TIMED, OUT, PCT, SAMPLES = argv[0], argv[1], int(argv[2]), int(argv[3]); ONLY = 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); CARD = os.path.join(ROOT, 'build', 'rickshot'); A = os.path.join(ROOT, 'build', 'assets', 'ph')
 FPS = 24; D = json.load(open(TIMED)); SH = D['shots']; TOTAL = D['total']; os.makedirs(OUT, exist_ok=True)
 ss = lambda t: t * t * t * (t * (t * 6 - 15) + 10)
+NEWER = os.path.getmtime(os.environ['OP09_NEWER']) if os.environ.get('OP09_NEWER') else None      # re-render in place: frames older than this file count as missing
+def stale(fp): return not os.path.exists(fp) or (NEWER is not None and os.path.getmtime(fp) < NEWER)
 INKC = (.03, .025, .05, 1)
 
 def img(path, noncolor=False):
@@ -1219,16 +1222,18 @@ def quad_obj(name, look, mat, pivot, parent, z, mx=1, pad=0):
     if mx < 0:
         for v in me.vertices: v.co.x = -v.co.x
     o = bpy.data.objects.new(name, me); o.data.materials.append(mat); bpy.context.scene.collection.objects.link(o); o.parent = parent; o.location = (px * mx, py, z); o.visible_shadow = False; return o
-def acting(R, acts, t, seed):
+def acting(R, acts, t, seed, quiet=False):
     """Acting channels at time t (seconds into the shot) from a list of acts [name, t0, args...]. Units: painter head units.
     Raw targets only: toon() runs them through springs, so every change overshoots a little and settles (fluid, never a snap-and-freeze)."""
     bx, hw = R['bx'], R['hw']; sx = {-1: bx - (hw - .1), 1: bx + (hw - .1)}; SD = R.get('side', False)   # SD: profile, facing +x
     c = dict(lean=1.7 * math.sin(t * 2.1 + seed) + .7 * math.sin(t * 5.3 + seed * 2), tilt=2.6 * math.sin(t * 2.6 + seed * 3) + 1.0 * math.sin(t * 6.1 + seed), hop=0.0, dx=0.0, squash=1 + .02 * math.sin(t * 3.3 + seed),
              hd=[0.0, .014 * math.sin(t * 8.9 + seed)], h={-1: [sx[-1] - .16 + .03 * math.sin(t * 2.3 + seed), 2.72 + .03 * math.sin(t * 3 + seed)], 1: [sx[1] + .16 + .03 * math.sin(t * 2.7 + seed), 2.72 + .03 * math.sin(t * 3.4 + seed)]},
-             f={-1: [bx - R.get('fw', .32) + .02, 5.1], 1: [bx + R.get('fw', .32) + .02, 5.1]}, flip=1.0)
+             f={-1: [bx - R.get('fw', .32) + .02, 5.1], 1: [bx + R.get('fw', .32) + .02, 5.1]}, flip=1.0, own={-1: 0.0, 1: 0.0}, legown=0.0)
+    if quiet: c['lean'] = c['tilt'] = 0.0; c['squash'] = 1.0                                     # motion capture supplies the idle life
     if SD: c['h'] = {-1: [bx - .1, 2.7 + .03 * math.sin(t * 3 + seed)], 1: [bx + .16, 2.72 + .03 * math.sin(t * 3.4 + seed)]}; c['f'] = {-1: [bx - .3, 5.1], 1: [bx + .34, 5.1]}      # arms hang straight, a fighting stance
     def to(side, tgt, w):
         for i in (0, 1): c['h'][side][i] += (tgt[i] - c['h'][side][i]) * w
+        c['own'][side] = max(c['own'][side], w)                                                   # this hand is placed on purpose (over the capture)
     for a in acts:
         k, t0 = a[0], a[1]; tt = t - t0; g = a[2:]
         def hold(rise=.2):   # eased in, optionally eased out at an "until" time given as the last number
@@ -1271,7 +1276,7 @@ def acting(R, acts, t, seed):
             d_ = g[0]
             if 0 <= tt < .9:
                 ant = sm(tt / .14) * (1 - sm((tt - .14) / .07)); thr = sm((tt - .14) / .07) * (1 - sm((tt - .4) / .4))
-                c['f'][d_][0] += d_ * (-.25 * ant + 1.25 * thr); c['f'][d_][1] -= .5 * ant + 1.25 * thr; c['lean'] += d_ * 4 * ant - d_ * 13 * thr; c['squash'] -= .05 * ant; to(-1, (bx - .5, 1.6), thr); to(1, (bx + .5, 1.7), thr)
+                c['legown'] = max(c['legown'], sm(tt / .08) * (1 - sm((tt - .8) / .1))); c['f'][d_][0] += d_ * (-.25 * ant + 1.25 * thr); c['f'][d_][1] -= .5 * ant + 1.25 * thr; c['lean'] += d_ * 4 * ant - d_ * 13 * thr; c['squash'] -= .05 * ant; to(-1, (bx - .5, 1.6), thr); to(1, (bx + .5, 1.7), thr)
         elif k == 'recoil':  # dir of the knock-back: head snaps, arms fly, a stagger step, then recover
             d_ = g[0]; w = bump(tt, .55); w2 = bump(tt, .22)
             c['lean'] += d_ * 11 * w; c['dx'] += d_ * .28 * w; c['squash'] -= .09 * w2; c['tilt'] += d_ * 14 * w2 + d_ * 5 * w; c['hop'] += .08 * w2
@@ -1279,7 +1284,7 @@ def acting(R, acts, t, seed):
         elif k == 'walk':    # dir, speed (m/s), optional stop time
             d_, v_ = g[0], g[1]; te = g[2] if len(g) > 2 else 1e9
             if tt > 0:
-                on = 1 - sm((t - te) / .25); ph = tt * 11.5
+                on = 1 - sm((t - te) / .25); ph = tt * 11.5; c['legown'] = max(c['legown'], on)
                 for s_ in (-1, 1): q = math.sin(ph + (0 if s_ < 0 else math.pi)); c['f'][s_][0] += d_ * .4 * q * on; c['f'][s_][1] -= .24 * max(0, math.cos(ph + (0 if s_ < 0 else math.pi))) * on; c['h'][s_][0] -= d_ * .38 * q * on
                 c['hop'] += .06 * abs(math.sin(ph)) * on; c['lean'] += d_ * 5 * on; c['tilt'] += 2 * math.sin(ph) * on; c['dx'] += d_ * v_ * (min(t, te) - t0)
         elif k == 'shake':   # handshake toward dir
@@ -1341,6 +1346,10 @@ def face_at(acts, t, default, seed):
         elif k == 'snore': ev.append((t0, 'sleep', True))
         elif k in ('facepalm', 'headshake'): ev.append((t0, 'sad', k == 'facepalm'))
         elif k == 'shrug': ev += [(t0, 'smug', False), (t0 + .9, None, False)]
+        elif k == 'shock': ev += [(t0, 'shock', False), (t0 + .8, None, False)]
+        elif k in ('sad', 'upset'): ev.append((t0, 'sad', True))
+        elif k == 'flex': ev += [(t0, 'smug', False), (t0 + 1.2, None, False)]
+        elif k == 'stretch': ev += [(t0, 'bored', False), (t0 + 1.4, None, False)]
     ev.sort(key=lambda e: e[0]); base = default; names = []
     for tm, nm, keep in ev:
         if nm is None: nm = base
@@ -1476,10 +1485,12 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
     tmax = .36 if MAG else .48; tv.outputs[0].default_value = -1; acts = cdef.get('acts', []); x0, y0 = cdef.get('x', 0), cdef.get('y', 0)
     A1, A2, L1, L2 = .8 * U, .74 * U, 1.12 * U, 1.06 * U; dface = cdef.get('mood') or DEFFACE.get(look, 'neutral')
     SP = None                                           # spring state: every channel chases its target, overshoots a little and settles
+    MOV = None if cdef.get('nomo') or look == 'iceAdm_nap' else MR.Mo(acts, dface, seed, nfr / FPS)      # real captured motion under every act
+    pacts = [a for a in acts if a[0] not in MR.ACTMAP] if MOV else acts; LEGM = L1 + L2; lerp2 = lambda a, b, w: (a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w)
     def spring(key, target, k=.42, d=.52):
         x, v = SP.get(key, (target, 0.0)); v = v * d + (target - x) * k; x += v; SP[key] = (x, v); return x
     for f in range(-11, nfr + 1):                       # 12 frames of pre-roll so the springs are already alive on frame 1
-        t = (f - 1) / FPS; c = acting(R, acts, t, seed)
+        t = (f - 1) / FPS; c = acting(R, pacts, t, seed, quiet=MOV is not None)
         if SP is None: SP = {}
         for sd in (-1, 1):
             c['h'][sd] = [spring(('hx', sd), c['h'][sd][0]), spring(('hy', sd), c['h'][sd][1])]
@@ -1488,6 +1499,8 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
         c['tilt'] = spring('tilt', c['tilt'] + max(-10, min(10, lv * 2.4)), .36, .58)                 # the head lags behind the body, then catches up
         c['squash'] = spring('sq', c['squash'], .5, .45)
         if f < 1: continue
+        if MOV:                                                                                 # the capture: body lean, head, hips dropping into bent knees, feet planted
+            m = MOV.at(t, bool(face)); c['lean'] += m['lean']; c['tilt'] += m['tilt']; c['hop'] += LEGM * m['drop']; c['dx'] += max(-.3, min(.3, LEGM * m['plant']))
         if pw: q = min(1, max(0, (t - pw[0]) / pw[1])); tv.outputs[0].default_value = -.02 + tmax * (1 - (1 - q) ** 2); tv.outputs[0].keyframe_insert('default_value', frame=f)
         sq = c['squash']; pl.location = (x0 + c['dx'] * (face or 1), y0, .01 + c['hop']); pl.scale = (s_ * c['flip'] / math.sqrt(sq), s_ * sq, s_); pl.keyframe_insert('location', frame=f); pl.keyframe_insert('scale', frame=f)
         tw.location = (x0 + c['dx'] * (face or 1), y0, .01 + c['hop']); tw.scale = (s_, s_, s_); tw.keyframe_insert('location', frame=f)
@@ -1498,6 +1511,9 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
         for sd in (-1, 1):
             S = lean_pt(M2(bx + sd * (hw - .1), 1.22)); T = M2(*c['h'][sd]); T = (T[0] + (nk[0] - neck[0]) * .5, T[1])
             E, T = ik2(S, T, A1, A2, lambda e, sd=sd: -e[1] * 1.0 + sd * e[0] * .6)            # elbow hangs down and out
+            if MOV:                                                                             # captured arm, unless an act places this hand on purpose
+                nu, nv = m['arm'][sd]; Em = (S[0] + nu[0] * A1, S[1] + nu[1] * A1); Tm = (Em[0] + nv[0] * A2, Em[1] + nv[1] * A2)
+                w_ = 1.0 if (SW is not None and sd == 1) else min(1.0, c['own'][sd]); E, T = lerp2(Em, E, w_), lerp2(Tm, T, w_)
             S, E, T = XM(S), XM(E), XM(T)
             setlimb(arms[sd][1], S, E, T, f, arms[sd][2])
             show_hand = sd not in props
@@ -1508,6 +1524,8 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
             if SW is not None and sd == 1: SW.location = (T[0], T[1] + .02, -.0035)      # behind the head and body: the blade rests over his shoulder; SW.keyframe_insert('location', frame=f)
             Hh = M2(bx + sd * (.06 if face else .28), 2.98); F = M2(*c['f'][sd])
             K, F = ik2(Hh, F, L1, L2, (lambda e: e[0]) if face else (lambda e, sd=sd: sd * e[0] * (1 if abs(F[0] - Hh[0]) < .25 * U else 0) + e[0] * (F[0] - Hh[0])))   # side-on: knees bend forward; front-on: outward
+            if MOV and c['legown'] < 1:
+                lu, lw = m['leg'][sd]; Km = (Hh[0] + lu[0] * L1, Hh[1] + lu[1] * L1); Fm = (Km[0] + lw[0] * L2, Km[1] + lw[1] * L2); K, F = lerp2(Km, K, c['legown']), lerp2(Fm, F, c['legown'])
             Hh, K, F = XM(Hh), XM(K), XM(F)
             setlimb(legs[sd][1], Hh, K, F, f, legs[sd][2])
             for o in feet[sd]: o.location.x, o.location.y = F[0] + (mx * .16 * U if face else sd * .1 * U) + o['ox'], F[1] + .03 + o['oy']; o.keyframe_insert('location', frame=f)
@@ -1638,7 +1656,7 @@ if ONLY.startswith('still:'): rng = [int(v) for v in ONLY[6:].split(',')]; ONLY 
 elif '-' in ONLY: a, b = map(int, ONLY.split('-')); rng = range(a, b + 1)
 for i in rng:
     sh = SH[i]; g0 = round(sh['t0'] * FPS); g1 = round((SH[i + 1]['t0'] if i + 1 < len(SH) else TOTAL) * FPS); nfr = g1 - g0
-    todo = [nfr // 2 + 1] if ONLY == 'still' else [f for f in range(1, nfr + 1) if not os.path.exists(os.path.join(OUT, 'f%05d.png' % (g0 + f - 1)))]
+    todo = [nfr // 2 + 1] if ONLY == 'still' else [f for f in range(1, nfr + 1) if stale(os.path.join(OUT, 'f%05d.png' % (g0 + f - 1)))]
     if not todo: continue
     sc = build(i, sh, nfr)
     for f in todo:

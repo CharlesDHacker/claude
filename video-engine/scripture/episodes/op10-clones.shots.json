@@ -1,1 +1,1422 @@
-{"start": 0.35, "lead": 0.12, "tail": 1.2, "shots": [{"at": "N01", "set": "jungle", "cast": [{"look": "cloneShark", "s": 1.12, "x": -1.55, "y": 0.5, "acts": [["cross", 0.0], ["nod", 1.0, 0.5]]}, {"look": "cloneHawk", "s": 0.82, "x": -0.5, "y": -0.1, "acts": [["pocket", 0.0], ["raise", 0.6, 1, 1.6]]}, {"look": "cloneBear", "s": 1.45, "x": 0.55, "y": 0.9, "acts": [["fists", 0.0]]}, {"look": "cloneSnake", "s": 0.8, "x": 1.45, "y": -0.05, "acts": [["hips", 0.0], ["headshake", 1.2, 0.6]]}], "cam": "wide_push", "title": [0.15, 1.8]}, {"at": "N01", "atc": "@N01.2", "set": "lab", "cast": [], "cam": "push"}, {"at": "N01", "atc": "@N01.3", "set": "jungle", "cast": [{"look": "cloneHawk", "s": 0.82, "x": 0, "acts": [["pocket", 0.0], ["raise", 0.15, 1], ["face", 0.3, "smug"]]}], "cam": "close_push"}, {"at": "N02", "set": "hq", "cast": [{"look": "marine", "x": -0.7, "acts": [["salute", 0.0]]}, {"look": "marine", "x": 0.7, "acts": [["salute", 0.2]]}], "cam": "two_push", "label": [0.1, 1.6, "7 PIRATES"]}, {"at": "N02", "atc": "@N02.2", "set": "elders", "cast": [{"look": "elder_blond", "sil": true, "x": -1.3, "y": 0.5, "acts": [["hips", 0.0], ["nod", 0.6, 0.6]]}, {"look": "elder_robe", "sil": true, "x": -0.65, "y": 0.25, "acts": [["cross", 0.0]]}, {"look": "elder_stache", "sil": true, "x": 0, "y": 0, "acts": [["fists", 0.2], ["point", 0.9, 1]]}, {"look": "elder_tall", "sil": true, "x": 0.65, "y": 0.25, "s": 1.08, "acts": [["pocket", 0.0]]}, {"look": "elder_wig", "sil": true, "x": 1.3, "y": 0.5, "acts": [["raise", 0.4, 1]]}], "cam": "wide_push"}, {"at": "N02", "atc": "@N02.4", "set": "elders", "cast": [{"look": "elder_stache", "sil": true, "x": 0, "acts": [["fists", 0.0], ["headshake", 0.3, 0.9]]}, {"look": "elder_tall", "sil": true, "x": -1.1, "y": 0.6, "acts": [["raise", 0.1, 1]]}, {"look": "elder_wig", "sil": true, "x": 1.1, "y": 0.6, "acts": [["raise", 0.25, -1]]}], "cam": "low_push", "label": [0.1, 1.4, "SYSTEM: OVER"]}, {"at": "N03", "set": "lab", "cast": [{"look": "genius", "x": 0, "acts": [["talk", 0.0], ["raise", 0.5, 1, 1.6]]}], "cam": "low_push", "label": [0.1, 1.5, "THE GENIUS"]}, {"at": "N03", "atc": "@N03.3", "set": "lab", "cast": [{"look": "genius", "x": -0.4, "acts": [["point", 0.0, 1], ["talk", 0.2]]}], "cam": "pan_r"}, {"at": "N03", "atc": "@N03.4", "set": "lab", "cast": [], "cam": "close_push"}, {"at": "N04", "set": "lab", "cast": [{"look": "genius", "x": 0, "acts": [["cheer", 0.0], ["laugh", 0.6]]}], "cam": "push"}, {"at": "N04", "atc": "@N04.2", "set": "jungle", "cast": [{"look": "cloneHawk", "s": 0.82, "x": 0, "acts": [["fists", 0.0], ["punch", 0.4, 1, 1]]}], "cam": "low_push", "label": [0.05, 1.0, "SWORDSMAN"]}, {"at": "N04", "atc": "@N04.3", "set": "jungle", "cast": [{"look": "cloneSnake", "s": 0.8, "x": 0, "acts": [["hips", 0.0], ["face", 0.1, "smug"], ["point", 0.6, 1]]}], "cam": "low_push_r", "label": [0.05, 1.0, "SNAKE QUEEN"]}, {"at": "N04", "atc": "@N04.4", "set": "jungle", "cast": [{"look": "cloneShark", "s": 1.12, "x": 0, "acts": [["cross", 0.0], ["nod", 0.5, 0.5]]}], "cam": "low_push", "label": [0.05, 1.0, "FISH-MAN"]}, {"at": "N04", "atc": "@N04.5", "set": "jungle", "cast": [{"look": "cloneBear", "s": 1.45, "x": 0, "acts": [["fists", 0.0], ["hop", 0.4]]}], "cam": "hero_low", "label": [0.05, 1.2, "THE BEAR"]}, {"at": "N05", "set": "lab", "cast": [{"look": "genius", "x": 0, "acts": [["talk", 0.0], ["point", 0.4, -1]]}], "cam": "close_push"}, {"at": "N05", "atc": "@N05.3", "set": "jungle", "cast": [{"look": "cloneHawk", "s": 0.82, "x": -0.5, "acts": [["fists", 0.0], ["punch", 0.3, 1, 1], ["punch", 0.8, 1, 1]]}, {"look": "cloneShark", "s": 1.12, "x": 0.55, "y": 0.2, "acts": [["fists", 0.0], ["punch", 0.5, -1, 1]]}], "cam": "two_fight", "fx": ["bursts:0.45@0,1.0@0"]}, {"at": "N06", "set": "lab", "cast": [{"look": "genius", "x": 0, "acts": [["raise", 0.0, 1], ["laugh", 0.6]]}], "cam": "hero_low"}, {"at": "N06", "atc": "@N06.3", "set": "jungle", "cast": [{"look": "cloneShark", "s": 1.12, "x": -1.55, "y": 0.5, "acts": [["fists", 0.0]]}, {"look": "cloneHawk", "s": 0.82, "x": -0.5, "y": -0.1, "acts": [["pocket", 0.0]]}, {"look": "cloneBear", "s": 1.45, "x": 0.55, "y": 0.9, "acts": [["cross", 0.0]]}, {"look": "cloneSnake", "s": 0.8, "x": 1.45, "y": -0.05, "acts": [["hips", 0.0]]}], "cam": "wide_push", "label": [0.1, 1.4, "A LOST RACE"]}, {"at": "N06", "atc": "@N06.5", "set": "jungle", "cast": [{"look": "cloneSnake", "s": 0.8, "x": 0, "acts": [["hop", 0.0], ["cheer", 0.2]]}], "cam": "close_push"}, {"at": "N06", "atc": "@N06.6", "set": "jungle", "cast": [{"look": "cloneShark", "s": 1.12, "x": 0, "acts": [["charge", 0.0, 0.8], ["punch", 0.8, 1, 1]]}], "cam": "hero_low", "fx": ["bigburst:0.85"]}, {"at": "N06", "atc": "@N06.7", "set": "jungle", "cast": [{"look": "marine", "x": -0.75, "acts": [["punch", 0.2, 1, 1], ["recoil", 0.6, -1], ["face", 0.6, "pain"]]}, {"look": "cloneBear", "s": 1.45, "x": 0.7, "y": 0.3, "acts": [["cross", 0.0], ["nod", 0.7, 0.5]]}], "cam": "two_fight", "fx": ["bursts:0.45@0.3"]}, {"at": "N07", "set": "jungle", "cast": [{"look": "cloneHawk", "s": 0.82, "x": 0, "acts": [["shrug", 0.0], ["face", 0.2, "smug"]]}], "cam": "close_push"}, {"at": "N07", "atc": "@N07.2", "set": "lab", "cast": [{"look": "genius", "x": 0, "acts": [["raise", 0.0, 1]]}], "cam": "low_push", "label": [0.1, 1.6, "AUTHORITY CHIP"]}, {"at": "N08", "set": "jungle", "cast": [{"look": "cloneShark", "s": 1.12, "x": -1.55, "y": 0.5, "acts": [["fists", 0.0], ["punch", 0.6, 1, 1]]}, {"look": "cloneHawk", "s": 0.82, "x": -0.5, "y": -0.1, "acts": [["fists", 0.0], ["punch", 0.9, 1, 1]]}, {"look": "cloneBear", "s": 1.45, "x": 0.55, "y": 0.9, "acts": [["charge", 0.0, 0.8]]}, {"look": "cloneSnake", "s": 0.8, "x": 1.45, "y": -0.05, "acts": [["point", 0.3, -1]]}], "cam": "wide_push", "fx": ["bursts:0.7@-0.6,1.0@0"]}, {"at": "N08", "atc": "@N08.2", "set": "jungle", "cast": [{"look": "cloneHawk", "s": 0.82, "x": -0.55, "acts": [["turn", 0.2], ["point", 0.5, -1]]}, {"look": "cloneSnake", "s": 0.8, "x": 0.55, "acts": [["shrug", 0.0], ["headshake", 0.4, 0.6]]}], "cam": "two_push"}, {"at": "N08", "atc": "@N08.3", "set": "elders", "cast": [{"look": "elder_tall", "sil": true, "x": 0, "acts": [["drop", 0.1], ["pocket", 0.4]]}], "cam": "low_push", "label": [0.3, 1.4, "OUTRANKED"]}, {"at": "N08", "atc": "@N08.5", "set": "jungle", "cast": [{"look": "cloneShark", "s": 1.12, "x": -1.55, "y": 0.5, "acts": [["salute", 0.0]]}, {"look": "cloneHawk", "s": 0.82, "x": -0.5, "y": -0.1, "acts": [["salute", 0.1]]}, {"look": "cloneBear", "s": 1.45, "x": 0.55, "y": 0.9, "acts": [["salute", 0.2]]}, {"look": "cloneSnake", "s": 0.8, "x": 1.45, "y": -0.05, "acts": [["salute", 0.15]]}], "cam": "wide_push"}, {"at": "N09", "set": "hq", "cast": [{"look": "marine", "x": -0.7, "acts": [["salute", 0.0]]}, {"look": "marine", "x": 0.7, "acts": [["salute", 0.15]]}], "cam": "two_push"}, {"at": "N09", "atc": "@N09.2", "set": "jungle", "cast": [{"look": "cloneShark", "s": 1.12, "x": -1.55, "y": 0.5, "acts": [["cross", 0.0]]}, {"look": "cloneHawk", "s": 0.82, "x": -0.5, "y": -0.1, "acts": [["pocket", 0.0]]}, {"look": "cloneBear", "s": 1.45, "x": 0.55, "y": 0.9, "acts": [["fists", 0.0]]}, {"look": "cloneSnake", "s": 0.8, "x": 1.45, "y": -0.05, "acts": [["hips", 0.0]]}], "cam": "hero_low", "title": [0.1, 2.6]}, {"at": "N10", "set": "jungle", "cast": [{"look": "cloneShark", "s": 1.12, "x": -1.55, "y": 0.5, "acts": [["cross", 0.0]]}, {"look": "cloneHawk", "s": 0.82, "x": -0.5, "y": -0.1, "acts": [["raise", 0.0, 1]]}, {"look": "cloneBear", "s": 1.45, "x": 0.55, "y": 0.9, "acts": [["fists", 0.0]]}, {"look": "cloneSnake", "s": 0.8, "x": 1.45, "y": -0.05, "acts": [["hips", 0.0]]}], "cam": "wide_push"}]}
+{
+ "start": 0.35,
+ "lead": 0.12,
+ "tail": 1.2,
+ "shots": [
+  {
+   "at": "N01",
+   "set": "jungle",
+   "cast": [
+    {
+     "look": "cloneShark",
+     "s": 1.12,
+     "x": -1.55,
+     "y": 0.5,
+     "acts": [
+      [
+       "cross",
+       0,
+       1.0
+      ],
+      [
+       "nod",
+       0.45,
+       0.5
+      ],
+      [
+       "fists",
+       1.15
+      ],
+      [
+       "point",
+       2.1,
+       -1
+      ]
+     ]
+    },
+    {
+     "look": "cloneHawk",
+     "s": 0.82,
+     "x": -0.5,
+     "y": -0.1,
+     "acts": [
+      [
+       "pocket",
+       0
+      ],
+      [
+       "raise",
+       0.7,
+       -1
+      ],
+      [
+       "shrug",
+       1.9
+      ],
+      [
+       "headshake",
+       2.5,
+       0.6
+      ]
+     ]
+    },
+    {
+     "look": "cloneBear",
+     "s": 1.45,
+     "x": 0.55,
+     "y": 0.9,
+     "acts": [
+      [
+       "fists",
+       0
+      ],
+      [
+       "stretch",
+       1.1
+      ],
+      [
+       "charge",
+       2.2
+      ]
+     ]
+    },
+    {
+     "look": "cloneSnake",
+     "s": 0.8,
+     "x": 1.45,
+     "y": -0.05,
+     "acts": [
+      [
+       "hips",
+       0,
+       1.1
+      ],
+      [
+       "headshake",
+       0.8,
+       0.6
+      ],
+      [
+       "wave",
+       1.3,
+       1
+      ],
+      [
+       "talk",
+       2.0
+      ]
+     ]
+    }
+   ],
+   "cam": "wide_push",
+   "title": [
+    0.15,
+    1.8
+   ]
+  },
+  {
+   "at": "N01",
+   "atc": "@N01.2",
+   "set": "lab",
+   "cast": [],
+   "cam": "push"
+  },
+  {
+   "at": "N01",
+   "atc": "@N01.3",
+   "set": "jungle",
+   "cast": [
+    {
+     "look": "cloneHawk",
+     "s": 0.82,
+     "x": 0,
+     "acts": [
+      [
+       "pocket",
+       0
+      ],
+      [
+       "raise",
+       0.15,
+       -1
+      ],
+      [
+       "face",
+       0.3,
+       "smug"
+      ],
+      [
+       "shrug",
+       0.75
+      ]
+     ]
+    }
+   ],
+   "cam": "close_push"
+  },
+  {
+   "at": "N02",
+   "set": "hq",
+   "cast": [
+    {
+     "look": "marine",
+     "x": -0.7,
+     "acts": [
+      [
+       "salute",
+       0,
+       1.0
+      ],
+      [
+       "talk",
+       1.2
+      ],
+      [
+       "point",
+       1.75,
+       1
+      ]
+     ]
+    },
+    {
+     "look": "marine",
+     "x": 0.7,
+     "acts": [
+      [
+       "salute",
+       0.2,
+       1.1
+      ],
+      [
+       "nod",
+       1.3,
+       0.6
+      ],
+      [
+       "raise",
+       2.0,
+       1
+      ]
+     ]
+    }
+   ],
+   "cam": "two_push",
+   "label": [
+    0.1,
+    1.6,
+    "7 PIRATES"
+   ]
+  },
+  {
+   "at": "N02",
+   "atc": "@N02.2",
+   "set": "elders",
+   "cast": [
+    {
+     "look": "elder_blond",
+     "sil": true,
+     "x": -1.3,
+     "y": 0.5,
+     "acts": [
+      [
+       "hips",
+       0,
+       0.9
+      ],
+      [
+       "nod",
+       0.4,
+       0.6
+      ],
+      [
+       "talk",
+       0.9
+      ],
+      [
+       "raise",
+       2.2,
+       1
+      ]
+     ]
+    },
+    {
+     "look": "elder_robe",
+     "sil": true,
+     "x": -0.65,
+     "y": 0.25,
+     "acts": [
+      [
+       "cross",
+       0,
+       1.2
+      ],
+      [
+       "headshake",
+       0.5,
+       0.6
+      ],
+      [
+       "raise",
+       2.25,
+       -1
+      ]
+     ]
+    },
+    {
+     "look": "elder_stache",
+     "sil": true,
+     "x": 0,
+     "y": 0,
+     "acts": [
+      [
+       "fists",
+       0.1
+      ],
+      [
+       "point",
+       0.9,
+       1
+      ],
+      [
+       "raise",
+       2.2,
+       1
+      ]
+     ]
+    },
+    {
+     "look": "elder_tall",
+     "sil": true,
+     "x": 0.65,
+     "y": 0.25,
+     "s": 1.08,
+     "acts": [
+      [
+       "pocket",
+       0
+      ],
+      [
+       "talk",
+       1.0
+      ],
+      [
+       "raise",
+       2.2,
+       -1
+      ]
+     ]
+    },
+    {
+     "look": "elder_wig",
+     "sil": true,
+     "x": 1.3,
+     "y": 0.5,
+     "acts": [
+      [
+       "shrug",
+       0.3
+      ],
+      [
+       "talk",
+       1.1
+      ],
+      [
+       "raise",
+       2.15,
+       1
+      ]
+     ]
+    }
+   ],
+   "cam": "wide_push"
+  },
+  {
+   "at": "N02",
+   "atc": "@N02.4",
+   "set": "elders",
+   "cast": [
+    {
+     "look": "elder_stache",
+     "sil": true,
+     "x": 0,
+     "acts": [
+      [
+       "fists",
+       0
+      ],
+      [
+       "headshake",
+       0.3,
+       0.9
+      ],
+      [
+       "point",
+       0.7,
+       1
+      ]
+     ]
+    },
+    {
+     "look": "elder_tall",
+     "sil": true,
+     "x": -1.1,
+     "y": 0.6,
+     "acts": [
+      [
+       "raise",
+       0.1,
+       1,
+       0.7
+      ],
+      [
+       "cross",
+       0.8
+      ]
+     ]
+    },
+    {
+     "look": "elder_wig",
+     "sil": true,
+     "x": 1.1,
+     "y": 0.6,
+     "acts": [
+      [
+       "raise",
+       0.25,
+       -1,
+       0.8
+      ],
+      [
+       "fists",
+       0.9
+      ]
+     ]
+    }
+   ],
+   "cam": "low_push",
+   "label": [
+    0.1,
+    1.4,
+    "SYSTEM: OVER"
+   ]
+  },
+  {
+   "at": "N03",
+   "set": "lab",
+   "cast": [
+    {
+     "look": "genius",
+     "x": 0,
+     "acts": [
+      [
+       "talk",
+       0
+      ],
+      [
+       "raise",
+       0.5,
+       1,
+       1.3
+      ],
+      [
+       "laugh",
+       1.4
+      ],
+      [
+       "point",
+       2.0,
+       1
+      ]
+     ]
+    }
+   ],
+   "cam": "low_push",
+   "label": [
+    0.1,
+    1.5,
+    "THE GENIUS"
+   ]
+  },
+  {
+   "at": "N03",
+   "atc": "@N03.3",
+   "set": "lab",
+   "cast": [
+    {
+     "look": "genius",
+     "x": -0.4,
+     "acts": [
+      [
+       "point",
+       0,
+       1
+      ],
+      [
+       "talk",
+       0.55
+      ]
+     ]
+    }
+   ],
+   "cam": "pan_r"
+  },
+  {
+   "at": "N03",
+   "atc": "@N03.4",
+   "set": "lab",
+   "cast": [],
+   "cam": "close_push"
+  },
+  {
+   "at": "N04",
+   "set": "lab",
+   "cast": [
+    {
+     "look": "genius",
+     "x": 0,
+     "acts": [
+      [
+       "cheer",
+       0.3
+      ],
+      [
+       "laugh",
+       1.3
+      ],
+      [
+       "point",
+       2.2,
+       -1
+      ]
+     ]
+    }
+   ],
+   "cam": "push"
+  },
+  {
+   "at": "N04",
+   "atc": "@N04.2",
+   "set": "jungle",
+   "cast": [
+    {
+     "look": "cloneHawk",
+     "s": 0.82,
+     "x": 0,
+     "acts": [
+      [
+       "fists",
+       0.0
+      ],
+      [
+       "punch",
+       0.4,
+       1,
+       1
+      ]
+     ]
+    }
+   ],
+   "cam": "low_push",
+   "label": [
+    0.05,
+    1.0,
+    "SWORDSMAN"
+   ]
+  },
+  {
+   "at": "N04",
+   "atc": "@N04.3",
+   "set": "jungle",
+   "cast": [
+    {
+     "look": "cloneSnake",
+     "s": 0.8,
+     "x": 0,
+     "acts": [
+      [
+       "hips",
+       0.0
+      ],
+      [
+       "face",
+       0.1,
+       "smug"
+      ],
+      [
+       "point",
+       0.6,
+       1
+      ]
+     ]
+    }
+   ],
+   "cam": "low_push_r",
+   "label": [
+    0.05,
+    1.0,
+    "SNAKE QUEEN"
+   ]
+  },
+  {
+   "at": "N04",
+   "atc": "@N04.4",
+   "set": "jungle",
+   "cast": [
+    {
+     "look": "cloneShark",
+     "s": 1.12,
+     "x": 0,
+     "acts": [
+      [
+       "cross",
+       0,
+       0.6
+      ],
+      [
+       "nod",
+       0.2,
+       0.5
+      ],
+      [
+       "fists",
+       0.65
+      ]
+     ]
+    }
+   ],
+   "cam": "low_push",
+   "label": [
+    0.05,
+    1.0,
+    "FISH-MAN"
+   ]
+  },
+  {
+   "at": "N04",
+   "atc": "@N04.5",
+   "set": "jungle",
+   "cast": [
+    {
+     "look": "cloneBear",
+     "s": 1.45,
+     "x": 0,
+     "acts": [
+      [
+       "fists",
+       0.0
+      ],
+      [
+       "hop",
+       0.4
+      ]
+     ]
+    }
+   ],
+   "cam": "hero_low",
+   "label": [
+    0.05,
+    1.2,
+    "THE BEAR"
+   ]
+  },
+  {
+   "at": "N05",
+   "set": "lab",
+   "cast": [
+    {
+     "look": "genius",
+     "x": 0,
+     "acts": [
+      [
+       "talk",
+       0
+      ],
+      [
+       "point",
+       0.6,
+       1
+      ],
+      [
+       "raise",
+       1.4,
+       -1,
+       2.2
+      ],
+      [
+       "talk",
+       2.3
+      ],
+      [
+       "point",
+       3.4,
+       1
+      ]
+     ]
+    }
+   ],
+   "cam": "close_push"
+  },
+  {
+   "at": "N05",
+   "atc": "@N05.3",
+   "set": "jungle",
+   "cast": [
+    {
+     "look": "cloneHawk",
+     "s": 0.82,
+     "x": -0.5,
+     "acts": [
+      [
+       "fists",
+       0.0
+      ],
+      [
+       "punch",
+       0.3,
+       1,
+       1
+      ],
+      [
+       "punch",
+       0.8,
+       1,
+       1
+      ]
+     ]
+    },
+    {
+     "look": "cloneShark",
+     "s": 1.12,
+     "x": 0.55,
+     "y": 0.2,
+     "acts": [
+      [
+       "fists",
+       0.0
+      ],
+      [
+       "punch",
+       0.5,
+       -1,
+       1
+      ]
+     ]
+    }
+   ],
+   "cam": "two_fight",
+   "fx": [
+    "bursts:0.45@0,1.0@0"
+   ]
+  },
+  {
+   "at": "N06",
+   "set": "lab",
+   "cast": [
+    {
+     "look": "genius",
+     "x": 0,
+     "acts": [
+      [
+       "raise",
+       0,
+       1,
+       0.9
+      ],
+      [
+       "laugh",
+       0.9
+      ],
+      [
+       "talk",
+       1.7
+      ],
+      [
+       "cheer",
+       2.3
+      ]
+     ]
+    }
+   ],
+   "cam": "hero_low"
+  },
+  {
+   "at": "N06",
+   "atc": "@N06.3",
+   "set": "jungle",
+   "cast": [
+    {
+     "look": "cloneShark",
+     "s": 1.12,
+     "x": -1.55,
+     "y": 0.5,
+     "acts": [
+      [
+       "fists",
+       0
+      ],
+      [
+       "shock",
+       0.7
+      ],
+      [
+       "flex",
+       2.0
+      ]
+     ]
+    },
+    {
+     "look": "cloneHawk",
+     "s": 0.82,
+     "x": -0.5,
+     "y": -0.1,
+     "acts": [
+      [
+       "pocket",
+       0
+      ],
+      [
+       "shrug",
+       0.9
+      ],
+      [
+       "raise",
+       2.4,
+       -1
+      ]
+     ]
+    },
+    {
+     "look": "cloneBear",
+     "s": 1.45,
+     "x": 0.55,
+     "y": 0.9,
+     "acts": [
+      [
+       "cross",
+       0,
+       1.0
+      ],
+      [
+       "charge",
+       1.6
+      ]
+     ]
+    },
+    {
+     "look": "cloneSnake",
+     "s": 0.8,
+     "x": 1.45,
+     "y": -0.05,
+     "acts": [
+      [
+       "hips",
+       0,
+       1.0
+      ],
+      [
+       "laugh",
+       1.1
+      ],
+      [
+       "wave",
+       2.4,
+       1
+      ]
+     ]
+    }
+   ],
+   "cam": "wide_push",
+   "label": [
+    0.1,
+    1.4,
+    "A LOST RACE"
+   ]
+  },
+  {
+   "at": "N06",
+   "atc": "@N06.5",
+   "set": "jungle",
+   "cast": [
+    {
+     "look": "cloneSnake",
+     "s": 0.8,
+     "x": 0,
+     "acts": [
+      [
+       "hop",
+       0.0
+      ],
+      [
+       "cheer",
+       0.2
+      ]
+     ]
+    }
+   ],
+   "cam": "close_push"
+  },
+  {
+   "at": "N06",
+   "atc": "@N06.6",
+   "set": "jungle",
+   "cast": [
+    {
+     "look": "cloneShark",
+     "s": 1.12,
+     "x": 0,
+     "acts": [
+      [
+       "charge",
+       0.0,
+       0.8
+      ],
+      [
+       "punch",
+       0.8,
+       1,
+       1
+      ]
+     ]
+    }
+   ],
+   "cam": "hero_low",
+   "fx": [
+    "bigburst:0.85"
+   ]
+  },
+  {
+   "at": "N06",
+   "atc": "@N06.7",
+   "set": "jungle",
+   "cast": [
+    {
+     "look": "marine",
+     "x": -0.75,
+     "acts": [
+      [
+       "punch",
+       0.2,
+       1,
+       1
+      ],
+      [
+       "recoil",
+       0.6,
+       -1
+      ],
+      [
+       "face",
+       0.6,
+       "pain"
+      ]
+     ]
+    },
+    {
+     "look": "cloneBear",
+     "s": 1.45,
+     "x": 0.7,
+     "y": 0.3,
+     "acts": [
+      [
+       "cross",
+       0,
+       0.6
+      ],
+      [
+       "nod",
+       0.2,
+       0.5
+      ],
+      [
+       "laugh",
+       0.7
+      ]
+     ]
+    }
+   ],
+   "cam": "two_fight",
+   "fx": [
+    "bursts:0.45@0.3"
+   ]
+  },
+  {
+   "at": "N07",
+   "set": "jungle",
+   "cast": [
+    {
+     "look": "cloneHawk",
+     "s": 0.82,
+     "x": 0,
+     "acts": [
+      [
+       "shrug",
+       0.1
+      ],
+      [
+       "face",
+       0.2,
+       "smug"
+      ],
+      [
+       "headshake",
+       1.1,
+       0.7
+      ],
+      [
+       "point",
+       1.7,
+       -1
+      ]
+     ]
+    }
+   ],
+   "cam": "close_push"
+  },
+  {
+   "at": "N07",
+   "atc": "@N07.2",
+   "set": "lab",
+   "cast": [
+    {
+     "look": "genius",
+     "x": 0,
+     "acts": [
+      [
+       "raise",
+       0,
+       1,
+       1.0
+      ],
+      [
+       "talk",
+       1.0
+      ],
+      [
+       "point",
+       1.6,
+       1
+      ],
+      [
+       "raise",
+       2.0,
+       -1
+      ]
+     ]
+    }
+   ],
+   "cam": "low_push",
+   "label": [
+    0.1,
+    1.6,
+    "AUTHORITY CHIP"
+   ]
+  },
+  {
+   "at": "N08",
+   "set": "jungle",
+   "cast": [
+    {
+     "look": "cloneShark",
+     "s": 1.12,
+     "x": -1.55,
+     "y": 0.5,
+     "acts": [
+      [
+       "fists",
+       0.0
+      ],
+      [
+       "punch",
+       0.6,
+       1,
+       1
+      ]
+     ]
+    },
+    {
+     "look": "cloneHawk",
+     "s": 0.82,
+     "x": -0.5,
+     "y": -0.1,
+     "acts": [
+      [
+       "fists",
+       0.0
+      ],
+      [
+       "punch",
+       0.9,
+       1,
+       1
+      ]
+     ]
+    },
+    {
+     "look": "cloneBear",
+     "s": 1.45,
+     "x": 0.55,
+     "y": 0.9,
+     "acts": [
+      [
+       "charge",
+       0.0,
+       0.8
+      ]
+     ]
+    },
+    {
+     "look": "cloneSnake",
+     "s": 0.8,
+     "x": 1.45,
+     "y": -0.05,
+     "acts": [
+      [
+       "point",
+       0.3,
+       -1
+      ]
+     ]
+    }
+   ],
+   "cam": "wide_push",
+   "fx": [
+    "bursts:0.7@-0.6,1.0@0"
+   ]
+  },
+  {
+   "at": "N08",
+   "atc": "@N08.2",
+   "set": "jungle",
+   "cast": [
+    {
+     "look": "cloneHawk",
+     "s": 0.82,
+     "x": -0.55,
+     "acts": [
+      [
+       "turn",
+       0.2
+      ],
+      [
+       "point",
+       0.5,
+       -1
+      ]
+     ]
+    },
+    {
+     "look": "cloneSnake",
+     "s": 0.8,
+     "x": 0.55,
+     "acts": [
+      [
+       "shrug",
+       0.0
+      ],
+      [
+       "headshake",
+       0.4,
+       0.6
+      ]
+     ]
+    }
+   ],
+   "cam": "two_push"
+  },
+  {
+   "at": "N08",
+   "atc": "@N08.3",
+   "set": "elders",
+   "cast": [
+    {
+     "look": "elder_tall",
+     "sil": true,
+     "x": 0,
+     "acts": [
+      [
+       "drop",
+       0.1
+      ],
+      [
+       "pocket",
+       0.4
+      ],
+      [
+       "point",
+       1.0,
+       1
+      ],
+      [
+       "cross",
+       1.7
+      ]
+     ]
+    }
+   ],
+   "cam": "low_push",
+   "label": [
+    0.3,
+    1.4,
+    "OUTRANKED"
+   ]
+  },
+  {
+   "at": "N08",
+   "atc": "@N08.5",
+   "set": "jungle",
+   "cast": [
+    {
+     "look": "cloneShark",
+     "s": 1.12,
+     "x": -1.55,
+     "y": 0.5,
+     "acts": [
+      [
+       "salute",
+       0.0
+      ]
+     ]
+    },
+    {
+     "look": "cloneHawk",
+     "s": 0.82,
+     "x": -0.5,
+     "y": -0.1,
+     "acts": [
+      [
+       "salute",
+       0.1
+      ]
+     ]
+    },
+    {
+     "look": "cloneBear",
+     "s": 1.45,
+     "x": 0.55,
+     "y": 0.9,
+     "acts": [
+      [
+       "salute",
+       0.2
+      ]
+     ]
+    },
+    {
+     "look": "cloneSnake",
+     "s": 0.8,
+     "x": 1.45,
+     "y": -0.05,
+     "acts": [
+      [
+       "salute",
+       0.15
+      ]
+     ]
+    }
+   ],
+   "cam": "wide_push"
+  },
+  {
+   "at": "N09",
+   "set": "hq",
+   "cast": [
+    {
+     "look": "marine",
+     "x": -0.7,
+     "acts": [
+      [
+       "salute",
+       0,
+       0.9
+      ],
+      [
+       "talk",
+       1.0
+      ]
+     ]
+    },
+    {
+     "look": "marine",
+     "x": 0.7,
+     "acts": [
+      [
+       "salute",
+       0.1,
+       0.9
+      ],
+      [
+       "shrug",
+       1.2
+      ]
+     ]
+    }
+   ],
+   "cam": "two_push"
+  },
+  {
+   "at": "N09",
+   "atc": "@N09.2",
+   "set": "jungle",
+   "cast": [
+    {
+     "look": "cloneShark",
+     "s": 1.12,
+     "x": -1.55,
+     "y": 0.5,
+     "acts": [
+      [
+       "cross",
+       0,
+       0.8
+      ],
+      [
+       "fists",
+       0.9
+      ]
+     ]
+    },
+    {
+     "look": "cloneHawk",
+     "s": 0.82,
+     "x": -0.5,
+     "y": -0.1,
+     "acts": [
+      [
+       "pocket",
+       0
+      ],
+      [
+       "shrug",
+       0.7
+      ]
+     ]
+    },
+    {
+     "look": "cloneBear",
+     "s": 1.45,
+     "x": 0.55,
+     "y": 0.9,
+     "acts": [
+      [
+       "fists",
+       0
+      ],
+      [
+       "flex",
+       0.8
+      ]
+     ]
+    },
+    {
+     "look": "cloneSnake",
+     "s": 0.8,
+     "x": 1.45,
+     "y": -0.05,
+     "acts": [
+      [
+       "hips",
+       0,
+       0.7
+      ],
+      [
+       "laugh",
+       0.8
+      ]
+     ]
+    }
+   ],
+   "cam": "hero_low",
+   "title": [
+    0.1,
+    2.6
+   ]
+  },
+  {
+   "at": "N10",
+   "set": "jungle",
+   "cast": [
+    {
+     "look": "cloneShark",
+     "s": 1.12,
+     "x": -1.55,
+     "y": 0.5,
+     "acts": [
+      [
+       "cross",
+       0,
+       1.2
+      ],
+      [
+       "point",
+       1.4,
+       -1
+      ],
+      [
+       "nod",
+       2.4,
+       0.5
+      ]
+     ]
+    },
+    {
+     "look": "cloneHawk",
+     "s": 0.82,
+     "x": -0.5,
+     "y": -0.1,
+     "acts": [
+      [
+       "raise",
+       0.1,
+       -1,
+       1.0
+      ],
+      [
+       "wave",
+       1.5,
+       -1
+      ]
+     ]
+    },
+    {
+     "look": "cloneBear",
+     "s": 1.45,
+     "x": 0.55,
+     "y": 0.9,
+     "acts": [
+      [
+       "fists",
+       0
+      ],
+      [
+       "cheer",
+       1.5
+      ]
+     ]
+    },
+    {
+     "look": "cloneSnake",
+     "s": 0.8,
+     "x": 1.45,
+     "y": -0.05,
+     "acts": [
+      [
+       "hips",
+       0,
+       0.9
+      ],
+      [
+       "wave",
+       1.0,
+       1
+      ],
+      [
+       "laugh",
+       2.0
+      ]
+     ]
+    }
+   ],
+   "cam": "wide_push"
+  }
+ ]
+}

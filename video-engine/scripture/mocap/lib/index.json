@@ -1,0 +1,420 @@
+{
+ "explainA": {
+  "take": "018/18_08",
+  "dur": 17.4,
+  "use": [
+   0.4,
+   16.97
+  ],
+  "acts": [
+   "talk",
+   "explain"
+  ]
+ },
+ "explainB": {
+  "take": "019/19_08",
+  "dur": 17.4,
+  "use": [
+   0.43,
+   16.97
+  ],
+  "acts": [
+   "talk",
+   "explain"
+  ]
+ },
+ "teach": {
+  "take": "080/80_14",
+  "dur": 14.47,
+  "use": [
+   0.43,
+   14.03
+  ],
+  "acts": [
+   "talk",
+   "explain",
+   "point"
+  ]
+ },
+ "quarrelA": {
+  "take": "018/18_10",
+  "dur": 15.07,
+  "use": [
+   0.4,
+   14.63
+  ],
+  "acts": [
+   "angry",
+   "talk",
+   "argue"
+  ]
+ },
+ "quarrelB": {
+  "take": "019/19_10",
+  "dur": 15.07,
+  "use": [
+   0.43,
+   14.63
+  ],
+  "acts": [
+   "angry",
+   "argue"
+  ]
+ },
+ "argue": {
+  "take": "080/80_48",
+  "dur": 9.6,
+  "use": [
+   0.43,
+   9.17
+  ],
+  "acts": [
+   "angry",
+   "argue",
+   "talk"
+  ]
+ },
+ "accuse": {
+  "take": "022/22_21",
+  "dur": 3.27,
+  "use": [
+   0.43,
+   2.83
+  ],
+  "acts": [
+   "point",
+   "angry"
+  ]
+ },
+ "happy": {
+  "take": "080/80_43",
+  "dur": 8.17,
+  "use": [
+   0.43,
+   7.73
+  ],
+  "acts": [
+   "happy",
+   "cheer"
+  ]
+ },
+ "veryhappy": {
+  "take": "079/79_69",
+  "dur": 6.83,
+  "use": [
+   0.43,
+   6.4
+  ],
+  "acts": [
+   "cheer",
+   "happy"
+  ]
+ },
+ "laughA": {
+  "take": "079/79_70",
+  "dur": 6.37,
+  "use": [
+   0.43,
+   5.93
+  ],
+  "acts": [
+   "laugh"
+  ]
+ },
+ "laughB": {
+  "take": "013/13_14",
+  "dur": 20.2,
+  "use": [
+   0.43,
+   19.77
+  ],
+  "acts": [
+   "laugh"
+  ]
+ },
+ "laughC": {
+  "take": "014/14_17",
+  "dur": 20.83,
+  "use": [
+   0.43,
+   20.4
+  ],
+  "acts": [
+   "laugh"
+  ]
+ },
+ "sad": {
+  "take": "079/79_71",
+  "dur": 9.0,
+  "use": [
+   0.43,
+   8.57
+  ],
+  "acts": [
+   "sad"
+  ]
+ },
+ "scared": {
+  "take": "079/79_73",
+  "dur": 7.4,
+  "use": [
+   0.43,
+   6.97
+  ],
+  "acts": [
+   "shock",
+   "scared"
+  ]
+ },
+ "upset": {
+  "take": "079/79_74",
+  "dur": 7.73,
+  "use": [
+   0.43,
+   7.3
+  ],
+  "acts": [
+   "facepalm",
+   "upset",
+   "angry"
+  ]
+ },
+ "flex": {
+  "take": "079/79_94",
+  "dur": 7.8,
+  "use": [
+   0.43,
+   7.37
+  ],
+  "acts": [
+   "flex",
+   "charge",
+   "proud"
+  ]
+ },
+ "cold": {
+  "take": "079/79_68",
+  "dur": 9.83,
+  "use": [
+   0.43,
+   9.4
+  ],
+  "acts": [
+   "shiver"
+  ]
+ },
+ "trafficA": {
+  "take": "013/13_27",
+  "dur": 34.77,
+  "use": [
+   0.43,
+   34.33
+  ],
+  "acts": [
+   "point",
+   "wave",
+   "raise"
+  ]
+ },
+ "trafficB": {
+  "take": "014/14_24",
+  "dur": 30.87,
+  "use": [
+   0.43,
+   30.43
+  ],
+  "acts": [
+   "point",
+   "wave",
+   "raise"
+  ]
+ },
+ "shrug": {
+  "take": "111/111_25",
+  "dur": 2.43,
+  "use": [
+   0.43,
+   2.0
+  ],
+  "acts": [
+   "shrug"
+  ]
+ },
+ "wave": {
+  "take": "111/111_37",
+  "dur": 2.7,
+  "use": [
+   0.43,
+   2.27
+  ],
+  "acts": [
+   "wave"
+  ]
+ },
+ "bow": {
+  "take": "111/111_02",
+  "dur": 3.53,
+  "use": [
+   0.43,
+   3.1
+  ],
+  "acts": [
+   "bow",
+   "nod"
+  ]
+ },
+ "stretch": {
+  "take": "111/111_32",
+  "dur": 6.23,
+  "use": [
+   0.43,
+   5.8
+  ],
+  "acts": [
+   "stretch",
+   "bored"
+  ]
+ },
+ "stand": {
+  "take": "077/77_02",
+  "dur": 7.83,
+  "use": [
+   0.43,
+   7.4
+  ],
+  "acts": [
+   "idle"
+  ]
+ },
+ "lookaround": {
+  "take": "077/77_01",
+  "dur": 9.1,
+  "use": [
+   0.43,
+   8.67
+  ],
+  "acts": [
+   "idle",
+   "look"
+  ]
+ },
+ "waitbus": {
+  "take": "040/40_10",
+  "dur": 51.8,
+  "use": [
+   0.4,
+   51.37
+  ],
+  "acts": [
+   "idle",
+   "bored"
+  ]
+ },
+ "standwalk": {
+  "take": "082/82_08",
+  "dur": 14.17,
+  "use": [
+   0.4,
+   13.73
+  ],
+  "acts": [
+   "idle",
+   "walk"
+  ]
+ },
+ "confident": {
+  "take": "082/82_09",
+  "dur": 10.77,
+  "use": [
+   0.43,
+   10.33
+  ],
+  "acts": [
+   "walk",
+   "proud"
+  ]
+ },
+ "coolwalk": {
+  "take": "091/91_23",
+  "dur": 22.23,
+  "use": [
+   0.4,
+   21.8
+  ],
+  "acts": [
+   "walk"
+  ]
+ },
+ "machowalk": {
+  "take": "091/91_33",
+  "dur": 22.5,
+  "use": [
+   0.4,
+   22.07
+  ],
+  "acts": [
+   "walk",
+   "proud"
+  ]
+ },
+ "boxing": {
+  "take": "014/14_01",
+  "dur": 46.63,
+  "use": [
+   0.43,
+   46.2
+  ],
+  "acts": [
+   "fists",
+   "punch"
+  ]
+ },
+ "kickpunch": {
+  "take": "086/86_01",
+  "dur": 38.17,
+  "use": [
+   0.4,
+   37.73
+  ],
+  "acts": [
+   "kick",
+   "punch",
+   "uppercut"
+  ]
+ },
+ "think": {
+  "take": "013/13_04",
+  "dur": 39.67,
+  "use": [
+   0.43,
+   39.23
+  ],
+  "acts": [
+   "think"
+  ]
+ },
+ "sword": {
+  "take": "002/02_07",
+  "dur": 18.77,
+  "use": [
+   0.43,
+   18.33
+  ],
+  "acts": [
+   "sword"
+  ]
+ },
+ "vignette": {
+  "take": "056/56_02",
+  "dur": 28.5,
+  "use": [
+   0.43,
+   28.07
+  ],
+  "acts": [
+   "fists",
+   "stretch",
+   "angry"
+  ]
+ }
+}

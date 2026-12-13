@@ -259,6 +259,16 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   the scientist's backpack removed; generic filler buildings and the monorail replaced by more of the detailed reference
   buildings. Rules: a character's look comes from their usual design, not a one-off scene; never fill a set with generic
   blocks, only with detailed pieces of the reference style.
+- **OP10 delivered, then: "characters just have like one pose and all you do is animate it switching around... in actual
+  animations characters have all this freedom of movement... We previously went over this in our last style."** Right: the
+  Blender rig only moved hands between about 25 preset targets, and each shot gave a character 1-2 acts. The old style's fix
+  was real motion capture, so the Blender rig now plays it too: a 35-take CMU acting library (`mocap/lib`, built by
+  `tools/mocap_lib.py`: explaining gestures, arguing, teaching, laughing, pointing, waving, shrugging, scared, sad, flexing,
+  boxing, waiting, looking around, confident walks) retargeted onto the card rig by `tools/blender/mocap_rig.py`. Legs, hips,
+  weight shifts, lean and head always play captured motion; arms do too unless an act places a hand on purpose (salute,
+  crossed arms, hands on hips, timed punches). Each actor gets its own base take at its own offset, so no two move alike;
+  point/raise/wave windows are found in the takes and land on the word. OP10's acting was rewritten to 1.16 acts/s per character.
+  Rule: never drive a character from a handful of preset poses; captured motion underneath, acts on top.
 
 ## Standing decisions
 
