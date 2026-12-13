@@ -668,7 +668,7 @@ def elder():
 def ice_back():
     """The ice admiral from behind, riding the bicycle away (the bike itself is 3D in the scene)."""
     img = layer(); bx, top, hw = .08, .78, .66; PURP = (98, 58, 162, 255)
-    for s_ in (-1, 1):   # legs bent down to the pedals
+    for s_ in (() if POSE == 'ride' else (-1, 1)):   # legs bent down to the pedals (the 'ride' variant leaves them off: the scene pedals real legs)
         lm = tube(img, [(bx + s_ * .26, 2.8), (bx + s_ * .36, 3.55), (bx + s_ * .3, 4.3)], .15, WHT); shade(img, lm, .12)
         inked(img, blob(bx + s_ * .3, 4.42, .17, .1), (36, 30, 44, 255), w=.03, heavy=(.02, .02))
     g_arm(img, 'bars', -1, PURP, (141, 92, 62, 255), bx=bx, hw=hw); g_arm(img, 'bars', 1, PURP, (141, 92, 62, 255), bx=bx, hw=hw)

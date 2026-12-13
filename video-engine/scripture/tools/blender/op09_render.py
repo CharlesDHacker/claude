@@ -739,8 +739,33 @@ def card_mat(look, MAG):
     alpha = mth(nt, 'MAXIMUM', maprange(nt, ci.outputs['Alpha'], .35, .65), maprange(nt, fa, .35, .65)); tr = N(nt, 'ShaderNodeBsdfTransparent')
     finish(nt, mixsh(nt, alpha, tr.outputs[0], sh))
     return m, tv
+def pedal_legs(root, cam, nfr, rim_col):
+    """The bike rider's legs, really pedalling: two 2-bone tube legs from the hips to feet that go round the crank, half a turn apart
+    (seen from behind, the knees pump out and in). Same outline stack as every other limb."""
+    sc = bpy.context.scene; pl = bpy.data.objects.new('ridelegs', None); sc.collection.objects.link(pl); pl.parent = root; pl.constraints.new('COPY_ROTATION').target = cam
+    legm = limb_mat(LIN((240, 238, 246)), None); inkm = emit_mat('inkflat', INKC[:3], 1); shoe = emit_mat('shoe', LIN((36, 30, 44)), .8)
+    contm, stickm, rimm = emit_mat('contour', OL['ink_col'], 1), emit_mat('sticker', OL['stick_col'], 1), emit_mat('rimlight', rim_col or CUR['rim'], 1)
+    P_, H_, I_, S_ = OL['part'] * HW, OL['hair'] * HW, OL['ink'] * HW, OL['stick'] * HW; RX, RY = CUR['d'] * OL['rim'][0] * HW, OL['rim'][1] * HW; DZ = .0015; r = .185 * U - .003
+    def curve(name, mat, rad, z):
+        cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = rad; cu.bevel_resolution = 4; cu.use_fill_caps = True; sp = cu.splines.new('POLY'); sp.points.add(6)
+        o = bpy.data.objects.new(name, cu); sc.collection.objects.link(o); o.data.materials.append(mat); o.parent = pl; o.location.z = z; o.scale = (1, 1, .012); o.visible_shadow = False; return o, sp
+    legs, feet = {}, {}
+    for sd in (-1, 1):
+        z = -.006 - (.006 if sd < 0 else 0); o, sp = curve('rleg', legm, r, z); ho, hsp = curve('rleg_hair', inkm, r + H_, z - DZ)
+        rc = bpy.data.objects.new('rleg_rim', ho.data); sc.collection.objects.link(rc); rc.parent = pl; rc.location = (RX, RY, z - 2 * DZ); rc.scale = (1, 1, .012); rc.visible_shadow = False; rc.material_slots[0].link = 'OBJECT'; rc.material_slots[0].material = rimm
+        io, isp = curve('rleg_ink', inkm, r + P_, z - 3 * DZ); co, csp = curve('rleg_cont', contm, r + P_ + I_, -.020); so, ssp = curve('rleg_st', stickm, r + P_ + I_ + S_, -.030)
+        legs[sd] = [sp, hsp, isp, csp, ssp]; feet[sd] = disc_obj('rshoe', .2 * U, .11 * U, shoe, inkm, pl, -.004) + disc_obj('rshoe_o', .2 * U + I_ + S_, .11 * U + I_ + S_, contm, stickm, pl, -.031)
+    L1 = L2 = .33
+    for f in range(1, nfr + 1):
+        ph = 2 * math.pi * 1.3 * (f - 1) / FPS
+        for sd in (-1, 1):
+            a = ph + (0 if sd < 0 else math.pi); Hh = (sd * .1, .99); F = (sd * .17, .50 + .16 * math.sin(a)); K, F = ik2(Hh, F, L1, L2, lambda e, sd=sd: sd * e[0])
+            setlimb(legs[sd], Hh, K, F, f)
+            for o in feet[sd]: o.location.x, o.location.y = F[0] + sd * .02, F[1] - .03; o.keyframe_insert('location', frame=f)
 def card(c, cam, key_dir, nfr, ink):
-    sc = bpy.context.scene; look = c['look']; base = look.split('_')[0]; meta = json.load(open(os.path.join(CARD, look + '.json')))
+    sc = bpy.context.scene; look = c['look']
+    if c.get('bike') and os.path.exists(os.path.join(CARD, look + '_ride.json')): look = look + '_ride'           # the rider is painted without legs: pedal_legs() adds real ones
+    base = look.split('_')[0]; meta = json.load(open(os.path.join(CARD, look + '.json')))
     u = 2.4 / 6.4 * c.get('s', 1); mpp = u / meta['R']; w, h, fx, fy = meta['w'] * mpp, meta['h'] * mpp, meta['feet_x'] * mpp, meta['feet_y'] * mpp
     FLIP = bool(c.get('flip'))
     if FLIP: fx = w - fx
@@ -763,9 +788,11 @@ def card(c, cam, key_dir, nfr, ink):
     x0, y0, z0 = c.get('x', 0), c.get('y', 0), (-.12 if c.get('bike') else .01); flip = 1; moves = c.get('moves', [])
     for f in range(1, nfr + 1):
         t = (f - 1) / FPS; dx, dz, sz, fl = pose(moves, t); yy = y0 + (BIKE_Y0 + BIKE_V * t if c.get('bike') else 0)
-        root.location = (x0 + dx, yy, z0 + dz); root.scale = (flip * fl / math.sqrt(sz), 1, sz)
+        root.location = (x0 + dx + (.03 * math.sin(2 * math.pi * 1.3 * t) if c.get('bike') else 0), yy, z0 + dz); root.scale = (flip * fl / math.sqrt(sz), 1, sz)      # the bike weaves a little with each pedal stroke
         root.keyframe_insert('location', frame=f); root.keyframe_insert('scale', frame=f)
-    if c.get('bike'): bike(root, ink)
+    if c.get('bike'):
+        bike(root, ink)
+        if look.endswith('_ride'): pedal_legs(root, cam, nfr, RIM_OF.get(base))
     if MAG:   # the lava fists light what is around him
         for (lx, lz, en) in ((-.6, 1.56, 10), (.45, .93, 7)):
             lt = bpy.data.lights.new('fist', 'POINT'); lt.energy = en; lt.color = (1.0, .42, .12); lt.shadow_soft_size = .15
