@@ -864,12 +864,16 @@ def clone():
                 lk = spline([(s_ * .8, -.62), (s_ * 1.12, -.5), (s_ * 1.18, .3), (s_ * 1.12, 1.0), (s_ * 1.2, 1.5), (s_ * 1.06, 1.85), (s_ * 1.0, 1.5), (s_ * .9, 1.0), (s_ * .86, .3)], n=12)
                 inked(hl, lk, (222, 234, 228, 255), w=.035, heavy=(0, 0)); shade(hl, lk, .06, tone=(.78, .82, .88))
                 clip_paint(hl, lk, lambda d_, l, s_=s_: ([ln(d_, [(s_ * (.9 + .08 * k), -.5), (s_ * (.95 + .07 * k), .5), (s_ * (.98 + .06 * k), 1.2), (s_ * (1.06 + .03 * k), 1.75)], (170, 192, 190, 255), .014, 10) for k in range(3)], ln(d_, [(s_ * 1.0, -.35), (s_ * 1.05, .2)], (252, 255, 254, 255), .03, 6)))
+        if BASE == 'cloneHawk':    # the dark marks running down from under each eye (docs/ref/op10/swordsman_ref.webp)
+            for s_ in (-1, 1): d.polygon(spline([(s_ * .34, .12), (s_ * .42, .14), (s_ * .38, .42)], n=8), fill=(62, 34, 26, 255))
         if BASE == 'cloneShark':   # two lower tusks
             for s_ in (-1, 1): d.polygon([P(s_ * .46, .66), P(s_ * .3, .66), P(s_ * .4, .34)], fill=(250, 248, 240, 255), outline=INK)
-        if BASE == 'cloneSnake':   # big gold ring earrings with beads
+        if BASE == 'cloneSnake':   # golden snake earrings: a U-shaped snake body hanging from the lobe, its head curling up at the front (snakegirl_ref.jpg)
             for s_ in (-1, 1):
-                d.ellipse([P(s_ * 1.02 - .13, .22), P(s_ * 1.02 + .13, .5)], outline=(220, 176, 60, 255), width=max(1, int(.04 * R)))
-                for k in range(3): d.ellipse([P(s_ * 1.02 - .05, .52 + k * .1), P(s_ * 1.02 + .05, .6 + k * .1)], fill=(232, 196, 84, 255), outline=INK)
+                x0 = s_ * 1.02; u = [(x0, .18), (x0 + s_ * .02, .5), (x0 - s_ * .06, .78), (x0 - s_ * .22, .82), (x0 - s_ * .3, .62), (x0 - s_ * .28, .42)]
+                ln(d, u, INK, .1, 14); ln(d, u, (232, 186, 56, 255), .065, 14); ln(d, u[1:4], (255, 230, 140, 255), .02, 8)
+                hx, hy = x0 - s_ * .28, .36; d.ellipse([P(hx - .1, hy - .09), P(hx + .1, hy + .09)], fill=(232, 186, 56, 255), outline=INK, width=max(1, int(.015 * R)))
+                d.ellipse([P(hx - .03, hy - .04), P(hx + .01, hy)], fill=INK); d.arc([P(hx - .07, hy - .02), P(hx + .07, hy + .07)], 10, 170, fill=INK, width=max(1, int(.012 * R)))
     hl = g_head(img, C['skin'], 'calm', back=back, front=front, hat=hat, face_extra=extra)
     HS = .8 if BASE in ('cloneHawk', 'cloneSnake') else .72
     g_place_head(img, hl, HS=HS)

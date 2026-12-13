@@ -883,7 +883,7 @@ def set_jungle(sh, rnd, cam, nfr, ink):
     ld = ball('labdome', (0, 120, 56), 11, toon_mat('labdome', (.72, .48, .82), .5)); inkhull(ld, ink, .2)
     torus('labring', (0, 120, 58), 16, .9, toon_mat('labring', (.3, .5, .95), .5), (math.radians(14), math.radians(-10), 0), 64)
     puffs(rnd, cam, 8, ((-70, 70), (80, 150), (20, 60)), (7, 13), (1, 1, 1), .68, 1.5, nfr, ink)
-    motes(rnd, (1.0, .7, .3), 5, 30, ((-3, 3), (-1.5, 5), (0, 3)), (.6, 1.4), nfr)
+    motes(rnd, (1.0, .7, .3), 5, 30, ((-4, 4), (2.5, 8), (.5, 3.5)), (.6, 1.4), nfr)        # sparks stay behind the cast (one drifted across a face)
 def set_lab(sh, rnd, cam, nfr, ink):
     """The cloning lab (see the header above)."""
     fm = bpy.data.materials.new('labfloor'); ntf = nodes(fm); tcf = N(ntf, 'ShaderNodeTexCoord'); br = N(ntf, 'ShaderNodeTexBrick'); L(ntf, tcf.outputs['Object'], br.inputs['Vector'])
@@ -1134,10 +1134,10 @@ RIGS = {
  'elder_robe': dict(bx=.06, hw=.68, sleeve=LIN((236, 230, 216)), leg=LIN((236, 230, 216)), skin=LIN((222, 180, 150)), shoe=LIN((20, 18, 24))),
  'elder_stache': dict(bx=.06, hw=.68, sleeve=LIN((26, 24, 34)), leg=LIN((26, 24, 34)), skin=LIN((214, 150, 120)), shoe=LIN((20, 18, 24))),
  'elder_tall': dict(bx=.06, hw=.68, sleeve=LIN((30, 34, 70)), leg=LIN((30, 34, 70)), skin=LIN((224, 180, 146)), shoe=LIN((20, 18, 24))),
- 'cloneShark': dict(cuffs=(((90, 255, 170), 1.6, 1.2, .2),), bx=.06, hw=1.05, sleeve=LIN((236, 234, 228)), leg=LIN((236, 234, 228)), skin=LIN((176, 118, 80)), shoe=LIN((40, 40, 52)), wide=1.45),
- 'cloneHawk': dict(cuffs=(((236, 236, 244), .8, 1.45, .14), ((90, 255, 170), 1.6, 1.2, .34)), bx=.06, hw=.62, sleeve=LIN((244, 244, 246)), leg=LIN((30, 28, 36)), skin=LIN((150, 96, 64)), shoe=LIN((40, 40, 52)), prop='sword', prop_sides=(1,), always_prop=1),
- 'cloneSnake': dict(fem=1, cuffs=(((90, 255, 170), 1.6, 1.3, .18),), bx=.06, hw=.6, sleeve=LIN((150, 96, 64)), leg=LIN((150, 96, 64)), skin=LIN((150, 96, 64)), shoe=LIN((40, 40, 52))),
- 'cloneBear': dict(bx=.06, hw=1.08, sleeve=LIN((26, 26, 40)), leg=LIN((240, 240, 244)), skin=LIN((116, 80, 62)), shoe=LIN((40, 40, 52)), wide=1.6),
+ 'cloneShark': dict(iris=(250, 190, 60), cuffs=(((90, 255, 170), 1.6, 1.2, .2),), bx=.06, hw=1.05, sleeve=LIN((236, 234, 228)), leg=LIN((236, 234, 228)), skin=LIN((176, 118, 80)), shoe=LIN((40, 40, 52)), wide=1.45),
+ 'cloneHawk': dict(iris=(245, 130, 40), cuffs=(((236, 236, 244), .8, 1.45, .14), ((90, 255, 170), 1.6, 1.2, .34)), bx=.06, hw=.62, sleeve=LIN((244, 244, 246)), leg=LIN((30, 28, 36)), skin=LIN((150, 96, 64)), shoe=LIN((40, 40, 52)), prop='sword', prop_sides=(1,), always_prop=1),
+ 'cloneSnake': dict(fem=1, iris=(240, 200, 40), cuffs=(((90, 255, 170), 1.6, 1.3, .18),), bx=.06, hw=.6, sleeve=LIN((150, 96, 64)), leg=LIN((150, 96, 64)), skin=LIN((150, 96, 64)), shoe=LIN((40, 40, 52))),
+ 'cloneBear': dict(iris=(250, 200, 70), bx=.06, hw=1.08, sleeve=LIN((26, 26, 40)), leg=LIN((240, 240, 244)), skin=LIN((116, 80, 62)), shoe=LIN((40, 40, 52)), wide=1.6),
  'genius': dict(bx=.06, hw=.74, sleeve=LIN((246, 246, 250)), leg=LIN((60, 56, 80)), skin=LIN((232, 190, 150)), shoe=LIN((40, 36, 48))),
  'elder_wig': dict(bx=.06, hw=.68, sleeve=LIN((22, 20, 28)), leg=LIN((22, 20, 28)), skin=LIN((210, 150, 120)), shoe=LIN((20, 18, 24))),
 }
@@ -1378,8 +1378,13 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
         FR = dict(eyes=[], mouth=(.67, .5, .3) if face else (0, .49, .4))
         for (ex_, ey_, e_) in eyes:
             FEM = R.get('fem'); ek = 1.1 if FEM else 1.0
-            dsc = disc_obj('eye', .24 * su * ek, .21 * su * ek, white, inkm, head, .0006); pu = disc_obj('pupil', .1 * su * ek, .11 * su * ek, inkm, inkm, head, .001)
-            lid = rect_obj('lid', .52 * su * ek, .07 * su if FEM else .095 * su, inkm, head, .0012); br = rect_obj('brow', .44 * su if FEM else .54 * su, .05 * su if FEM else .12 * su, inkm, head, .0013)
+            IR = R.get('iris'); ik = 1.35 if IR else 1.0
+            dsc = disc_obj('eye', .24 * su * ek, .21 * su * ek, white, inkm, head, .0006); pu = disc_obj('pupil', .1 * su * ek * ik, .11 * su * ek * ik, emit_mat('iris', LIN(IR), 1) if IR else inkm, inkm, head, .001)
+            if IR:    # star-shaped pupils, as the clone kids have
+                rs = .07 * su * ek; bm = bmesh.new(); vv = [bm.verts.new((math.cos(math.radians(90 + 36 * k)) * rs * (1 if k % 2 == 0 else .42), math.sin(math.radians(90 + 36 * k)) * rs * (1 if k % 2 == 0 else .42), 0)) for k in range(10)]; bm.faces.new(vv)
+                st_ = _mesh_obj('starpupil', bm, (0, 0, .0001), inkm); st_.parent = pu[1]; st_.visible_shadow = False
+                hl_ = disc_obj('irisglint', .025 * su, .025 * su, white, white, pu[1], .00015); [setattr(o_.location, 'x', -.035 * su) or setattr(o_.location, 'y', .035 * su) for o_ in hl_]
+            lid = rect_obj('lid', .52 * su * ek, .07 * su if FEM else .095 * su, inkm, head, .0012); br = rect_obj('brow', .44 * su if FEM else (.4 * su if IR else .54 * su), .05 * su if FEM else (.09 * su if IR else .12 * su), inkm, head, .0013)
             if FEM:   # a feminine face: thin brows, lashes flicking out at the outer corner, blush, rose lips
                 sg = 1 if ex_ > 0 else -1
                 for (lx, ly, ang, ln_) in ((.27, .02, 35, .16), (.22, .06, 62, .12)): la = rect_obj('lash', ln_ * su, .04 * su, inkm, lid, .0001); la.location = (sg * lx * su, ly * su, .0001); la.rotation_euler[2] = math.radians(sg * ang)
