@@ -476,21 +476,15 @@ def pose(moves, t):
         elif k == 'turn' and tt > 0: fl = 1 - 2 * min(1, tt / .17)
     fl = max(.08, abs(fl))          # a turn is a quick squeeze through thin (no mirrored card)
     return dx, dz, sz, fl
-def card(c, cam, key_dir, nfr, ink):
-    sc = bpy.context.scene; look = c['look']; base = look.split('_')[0]; meta = json.load(open(os.path.join(CARD, look + '.json')))
-    u = 2.4 / 6.4 * c.get('s', 1); mpp = u / meta['R']; w, h, fx, fy = meta['w'] * mpp, meta['h'] * mpp, meta['feet_x'] * mpp, meta['feet_y'] * mpp
-    FLIP = bool(c.get('flip'))
-    if FLIP: fx = w - fx
-    def mesh(name):
-        me = bpy.data.meshes.new(name); me.from_pydata([(-fx, -(h - fy), 0), (w - fx, -(h - fy), 0), (w - fx, fy, 0), (-fx, fy, 0)], [], [(0, 1, 2, 3)])
-        uv = me.uv_layers.new(); [setattr(uv.data[i], 'uv', q) for i, q in enumerate(((1, 0), (0, 0), (0, 1), (1, 1)) if FLIP else ((0, 0), (1, 0), (1, 1), (0, 1)))]; return me
+def card_mat(look, MAG):
+    """Material for one painted card: colour + normal map, its power layer (frost / lava) revealed by a threshold, own glow."""
     m = bpy.data.materials.new('card'); nt = nodes(m)
     def tex(suffix, non=False, interp='Cubic'):
         t = N(nt, 'ShaderNodeTexImage'); t.image = img(os.path.join(CARD, look + suffix), non); t.interpolation = interp; t.extension = 'CLIP'; return t
     ci, ni, fi, gi, gw = tex('.png'), tex('_n.png', True), tex('_power.png'), tex('_grow.png', True, 'Linear'), tex('_glow.png', True)
     nm = N(nt, 'ShaderNodeNormalMap'); L(nt, ni.outputs['Color'], nm.inputs['Color'])
     hs = N(nt, 'ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = 1.12; L(nt, ci.outputs['Color'], hs.inputs['Color'])
-    tv = N(nt, 'ShaderNodeValue'); MAG = base == 'magmaAdm'
+    tv = N(nt, 'ShaderNodeValue')
     t0 = mth(nt, 'SUBTRACT', tv.outputs[0], .012); t1 = mth(nt, 'SUBTRACT', tv.outputs[0], .035)
     rv = N(nt, 'ShaderNodeMapRange'); L(nt, gi.outputs['Color'], rv.inputs['Value']); L(nt, t0, rv.inputs['From Min']); L(nt, tv.outputs[0], rv.inputs['From Max']); rv.inputs['To Min'].default_value, rv.inputs['To Max'].default_value = 1, 0
     rb = N(nt, 'ShaderNodeMapRange'); L(nt, gi.outputs['Color'], rb.inputs['Value']); L(nt, t1, rb.inputs['From Min']); L(nt, t0, rb.inputs['From Max'])
@@ -501,6 +495,16 @@ def card(c, cam, key_dir, nfr, ink):
     sh = addsh(nt, sh, emission(nt, col, mth(nt, 'ADD', mth(nt, 'MULTIPLY', gw.outputs['Color'], 2.2 if MAG else 7.0), mth(nt, 'MULTIPLY', fa, 1.0 if MAG else 0.0))))
     alpha = mth(nt, 'MAXIMUM', maprange(nt, ci.outputs['Alpha'], .35, .65), maprange(nt, fa, .35, .65)); tr = N(nt, 'ShaderNodeBsdfTransparent')
     finish(nt, mixsh(nt, alpha, tr.outputs[0], sh))
+    return m, tv
+def card(c, cam, key_dir, nfr, ink):
+    sc = bpy.context.scene; look = c['look']; base = look.split('_')[0]; meta = json.load(open(os.path.join(CARD, look + '.json')))
+    u = 2.4 / 6.4 * c.get('s', 1); mpp = u / meta['R']; w, h, fx, fy = meta['w'] * mpp, meta['h'] * mpp, meta['feet_x'] * mpp, meta['feet_y'] * mpp
+    FLIP = bool(c.get('flip'))
+    if FLIP: fx = w - fx
+    def mesh(name):
+        me = bpy.data.meshes.new(name); me.from_pydata([(-fx, -(h - fy), 0), (w - fx, -(h - fy), 0), (w - fx, fy, 0), (-fx, fy, 0)], [], [(0, 1, 2, 3)])
+        uv = me.uv_layers.new(); [setattr(uv.data[i], 'uv', q) for i, q in enumerate(((1, 0), (0, 0), (0, 1), (1, 1)) if FLIP else ((0, 0), (1, 0), (1, 1), (0, 1)))]; return me
+    m, tv = card_mat(look, base == 'magmaAdm'); MAG = base == 'magmaAdm'
     root = bpy.data.objects.new('root_' + look, None); sc.collection.objects.link(root)
     o = bpy.data.objects.new('card_' + look, mesh('card')); o.data.materials.append(m); sc.collection.objects.link(o); o.parent = root
     o.constraints.new('COPY_ROTATION').target = cam; o.visible_shadow = False
@@ -523,6 +527,146 @@ def card(c, cam, key_dir, nfr, ink):
             lt = bpy.data.lights.new('fist', 'POINT'); lt.energy = en; lt.color = (1.0, .42, .12); lt.shadow_soft_size = .15
             lo = bpy.data.objects.new('fist', lt); sc.collection.objects.link(lo); lo.parent = root; lo.location = (lx, -.45, lz)
     return root
+
+
+# ======================= the toon rig (docs/ref/rick-style-short/characters.md section 4) =======================
+# One rig for every person: a body card and a head card on a camera-facing plane, arms and legs as 2-bone IK tubes,
+# hand discs, feet, a held prop. Everything is posed per frame from acting channels, so nobody stands in one pose.
+U = 2.4 / 6.4                                    # metres per head unit
+def M2(x, y): return ((x - .09) * U, (5.15 - y) * U)          # painter units (y down, origin head) -> plane metres (y up, origin feet)
+LIN = lambda c: tuple(((v / 255) ** 2.2) for v in c)
+RIGS = {
+ 'iceAdm': dict(bx=.08, hw=.66, sleeve=LIN((98, 58, 162)), leg=LIN((240, 238, 246)), skin=LIN((152, 98, 66)), shoe=LIN((36, 30, 44)), prop='crystal'),
+ 'magmaAdm': dict(bx=.06, hw=.8, sleeve=LIN((142, 30, 36)), leg=LIN((142, 30, 36)), skin=LIN((200, 146, 104)), shoe=LIN((26, 22, 30)), prop='fist', wide=1.25),
+ 'fleetAdm': dict(bx=.06, hw=.78, sleeve=LIN((244, 242, 248)), leg=LIN((244, 242, 248)), skin=LIN((214, 158, 118)), shoe=LIN((30, 26, 36))),
+ 'marine': dict(bx=.06, hw=.66, sleeve=LIN((244, 242, 248)), leg=LIN((244, 242, 248)), skin=LIN((214, 160, 120)), shoe=LIN((30, 26, 36))),
+ 'elder_blond': dict(bx=.06, hw=.68, sleeve=LIN((78, 22, 34)), leg=LIN((78, 22, 34)), skin=LIN((222, 172, 126)), shoe=LIN((20, 18, 24))),
+ 'elder_robe': dict(bx=.06, hw=.68, sleeve=LIN((236, 230, 216)), leg=LIN((236, 230, 216)), skin=LIN((222, 180, 150)), shoe=LIN((20, 18, 24))),
+ 'elder_stache': dict(bx=.06, hw=.68, sleeve=LIN((26, 24, 34)), leg=LIN((26, 24, 34)), skin=LIN((214, 150, 120)), shoe=LIN((20, 18, 24))),
+ 'elder_tall': dict(bx=.06, hw=.68, sleeve=LIN((30, 34, 70)), leg=LIN((30, 34, 70)), skin=LIN((224, 180, 146)), shoe=LIN((20, 18, 24))),
+ 'elder_wig': dict(bx=.06, hw=.68, sleeve=LIN((22, 20, 28)), leg=LIN((22, 20, 28)), skin=LIN((210, 150, 120)), shoe=LIN((20, 18, 24))),
+}
+def sm(x): x = min(1, max(0, x)); return x * x * (3 - 2 * x)
+def bump(tt, d): return math.sin(min(1, max(0, tt / d)) * math.pi) if 0 <= tt <= d else 0.0
+def ik2(S, T, l1, l2, prefer):
+    """2-bone IK in the plane. prefer(E) -> score; the higher-scoring elbow/knee side is used. Returns (joint, end)."""
+    dx, dy = T[0] - S[0], T[1] - S[1]; d = math.hypot(dx, dy) or 1e-6; dmax = (l1 + l2) * .999
+    if d > dmax: T = (S[0] + dx / d * dmax, S[1] + dy / d * dmax); dx, dy = T[0] - S[0], T[1] - S[1]; d = dmax
+    d = max(d, abs(l1 - l2) + 1e-3); a = (l1 * l1 - l2 * l2 + d * d) / (2 * d); h = math.sqrt(max(0, l1 * l1 - a * a)); ux, uy = dx / d, dy / d
+    c = [(S[0] + ux * a - uy * h * k, S[1] + uy * a + ux * h * k) for k in (1, -1)]
+    return max(c, key=prefer), T
+def limb_mat(col, ink):
+    m = bpy.data.materials.new('limb'); nt = nodes(m); lw = N(nt, 'ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .5
+    b = N(nt, 'ShaderNodeBsdfDiffuse'); b.inputs['Color'].default_value = (*col, 1)
+    finish(nt, mixsh(nt, maprange(nt, lw.outputs['Facing'], .62, .7), addsh(nt, b.outputs[0], emission(nt, col, .4)), emission(nt, INKC, 1))); return m
+def disc_obj(name, rx, ry, mat, inkm, parent, z):
+    out = []
+    for k, (m_, g) in enumerate(((inkm, 1.0), (mat, .8))):
+        me = bpy.data.meshes.new(name); n = 20; me.from_pydata([(0, 0, 0)] + [(math.cos(i / n * 6.2832) * rx * g, math.sin(i / n * 6.2832) * ry * g, 0) for i in range(n)], [], [(0, i + 1, (i + 1) % n + 1) for i in range(n)])
+        o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); o.data.materials.append(m_); o.parent = parent; o.location.z = z + k * .002; o.visible_shadow = False; out.append(o)
+    return out
+def quad_obj(name, look, mat, pivot, parent, z):
+    """A painted card as a quad on the plane, with its object origin at pivot (plane metres) so it can hinge there."""
+    meta = json.load(open(os.path.join(CARD, look + '.json'))); mpp = U / meta['R']; w, h, fx, fy = meta['w'] * mpp, meta['h'] * mpp, meta['feet_x'] * mpp, meta['feet_y'] * mpp
+    px, py = pivot; me = bpy.data.meshes.new(name); me.from_pydata([(-fx - .09 * U * 0 - px, -(h - fy) - py, 0), (w - fx - px, -(h - fy) - py, 0), (w - fx - px, fy - py, 0), (-fx - px, fy - py, 0)], [], [(0, 1, 2, 3)])
+    uv = me.uv_layers.new(); [setattr(uv.data[i], 'uv', q) for i, q in enumerate(((0, 0), (1, 0), (1, 1), (0, 1)))]
+    o = bpy.data.objects.new(name, me); o.data.materials.append(mat); bpy.context.scene.collection.objects.link(o); o.parent = parent; o.location = (px, py, z); o.visible_shadow = False; return o
+def acting(R, acts, t, seed):
+    """Acting channels at time t (seconds into the shot) from a list of acts [name, t0, args...]. Units: painter head units."""
+    bx, hw = R['bx'], R['hw']; sx = {-1: bx - (hw - .1), 1: bx + (hw - .1)}
+    c = dict(lean=1.1 * math.sin(t * 2.1 + seed) + .5 * math.sin(t * 5.3 + seed * 2), tilt=1.6 * math.sin(t * 2.6 + seed * 3) + .8 * math.sin(t * 6.1 + seed), hop=0.0, dx=0.0, squash=1 + .014 * math.sin(t * 3.3 + seed),
+             hd=[0.0, .012 * math.sin(t * 8.9 + seed)], h={-1: [sx[-1] - .16, 2.72 + .02 * math.sin(t * 3 + seed)], 1: [sx[1] + .16, 2.72 + .02 * math.sin(t * 3.4 + seed)]},
+             f={-1: [bx - .3, 5.1], 1: [bx + .34, 5.1]}, flip=1.0)
+    def to(side, tgt, w):
+        for i in (0, 1): c['h'][side][i] += (tgt[i] - c['h'][side][i]) * w
+    for a in acts:
+        k, t0 = a[0], a[1]; tt = t - t0; g = a[2:] 
+        def hold(rise=.25):   # eased in, optionally eased out at an "until" time given as the last number
+            w = sm(tt / rise)
+            if g and isinstance(g[-1], (int, float)) and k not in ('punch', 'recoil', 'walk', 'shake', 'enter', 'exit', 'raise', 'point'): w *= 1 - sm((t - g[-1]) / .3)
+            return w
+        if k == 'pocket': w = hold(); to(-1, (sx[-1] + .14, 2.82), w); to(1, (sx[1] - .14, 2.82), w)
+        elif k == 'raise': s_ = g[0]; w = sm(tt / .3) * (1 - sm((t - g[1]) / .3) if len(g) > 1 else 1); to(s_, (sx[s_] + s_ * .62, .98 + .04 * math.sin(t * 5)), w)
+        elif k == 'point': s_ = g[0]; w = sm(tt / .22) * (1 - sm((t - g[1]) / .3) if len(g) > 1 else 1); to(s_, (sx[s_] + s_ * 1.38, 1.3 + .03 * math.sin(t * 7)), w); c['lean'] += s_ * 5 * w
+        elif k == 'fists': w = hold(.2); to(-1, (bx - .62, 1.75 + .05 * math.sin(t * 9)), w); to(1, (bx + .62, 1.75 + .05 * math.sin(t * 9 + 2)), w); c['squash'] -= .03 * w
+        elif k == 'cross': w = hold(); to(-1, (bx + .3, 1.72), w); to(1, (bx - .26, 1.82), w)
+        elif k == 'salute': w = hold(.25); to(1, (bx + .66, .28), w)
+        elif k == 'hips': w = hold(); to(-1, (sx[-1] - .02, 2.3), w); to(1, (sx[1] + .02, 2.3), w)
+        elif k == 'punch':   # side, dir: anticipation back, thrust, hold, return
+            s_, d_ = g[0], g[1]
+            if 0 <= tt < .95:
+                ant = sm(tt / .16) * (1 - sm((tt - .16) / .08)); thr = sm((tt - .16) / .08) * (1 - sm((tt - .42) / .4))
+                to(s_, (sx[s_] - d_ * .45, 1.65), ant); to(s_, (sx[s_] + d_ * 1.55, 1.42), thr); c['lean'] += -d_ * 7 * ant + d_ * 14 * thr; c['dx'] += d_ * (.3 * thr - .08 * ant); c['squash'] += -.06 * ant + .05 * thr
+                c['f'][d_][0] += d_ * .3 * thr
+        elif k == 'recoil':  # dir of the knock-back
+            d_ = g[0]; w = bump(tt, .5); c['lean'] += d_ * 13 * w; c['dx'] += d_ * .32 * w; c['squash'] -= .07 * w; c['tilt'] += d_ * 9 * w; to(-1, (bx - .7, 1.5), w); to(1, (bx + .7, 1.5), w)
+        elif k == 'walk':    # dir, speed (m/s), optional stop time
+            d_, v_ = g[0], g[1]; te = g[2] if len(g) > 2 else 1e9
+            if tt > 0:
+                on = 1 - sm((t - te) / .25); ph = tt * 11.5
+                for s_ in (-1, 1): q = math.sin(ph + (0 if s_ < 0 else math.pi)); c['f'][s_][0] += d_ * .34 * q * on; c['f'][s_][1] -= .2 * max(0, math.cos(ph + (0 if s_ < 0 else math.pi))) * on; c['h'][s_][0] -= d_ * .3 * q * on
+                c['hop'] += .04 * abs(math.sin(ph)) * on; c['lean'] += d_ * 4 * on; c['dx'] += d_ * v_ * (min(t, te) - t0)
+        elif k == 'shake':   # handshake toward dir
+            d_ = g[0]; w = sm(tt / .25); to(d_, (sx[d_] + d_ * .7, 1.95 + .13 * math.sin(max(0, tt - .25) * 15)), w); c['lean'] += d_ * 4 * w
+        elif k == 'nod': c['tilt'] += 9 * math.sin(tt * 10) * bump(tt, g[0] if g else .6)
+        elif k == 'snore': c['squash'] += .035 * math.sin(tt * 2.6); c['tilt'] += 6 + 3 * math.sin(tt * 2.6); c['hd'][1] += .03 * math.sin(tt * 2.6)
+        elif k == 'shiver' and 0 <= tt < (g[0] if g else 1): c['dx'] += .03 * math.sin(tt * 62)
+        elif k == 'hop' and 0 <= tt < .3: p_ = math.sin(tt / .3 * math.pi); c['hop'] += .28 * p_; c['squash'] += .06 * p_
+        elif k == 'drop':
+            if tt < 0: c['hop'] += 7
+            elif tt < .18: c['hop'] += 7 * (1 - tt / .18)
+            elif tt < .42: c['squash'] -= .15 * math.sin((tt - .18) / .24 * math.pi)
+        elif k == 'enter' and tt < .4: c['dx'] += g[0] * 7 * (1 - max(0, tt / .4)) ** 3
+        elif k == 'exit' and tt > 0: c['dx'] += g[0] * 8 * min(1.5, tt / .7) ** 2
+        elif k == 'turn' and tt > 0: c['flip'] = max(.08, abs(1 - 2 * min(1, tt / .17)))
+    return c
+def toon(cdef, cam, key_dir, nfr, ink, seed):
+    sc = bpy.context.scene; look = cdef['look']; R = RIGS[look.replace('_nap', '')]; MAG = look == 'magmaAdm'; s_ = cdef.get('s', 1)
+    head_look = 'iceAdm_naprig_head' if look == 'iceAdm_nap' else look + '_rig_head'; body_look = look.replace('_nap', '') + '_rig'
+    pl = bpy.data.objects.new('toon_' + look, None); sc.collection.objects.link(pl); pl.constraints.new('COPY_ROTATION').target = cam
+    bm_, tv = card_mat(body_look, MAG); hm_, _ = card_mat(head_look, False)
+    hip = M2(R['bx'], 2.96); neck = M2(0, 1.02); bx, hw = R['bx'], R['hw']
+    body = quad_obj('body', body_look, bm_, hip, pl, 0); head = quad_obj('head', head_look, hm_, neck, pl, .015)
+    tw = quad_obj('twin', body_look, bm_, (0, 0), None, 0); tw.visible_shadow = True; tw.rotation_euler = (math.radians(90), 0, -math.atan2(-key_dir.x, -key_dir.y))
+    for k in ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_volume_scatter'): setattr(tw, k, False)
+    sleeve, legm, skin, shoe = limb_mat(R['sleeve'], ink), limb_mat(R['leg'], ink), emit_mat('skin', R['skin'], .9), emit_mat('shoe', R['shoe'], .8); inkm = emit_mat('inkflat', INKC[:3], 1)
+    wide = R.get('wide', 1.0)
+    def curve(name, mat, r, z):
+        cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r; cu.bevel_resolution = 3; cu.use_fill_caps = True; sp = cu.splines.new('BEZIER'); sp.bezier_points.add(2)
+        for p_ in sp.bezier_points: p_.handle_left_type = p_.handle_right_type = 'AUTO'
+        o = bpy.data.objects.new(name, cu); sc.collection.objects.link(o); o.data.materials.append(mat); o.parent = pl; o.location.z = z; o.visible_shadow = False; return o, sp
+    arms = {sd: curve('arm', sleeve, .135 * U * wide, .03) for sd in (-1, 1)}; legs = {sd: curve('leg', legm, .15 * U * wide, .012) for sd in (-1, 1)}
+    hands = {sd: disc_obj('hand', .17 * U, .16 * U, skin, inkm, pl, .05) for sd in (-1, 1)}; feet = {sd: disc_obj('foot', .27 * U, .11 * U, shoe, inkm, pl, .02) for sd in (-1, 1)}
+    props = {}
+    pw = cdef.get('power'); prop_sides = ((-1, 1) if MAG else (-1,)) if (pw and R.get('prop')) else ()
+    for sd in prop_sides:
+        pm_, _ = card_mat(body_look + '_prop', MAG); anchor = M2(0, 0) if MAG else M2(-1.18, 1.0); props[sd] = quad_obj('prop', body_look + '_prop', pm_, anchor, pl, .06)
+    tmax = .36 if MAG else .48; tv.outputs[0].default_value = -1; acts = cdef.get('acts', []); x0, y0 = cdef.get('x', 0), cdef.get('y', 0)
+    A1, A2, L1, L2 = .8 * U, .74 * U, 1.1 * U, 1.05 * U
+    for f in range(1, nfr + 1):
+        t = (f - 1) / FPS; c = acting(R, acts, t, seed)
+        if pw: q = min(1, max(0, (t - pw[0]) / pw[1])); tv.outputs[0].default_value = -.02 + tmax * (1 - (1 - q) ** 2); tv.outputs[0].keyframe_insert('default_value', frame=f)
+        sq = c['squash']; pl.location = (x0 + c['dx'], y0, .01 + c['hop']); pl.scale = (s_ * c['flip'] / math.sqrt(sq), s_ * sq, s_); pl.keyframe_insert('location', frame=f); pl.keyframe_insert('scale', frame=f)
+        tw.location = (x0 + c['dx'], y0, .01 + c['hop']); tw.scale = (s_, s_, s_); tw.keyframe_insert('location', frame=f)
+        th = -math.radians(c['lean']); ct, st = math.cos(th), math.sin(th)
+        def lean_pt(p):  dx_, dy_ = p[0] - hip[0], p[1] - hip[1]; return (hip[0] + dx_ * ct - dy_ * st, hip[1] + dx_ * st + dy_ * ct)
+        body.rotation_euler[2] = th; body.keyframe_insert('rotation_euler', frame=f)
+        nk = lean_pt(neck); head.location = (nk[0] + c['hd'][0] * U, nk[1] + c['hd'][1] * U, .015); head.rotation_euler[2] = th * .6 - math.radians(c['tilt']); head.keyframe_insert('location', frame=f); head.keyframe_insert('rotation_euler', frame=f)
+        for sd in (-1, 1):
+            S = lean_pt(M2(bx + sd * (hw - .1), 1.22)); T = M2(*c['h'][sd]); T = (T[0] + (nk[0] - neck[0]) * .5, T[1])
+            E, T = ik2(S, T, A1, A2, lambda e, sd=sd: -e[1] * 1.0 + sd * e[0] * .6)            # elbow hangs down and out
+            for bp, q in zip(arms[sd][1].bezier_points, (S, E, T)): bp.co = (q[0], q[1], 0); bp.keyframe_insert('co', frame=f); bp.keyframe_insert('handle_left', frame=f); bp.keyframe_insert('handle_right', frame=f)
+            show_hand = sd not in props or not MAG
+            for o in hands[sd]: o.location.x, o.location.y = T; o.scale = (1, 1, 1) if show_hand else (0, 0, 0); o.keyframe_insert('location', frame=f)
+            if sd in props: po = props[sd]; po.location = (T[0], T[1] + (.04 if MAG else .02), .06 + (.01 if sd > 0 else 0)); po.keyframe_insert('location', frame=f)
+            Hh = M2(bx + sd * .28, 2.98); F = M2(*c['f'][sd]); F = (F[0], F[1] - c['hop'] * 0)
+            K, F = ik2(Hh, F, L1, L2, lambda e, sd=sd: sd * e[0] * (1 if abs(F[0] - Hh[0]) < .25 * U else 0) + e[0] * (F[0] - Hh[0]))                               # knees bend outward
+            for bp, q in zip(legs[sd][1].bezier_points, (Hh, K, F)): bp.co = (q[0], q[1], 0); bp.keyframe_insert('co', frame=f); bp.keyframe_insert('handle_left', frame=f); bp.keyframe_insert('handle_right', frame=f)
+            for o in feet[sd]: o.location.x, o.location.y = F[0] + sd * .1 * U, F[1] + .02; o.keyframe_insert('location', frame=f)
+    if MAG and pw:
+        for sd in (-1, 1):
+            lt = bpy.data.lights.new('fist', 'POINT'); lt.energy = 9; lt.color = (1.0, .42, .12); lt.shadow_soft_size = .15; lo = bpy.data.objects.new('fist', lt); sc.collection.objects.link(lo); lo.parent = props[sd]; lo.location = (0, 0, .4)
+    return pl
 
 def burst(cam, t0, big=False):
     """A star-shaped impact flash between the fighters (gold and white), 5 frames."""
@@ -564,7 +708,7 @@ def build(i, sh, nfr):
         cam.location = p; cam.keyframe_insert('location', frame=f); tgt.location = q; tgt.keyframe_insert('location', frame=f); cam.data.lens = lens
         cam.data.dof.focus_distance = (Vector(p) - Vector(q)).length; cam.data.keyframe_insert('dof.focus_distance', frame=f)
     builder(sh, rnd, cam, nfr, ink)
-    for c in sh.get('cast', []): card(c, cam, key_dir, nfr, ink)
+    for k_, c in enumerate(sh.get('cast', [])): (toon(c, cam, key_dir, nfr, ink, 1.7 * k_ + i) if c['look'] in RIGS or c['look'] == 'iceAdm_nap' else card(c, cam, key_dir, nfr, ink))
     for fx in sh.get('fx', []):
         if fx.startswith('bursts:'): [burst(cam, float(x)) for x in fx[7:].split(',')]
         elif fx.startswith('bigburst:'): burst(cam, float(fx[9:]), True)

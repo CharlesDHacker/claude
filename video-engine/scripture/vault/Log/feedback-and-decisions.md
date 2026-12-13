@@ -187,6 +187,17 @@ Newest first. Add an entry whenever the user asks for or corrects something.
 - OP09 pipeline: `tools/blender/op09_render.py` renders every shot from `build/op09.timed.json` (sets: ice, magma, duel,
   hq, elders, sea, island; card moves; powers; impact flashes); captions and title via `tools/op09_ass.py` (ASS, burned
   in with ffmpeg); music `beatgen` hype seed 9.
+- "The world should look more fuller" then "Didnt i give you a video on the creator making a video like this?" and the
+  creator's own video of this story (`build/creator_making.mp4`, 69 s). Lesson logged: follow `docs/ref/rick-style-short/world.md`,
+  not my own shortcut. Sets now use Poly Haven textures as luminance x our colour (`sh_tex`/`tex_mat`), Poly Haven props
+  (`kit`/`put`: boulders, cannons, crates, barrels, street lamps, ships, armchair thrones, chandeliers, busts, dead trees),
+  graded puresky HDRIs, ranks of marines, mountain ranges, shard fields, lava pools.
+- "didnt i teach you on animation. Why is magma guy and ice guy in one singular pose": single painted pose per card was
+  wrong. Now the creator's rig (`characters.md` section 4): `tools/rickcard.py LOOK_rig` paints body, head and prop as
+  separate cards; `toon()` in `tools/blender/op09_render.py` adds 2-bone IK tube arms and legs, hand discs and feet on a
+  camera-facing plane, posed every frame from acting channels (`acting()`: pocket, raise, point, fists, cross, salute, hips,
+  punch with anticipation, recoil, walk, shake, nod, snore, hop, drop, enter, exit) plus always-on sway and head tilt.
+  Still missing versus the creator: face changes per beat (one painted face per head), 3/4 and side views, lip flap.
 
 ## Standing decisions
 

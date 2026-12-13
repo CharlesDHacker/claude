@@ -38,6 +38,12 @@ Read `docs/motion-analysis.md` before writing shots. In short:
     in a stylised Cycles world (`tools/blender/rick_test_shot.py`: painted sky, flat-toned ground, faceted cel rocks with ink; one hard low sun plus a cool
     shadowless fill; a shadow twin facing the sun; three depth levels; a camera that always pushes or arcs). Powers are 3D
     VFX in the world (ice shards with ink hulls, frost spreading, mist, glitter). Never 3D character models.
+13. **Follow the creator's notes, do not improvise around them** (user, 2026-12-13: "didnt i teach you on animation... or did
+    you just forget everything"). Before building a set or a character, re-read `docs/ref/rick-style-short/world.md` and
+    `characters.md`, and study `build/creator_making.mp4`. Characters are RIGS, never one painted pose: body card + head
+    card + 2-bone IK tube limbs + hands, posed every frame (`toon()` and `acting()` in `tools/blender/op09_render.py`; parts from
+    `tools/rickcard.py LOOK_rig`). Worlds are full: Poly Haven textures as luminance x our colour, Poly Haven props before
+    any hand-built box, real cloudy HDRI skies, dressing at every depth.
 
 **Gate:** `python3 tools/motioncheck.py build/X.timed.json` must report 0 fails before any
 full render. Also run `tools/framecheck.py` and `tools/stagecheck.py`. Show the user a

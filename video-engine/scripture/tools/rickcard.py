@@ -21,6 +21,8 @@ from scipy import ndimage as ndi
 INK = (27, 22, 34, 255)
 LOOK, OUT = sys.argv[1], sys.argv[2]
 BASE, _, POSE = LOOK.partition('_')        # e.g. iceAdm_nap = the ice admiral, napping pose
+RIG = POSE.endswith('rig')                 # rig parts: body card without limbs or head, + LOOK_head (+ LOOK_prop); limbs are posed in Blender
+NAP = 'nap' in POSE; EXTRA = {}; VAR = POSE.replace('_rig', '').replace('rig', '')
 R0 = int(sys.argv[3]) if len(sys.argv) > 3 else 160
 SS = 4; R = R0 * SS
 W, H = int(8 * R), int(9.6 * R)            # canvas 8R x 9.6R, head centre at (W/2, 3.2R)
@@ -116,6 +118,13 @@ def shade(img, part, k, rim=.032, tone=SHADE, rimcol=RIM, rim_a=.85):
 HEAD_WOB = ((4, .028, math.pi), (3, .02, math.pi / 2), (5, .006, .9))
 
 SKIN = (152, 98, 66, 255)
+def ice_crystals(img):
+    for (cx, cy, ln, wd, rot) in ((-1.18, .38, .62, .13, 0), (-1.42, .62, .4, .1, -.55), (-.94, .6, .42, .1, .5), (-1.26, .78, .26, .08, -.2), (-1.06, .8, .24, .08, .3)):
+        pts = [(0, -ln), (wd, -ln * .55), (wd, ln * .45), (0, ln * .6), (-wd, ln * .45), (-wd, -ln * .55)]
+        pp = [(cx + x * math.cos(rot) - y * math.sin(rot), cy + x * math.sin(rot) + y * math.cos(rot)) for x, y in pts]
+        poly = [P(*q) for q in pp]; inked(img, poly, (196, 238, 255, 255), w=.03, heavy=(.02, .02))
+        clip_paint(img, poly, lambda d, l, pp=pp: d.polygon([P(*pp[0]), P(*pp[1]), P(*pp[2]), P((pp[0][0] + pp[3][0]) / 2, (pp[0][1] + pp[3][1]) / 2)], fill=(240, 252, 255, 255)))
+
 def ice_admiral():
     img = layer()
     WHITE, WSH, PURP, GOLD, GOLDD, CAPE, LIN = (247, 244, 251, 255), (205, 200, 222, 255), (98, 58, 162, 255), (232, 192, 70, 255), (176, 132, 38, 255), (247, 245, 250, 255), (36, 32, 78, 255)
@@ -132,17 +141,17 @@ def ice_admiral():
     if cape is not None: clip_paint(img, cape, lambda d, l: d.line(lin_edge + [lin_edge[0]], fill=GOLD, width=int(.03 * R))); shade(img, cape, .32)
     # ---- legs: black sticks to the dark shoes (white trousers would hide the stick style; the stick IS the leg)
     hips = [(-.2 + bx * .5, 2.86), (.38 + bx * .5, 2.86)]
-    for lg in ([hips[0], (-.26, 3.95), (-.32, 4.98)], [hips[1], (.46, 3.95), (.5, 4.98)]):
+    for lg in (() if RIG else ([hips[0], (-.26, 3.95), (-.32, 4.98)], [hips[1], (.46, 3.95), (.5, 4.98)])):
         lm = tube(img, lg, .15, WHITE)
         clip_paint_m(img, lm, lambda d, l, lg=lg: (d.line(spline([(lg[0][0] + .02, lg[0][1] + .3), (lg[1][0] + .02, lg[1][1]), (lg[2][0] + .02, lg[2][1] - .1)], n=12, closed=False), fill=(196, 188, 222, 255), width=int(.02 * R)),
                                                   d.line([P(lg[2][0] - .16, lg[2][1] - .08), P(lg[2][0] + .16, lg[2][1] - .1)], fill=(176, 166, 204, 255), width=int(.022 * R))))
         shade(img, lm, .12)
-    for x, s in ((-.32, -1), (.5, 1)):
+    for x, s in (() if RIG else ((-.32, -1), (.5, 1))):
         sh_ = blob(x + s * .1, 5.1, .24, .095, ((2, .05, .3),)); inked(img, sh_, (36, 30, 44, 255), w=.03, heavy=(.02, .02))
         clip_paint(img, sh_, lambda d, l, x=x, s=s: (d.rectangle([P(x + s * .1 - .3, 5.15), P(x + s * .1 + .3, 5.3)], fill=(86, 78, 98, 255)), d.ellipse([P(x + s * .1 - .1, 5.03), P(x + s * .1 + .02, 5.07)], fill=(150, 144, 170, 255))))
     # ---- back arm (right): hand shoved in the trouser pocket (the hand disappears behind the hip)
-    if POSE != 'nap': shade(img, tube(img, [(.5 + bx, top + .42), (.98, 1.95), (.6, 2.75)], .12, PURP), .09, tone=(.6, .55, .75))
-    if POSE != 'nap': dd = ImageDraw.Draw(img); [dd.arc([P(.98 + o_ - .1, 1.95 - .1), P(.98 + o_ + .1, 1.95 + .1)], 120, 200, fill=(50, 26, 90, 255), width=int(.022 * R)) for o_ in (0, .05)]
+    if not NAP and not RIG: shade(img, tube(img, [(.5 + bx, top + .42), (.98, 1.95), (.6, 2.75)], .12, PURP), .09, tone=(.6, .55, .75))
+    if not NAP and not RIG: dd = ImageDraw.Draw(img); [dd.arc([P(.98 + o_ - .1, 1.95 - .1), P(.98 + o_ + .1, 1.95 + .1)], 120, 200, fill=(50, 26, 90, 255), width=int(.022 * R)) for o_ in (0, .05)]
     # ---- body bean = the white vest suit (clothing inside the one outline)
     body = spline([(bx, top - .02), (bx + hw * .78, top + .05), (bx + hw * 1.0, top + .55), (bx + hw * 1.02, top + 1.5), (bx + hw * .9, top + bh - .2), (bx + hw * .45, top + bh + .02), (bx - hw * .4, top + bh + .03), (bx - hw * .92, top + bh - .2), (bx - hw * 1.02, top + 1.5), (bx - hw * .98, top + .55), (bx - hw * .76, top + .05)])
     inked(img, body, WHITE, w=.055, heavy=(.1, .04))
@@ -199,31 +208,33 @@ def ice_admiral():
             q = P(x, y); d.arc([q[0] - .17 * R, q[1] - .17 * R, q[0] + .17 * R, q[1] + .17 * R], 200, 320, fill=(70, 64, 88, 255), width=int(.035 * R))
     clip_paint(img, head, hair_front)
     # green sleep-mask band: fill and diamond print stay inside the head outline
-    BD = .58 if POSE == 'nap' else 0     # napping: the mask is pulled down over his eyes
+    BD = .58 if NAP else 0     # napping: the mask is pulled down over his eyes
     band = spline([(-1.04, -.66 + BD), (0, -.8 + BD), (1.04, -.66 + BD), (1.02, -.36 + BD), (0, -.48 + BD), (-1.02, -.36 + BD)], n=10)
     hm = np.asarray(mask_of(head)) > 0; bm_ = hm & (np.asarray(mask_of(band)) > 0)
     clip_paint_m(img, bm_, lambda d, l: d.polygon(band, fill=(92, 172, 118, 255)))
     clip_paint_m(img, bm_, lambda d, l: [d.line([P(i * .2, -.85 + BD), P(i * .2 + .32, -.3 + BD)], fill=(56, 104, 70, 255), width=int(.028 * R)) or d.line([P(i * .2, -.3 + BD), P(i * .2 + .32, -.85 + BD)], fill=(56, 104, 70, 255), width=int(.028 * R)) for i in range(-7, 7)])
     clip_paint_m(img, bm_, lambda d, l: [d.line(spline([(-1.1, y + BD), (0, y + BD - .14), (1.1, y + BD)], n=12, closed=False), fill=(40, 80, 54, 255), width=int(.035 * R)) for y in (-.66, -.37)])
-    for s in ((-1, 1) if POSE != 'nap' else ()):
+    for s in ((-1, 1) if not NAP else ()):
         q = P(s * .3, -.56 + BD); d = ImageDraw.Draw(img); d.ellipse([q[0] - .14 * R, q[1] - .08 * R, q[0] + .14 * R, q[1] + .08 * R], fill=(246, 244, 234, 255), outline=INK, width=int(.022 * R)); d.ellipse([q[0] - .035 * R, q[1] - .035 * R, q[0] + .035 * R, q[1] + .035 * R], fill=INK)
     # face: half-closed eyes (black half-oval under a thick slanted lid), heavy wedge brows, small flat mouth
     d = ImageDraw.Draw(img)
-    for (ex, ey), s in ((((-.27, -.02), -1), ((.25, -.04), 1)) if POSE != 'nap' else ()):
+    for (ex, ey), s in ((((-.27, -.02), -1), ((.25, -.04), 1)) if not NAP else ()):
         w0, w1 = P(ex - .15, ey - .06), P(ex + .15, ey + .14); d.chord([w0[0], w0[1] - .02 * R, w1[0], w1[1] + .04 * R], 0, 180, fill=(246, 240, 232, 255))
         a, b = P(ex - .11, ey + .0), P(ex + .11, ey + .16); d.pieslice([a[0], a[1] - .08 * R, b[0], b[1] - .08 * R], 0, 180, fill=INK)
         d.line([P(ex - .17, ey + .01 + s * .0), P(ex + .17, ey - .01)], fill=INK, width=int(.07 * R))
         d.polygon([P(ex - s * .2, ey - .3), P(ex + s * .14, ey - .26), P(ex + s * .16, ey - .19), P(ex - s * .2, ey - .24)], fill=INK)
-    if POSE == 'nap':
+    if NAP:
         q = P(.02, .5); d.ellipse([q[0] - .07 * R, q[1] - .06 * R, q[0] + .07 * R, q[1] + .06 * R], fill=(70, 30, 36, 255), outline=INK, width=int(.03 * R))   # snoring
         for s in (-1, 1): d.polygon([P(s * .46, -.24), P(s * .1, -.2), P(s * .1, -.14), P(s * .46, -.18)], fill=INK)                          # relaxed brows
     else: d.line(spline([(-.2, .47), (0, .45), (.2, .48)], n=8, closed=False), fill=INK, width=int(.055 * R))
     HS, DY = .72, .3                                  # head at 72 % size, sitting down on the collar
     hl = img.resize((int(W * HS), int(H * HS)), Image.LANCZOS); out = layer()
     out.alpha_composite(hl, (int(CX - CX * HS), int(CY - CY * HS + DY * R)))
+    if RIG:
+        EXTRA['head'] = out; pr = layer(); soft(pr, blob(-1.18, .45, .62, .75), (150, 230, 255, 255), .22, .75); ice_crystals(pr); EXTRA['prop'] = pr; return body_img
     body_img.alpha_composite(out)
     img = body_img
-    if POSE == 'nap':   # arms folded across his chest
+    if NAP:   # arms folded across his chest
         for s_ in (1, -1):
             shade(img, tube(img, [(bx + s_ * .52, top + .42), (bx + s_ * .62, 1.75), (bx - s_ * .3, 1.62)], .12, PURP), .09, tone=(.6, .55, .75))
             disc(img, bx - s_ * .4, 1.6, .15, SKIN)
@@ -306,17 +317,17 @@ def magma_admiral():
     shade(img, cape, .34)
     # legs: maroon trousers in a wide power stance, black shoes
     hips = [(-.26 + bx * .5, 2.84), (.42 + bx * .5, 2.84)]
-    for lg in ([hips[0], (-.38, 3.95), (-.48, 4.98)], [hips[1], (.56, 3.95), (.66, 4.98)]):
+    for lg in (() if RIG else ([hips[0], (-.38, 3.95), (-.48, 4.98)], [hips[1], (.56, 3.95), (.66, 4.98)])):
         lm = tube(img, lg, .17, MAR)
         clip_paint_m(img, lm, lambda d, l, lg=lg: (d.line(spline([(lg[0][0], lg[0][1] + .3), (lg[1][0], lg[1][1]), (lg[2][0], lg[2][1] - .1)], n=12, closed=False), fill=(140, 44, 56, 255), width=int(.02 * R)),
                                                   d.line([P(lg[2][0] - .18, lg[2][1] - .08), P(lg[2][0] + .18, lg[2][1] - .1)], fill=MARD, width=int(.024 * R))))
         shade(img, lm, .13, tone=(.62, .52, .62))
-    for x, s_ in ((-.48, -1), (.66, 1)):
+    for x, s_ in (() if RIG else ((-.48, -1), (.66, 1))):
         sh_ = blob(x + s_ * .1, 5.1, .27, .1, ((2, .05, .3),)); inked(img, sh_, (26, 22, 30, 255), w=.03, heavy=(.02, .02))
         clip_paint(img, sh_, lambda d, l, x=x, s_=s_: (d.rectangle([P(x + s_ * .1 - .32, 5.15), P(x + s_ * .1 + .32, 5.3)], fill=(70, 64, 80, 255)), d.ellipse([P(x + s_ * .1 - .1, 5.03), P(x + s_ * .1 + .02, 5.07)], fill=(130, 124, 150, 255))))
     # back arm (screen right): hanging at his side, the fist melting into lava
     arm2 = [(bx + .72, top + .42), (1.16, 1.9), (1.1, 2.55)]
-    shade(img, tube(img, arm2, .14, MAR), .1, tone=(.62, .52, .62))
+    if not RIG: shade(img, tube(img, arm2, .14, MAR), .1, tone=(.62, .52, .62))
     # body bean: maroon jacket over an open red floral shirt
     body = spline([(bx, top - .02), (bx + hw * .8, top + .05), (bx + hw * 1.02, top + .55), (bx + hw * 1.04, top + 1.4), (bx + hw * .92, top + bh - .2), (bx + hw * .45, top + bh + .02), (bx - hw * .42, top + bh + .03), (bx - hw * .94, top + bh - .2), (bx - hw * 1.04, top + 1.4), (bx - hw * 1.0, top + .55), (bx - hw * .78, top + .05)])
     inked(img, body, MAR, w=.055, heavy=(.1, .04))
@@ -383,6 +394,8 @@ def magma_admiral():
     HS, DY = .72, .3
     hl = img.resize((int(W * HS), int(H * HS)), Image.LANCZOS); out = layer()
     out.alpha_composite(hl, (int(CX - CX * HS), int(CY - CY * HS + DY * R)))
+    if RIG:
+        EXTRA['head'] = out; gb = GLOW; GLOW = Image.new('L', (W, H), 0); pr = layer(); lava_fist(pr, 0, 0, .23, drips=((-.08, .22), (.06, .34))); EXTRA['prop'] = (pr, GLOW); GLOW = gb; return body_img
     body_img.alpha_composite(out); img = body_img
     lava_fist(img, 1.1, 2.68, .2, drips=((-.06, .3), (.08, .18)))
     # front arm (screen left): raised, the fist a ball of magma beside his head
@@ -401,6 +414,7 @@ def g_cape(img, bx, top, col=WHT, lining=(214, 206, 196, 255), wide=1.0, trim=GL
     clip_paint(img, cape, lambda d, l: (d.polygon(le, fill=lining), trim and d.line(le + [le[0]], fill=trim, width=int(.03 * R))))
     shade(img, cape, .33)
 def g_legs(img, col, shoe=(30, 26, 36, 255), spread=1.0, crease=None):
+    if RIG: return
     hips = [(-.24 * spread + .04, 2.86), (.4 * spread + .04, 2.86)]
     for lg in ([hips[0], (-.3 * spread, 3.95), (-.38 * spread, 4.98)], [hips[1], (.5 * spread, 3.95), (.56 * spread, 4.98)]):
         lm = tube(img, lg, .15, col)
@@ -416,6 +430,7 @@ def g_body(img, col, bx=.06, top=.78, bh=2.15, hw=.7, detail=None, tone=(.7, .64
     shade(img, body, .3, tone=tone); return body
 def g_arm(img, kind, s_, col, hand, bx=.06, top=.78, hw=.7):
     """s_ = -1 screen-left arm, +1 screen-right arm."""
+    if RIG: return (0, 0)
     sx = bx + s_ * (hw - .1); tone = (.66, .6, .78)
     pts = {'down': [(sx, top + .42), (sx + s_ * .2, 1.95), (sx + s_ * .16, 2.72)],
            'pocket': [(sx, top + .42), (sx + s_ * .36, 1.95), (sx + s_ * .02, 2.75)],
@@ -474,6 +489,7 @@ def g_head(img, skin, mood='calm', back=None, front=None, hat=None, face_extra=N
     return hl
 def g_place_head(body_img, hl, HS=.72, DY=.3):
     h2 = hl.resize((int(W * HS), int(H * HS)), Image.LANCZOS); out = layer(); out.alpha_composite(h2, (int(CX - CX * HS), int(CY - CY * HS + DY * R)))
+    if RIG: EXTRA['head'] = out; return
     body_img.alpha_composite(out)
 def HU(x, y, HS=.72, DY=.3): return (x * HS, y * HS + DY)      # head units -> body units (after the head is scaled down)
 def cap_marine(band=(58, 168, 154, 255), stripes=True, low=-.42):
@@ -546,7 +562,7 @@ ELDERS = {
  'wig':   dict(suit=(22, 20, 28, 255), skin=(210, 150, 120, 255), mood='weary', hair=(236, 234, 236, 255), wig=True, beard=(236, 234, 236, 255), arms=('cane', 'down'), scar=True),
 }
 def elder():
-    E_ = ELDERS[POSE]; img = layer(); bx, top, hw = .06, .78, .68
+    E_ = ELDERS[VAR]; img = layer(); bx, top, hw = .06, .78, .68
     g_legs(img, E_['suit'] if not E_.get('robe') else (236, 230, 216, 255), shoe=(20, 18, 24, 255))
     g_arm(img, E_['arms'][1], 1, E_['suit'], E_['skin'], hw=hw)
     if E_.get('robe'):
@@ -573,11 +589,11 @@ def elder():
             for s_ in (-1, 1): d.ellipse([P(s_ * .27 - .17, -.13), P(s_ * .27 + .17, .17)], outline=INK, width=int(.03 * R))
     hl = g_head(img, E_['skin'], E_['mood'], back=back, front=front, face_extra=extra)
     g_place_head(img, hl)
-    if E_.get('sword'):   # long sword held upright in front of him
+    if E_.get('sword') and not RIG:   # long sword held upright in front of him
         sw = spline([(-.92, .6), (-.84, .6), (-.8, 4.2), (-.92, 4.2)], n=4); inked(img, sw, (214, 178, 70, 255), w=.025, heavy=(.015, .015))
         inked(img, blob(-.88, 1.5, .14, .04), (60, 50, 40, 255), w=.02, heavy=(.01, .01))
     hand = g_arm(img, E_['arms'][0], -1, E_['suit'] if not E_.get('robe') else (236, 230, 216, 255), E_['skin'], hw=hw)
-    if E_['arms'][0] == 'cane':   # a twisted wooden cane
+    if E_['arms'][0] == 'cane' and not RIG:   # a twisted wooden cane
         cane = spline([(hand[0] - .04, hand[1]), (hand[0] + .04, hand[1]), (hand[0] + .02, 5.05), (hand[0] - .06, 5.05)], n=4); inked(img, cane, (140, 96, 60, 255), w=.025, heavy=(.015, .015))
     return img
 
@@ -602,72 +618,78 @@ def ice_back():
 
 LOOKS = {'iceAdm': ice_admiral, 'magmaAdm': magma_admiral, 'marine': marine, 'fleetAdm': fleet_admiral, 'elder': elder, 'iceBack': ice_back}
 img = LOOKS[BASE]()
-a = np.asarray(img)[..., 3]; ys, xs = np.nonzero(a > 12); x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
-pad = 6 * SS; x0, y0 = max(0, x0 - pad), max(0, y0 - pad); x1, y1 = min(W - 1, x1 + pad), min(H - 1, y1 + pad)
-img = img.crop((x0, y0, x1 + 1, y1 + 1)); w, h = img.size
-out = img.resize((w // SS, h // SS), Image.LANCZOS); out.save(os.path.join(OUT, LOOK + '.png'))
-# ---- frost that grows over him in the scene: a frost colour layer (with ice spikes past the outline) + an arrival map
-def frost_layers(base, x0, y0, kind='ice'):
-    if kind == 'none':   # no power on this character: empty layers so the scene's material still finds its files
-        Image.new('RGBA', base.size, (0, 0, 0, 0)).save(os.path.join(OUT, LOOK + '_power.png'))
-        Image.fromarray(np.full((base.size[1], base.size[0]), 65535, np.uint16)).save(os.path.join(OUT, LOOK + '_grow.png')); return
-    bw, bh = base.size; al = np.asarray(base)[..., 3].astype(np.float32) / 255; Rp = R0
-    U = lambda x, y: ((CX + x * R - x0) / SS, (CY + y * R - y0) / SS)
-    yy, xx = np.mgrid[0:bh, 0:bw].astype(np.float32); rs = np.random.RandomState(4)
-    nz = ndi.gaussian_filter(rs.rand(bh, bw).astype(np.float32), .09 * Rp); nz = (nz - nz.mean()) / (nz.std() + 1e-6)
-    fy = U(0, 5.15)[1]; hx, hy = U(-1.18, 1.0)
-    if kind == 'ice': grow = np.minimum(np.clip(fy - yy, 0, None) / Rp / 3.2, np.hypot(xx - hx, yy - hy) / Rp / 2.4) + .07 * nz
-    else:             # molten flow: pours down from the upper chest in drip fingers, and climbs the arms from the fists
-        (ax, ay), (bx_, by_) = U(-1.32, .98), U(1.1, 2.68); ys_src = U(0, 1.25)[1]
-        n1 = ndi.gaussian_filter1d(rs.rand(bw).astype(np.float32), .035 * Rp); n1 = (n1 - n1.min()) / (np.ptp(n1) + 1e-6)
-        n2 = ndi.gaussian_filter1d(rs.rand(bw).astype(np.float32), .08 * Rp); n2 = (n2 - n2.min()) / (np.ptp(n2) + 1e-6)
-        ysx = ys_src + (n2 - .5) * .35 * Rp                       # wavy top edge where his chest starts to melt
-        on_body = np.abs(xx - U(.06, 0)[0]) < .78 * Rp            # the pour stays on the jacket, not the cape
-        g1 = np.where((yy >= ysx[None, :]) & on_body, (yy - ysx[None, :]) / Rp / (2.4 * (.35 + 1.0 * n1[None, :])), 9)
-        grow = np.minimum(g1, np.minimum(np.hypot(xx - ax, yy - ay) / 2.0, np.hypot(xx - bx_, yy - by_) / 1.1) / Rp) + .025 * nz
-    hcx, hcy = U(0, .3); grow = np.where(np.hypot(xx - hcx, (yy - hcy) * 1.05) < .98 * Rp, 9, grow)   # his face stays clear
-    if kind == 'ice': ccx, ccy = U(-1.18, .52); grow = np.where(np.hypot(xx - ccx, yy - ccy) < .5 * Rp, 9, grow)   # the crystal stays a crystal
-    # crystalline cells: nearest-seed labels -> white crack lines on the cell edges, two ice tones per cell
-    seeds = np.zeros((bh, bw), bool); pts = rs.randint(0, [bh, bw], size=(int(bw * bh / 1100), 2)); seeds[pts[:, 0], pts[:, 1]] = True
-    _, (iy, ix) = ndi.distance_transform_edt(~seeds, return_indices=True); lab = iy * bw + ix
-    edge = (lab != np.roll(lab, 1, 0)) | (lab != np.roll(lab, 1, 1))
-    tone = (np.sin(lab * 12.9898) * 43758.5453) % 1
-    col = np.zeros((bh, bw, 3), np.float32); col[:] = (150, 204, 240); col[tone > .6] = (118, 180, 232); col[tone < .2] = (186, 226, 250)
-    col[ndi.binary_dilation(edge)] = (255, 255, 255)
-    if kind == 'magma':   # cel lava: red body, vertical orange flame shapes with yellow hearts, dark-red edges round the flames
-        col = lava_tex(al > .5, Rp, 11)
-    sh = ndi.shift(al, (-.03 * Rp, -.03 * Rp), order=0) > .5; col[(al > .5) & ~sh & (kind == 'ice')] = (92, 150, 214)   # cool shade on the lower right
-    # ice spikes standing out from the outline where the frost reaches (legs, cape hem, the raised arm)
-    sp = Image.new('L', (bw * 2, bh * 2), 0); dsp = ImageDraw.Draw(sp)
-    sm = ndi.gaussian_filter(al, 2.0); gy, gx = np.gradient(sm); rim_ = (al > .5) & (ndi.binary_dilation(al <= .5, iterations=1))
-    ys, xs = np.nonzero(rim_); order = rs.permutation(len(ys)); taken = []
-    for k in order:
-        y, x = ys[k], xs[k]
-        if kind != 'ice' or grow[y, x] > .5 or any(abs(y - ty) + abs(x - tx) < .075 * Rp for ty, tx in taken): continue
-        g = np.array([gx[y, x], gy[y, x]]); n = np.linalg.norm(g)
-        if n < 1e-4: continue
-        o = -g / n; t = np.array([-o[1], o[0]]); L_ = rs.uniform(.1, .22) * Rp; wd = rs.uniform(.03, .05) * Rp
-        b = np.array([x, y], np.float32) - o * 2; tip = b + o * L_ + t * rs.uniform(-.3, .3) * L_
-        dsp.polygon([tuple(2 * (b + t * wd)), tuple(2 * tip), tuple(2 * (b - t * wd))], fill=255); taken.append((y, x))
-        if len(taken) > 90: break
-    spa = np.asarray(sp.resize((bw, bh), Image.LANCZOS)).astype(np.float32) / 255
-    spike_grow = ndi.grey_dilation(np.where(rim_, grow, 9), size=int(.18 * Rp)) + .02
-    # ink lines (outline, buttons, face) show through the ice
-    rgb0 = np.asarray(base)[..., :3].astype(np.float32); ink = ndi.gaussian_filter(((rgb0.sum(-1) < 170) & (al > .3)).astype(np.float32), .6)
-    a = np.clip(np.maximum(al * (.78 if kind == 'ice' else .97) * (1 - ink * (kind == 'ice')), spa), 0, 1)
-    if kind == 'magma': a = a * (rgb0.mean(-1) < 160)          # lava stays off the white cape
-    g2 = np.where(al > .5, grow, np.where(spa > 0, spike_grow, 9))
-    col[(spa > .05) & (al < .5)] = (176, 222, 250)
-    Image.fromarray(np.dstack([col.astype(np.uint8), (a * 255).astype(np.uint8)]), 'RGBA').save(os.path.join(OUT, LOOK + '_power.png'))
-    Image.fromarray((np.clip(g2, 0, 1) * 65535).astype(np.uint16)).save(os.path.join(OUT, LOOK + '_grow.png'))
-frost_layers(out, x0, y0, {'iceAdm': 'ice', 'magmaAdm': 'magma'}.get(BASE, 'none'))
-gl_out = (GLOW.crop((x0, y0, x1 + 1, y1 + 1)).resize((w // SS, h // SS), Image.LANCZOS) if GLOW is not None else Image.new('L', (w // SS, h // SS), 0))
-gl_out.save(os.path.join(OUT, LOOK + '_glow.png'))
-# normal map ("painted roundness"): blur the silhouette, use it as a height field, gradient -> tangent-space OpenGL normal
-al = np.asarray(out)[..., 3].astype(np.float32) / 255; sig = max(1.0, .08 * R0 / 2)
-hgt = ndi.gaussian_filter(al, sig) * 3 * sig; gy, gx = np.gradient(hgt)
-n = np.dstack([-gx, gy, np.ones_like(gx)]); n /= np.linalg.norm(n, axis=2, keepdims=True)
-Image.fromarray(np.dstack([((n + 1) * 127.5).astype(np.uint8), (al * 255).astype(np.uint8)]), 'RGBA').save(os.path.join(OUT, LOOK + '_n.png'))
-feet_y = (5.15 * R - (y0 - (CY - 0))) / SS if False else ((CY + 5.15 * R) - y0) / SS
-meta = {'w': out.size[0], 'h': out.size[1], 'R': R0, 'feet_x': ((CX + .09 * R) - x0) / SS, 'feet_y': ((CY + 5.15 * R) - y0) / SS, 'head_units_tall': (5.2 + 1.3)}
-json.dump(meta, open(os.path.join(OUT, LOOK + '.json'), 'w')); print(meta)
+def emit(NAME, img, KIND, GLOWP):
+    a = np.asarray(img)[..., 3]; ys, xs = np.nonzero(a > 12); x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
+    pad = 6 * SS; x0, y0 = max(0, x0 - pad), max(0, y0 - pad); x1, y1 = min(W - 1, x1 + pad), min(H - 1, y1 + pad)
+    img = img.crop((x0, y0, x1 + 1, y1 + 1)); w, h = img.size
+    out = img.resize((w // SS, h // SS), Image.LANCZOS); out.save(os.path.join(OUT, NAME + '.png'))
+    # ---- frost that grows over him in the scene: a frost colour layer (with ice spikes past the outline) + an arrival map
+    def frost_layers(base, x0, y0, kind='ice'):
+        if kind == 'none':   # no power on this character: empty layers so the scene's material still finds its files
+            Image.new('RGBA', base.size, (0, 0, 0, 0)).save(os.path.join(OUT, NAME + '_power.png'))
+            Image.fromarray(np.full((base.size[1], base.size[0]), 65535, np.uint16)).save(os.path.join(OUT, NAME + '_grow.png')); return
+        bw, bh = base.size; al = np.asarray(base)[..., 3].astype(np.float32) / 255; Rp = R0
+        U = lambda x, y: ((CX + x * R - x0) / SS, (CY + y * R - y0) / SS)
+        yy, xx = np.mgrid[0:bh, 0:bw].astype(np.float32); rs = np.random.RandomState(4)
+        nz = ndi.gaussian_filter(rs.rand(bh, bw).astype(np.float32), .09 * Rp); nz = (nz - nz.mean()) / (nz.std() + 1e-6)
+        fy = U(0, 5.15)[1]; hx, hy = U(-1.18, 1.0)
+        if kind == 'ice': grow = np.minimum(np.clip(fy - yy, 0, None) / Rp / 3.2, np.hypot(xx - hx, yy - hy) / Rp / 2.4) + .07 * nz
+        else:             # molten flow: pours down from the upper chest in drip fingers, and climbs the arms from the fists
+            (ax, ay), (bx_, by_) = U(-1.32, .98), U(1.1, 2.68); ys_src = U(0, 1.25)[1]
+            n1 = ndi.gaussian_filter1d(rs.rand(bw).astype(np.float32), .035 * Rp); n1 = (n1 - n1.min()) / (np.ptp(n1) + 1e-6)
+            n2 = ndi.gaussian_filter1d(rs.rand(bw).astype(np.float32), .08 * Rp); n2 = (n2 - n2.min()) / (np.ptp(n2) + 1e-6)
+            ysx = ys_src + (n2 - .5) * .35 * Rp                       # wavy top edge where his chest starts to melt
+            on_body = np.abs(xx - U(.06, 0)[0]) < .78 * Rp            # the pour stays on the jacket, not the cape
+            g1 = np.where((yy >= ysx[None, :]) & on_body, (yy - ysx[None, :]) / Rp / (2.4 * (.35 + 1.0 * n1[None, :])), 9)
+            grow = np.minimum(g1, np.minimum(np.hypot(xx - ax, yy - ay) / 2.0, np.hypot(xx - bx_, yy - by_) / 1.1) / Rp) + .025 * nz
+        hcx, hcy = U(0, .3); grow = np.where(np.hypot(xx - hcx, (yy - hcy) * 1.05) < .98 * Rp, 9, grow)   # his face stays clear
+        if kind == 'ice': ccx, ccy = U(-1.18, .52); grow = np.where(np.hypot(xx - ccx, yy - ccy) < .5 * Rp, 9, grow)   # the crystal stays a crystal
+        # crystalline cells: nearest-seed labels -> white crack lines on the cell edges, two ice tones per cell
+        seeds = np.zeros((bh, bw), bool); pts = rs.randint(0, [bh, bw], size=(int(bw * bh / 1100), 2)); seeds[pts[:, 0], pts[:, 1]] = True
+        _, (iy, ix) = ndi.distance_transform_edt(~seeds, return_indices=True); lab = iy * bw + ix
+        edge = (lab != np.roll(lab, 1, 0)) | (lab != np.roll(lab, 1, 1))
+        tone = (np.sin(lab * 12.9898) * 43758.5453) % 1
+        col = np.zeros((bh, bw, 3), np.float32); col[:] = (150, 204, 240); col[tone > .6] = (118, 180, 232); col[tone < .2] = (186, 226, 250)
+        col[ndi.binary_dilation(edge)] = (255, 255, 255)
+        if kind == 'magma':   # cel lava: red body, vertical orange flame shapes with yellow hearts, dark-red edges round the flames
+            col = lava_tex(al > .5, Rp, 11)
+        sh = ndi.shift(al, (-.03 * Rp, -.03 * Rp), order=0) > .5; col[(al > .5) & ~sh & (kind == 'ice')] = (92, 150, 214)   # cool shade on the lower right
+        # ice spikes standing out from the outline where the frost reaches (legs, cape hem, the raised arm)
+        sp = Image.new('L', (bw * 2, bh * 2), 0); dsp = ImageDraw.Draw(sp)
+        sm = ndi.gaussian_filter(al, 2.0); gy, gx = np.gradient(sm); rim_ = (al > .5) & (ndi.binary_dilation(al <= .5, iterations=1))
+        ys, xs = np.nonzero(rim_); order = rs.permutation(len(ys)); taken = []
+        for k in order:
+            y, x = ys[k], xs[k]
+            if kind != 'ice' or grow[y, x] > .5 or any(abs(y - ty) + abs(x - tx) < .075 * Rp for ty, tx in taken): continue
+            g = np.array([gx[y, x], gy[y, x]]); n = np.linalg.norm(g)
+            if n < 1e-4: continue
+            o = -g / n; t = np.array([-o[1], o[0]]); L_ = rs.uniform(.1, .22) * Rp; wd = rs.uniform(.03, .05) * Rp
+            b = np.array([x, y], np.float32) - o * 2; tip = b + o * L_ + t * rs.uniform(-.3, .3) * L_
+            dsp.polygon([tuple(2 * (b + t * wd)), tuple(2 * tip), tuple(2 * (b - t * wd))], fill=255); taken.append((y, x))
+            if len(taken) > 90: break
+        spa = np.asarray(sp.resize((bw, bh), Image.LANCZOS)).astype(np.float32) / 255
+        spike_grow = ndi.grey_dilation(np.where(rim_, grow, 9), size=int(.18 * Rp)) + .02
+        # ink lines (outline, buttons, face) show through the ice
+        rgb0 = np.asarray(base)[..., :3].astype(np.float32); ink = ndi.gaussian_filter(((rgb0.sum(-1) < 170) & (al > .3)).astype(np.float32), .6)
+        a = np.clip(np.maximum(al * (.78 if kind == 'ice' else .97) * (1 - ink * (kind == 'ice')), spa), 0, 1)
+        if kind == 'magma': a = a * (rgb0.mean(-1) < 160)          # lava stays off the white cape
+        g2 = np.where(al > .5, grow, np.where(spa > 0, spike_grow, 9))
+        col[(spa > .05) & (al < .5)] = (176, 222, 250)
+        Image.fromarray(np.dstack([col.astype(np.uint8), (a * 255).astype(np.uint8)]), 'RGBA').save(os.path.join(OUT, NAME + '_power.png'))
+        Image.fromarray((np.clip(g2, 0, 1) * 65535).astype(np.uint16)).save(os.path.join(OUT, NAME + '_grow.png'))
+    frost_layers(out, x0, y0, KIND)
+    gl_out = (GLOWP.crop((x0, y0, x1 + 1, y1 + 1)).resize((w // SS, h // SS), Image.LANCZOS) if GLOWP is not None else Image.new('L', (w // SS, h // SS), 0))
+    gl_out.save(os.path.join(OUT, NAME + '_glow.png'))
+    # normal map ("painted roundness"): blur the silhouette, use it as a height field, gradient -> tangent-space OpenGL normal
+    al = np.asarray(out)[..., 3].astype(np.float32) / 255; sig = max(1.0, .08 * R0 / 2)
+    hgt = ndi.gaussian_filter(al, sig) * 3 * sig; gy, gx = np.gradient(hgt)
+    n = np.dstack([-gx, gy, np.ones_like(gx)]); n /= np.linalg.norm(n, axis=2, keepdims=True)
+    Image.fromarray(np.dstack([((n + 1) * 127.5).astype(np.uint8), (al * 255).astype(np.uint8)]), 'RGBA').save(os.path.join(OUT, NAME + '_n.png'))
+    feet_y = (5.15 * R - (y0 - (CY - 0))) / SS if False else ((CY + 5.15 * R) - y0) / SS
+    meta = {'w': out.size[0], 'h': out.size[1], 'R': R0, 'feet_x': ((CX + .09 * R) - x0) / SS, 'feet_y': ((CY + 5.15 * R) - y0) / SS, 'head_units_tall': (5.2 + 1.3)}
+    json.dump(meta, open(os.path.join(OUT, NAME + '.json'), 'w')); print(meta)
+
+emit(LOOK, img, {'iceAdm': 'ice', 'magmaAdm': 'magma'}.get(BASE, 'none'), GLOW)
+for k_, v_ in EXTRA.items():
+    if isinstance(v_, tuple): emit(LOOK + '_' + k_, v_[0], 'none', v_[1])
+    else: emit(LOOK + '_' + k_, v_, 'none', None)
