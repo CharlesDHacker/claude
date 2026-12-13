@@ -240,6 +240,15 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   scene); the same set built through bmesh and the data API takes about 8 seconds.
 - "Give me constant updates on when the video will be done" (2026-12-13): post a short status with a time estimate at
   every step of a long job, and render in chunks so each chunk end is an update.
+- "Those designs suck. I told you to add details to the clothing, they shouldn't ever be low poly. Same for the background" (OP10,
+  2026-12-13), with references (`docs/ref/op10/`: the clone kids close-up, the future city, the cloud with the lab dome, the
+  scientist, the cloning lab). Rebuilt: every garment has seams, folds, stitching, trims, buttons, buckles; folded feathered
+  wings in three rows; layered glowing flames; loose hair locks; the scientist from his reference (tall wrinkled head, apple hat,
+  side puffs, ball nose, tongue, polka-dot shirt, gold pack). Sets are smooth (48-segment, smooth-shaded) and built from the
+  references: glass domes on gold saucers on barber poles, blue domed towers with portholes, a pink bulb tower, a block tower,
+  a controller sign, gold ring chains, palms with leaflet fronds; the lab with egg capsules on hose feet, hazard-striped
+  machines, a bolted porthole, a robot arm, pipes and mist. Rule: no blank garments and no low-poly props, ever; build each
+  place from the user's reference images.
 
 ## Standing decisions
 

@@ -81,8 +81,11 @@ def box(name, loc, size, mat):
     bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, vec=size, verts=bm.verts); return _mesh_obj(name, bm, loc, mat)
 def plane(name, loc, sx, sy, mat):
     bm = bmesh.new(); bm.faces.new([bm.verts.new((x * sx, y * sy, 0)) for x, y in ((-.5, -.5), (.5, -.5), (.5, .5), (-.5, .5))]); return _mesh_obj(name, bm, loc, mat)
-def cyl(name, loc, r, depth, mat, verts=16, rot=None, r2=None):
-    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=verts, radius1=r, radius2=r if r2 is None else r2, depth=depth); return _mesh_obj(name, bm, loc, mat, rot)
+def cyl(name, loc, r, depth, mat, verts=16, rot=None, r2=None, sm=False):
+    bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=verts, radius1=r, radius2=r if r2 is None else r2, depth=depth); o = _mesh_obj(name, bm, loc, mat, rot)
+    if sm:
+        for p_ in o.data.polygons: p_.use_smooth = len(p_.vertices) == 4
+    return o
 def ball(name, loc, r, mat, ico=None):
     bm = bmesh.new()
     if ico is None: bmesh.ops.create_uvsphere(bm, u_segments=14, v_segments=8, radius=r)
@@ -706,52 +709,173 @@ def set_fists(sh, rnd, cam, nfr, ink):
     bpy.ops.mesh.primitive_torus_add(major_radius=1, minor_radius=.07, location=(0, -1.6, Z), rotation=(math.radians(90), 0, 0)); rg = bpy.context.object; rg.data.materials.append(emit_mat('ring', (1, 1, .9), 2)); rg.visible_shadow = False
     for f, k_ in ((fi - 1, 0), (fi, 1.5), (fi + 6, 7), (fi + 9, 0)): rg.scale = (k_, k_, k_); rg.keyframe_insert('scale', frame=max(1, f))
 
-# ======================= OP10 sets: the future island's jungle and the cloning lab =======================
-def palm(x, y, h, rnd, ink):
-    trunk = toon_mat('palmtrunk', (.55, .36, .2), .3); leaf = toon_mat('palmleaf', (.12, .62, .26), .4); lean = rnd.uniform(-.18, .18)
-    for k in range(6):
-        z0 = k * h / 6; c = cyl('trunk', (x + math.sin(lean) * z0, y, z0 + h / 12), .32 - k * .025, h / 6 + .05, trunk, 8); inkhull(c, ink, .03)
-    tx, tz = x + math.sin(lean) * h, h
-    for k in range(7):
-        a = k * 2 * math.pi / 7 + rnd.uniform(-.2, .2); lf = cyl('frond', (tx + math.cos(a) * 1.3, y + math.sin(a) * 1.3, tz - .25), .55, 2.8, leaf, 4, (math.radians(70), 0, a + math.pi / 2), .04)
-        lf.scale = (1, .35, 1); inkhull(lf, ink, .03)
+# ======================= OP10 sets, built from the user's references =======================
+# future: docs/ref/op10/future_island_city.jpg + future_island_sky.jpg (a retro-future city: glass domes on gold saucers, striped poles,
+# floating gold ring chains, a pink bulb tower, blue domed towers, a block tower, a controller sign, palms; a cloud column with the lab
+# dome on top). lab: docs/ref/op10/lab_ref.webp (a teal industrial lab: green egg capsules on hose feet, hazard-striped machines, cyan
+# light strips, a bolted porthole, a robot arm, pipes overhead, mist). User: "they shouldn't ever be low poly. Same for the background."
+def tube_curve(name, pts, r, mat, ink=None, res=4):
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r; cu.bevel_resolution = res; cu.use_fill_caps = True; sp = cu.splines.new('NURBS'); sp.points.add(len(pts) - 1)
+    for p_, q in zip(sp.points, pts): p_.co = (*q, 1)
+    sp.use_endpoint_u = True; sp.order_u = min(4, len(pts))
+    o = bpy.data.objects.new(name, cu); bpy.context.scene.collection.objects.link(o); o.data.materials.append(mat)
+    if ink: o.data.materials.append(ink); sm = o.modifiers.new('ink', 'SOLIDIFY'); sm.thickness = r * .25; sm.use_flip_normals = True; sm.material_offset = 1; sm.offset = 1
+    return o
+def torus(name, loc, R_, r_, mat, rot=(0, 0, 0), seg=40):
+    bm = bmesh.new(); vs = []
+    for i in range(seg):
+        a = i / seg * 2 * math.pi
+        for j in range(10): b = j / 10 * 2 * math.pi; vs.append(bm.verts.new(((R_ + r_ * math.cos(b)) * math.cos(a), (R_ + r_ * math.cos(b)) * math.sin(a), r_ * math.sin(b))))
+    for i in range(seg):
+        for j in range(10): bm.faces.new([vs[i * 10 + j], vs[((i + 1) % seg) * 10 + j], vs[((i + 1) % seg) * 10 + (j + 1) % 10], vs[i * 10 + (j + 1) % 10]])
+    return _mesh_obj(name, bm, loc, mat, rot, smooth=True)
+def stripe_mat(name, c1, c2, k=2.2, slant=.6):
+    if name in _TM: return _TM[name]
+    m = bpy.data.materials.new(name); nt = nodes(m); tc = N(nt, 'ShaderNodeTexCoord'); xyz = N(nt, 'ShaderNodeSeparateXYZ'); L(nt, tc.outputs['Object'], xyz.inputs[0])
+    at = mth(nt, 'ARCTAN2', xyz.outputs['Y'], xyz.outputs['X']); f = mth(nt, 'FRACT', mth(nt, 'ADD', mth(nt, 'MULTIPLY', xyz.outputs['Z'], k), mth(nt, 'MULTIPLY', at, slant)))
+    c = mixrgb(nt, mth(nt, 'GREATER_THAN', f, .5), vivid(c1), vivid(c2)); t = N(nt, 'ShaderNodeBsdfToon'); L(nt, c, t.inputs['Color']); t.inputs['Size'].default_value = .62
+    finish(nt, addsh(nt, t.outputs[0], emission(nt, c, .42))); _TM[name] = m; return m
+def glass_mat(name, col=(.7, .9, 1.0), a=.78):
+    m = bpy.data.materials.new(name); nt = nodes(m); tr = N(nt, 'ShaderNodeBsdfTransparent'); lw = N(nt, 'ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .35
+    e = emission(nt, col, .9); finish(nt, mixsh(nt, mth(nt, 'MAXIMUM', 1 - a, mth(nt, 'MULTIPLY', lw.outputs['Facing'], .8)), tr.outputs[0], e)); return m
+def windows_ring(x, y, z, r, n, h, mat):
+    for k in range(n):
+        a = k / n * 2 * math.pi; w_ = box('win', (x + math.cos(a) * r, y + math.sin(a) * r, z), (.06, 2 * math.pi * r / n * .45, h), mat); w_.rotation_euler[2] = a; w_.visible_shadow = False
+def palm2(x, y, h, rnd, ink):
+    """A smooth palm: a curving ringed trunk and drooping fronds made of many leaflets."""
+    trunk, ring_, leaf, leaf2 = toon_mat('palmtrunk', (.6, .4, .22), .32), toon_mat('palmring', (.42, .26, .12), .25), toon_mat('palmleaf', (.14, .66, .3), .42), toon_mat('palmleaf2', (.08, .48, .22), .35)
+    lean = rnd.uniform(-.25, .25); pts = [(x + math.sin(lean) * h * (t ** 1.6), y, h * t) for t in np.linspace(0, 1, 6)]
+    tube_curve('palmtrunk', pts, .24, trunk, ink)
+    for k in range(1, 9):
+        t = k / 9; cyl('palmband', (x + math.sin(lean) * h * (t ** 1.6), y, h * t), .27, .07, ring_, 16, sm=True)
+    tx, tz = x + math.sin(lean) * h, h; ball('coconut', (tx + .15, y - .1, tz - .25), .18, toon_mat('coconut', (.35, .22, .1), .25)); ball('coconut', (tx - .12, y - .14, tz - .3), .17, toon_mat('coconut', (.35, .22, .1), .25))
+    for k in range(9):
+        a = k / 9 * 2 * math.pi + rnd.uniform(-.15, .15); L_ = rnd.uniform(2.0, 2.6); spine = [(tx + math.cos(a) * L_ * u, y + math.sin(a) * L_ * u, tz + .5 * u - 1.6 * u * u) for u in np.linspace(0, 1, 8)]
+        tube_curve('frond', spine, .035, leaf2)
+        for j in range(1, 8):
+            u = j / 8; c_ = spine[j]; ln_ = .55 * math.sin(u * math.pi) + .15
+            for s_ in (-1, 1):
+                b_ = a + s_ * 1.3; tip = (c_[0] + math.cos(b_) * ln_, c_[1] + math.sin(b_) * ln_, c_[2] - .25 - .2 * u)
+                bm = bmesh.new(); v = [bm.verts.new(c_), bm.verts.new(((c_[0] + tip[0]) / 2 + math.cos(a) * .08, (c_[1] + tip[1]) / 2 + math.sin(a) * .08, (c_[2] + tip[2]) / 2 + .03)), bm.verts.new(tip), bm.verts.new(((c_[0] + tip[0]) / 2 - math.cos(a) * .08, (c_[1] + tip[1]) / 2 - math.sin(a) * .08, (c_[2] + tip[2]) / 2))]
+                bm.faces.new(v); o = _mesh_obj('leaflet', bm, (0, 0, 0), leaf if (j + (s_ > 0)) % 2 else leaf2); o.visible_shadow = False
+def dome_saucer(x, y, s_, rnd, ink):
+    """A glass dome on a gold saucer, on a red-and-white striped pole, with a little town inside (the reference's signature building)."""
+    gold, gold2 = toon_mat('gold', (1.0, .78, .2), .45), toon_mat('golddark', (.85, .55, .12), .35); pole = stripe_mat('barber', (.9, .16, .14), (.98, .96, .92))
+    c = cyl('pole', (x, y, 4 * s_), .55 * s_, 8 * s_, pole, 32, sm=True); inkhull(c, ink, .05)
+    for k in range(3): torus('polering', (x, y, (1.5 + k * 2.4) * s_), .58 * s_, .09 * s_, gold)
+    sc_ = cyl('saucer', (x, y, 8.3 * s_), 3.8 * s_, .7 * s_, gold, 48, sm=True, r2=3.3 * s_); inkhull(sc_, ink, .07); torus('saucerrim', (x, y, 8.0 * s_), 3.75 * s_, .14 * s_, gold2)
+    cyl('saucerbelly', (x, y, 7.7 * s_), 2.6 * s_, .5 * s_, gold2, 40, sm=True, r2=1.0 * s_)
+    for k in range(4): b = box('minihouse', (x + rnd.uniform(-1.6, 1.6) * s_, y + rnd.uniform(-1.2, 1.2) * s_, 9.2 * s_), (.7 * s_, .7 * s_, rnd.uniform(.8, 1.8) * s_), toon_mat('minih%d' % (k % 3), ((.95, .6, .3), (.4, .7, .95), (.95, .9, .8))[k % 3], .4)); inkhull(b, ink, .03)
+    puffs(rnd, None, 2, ((x - 1.5 * s_, x + 1.5 * s_), (y - 1, y + 1), (9 * s_, 9.3 * s_)), (.5 * s_, .7 * s_), (.2, .62, .3), .4, 0, 1, ink)
+    d = ball('glassdome', (x, y, 8.6 * s_), 3.3 * s_, glass_mat('glass_d')); d.scale.z = .95; d.visible_shadow = False
+    ball('glint', (x - 1.4 * s_, y - 2.3 * s_, 10.6 * s_), .35 * s_, emit_mat('glint', (1, 1, 1), 1.6)).scale = (1, .3, 1.6)
+def blue_tower(x, y, h, rnd, ink):
+    blue, blue2, white, gold = toon_mat('tblue', (.2, .42, .9), .4), toon_mat('tblue2', (.12, .26, .7), .32), toon_mat('twhite', (.95, .96, 1), .5), toon_mat('gold', (1.0, .78, .2), .45)
+    c = cyl('btower', (x, y, h / 2), 2.0, h, blue, 40, sm=True); inkhull(c, ink, .06)
+    for k in range(int(h / 2.2)): windows_ring(x, y, 1.4 + k * 2.2, 2.02, 14, .8, emit_mat('twin', (.8, .95, 1), .9)); torus('band', (x, y, 2.4 + k * 2.2), 2.03, .07, white)
+    cyl('btcap', (x, y, h + .2), 2.6, .5, white, 40, sm=True); d = ball('btdome', (x, y, h + .3), 2.3, blue2); inkhull(d, ink, .05)
+    for k in range(8): a = k / 8 * 2 * math.pi; p_ = ball('porthole', (x + math.cos(a) * 2.0, y + math.sin(a) * 2.0, h + 1.2), .3, white); torus('portring', (x + math.cos(a) * 2.05, y + math.sin(a) * 2.05, h + 1.2), .3, .06, gold, (math.pi / 2, 0, a + math.pi / 2))
+    cyl('antenna', (x, y, h + 3.2), .08, 1.6, white, 12); ball('antennatip', (x, y, h + 4.1), .25, toon_mat('tred', (.95, .25, .25), .5))
+def bulb_tower(x, y, ink):
+    pink, pink2, white = toon_mat('tpink', (.92, .38, .7), .45), toon_mat('tpink2', (.75, .22, .55), .35), toon_mat('twhite', (.95, .96, 1), .5)
+    c = cyl('bneck', (x, y, 4), 1.3, 8, pink2, 32, sm=True, r2=.9); inkhull(c, ink, .05); b = ball('bulb', (x, y, 11), 4.0, pink); inkhull(b, ink, .08)
+    for k in range(3): torus('bulbband', (x, y, 9 + k * 1.6), 4.0 * math.cos(math.asin(min(.99, abs(9 + k * 1.6 - 11) / 4.0))), .1, white)
+    c = cyl('spire', (x, y, 16), .5, 2.5, pink2, 24, sm=True, r2=.3); inkhull(c, ink, .04)
+def block_tower(x, y, ink, rnd):
+    ora, yel, dark = toon_mat('torange', (.98, .55, .22), .42), toon_mat('tyellow', (1.0, .82, .35), .45), emit_mat('tslot', (.12, .14, .3), 1)
+    z = 0
+    for k, (w, d, h) in enumerate(((3.2, 3.2, 4), (2.6, 2.6, 3.4), (3.4, 2.2, 1.6), (1.6, 1.6, 3), (2.6, 1.8, 1.4))):
+        b = box('block', (x + (k % 2) * .4, y, z + h / 2), (w, d, h), ora if k % 2 == 0 else yel); inkhull(b, ink, .05)
+        for j in range(3): box('slot', (x + (k % 2) * .4 - w * .3 + j * w * .3, y - d / 2 - .02, z + h * .6), (w * .18, .05, h * .3), dark)
+        z += h
+def controller_sign(x, y, z, ink):
+    body = box('controller', (x, y, z), (4.4, .6, 1.9), toon_mat('cpurple', (.62, .32, .85), .45)); bv = body.modifiers.new('bevel', 'BEVEL'); bv.width = .5; bv.segments = 6; inkhull(body, ink, .05)
+    wht, red = toon_mat('cwhite', (.98, .98, 1), .5), toon_mat('cred', (.9, .2, .3), .5)
+    box('dpadh', (x - 1.2, y - .32, z), (.9, .08, .28), wht); box('dpadv', (x - 1.2, y - .32, z), (.28, .08, .9), wht)
+    for (ox, oz) in ((1.0, .3), (1.4, 0), (1.0, -.3), (.6, 0)): cyl('cbtn', (x + ox, y - .33, z + oz), .14, .08, red, 16, (math.pi / 2, 0, 0))
+    box('signpost', (x, y + .1, z / 2), (.25, .25, z), toon_mat('tgrey', (.6, .62, .7), .35))
+def ring_chain(pts, gold):
+    for i in range(len(pts) - 1):
+        a, b = pts[i], pts[i + 1]; ang = math.atan2(b[1] - a[1], b[0] - a[0]); torus('chainring', a, .6, .1, gold, (math.pi / 2, 0, ang + (math.pi / 2 if i % 2 else 0)), 28)
 def set_jungle(sh, rnd, cam, nfr, ink):
-    ground('floor', lambda nt, tc: sh_cel(nt, tc, (.3, .66, .3), .34, .12, .35))
-    for k in range(30): o = cyl('patch', (rnd.uniform(-9, 9), rnd.uniform(-5, 10), .008), 1, .01, toon_mat('grasspatch', (.24, .55, .24), .3), 10); o.scale = (rnd.uniform(.4, 1.4), rnd.uniform(.25, .7), 1); o.visible_shadow = False
-    grass = toon_mat('tuft', (.2, .7, .26), .38)
-    for k in range(70):
-        x, y = rnd.uniform(-6, 6), rnd.uniform(-4, 8)
-        if abs(x) < 2.2 and -1 < y < 1.5: continue
-        for j in range(3): cyl('blade', (x + rnd.uniform(-.1, .1), y + rnd.uniform(-.08, .08), .14), .045, rnd.uniform(.22, .4), grass, 4, (rnd.uniform(-.35, .35), rnd.uniform(-.35, .35), 0), .004).visible_shadow = False
-    for (x, y, h) in ((-4.2, 3.5, 6.5), (4.5, 4.2, 7.2), (-7.5, 8, 8), (7.8, 9, 7.5), (-2.8, 12, 9), (3.2, 14, 8.5), (-10, 4, 6), (10.5, 5, 6.5)): palm(x, y, h, rnd, ink)
-    puffs(rnd, cam, 10, ((-12, 12), (6, 16), (.6, 1.6)), (1.0, 2.0), (.14, .5, .22), .38, 0, nfr, ink)          # jungle bushes
-    puffs(rnd, cam, 6, ((-14, 14), (3, 6), (.3, .8)), (.6, 1.1), (.2, .6, .26), .38, 0, nfr, ink)
-    lab = toon_mat('labwhite', (.96, .94, .98), .55); pinkm = toon_mat('labpink', (.95, .45, .72), .45); glow = emit_mat('labglow', (.5, .95, 1.0), 1.4)
-    d = ball('dome', (0, 40, -4), 16, lab); d.scale.z = .8; inkhull(d, ink, .12)                                      # the future island's great lab dome
-    for k in range(8): cyl('domering', (0, 40, 2 + k * 1.4), 15.6 - k * 1.6, .35, pinkm, 32)
-    c = cyl('tower', (-14, 46, 10), 2, 20, lab, 12); inkhull(c, ink, .08); ball('towertop', (-14, 46, 20.5), 2.6, glow)
-    c = cyl('tower2', (16, 50, 8), 1.6, 16, lab, 12); inkhull(c, ink, .08); ball('towertop2', (16, 50, 16.4), 2.2, pinkm)
-    puffs(rnd, cam, 8, ((-60, 60), (60, 120), (18, 40)), (6, 12), (1, 1, 1), .65, 1.5, nfr, ink)
-    motes(rnd, (1.0, .6, .2), 6, 40, ((-3, 3), (-1.5, 5), (0, 3)), (.6, 1.4), nfr)
+    """The future island: a plaza in a retro-future city (see the header above)."""
+    tm = bpy.data.materials.new('plaza'); nt = nodes(tm); tc = N(nt, 'ShaderNodeTexCoord'); br = N(nt, 'ShaderNodeTexBrick'); L(nt, tc.outputs['Object'], br.inputs['Vector'])
+    br.inputs['Color1'].default_value = (*vivid((.62, .55, .5)), 1); br.inputs['Color2'].default_value = (*vivid((.5, .54, .68)), 1); br.inputs['Mortar'].default_value = (*vivid((.32, .3, .4)), 1)
+    br.inputs['Scale'].default_value = .9; br.inputs['Mortar Size'].default_value = .03; br.inputs['Brick Width'].default_value = 1.2; br.inputs['Row Height'].default_value = 1.2
+    t = N(nt, 'ShaderNodeBsdfToon'); L(nt, br.outputs['Color'], t.inputs['Color']); finish(nt, addsh(nt, t.outputs[0], emission(nt, br.outputs['Color'], .22))); plane('floor', (0, 0, 0), 200, 200, tm)
+    teal, gold, white = toon_mat('inlay', (.2, .75, .8), .4), toon_mat('gold', (1.0, .78, .2), .45), toon_mat('twhite', (.95, .96, 1), .5)
+    for r_ in (3.0, 4.2): torus('inlay', (0, 1.5, .01), r_, .12, teal if r_ < 4 else gold); 
+    grassm, flower = toon_mat('bedgrass', (.22, .66, .3), .38), [toon_mat('flw%d' % k, c, .5) for k, c in enumerate(((1, .4, .55), (1, .85, .3), (.6, .5, 1)))]
+    for s_ in (-1, 1):                                                   # planted beds with curbs, flowers and palms either side
+        bed = cyl('bed', (s_ * 5.6, 3.5, .15), 2.4, .3, grassm, 40, sm=True); c = cyl('curb', (s_ * 5.6, 3.5, .1), 2.55, .22, white, 40, sm=True); inkhull(c, ink, .03)
+        for k in range(14): a = rnd.uniform(0, 6.28); rr = rnd.uniform(.3, 2.1); f_ = ball('flower', (s_ * 5.6 + math.cos(a) * rr, 3.5 + math.sin(a) * rr, .4), .13, flower[k % 3]); f_.visible_shadow = False
+        palm2(s_ * 5.6, 3.5, 5.5, rnd, ink)
+    puffs(rnd, cam, 6, ((-9, -6), (4, 9), (.5, 1.2)), (.7, 1.2), (.12, .5, .25), .38, 0, nfr, ink); puffs(rnd, cam, 6, ((6, 9), (4, 9), (.5, 1.2)), (.7, 1.2), (.12, .5, .25), .38, 0, nfr, ink)
+    for x_, y_ in ((-3.2, 7.5), (3.4, 7.8)):                            # traffic lights
+        box('tlpole', (x_, y_, 1.6), (.12, .12, 3.2), toon_mat('tgrey', (.6, .62, .7), .35)); hb = box('tlbox', (x_, y_, 3.4), (.45, .35, 1.2), toon_mat('tlgreen', (.25, .55, .35), .3)); inkhull(hb, ink, .03)
+        for j, col in enumerate(((1, .25, .2), (1, .8, .2), (.3, 1, .4))): ball('tlamp', (x_, y_ - .2, 3.75 - j * .36), .13, emit_mat('tl%d' % j, col, 1.4))
+    dome_saucer(-1.5, 22, .9, rnd, ink); dome_saucer(9, 30, .75, rnd, ink); dome_saucer(-13, 34, .7, rnd, ink)
+    blue_tower(-9, 20, 11, rnd, ink); blue_tower(14, 24, 13, rnd, ink); bulb_tower(4.5, 36, ink); block_tower(-17, 26, ink, rnd)
+    controller_sign(-5.5, 13, 3.4, ink)
+    st = cyl('starpole', (6.5, 15, 3.5), .35, 7, toon_mat('tred', (.95, .25, .25), .5), 24, sm=True, r2=.12); inkhull(st, ink, .04); torus('starring', (6.5, 15, 6.0), 1.0, .14, gold)
+    star = [(math.cos(math.radians(90 + 36 * k)) * (1 if k % 2 == 0 else .45), math.sin(math.radians(90 + 36 * k)) * (1 if k % 2 == 0 else .45)) for k in range(10)]
+    bm = bmesh.new(); vv = [bm.verts.new((x * .9, 0, y * .9)) for x, y in star]; bm.faces.new(vv); bmesh.ops.extrude_face_region(bm, geom=bm.faces[:]); bmesh.ops.translate(bm, vec=(0, .25, 0), verts=[v for v in bm.verts if v not in vv])
+    so = _mesh_obj('star', bm, (6.5, 15, 7.8), toon_mat('starg', (1, .82, .25), .55)); inkhull(so, ink, .04)
+    ring_chain([(-14 + k * 1.1, 26 + 6 * math.sin(k * .22), 14 + 3.5 * math.sin(k * .16)) for k in range(26)], gold)
+    for k in range(7):                                                   # far skyline: pastel towers and saucers
+        x_ = -40 + k * 13 + rnd.uniform(-3, 3); h_ = rnd.uniform(8, 18); c = cyl('farbld', (x_, 60, h_ / 2), rnd.uniform(2.5, 4), h_, toon_mat('far%d' % (k % 3), ((.6, .8, .95), (.9, .75, .9), (.75, .9, .85))[k % 3], .55), 32, sm=True); inkhull(c, ink, .08)
+        cyl('fardisc', (x_, 60, h_ + .3), 4.5, .5, toon_mat('fardisk', (.95, .95, 1), .6), 40, sm=True)
+    # the cloud column with the lab dome on top and its tilted blue ring, far behind
+    puffs(rnd, cam, 14, ((-14, 14), (110, 130), (8, 40)), (8, 14), (1, 1, 1), .7, 0, nfr, ink)
+    puffs(rnd, cam, 8, ((-22, 22), (110, 130), (38, 46)), (10, 16), (1, 1, 1), .72, 0, nfr, ink)
+    ld = ball('labdome', (0, 120, 56), 11, toon_mat('labdome', (.72, .48, .82), .5)); inkhull(ld, ink, .2)
+    torus('labring', (0, 120, 58), 16, .9, toon_mat('labring', (.3, .5, .95), .5), (math.radians(14), math.radians(-10), 0), 64)
+    puffs(rnd, cam, 8, ((-70, 70), (80, 150), (20, 60)), (7, 13), (1, 1, 1), .68, 1.5, nfr, ink)
+    motes(rnd, (1.0, .7, .3), 5, 30, ((-3, 3), (-1.5, 5), (0, 3)), (.6, 1.4), nfr)
 def set_lab(sh, rnd, cam, nfr, ink):
-    fm = bpy.data.materials.new('labtiles'); ntf = nodes(fm); tcf = N(ntf, 'ShaderNodeTexCoord'); ck = N(ntf, 'ShaderNodeTexChecker'); L(ntf, tcf.outputs['Object'], ck.inputs['Vector']); ck.inputs['Scale'].default_value = .5
-    ck.inputs['Color1'].default_value = (.32, .36, .62, 1); ck.inputs['Color2'].default_value = (.22, .25, .5, 1); tf = N(ntf, 'ShaderNodeBsdfToon'); L(ntf, ck.outputs['Color'], tf.inputs['Color']); finish(ntf, addsh(ntf, tf.outputs[0], emission(ntf, ck.outputs['Color'], .22)))
-    plane('floor', (0, 0, 0), 60, 60, fm); wall = toon_mat('labwall', (.5, .46, .78), .25); box('backwall', (0, 7, 5), (30, .4, 10), wall)
-    for s_ in (-1, 1): box('sidewall', (s_ * 9, 2, 5), (.4, 14, 10), wall)
-    trim, screen = toon_mat('labtrim', (.95, .45, .72), .5), emit_mat('screen', (.25, .8, 1.0), .9)
-    box('trimband', (0, 6.78, 3.2), (30, .06, .25), trim)
-    for k in range(-3, 4):                                                       # wall screens with DNA ladders
-        sc_ = box('screen', (k * 2.6, 6.76, 5.2), (1.9, .05, 1.3), screen)
-        for j in range(6): box('rung', (k * 2.6 + .5 * math.sin(j * 1.1), 6.72, 4.75 + j * .18), (.5, .03, .04), emit_mat('rung', (.05, .2, .4), 1))
-    liquid = bpy.data.materials.new('tankliquid'); nl = nodes(liquid); tr = N(nl, 'ShaderNodeBsdfTransparent'); finish(nl, mixsh(nl, .65, tr.outputs[0], emission(nl, (.2, .9, .45), .9)))
-    dark = emit_mat('tankkid', (.04, .12, .08), 1); metal = toon_mat('tankmetal', (.55, .58, .68), .35)
-    for i, (x, y) in enumerate(((0, 1.6), (-2.2, 2.4), (2.2, 2.4), (-4.3, 3.6), (4.3, 3.6), (-6.2, 5), (6.2, 5))):         # cloning tanks, each with a small curled-up figure
-        cyl('tankbase', (x, y, .25), .75, .5, metal, 20); cyl('tankcap', (x, y, 3.15), .75, .35, metal, 20); t = cyl('tank', (x, y, 1.7), .65, 2.6, liquid, 24); t.visible_shadow = False
-        b = ball('kid', (x, y + .05, 1.45), .26, dark); b.scale.z = 1.5; ball('kidhead', (x, y + .05, 2.0), .2, dark)
-        for j in range(4): ball('bubble', (x + rnd.uniform(-.4, .4), y - .3, rnd.uniform(.8, 2.8)), .05, emit_mat('bubble', (.85, 1, .9), 1.5))
-    motes(rnd, (.6, 1.0, .8), 3, 40, ((-4, 4), (-1, 5), (.3, 3)), (.4, .9), nfr)
+    """The cloning lab (see the header above)."""
+    fm = bpy.data.materials.new('labfloor'); ntf = nodes(fm); tcf = N(ntf, 'ShaderNodeTexCoord'); br = N(ntf, 'ShaderNodeTexBrick'); L(ntf, tcf.outputs['Object'], br.inputs['Vector'])
+    br.inputs['Color1'].default_value = (.16, .34, .4, 1); br.inputs['Color2'].default_value = (.18, .38, .44, 1); br.inputs['Mortar'].default_value = (.08, .18, .24, 1); br.inputs['Scale'].default_value = .5
+    br.inputs['Mortar Size'].default_value = .012; br.inputs['Brick Width'].default_value = 2.0; br.inputs['Row Height'].default_value = 1.2; br.offset = 0
+    tf = N(ntf, 'ShaderNodeBsdfToon'); L(ntf, br.outputs['Color'], tf.inputs['Color']); gl = N(ntf, 'ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value = .15
+    finish(ntf, addsh(ntf, mixsh(ntf, .25, tf.outputs[0], gl.outputs[0]), emission(ntf, br.outputs['Color'], .5))); plane('floor', (0, 0, 0), 60, 60, fm)
+    navy, navy2, steel, cyan = toon_mat('lnavy', (.16, .26, .48), .38), toon_mat('lnavy2', (.1, .18, .36), .3), toon_mat('lsteel', (.42, .58, .66), .38), emit_mat('lcyan', (.3, .95, 1.0), 1.5)
+    haz = stripe_mat('hazard', (1, .78, .1), (.08, .08, .1), 3.0, 0); black = toon_mat('lhose', (.06, .08, .1), .15); band = toon_mat('lband', (.7, .74, .78), .4)
+    box('backwall', (0, 9, 6), (30, .5, 12), toon_mat('lwall', (.22, .4, .5), .4)); box('ceiling', (0, 3, 9), (30, 14, .4), navy2)
+    for s_ in (-1, 1): box('sidewall', (s_ * 9.5, 2, 6), (.5, 16, 12), toon_mat('lwall', (.22, .4, .5), .4))
+    for k in range(-4, 5): box('wallpanel', (k * 3.2, 8.72, 4.5), (2.8, .06, 5.5), toon_mat('lpanel', (.26, .46, .56), .4)); box('wallstrip', (k * 3.2, 8.68, 1.3), (2.4, .05, .12), cyan)
+    for (x, y, w, h) in ((-6.5, 6.5, 3.2, 4.2), (6.5, 6.0, 3.4, 4.6), (-3.2, 7.6, 2.4, 3.0), (3.4, 7.8, 2.2, 3.4)):          # machines with light strips and hazard bands
+        m_ = box('machine', (x, y, h / 2), (w, 1.8, h), navy); bv = m_.modifiers.new('bevel', 'BEVEL'); bv.width = .12; bv.segments = 3; inkhull(m_, ink, .05)
+        for j in range(3): box('mstrip', (x - w * .3 + j * .25, y - .92, h * .62), (.1, .04, h * .3), cyan)
+        box('mhaz', (x + w * .1, y - .92, h * .85), (w * .5, .05, .35), haz); box('mpanel', (x + w * .15, y - .93, h * .35), (w * .35, .04, h * .25), navy2)
+    lens = (6.2, 4.6, 3.0)                                               # the bolted porthole machine
+    c = cyl('porthousing', lens, 1.6, 2.2, steel, 48, (math.radians(90), 0, math.radians(20)), sm=True); inkhull(c, ink, .05)
+    torus('portring', (lens[0] - .35, lens[1] - 1.05, lens[2]), 1.35, .16, navy, (math.radians(90), 0, math.radians(20)))
+    cyl('portlens', (lens[0] - .4, lens[1] - 1.12, lens[2]), 1.15, .12, emit_mat('lens', (.6, 1, 1), 1.4), 40, (math.radians(90), 0, math.radians(20)))
+    for k in range(14): a = k / 14 * 2 * math.pi; ball('bolt', (lens[0] - .35 + math.cos(a) * 1.35 * math.cos(math.radians(20)), lens[1] - 1.12 + math.cos(a) * 1.35 * math.sin(math.radians(20)), lens[2] + math.sin(a) * 1.35), .08, band)
+    cyl('porthaz', (lens[0], lens[1], 1.0), 1.7, .5, haz, 48, sm=True)
+    liquid = bpy.data.materials.new('tankliquid'); nl = nodes(liquid); tr = N(nl, 'ShaderNodeBsdfTransparent'); lw = N(nl, 'ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .4
+    finish(nl, mixsh(nl, mth(nl, 'MAXIMUM', .45, lw.outputs['Facing']), tr.outputs[0], emission(nl, (.25, 1.0, .5), 1.25)))
+    dark = emit_mat('tankkid', (.03, .18, .1), 1)
+    for i, (x, y) in enumerate(((0, 1.6), (-2.6, 2.6), (2.6, 2.6), (-4.8, 4.0))):              # green egg capsules on hose feet
+        cyl('capbase', (x, y, .55), .95, .5, steel, 40, sm=True); torus('capband', (x, y, .82), .95, .07, band); cyl('capcollar', (x, y, 1.0), .82, .35, navy, 40, sm=True)
+        e = ball('capsule', (x, y, 2.35), 1.0, liquid); e.scale = (.95, .95, 1.35); e.visible_shadow = False; torus('caprim', (x, y, 3.45), .55, .08, band)
+        cyl('captop', (x, y, 3.75), .55, .5, steel, 32, sm=True, r2=.3); cyl('captube', (x, y, 5.5), .12, 3.2, black, 16)
+        b = ball('kid', (x, y + .05, 2.25), .3, dark); b.scale.z = 1.45; ball('kidhead', (x, y + .05, 2.9), .24, dark)
+        for j in range(6): ball('bubble', (x + rnd.uniform(-.5, .5), y - .4, rnd.uniform(1.4, 3.3)), .05, emit_mat('bubble', (.85, 1, .9), 1.5))
+        for a in (0, 1.6, 3.2, 4.7):                                    # curved black hoses splaying out to the floor
+            ca, sa = math.cos(a), math.sin(a); tube_curve('hose', [(x + ca * .5, y + sa * .5, .5), (x + ca * 1.0, y + sa * 1.0, .45), (x + ca * 1.35, y + sa * 1.35, .2), (x + ca * 1.45, y + sa * 1.45, .02)], .14, black, ink)
+            for t_ in (.3, .7): torus('hoseband', (x + ca * (1.0 + .4 * t_), y + sa * (1.0 + .4 * t_), .38 - .3 * t_), .15, .03, band, (0, math.radians(60), a))
+    for k in range(5):                                                   # pipes and cables overhead
+        tube_curve('pipe', [(-9, 2 + k * 1.3, 8.2 - k * .1), (0, 2 + k * 1.3, 8.4), (9, 2 + k * 1.3, 8.2)], .16 + .04 * (k % 2), steel if k % 2 else navy, ink)
+    for k in range(4): x = rnd.uniform(-5, 5); tube_curve('cable', [(x, 5, 8.6), (x + .6, 4.5, 6.0), (x + 1.4, 4.2, 5.8), (x + 2.0, 4.0, 8.4)], .07, black)
+    arm = [(3.5, 4.5, 0), (3.5, 4.5, 2.4), (2.4, 3.4, 3.2), (1.6, 2.8, 2.6)]                       # a robot arm reaching toward the middle capsule
+    for a, b in zip(arm, arm[1:]): tube_curve('armseg', [a, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), b], .18, steel, ink); ball('joint', b, .26, navy)
+    for s_ in (-1, 1): tube_curve('claw', [arm[-1], (arm[-1][0] - .3, arm[-1][1] - .2, arm[-1][2] + s_ * .25), (arm[-1][0] - .55, arm[-1][1] - .35, arm[-1][2] + s_ * .1)], .06, navy2)
+    veils(rnd, cam, mist_mat((.4, .8, .85), .35), 5, ((-5, 5), (2, 7), (.3, 1.2)), (3, 5), 0, nfr)
+    motes(rnd, (.6, 1.0, .9), 3, 50, ((-4, 4), (-1, 5), (.3, 3.5)), (.4, .9), nfr)
 
-SETS = dict(jungle=(set_jungle, 'day'), lab=(set_lab, 'day'), fists=(set_fists, 'dusk'), ice=(set_ice, 'dusk'), magma=(set_magma, 'magma'), duel=(set_duel, 'dusk'), hq=(set_hq, 'day'), elders=(set_elders, 'hall'), sea=(set_sea, 'day'), island=(set_island, 'dusk'))
+SETS = dict(jungle=(set_jungle, 'day'), lab=(set_lab, 'hall'), fists=(set_fists, 'dusk'), ice=(set_ice, 'dusk'), magma=(set_magma, 'magma'), duel=(set_duel, 'dusk'), hq=(set_hq, 'day'), elders=(set_elders, 'hall'), sea=(set_sea, 'day'), island=(set_island, 'dusk'))
 
 # ---------------- cameras: (pos0, pos1, target0, target1, lens) ----------------
 def mir(c): f = lambda p: (-p[0], p[1], p[2]); return (f(c[0]), f(c[1]), f(c[2]), f(c[3]), c[4])
