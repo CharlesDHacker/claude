@@ -47,4 +47,4 @@ aliases: ["A JOB INTERVIEW?!"]
 - **Render:** two workers, about 1 h 30 min for the final pass. **Encode:** CRF 20, 74 MB, -14 LUFS target.
 _Nothing logged yet. Add notes here; the build script keeps this section._
 
-Related: [series index](INDEX.md), [previous: op08-free](op08-free.md), [pipeline](../../Pipeline/pipeline-overview.md)
+Related: [series index](INDEX.md), [previous: op08-free](op08-free.md), [next: op10-clones](op10-clones.md), [pipeline](../../Pipeline/pipeline-overview.md)

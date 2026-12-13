@@ -19,6 +19,7 @@ Anime explainers in the reference creator's style, single narrator.
 | [op07-laboon](op07-laboon.md) | 50 YEARS FOR A PROMISE?! | in-progress |  |
 | [op08-free](op08-free.md) | HE WAS FREE?! | in-progress |  |
 | [op09-duel](op09-duel.md) | A JOB INTERVIEW?! | in-progress |  |
+| [op10-clones](op10-clones.md) | GROWN AS KIDS?! | in-progress |  |
 
 Read an episode note for its script, cast, sets, files and production notes.
 
