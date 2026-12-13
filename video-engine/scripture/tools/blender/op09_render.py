@@ -797,6 +797,60 @@ def controller_sign(x, y, z, ink):
 def ring_chain(pts, gold):
     for i in range(len(pts) - 1):
         a, b = pts[i], pts[i + 1]; ang = math.atan2(b[1] - a[1], b[0] - a[0]); torus('chainring', a, .6, .1, gold, (math.pi / 2, 0, ang + (math.pi / 2 if i % 2 else 0)), 28)
+PASTEL = ((.35, .78, .85), (.98, .55, .45), (1.0, .82, .38), (.66, .55, .92), (.45, .62, .98), (.55, .85, .55), (.98, .62, .8))
+def fut_building(x, y, rnd, ink, kind=None, h=None):
+    """One retro-future building, smooth and dressed: round tower with disc floors, rounded block with portholes and a roof dome,
+    kiosk with a striped awning and a round sign, or a stacked capsule tower."""
+    kind = kind or rnd.choice(('round', 'block', 'kiosk', 'capsule', 'round', 'block'))
+    c1, c2 = rnd.sample(PASTEL, 2); m1, m2 = toon_mat('fb%d%d%d' % tuple(int(v * 9) for v in c1), c1, .42), toon_mat('fb%d%d%d' % tuple(int(v * 9) for v in c2), c2, .42)
+    white, gold, win = toon_mat('twhite', (.95, .96, 1), .5), toon_mat('gold', (1.0, .78, .2), .45), emit_mat('fwin', (.75, .95, 1), .9)
+    h = h or rnd.uniform(4, 11)
+    if kind == 'round':
+        r = rnd.uniform(1.2, 2.2); c = cyl('fround', (x, y, h / 2), r, h, m1, 40, sm=True); inkhull(c, ink, .05)
+        for k in range(int(h / 1.6)):
+            z = 1.0 + k * 1.6; d = cyl('fdisc', (x, y, z), r * 1.22, .18, m2 if k % 2 else white, 40, sm=True); inkhull(d, ink, .03); windows_ring(x, y, z + .7, r + .02, 12, .55, win)
+        b = ball('froof', (x, y, h), r * 1.02, m2); b.scale.z = .6; inkhull(b, ink, .04); cyl('fant', (x, y, h + r * .6 + .6), .06, 1.2, white, 10); ball('fanttip', (x, y, h + r * .6 + 1.25), .16, emit_mat('fred', (1, .3, .3), 1.4))
+    elif kind == 'block':
+        w, d_ = rnd.uniform(2.2, 3.6), rnd.uniform(2, 3); b = box('fblock', (x, y, h / 2), (w, d_, h), m1); bv = b.modifiers.new('bevel', 'BEVEL'); bv.width = .35; bv.segments = 5; inkhull(b, ink, .05)
+        box('fstripe', (x, y - d_ / 2 - .01, h * .25), (w * .98, .04, .35), m2); box('fstripe2', (x, y - d_ / 2 - .01, h * .75), (w * .98, .04, .2), m2)
+        for k in range(int(h / 1.4)):
+            for j in range(3): xx = x - w * .3 + j * w * .3; cyl('fport', (xx, y - d_ / 2 - .03, 1.2 + k * 1.4), .26, .06, win, 20, (math.pi / 2, 0, 0)); torus('fportr', (xx, y - d_ / 2 - .05, 1.2 + k * 1.4), .28, .05, white, (math.pi / 2, 0, 0), 24)
+        dm = ball('fbdome', (x, y, h), min(w, d_) * .42, m2); inkhull(dm, ink, .04)
+    elif kind == 'kiosk':
+        h = rnd.uniform(2.4, 3.2); c = cyl('fkiosk', (x, y, h / 2), 1.4, h, m1, 32, sm=True); inkhull(c, ink, .04)
+        aw = cyl('fawning', (x, y, h + .25), 1.9, .6, stripe_mat('awn%d' % int(c2[0] * 9), c2, (.98, .97, .94), 0, 4), 32, sm=True, r2=1.2); inkhull(aw, ink, .04)
+        cyl('fkwin', (x, y - .02, h * .55), 1.42, h * .35, win, 32, sm=True)
+        sgn = cyl('fsign', (x, y - .3, h + 1.4), .7, .16, m2, 32, (math.pi / 2, 0, 0), sm=True); inkhull(sgn, ink, .03); torus('fsignring', (x, y - .4, h + 1.4), .7, .07, gold, (math.pi / 2, 0, 0), 32)
+        ball('fsigndot', (x, y - .42, h + 1.4), .3, white).scale.y = .3
+    else:
+        z = 0
+        for k in range(3):
+            r = rnd.uniform(1.0, 1.6); hh = rnd.uniform(1.6, 2.6); e = ball('fcap', (x, y, z + hh / 2 + .3), r, m1 if k % 2 == 0 else m2); e.scale.z = hh / (2 * r); inkhull(e, ink, .04)
+            torus('fcapband', (x, y, z + hh / 2 + .3), r * 1.02, .08, gold); windows_ring(x, y, z + hh / 2 + .3, r * 1.0, 10, .35, win); z += hh
+        cyl('fcapspire', (x, y, z + .9), .25, 1.6, white, 16, sm=True, r2=.05)
+def city_fill(rnd, ink):
+    """Fill the space behind the plaza: a packed street of buildings either side of the view, a second packed row behind, shops at
+    the front, a monorail curving through, balloons and signs, so no part of the frame is empty sky or bare ground."""
+    for (x, y, k) in ((-4.2, 11, 'kiosk'), (4.4, 11.5, 'kiosk'), (-7.5, 12, 'block'), (7.8, 12.5, 'round'), (-2.2, 15.5, 'capsule'), (2.6, 16, 'block'), (0.2, 18.5, 'round'),
+                      (-10.5, 14, 'round'), (10.5, 15, 'block'), (-6, 17, 'capsule'), (6.2, 18.5, 'capsule'), (-3.5, 20.5, 'block'), (3.8, 21.5, 'round'), (-8.5, 22, 'block'), (8.8, 23, 'kiosk'),
+                      (-12, 19, 'block'), (12.5, 20, 'round'), (-1.0, 27, 'block'), (6, 28, 'round'), (-6.5, 29, 'round'), (-15, 25, 'capsule'), (15.5, 26, 'block')):
+        fut_building(x + rnd.uniform(-.4, .4), y + rnd.uniform(-.5, .5), rnd, ink, k, None if k != 'kiosk' else None)
+    for k in range(18):                                                   # a second, taller packed row
+        fut_building(-24 + k * 2.9 + rnd.uniform(-.6, .6), 38 + rnd.uniform(-3, 3), rnd, ink, None, rnd.uniform(9, 20))
+    rail, white = toon_mat('rail', (.94, .95, 1), .5), toon_mat('twhite', (.95, .96, 1), .5)              # the monorail on pillars, with a train
+    pts = [(-30 + k * 3, 24 - 8 * math.sin(k * .2), 7.5 + 1.5 * math.sin(k * .3)) for k in range(21)]
+    tube_curve('monorail', pts, .35, rail, ink)
+    for q in pts[1::3]: c = cyl('railpillar', (q[0], q[1], q[2] / 2), .3, q[2], white, 20, sm=True); inkhull(c, ink, .03)
+    for j in range(4):
+        q = pts[8 + j]; car = ball('traincar', (q[0], q[1], q[2] + .7), .9, toon_mat('train', (.95, .4, .45), .45)); car.scale = (1.8, .8, .7); car.rotation_euler[2] = math.atan2(pts[9 + j][1] - q[1], pts[9 + j][0] - q[0]); inkhull(car, ink, .04)
+        for w_ in (-.5, 0, .5): cyl('trainwin', (q[0] + w_, q[1] - .62, q[2] + .85), .18, .05, emit_mat('fwin', (.75, .95, 1), .9), 16, (math.pi / 2, 0, 0))
+    for k in range(7):                                                    # floating balloons with gold baskets
+        x, y, z = rnd.uniform(-14, 14), rnd.uniform(16, 34), rnd.uniform(9, 16); col = rnd.choice(PASTEL); b = ball('balloon', (x, y, z), .9, toon_mat('bal%d' % k, col, .5)); b.scale.z = 1.2; inkhull(b, ink, .03)
+        cyl('balstring', (x, y, z - 1.7), .02, 1.4, white, 6); cyl('balbasket', (x, y, z - 2.5), .28, .3, toon_mat('gold', (1.0, .78, .2), .45), 16, sm=True)
+    for s_ in (-1, 1):                                                    # hedges and lamp posts lining the plaza edge
+        for k in range(5):
+            x = s_ * (3.2 + k * 1.7); hd = ball('hedge', (x, 9.2, .45), .6, toon_mat('hedge', (.16, .55, .28), .38)); hd.scale = (1.3, .8, .75); inkhull(hd, ink, .03)
+            cyl('lamp', (x + s_ * .8, 8.8, 1.4), .07, 2.8, white, 12); ball('lampglobe', (x + s_ * .8, 8.8, 2.9), .25, emit_mat('lampg', (1, .95, .8), 1.3))
 def set_jungle(sh, rnd, cam, nfr, ink):
     """The future island: a plaza in a retro-future city (see the header above)."""
     tm = bpy.data.materials.new('plaza'); nt = nodes(tm); tc = N(nt, 'ShaderNodeTexCoord'); br = N(nt, 'ShaderNodeTexBrick'); L(nt, tc.outputs['Object'], br.inputs['Vector'])
@@ -814,6 +868,7 @@ def set_jungle(sh, rnd, cam, nfr, ink):
     for x_, y_ in ((-3.2, 7.5), (3.4, 7.8)):                            # traffic lights
         box('tlpole', (x_, y_, 1.6), (.12, .12, 3.2), toon_mat('tgrey', (.6, .62, .7), .35)); hb = box('tlbox', (x_, y_, 3.4), (.45, .35, 1.2), toon_mat('tlgreen', (.25, .55, .35), .3)); inkhull(hb, ink, .03)
         for j, col in enumerate(((1, .25, .2), (1, .8, .2), (.3, 1, .4))): ball('tlamp', (x_, y_ - .2, 3.75 - j * .36), .13, emit_mat('tl%d' % j, col, 1.4))
+    city_fill(rnd, ink)
     dome_saucer(-1.5, 22, .9, rnd, ink); dome_saucer(9, 30, .75, rnd, ink); dome_saucer(-13, 34, .7, rnd, ink)
     blue_tower(-9, 20, 11, rnd, ink); blue_tower(14, 24, 13, rnd, ink); bulb_tower(4.5, 36, ink); block_tower(-17, 26, ink, rnd)
     controller_sign(-5.5, 13, 3.4, ink)
@@ -1082,9 +1137,9 @@ RIGS = {
  'elder_robe': dict(bx=.06, hw=.68, sleeve=LIN((236, 230, 216)), leg=LIN((236, 230, 216)), skin=LIN((222, 180, 150)), shoe=LIN((20, 18, 24))),
  'elder_stache': dict(bx=.06, hw=.68, sleeve=LIN((26, 24, 34)), leg=LIN((26, 24, 34)), skin=LIN((214, 150, 120)), shoe=LIN((20, 18, 24))),
  'elder_tall': dict(bx=.06, hw=.68, sleeve=LIN((30, 34, 70)), leg=LIN((30, 34, 70)), skin=LIN((224, 180, 146)), shoe=LIN((20, 18, 24))),
- 'cloneShark': dict(bx=.06, hw=1.05, sleeve=LIN((236, 234, 228)), leg=LIN((236, 234, 228)), skin=LIN((176, 118, 80)), shoe=LIN((40, 40, 52)), wide=1.45),
- 'cloneHawk': dict(bx=.06, hw=.62, sleeve=LIN((244, 244, 246)), leg=LIN((30, 28, 36)), skin=LIN((150, 96, 64)), shoe=LIN((40, 40, 52)), prop='sword', prop_sides=(1,), always_prop=1),
- 'cloneSnake': dict(bx=.06, hw=.6, sleeve=LIN((150, 96, 64)), leg=LIN((150, 96, 64)), skin=LIN((150, 96, 64)), shoe=LIN((40, 40, 52))),
+ 'cloneShark': dict(cuffs=(((90, 255, 170), 1.6, 1.2, .2),), bx=.06, hw=1.05, sleeve=LIN((236, 234, 228)), leg=LIN((236, 234, 228)), skin=LIN((176, 118, 80)), shoe=LIN((40, 40, 52)), wide=1.45),
+ 'cloneHawk': dict(cuffs=(((236, 236, 244), .8, 1.45, .14), ((90, 255, 170), 1.6, 1.2, .34)), bx=.06, hw=.62, sleeve=LIN((244, 244, 246)), leg=LIN((30, 28, 36)), skin=LIN((150, 96, 64)), shoe=LIN((40, 40, 52)), prop='sword', prop_sides=(1,), always_prop=1),
+ 'cloneSnake': dict(cuffs=(((90, 255, 170), 1.6, 1.3, .18),), bx=.06, hw=.6, sleeve=LIN((150, 96, 64)), leg=LIN((150, 96, 64)), skin=LIN((150, 96, 64)), shoe=LIN((40, 40, 52))),
  'cloneBear': dict(bx=.06, hw=1.08, sleeve=LIN((26, 26, 40)), leg=LIN((240, 240, 244)), skin=LIN((116, 80, 62)), shoe=LIN((40, 40, 52)), wide=1.6),
  'genius': dict(bx=.06, hw=.74, sleeve=LIN((246, 246, 250)), leg=LIN((60, 56, 80)), skin=LIN((232, 190, 150)), shoe=LIN((40, 36, 48))),
  'elder_wig': dict(bx=.06, hw=.68, sleeve=LIN((22, 20, 28)), leg=LIN((22, 20, 28)), skin=LIN((210, 150, 120)), shoe=LIN((20, 18, 24))),
@@ -1310,6 +1365,7 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
     # far arm -1.5, body 0, head 1.5 (face parts up to 2.8), legs 3 / 4.5, feet 6 / 7.5, arms 9 / 10.5, hands 12 / 13.5, fists 15 / 16.5 (mm)
     arms = {sd: limb('arm', sleeve, .16 * U * wide - .003, (-.0015 if (face and sd < 0) else (.009 if sd < 0 else .0105))) for sd in (-1, 1)}; legs = {sd: limb('leg', legm, .185 * U * wide - .003, (.003 if sd < 0 else .0045)) for sd in (-1, 1)}
     hands = {sd: blobpart('hand', .2 * U, .19 * U, skin, (.012 if sd < 0 else .0135)) for sd in (-1, 1)}; feet = {sd: blobpart('foot', .34 * U * (1 + (wide - 1) * .7), .14 * U, shoe, (.006 if sd < 0 else .0075)) for sd in (-1, 1)}
+    cuffs = {sd: [(blobpart('cuff', (.16 * U * wide - .003) * rm, (.16 * U * wide - .003) * rm, emit_mat('cuff', LIN(col_), em), (.0108 if sd < 0 else .0123)), k_) for (col_, em, rm, k_) in R.get('cuffs', ())] for sd in (-1, 1)}      # rolled sleeves and glowing armbands
     if not SIL: outline_card(body, body_look, hip, mx, 0, rimc); outline_card(head, head_look, neck, mx, .0015, rimc, head=True)
     if os.environ.get('OP09_NOBODY'): body.hide_render = head.hide_render = True          # debug: limbs and outline layers only
     props = {}; su = .72 * U
@@ -1364,6 +1420,8 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
             setlimb(arms[sd][1], S, E, T, f, arms[sd][2])
             show_hand = sd not in props
             for o in hands[sd]: o.location.x, o.location.y = T[0] + o['ox'], T[1] + o['oy']; o.scale = (1, 1, 1) if show_hand else (0, 0, 0); o.keyframe_insert('location', frame=f)
+            for (objs, k_) in cuffs[sd]:
+                for o in objs: o.location.x, o.location.y = T[0] + (E[0] - T[0]) * k_ + o['ox'], T[1] + (E[1] - T[1]) * k_ + o['oy']; o.keyframe_insert('location', frame=f)
             if sd in props: po = props[sd]; po.location = (T[0], T[1] + .03, .015 + (.0015 if sd > 0 else 0)); po.keyframe_insert('location', frame=f)
             Hh = M2(bx + sd * (.06 if face else .28), 2.98); F = M2(*c['f'][sd])
             K, F = ik2(Hh, F, L1, L2, (lambda e: e[0]) if face else (lambda e, sd=sd: sd * e[0] * (1 if abs(F[0] - Hh[0]) < .25 * U else 0) + e[0] * (F[0] - Hh[0])))   # side-on: knees bend forward; front-on: outward
