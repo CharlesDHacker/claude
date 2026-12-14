@@ -383,6 +383,11 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   outline with few inner lines, chunky simple hands, chibi proportions. The warden is being redrawn to that rule
   (`tools/rick/chars/warden_head.js`, `warden_body.js`).
 
+## 2026-12-14: OP11 preview approved
+- After rejecting an image-model warden, a detailed code paint and a chibi cutout, the user asked for the warden "in the style we did for magma admiral and ice admiral" and approved it ("Yea"). Characters for One Piece videos stay in the duel style: `tools/rickcard.py` looks rigged in `tools/blender/op09_render.py`.
+- The first 29 s of OP11 (warden, surgeon, fruit stage, tub, prison, dinner) got "This is good keep it up". Keep this look for the rest of the video and the next ones.
+- The user wants speed: no test animations before a full render once the storyboard is right, and a partial preview while the rest renders.
+
 ## Standing decisions
 
 - Final MP4s under 100 MB, -14 LUFS.
