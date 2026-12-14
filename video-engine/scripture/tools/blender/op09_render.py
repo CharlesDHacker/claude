@@ -1516,6 +1516,7 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
             o_ = OLD.at(t); c['lean'] += o_['lean']; c['tilt'] += o_['tilt'] + 6 * o_['beat']; c['hop'] += (-o_['drop'] + .6 * o_['jump']) * U
             c['dx'] += o_['hipX'] * U + o_['shake'] * .035 * math.sin(t * 95) + o_['push']; c['squash'] *= o_['squash']
             c['hd'][0] += o_['twist'] * .05; c['hd'][1] -= .03 * o_['beat']
+            sp_ = o_['spin']; c['flip'] *= (1 if sp_ >= 0 else -1) * max(.06, abs(sp_))
             for sd in (-1, 1):
                 j_ = 0 if sd < 0 else 1; c['f'][sd] = [bx + sd * (R.get('fw', .32) + o_['w'] / 2 + o_['kx'][j_]) + .02 - o_['hipX'], 5.1 + o_['drop'] - o_['lift'][j_]]
         if MOV:                                                                                 # the capture: body lean, head, hips dropping into bent knees, feet planted

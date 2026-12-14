@@ -82,3 +82,18 @@ The user flagged that the creator has upgraded visuals, camera angles and animat
 
 Applied first in OP08: set moods (`MOODS` in `p3d/op08sets.js`), `EP.look` grade settings, the camera moves in
 `genop08.py` `CAM`, and the motioncheck limits.
+
+## The creator's character movements, frame by frame (Dec 2026, user: "copy their characters movements")
+
+Studied at 6 fps: `docs/ref/op09/creator_making/creator_video.mp4` (scientist 8-10 s, gas-lab villain 10-13 s and 51-55 s,
+fleet admiral 22-26 s) and `docs/ref/op10/creator_living_world.mp4` (lightning god 0-4 s, surgeon 16-20 s, bear 39-43 s).
+
+- **Clear key poses, snapped in 3-4 frames, then held 1-1.5 s** with only a small bob. No drifting, no fidgeting.
+- **Their gesture vocabulary:** both arms thrown out wide ("ta-da" reveal), both arms up and wide (celebrating), hands
+  clasped and rubbed at the waist (scheming, "loved it"), one open hand raised beside the head (explaining), one arm out
+  to the side (presenting what is beside him), a hand flung to the forehead, one arm up pointing at the sky.
+- **Spins and turns:** a character is shown from behind or the side and twirls round to face us on his intro.
+- **Faces swap with the gesture:** a squint-eyed grin or a shout lands on the same frame as the pose.
+- **Props are acted with** (the fleet admiral hangs up his coat), and floating or idle bodies keep a gentle bob.
+Implemented in `tools/blender/oldacts.py` (poses `tada`, `tadaup`, `clasp`, `palm`, `side`, `forehead`; acts of the same
+names plus `spin`) on top of the old engine's snap-and-hold timing.

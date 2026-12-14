@@ -27,11 +27,18 @@ POSE = {'idle': [[.12, -.25], [.12, -.25]], 'hips': [[.85, -2.0], [.85, -2.0]], 
         'guard': [[.75, -2.45], [.85, -2.3]], 'windup': [[2.2, .7], [.6, .2]], 'balance': [[1.55, .1], [1.55, .1]], 'knees': [[.25, -.05], [.25, -.05]],
         'flex': [[1.45, 1.6], [1.45, 1.6]], 'stretch': [[1.57, 0], [.4, -.5]], 'pray': [[.45, -2.2], [.45, -2.2]],
         # added for this rig: one arm raised high, and a salute (hand to the brow)
-        'raise': [[2.6, .25], [.12, -.25]], 'salute': [[2.05, 1.95], [.12, -.25]]}
+        'raise': [[2.6, .25], [.12, -.25]], 'salute': [[2.05, 1.95], [.12, -.25]],
+        # the reference creator's signature gestures (docs/ref/op09/creator_making, docs/ref/op10/creator_living_world):
+        'tada': [[2.0, .25], [2.0, .25]],          # both arms thrown out wide ("ta-da", the gas-lab villain's reveal)
+        'tadaup': [[2.45, .35], [2.45, .35]],      # both arms up and wide, celebrating
+        'clasp': [[.35, -1.45], [.35, -1.45]],     # hands clasped in front at the waist, rubbing (scheming, "loved it")
+        'palm': [[.12, -.25], [1.2, 1.95]],        # one open hand raised beside the head (the surgeon explaining)
+        'side': [[.12, -.25], [1.15, .05]],        # one arm straight out to the side, presenting what is beside him
+        'forehead': [[.12, -.25], [2.15, 2.05]]}   # a hand flung up to the forehead (the scientist)
 POSE_EX = {'idle': None, 'wave': 'happy', 'cheer': 'laugh', 'up': 'excited', 'hips': 'confident', 'point': 'shout', 'fists': 'determined', 'punch': 'fierce',
            'cross': 'smug', 'cheeks': 'shock', 'chin': 'think', 'hold': 'smile', 'show': 'excited', 'grab': 'determined', 'strain': 'strain', 'shrug': 'awkward',
            'sad': 'sad', 'reach': 'worry', 'face': 'tired', 'guard': 'determined', 'windup': 'determined', 'knees': 'tired', 'flex': 'confident', 'stretch': 'shout',
-           'punchL': 'fierce', 'recoil': 'pain', 'flail': 'shock', 'block': 'grit', 'claw': 'snarl', 'clutch': 'pain', 'hammer': 'battlecry', 'uppercut': 'battlecry'}
+           'tada': 'laugh', 'tadaup': 'laugh', 'clasp': 'smug', 'palm': None, 'side': None, 'forehead': 'shock', 'punchL': 'fierce', 'recoil': 'pain', 'flail': 'shock', 'block': 'grit', 'claw': 'snarl', 'clutch': 'pain', 'hammer': 'battlecry', 'uppercut': 'battlecry'}
 LEGS = {'stand': dict(w=0, drop=0, lift=(0, 0), kx=(0, 0)), 'wide': dict(w=45, drop=20, lift=(0, 0), kx=(0, 0)), 'ready': dict(w=60, drop=70, lift=(0, 0), kx=(0, 0)),
         'crouch': dict(w=75, drop=160, lift=(0, 0), kx=(0, 0)), 'dip': dict(w=18, drop=85, lift=(0, 0), kx=(0, 0)), 'squat': dict(w=100, drop=240, lift=(0, 0), kx=(0, 0)),
         'jump': dict(w=15, drop=40, lift=(130, 130), kx=(0, 0)), 'tiptoe': dict(w=0, drop=-10, lift=(16, 16), kx=(0, 0)),
@@ -51,7 +58,9 @@ BODYP = {'wave': dict(hip=20, lean=-.05, tw=-.15, tilt=-.08, sq=.8), 'point': di
          'fall': dict(st='brace', lean=.12, tilt=.1, sq=1.4), 'straps': dict(hip=14, tilt=.04), 'guard': dict(st='ready', sq=1), 'block': dict(st='brace', lean=.05, sq=1.2),
          'face': dict(st='knock', tilt=.1, sq=1), 'hug': dict(hip=8, tilt=.08), 'recoil': dict(st='brace', lean=.14, tilt=.12, sq=1.5), 'flail': dict(st='wide', lean=.06, tilt=.1, sq=1.3),
          'clutch': dict(st='knock', lean=.05, tilt=.08, sq=1), 'dodge': dict(st='lunge', hip=-30, lean=-.12, sq=1.2), 'pray': dict(tilt=.05), 'flex': dict(st='wide', sq=1.2),
-         'knees': dict(st='crouch', lean=.04, sq=1), 'raise': dict(hip=16, lean=-.04, tilt=-.06, sq=.9), 'salute': dict(hip=-8, tilt=-.05, sq=.8), 'strain': dict(st='brace', sq=1.2)}
+         'knees': dict(st='crouch', lean=.04, sq=1), 'tada': dict(st='wide', lean=-.03, tilt=-.08, sq=1.3), 'tadaup': dict(st='tiptoe', tilt=-.1, sq=1.3),
+         'clasp': dict(hip=12, lean=.04, tilt=.1, sq=.8), 'palm': dict(hip=14, tilt=.08, sq=.9), 'side': dict(st='wide', hip=-12, lean=.03, tilt=.05, sq=.9),
+         'forehead': dict(st='knock', lean=.05, tilt=.1, sq=1.2), 'raise': dict(hip=16, lean=-.04, tilt=-.06, sq=.9), 'salute': dict(hip=-8, tilt=-.05, sq=.8), 'strain': dict(st='brace', sq=1.2)}
 # old expressions -> this rig's faces (FACES in op09_render.py)
 EXMAP = {'neutral': 'neutral', 'smile': 'kind', 'happy': 'happy', 'laugh': 'happy', 'excited': 'happy', 'smug': 'smug', 'confident': 'smug', 'determined': 'angry',
          'angry': 'angry', 'furious': 'rage', 'shout': 'shout', 'shock': 'shock', 'scared': 'shock', 'awkward': 'sad', 'tired': 'bored', 'think': 'bored',
@@ -125,6 +134,15 @@ def ACT(name, o):
         L = L or 1.4; return dict(dur=L, poses=[[0, 'up', .25], [L - .3, R, .4]], legs=[[0, 'tiptoe', .25], [L - .3, 'stand', .35]], exprs=[[0, 'closed'], [L - .2, R]])
     if name == 'drop': return dict(dur=.9, poses=[[0, 'up', .05], [.32, 'fists', .06], [.75, R, .25]], legs=[[0, 'jump', .05], [.32, 'squat', .05], [.75, 'stand', .25]],
                                    jump=[[-.01, 0], [0, 3.0], [.32, 0]], fx=[dict(type='ring', at='ground', t=.33, size=1.4)], shake=[[.33, .6]])
+    if name in ('tada', 'tadaup'):
+        L = L or 1.4; return dict(dur=L, poses=[[0, 'clasp', .07], [.1, name, .1], [L - .25, R, .3]], legs=[[0, 'dip', .07], [.1, 'wide', .1], [L - .25, 'stand', .3]],
+                                  exprs=[[.1, 'laugh'], [L - .1, R]], jump=[[.1, 0], [.24, .22], [.4, 0]], beats=[.1])
+    if name == 'clasp':
+        L = L or 1.4; return dict(dur=L, poses=[[0, 'clasp', .12], [L - .25, R, .3]], exprs=[[0, o.get('expr', 'smug')], [L - .1, R]])
+    if name in ('palm', 'side', 'forehead'):
+        L = L or 1.3; m = name + ('~' if f == 0 and name != 'forehead' else '')
+        return dict(dur=L, poses=[[0, m, .09], [L - .25, R, .3]], beats=[.08], exprs=[[0, 'shock'], [L - .1, R]] if name == 'forehead' else None)
+    if name == 'spin': return dict(dur=.5, spin=[[0, .45]], exprs=[[0, 'happy'], [.6, R]])
     if name == 'talk':                      # explaining: the hands take turns presenting, a beat on each new point
         L = L or 2.0; P = []; seq = ['show', 'present', 'hold~', 'show~', 'present', 'offer']; k = 0; t = 0.0
         while t < L - .3: P.append([t, seq[k % len(seq)], .14]); t += .72; k += 1
@@ -141,7 +159,7 @@ def translate(acts, nsec):
         if k == 'face': faces.append((t0, a[2])); continue
         if k in ('headshake', 'turn', 'walk', 'snore', 'shiver', 'enter', 'exit', 'shake'): extra.append(a); continue
         o = {}
-        if k in ('point', 'raise', 'wave'):
+        if k in ('point', 'raise', 'wave', 'palm', 'side'):
             side = nums[0] if nums else 1; o['side'] = 1 if side == 1 else 0
             if k == 'raise' and len(nums) > 1 and nums[1] > t0: o['len'] = nums[1] - t0 + .3
         if k in ('punch', 'uppercut'): o['side'] = 1 if (len(nums) > 1 and nums[1] == 1) else 0; k = 'punch'
@@ -167,7 +185,7 @@ class Old:
     def __init__(self, acts, default_face, seed, nsec, rest='idle'):
         self.ph = seed * 1.7; self.dface = default_face
         poses, legs, exprs = [[0, rest, None]], [[0, 'stand', None]], [[0, None]]
-        self.jumpK, self.shakeK, self.beats, self.leanK, self.sqK, self.fx, self.push = [], [], [], [], [], [], []
+        self.jumpK, self.shakeK, self.beats, self.leanK, self.sqK, self.fx, self.push, self.spins = [], [], [], [], [], [], [], []
         def rest_at(tr, t):
             r = tr[0][1]
             for k in tr:
@@ -199,6 +217,7 @@ class Old:
             for kk in D.get('lean') or []: self.leanK.append((t0 + kk[0], 0 if kk[1] == R else kk[1], kk[2]))
             for kk in D.get('squash') or []: self.sqK.append((t0 + kk[0], kk[1], kk[2]))
             if D.get('push'): self.push.append((t0, D['push']))
+            for dt, dur in D.get('spin') or []: self.spins.append((t0 + dt, dur))
             for f in D.get('fx') or []:
                 f = dict(f)
                 if 't' in f: f['t'] += t0
@@ -255,7 +274,11 @@ class Old:
             big = .5 if pn.rstrip('~') in ('idle', 'sad', 'straps', 'hips', 'cross') else 1; Q[0][0] += .16 * beatP * big; Q[0][1] -= .42 * beatP * big; Q[1][1] -= .12 * beatP
         nm = cn.rstrip('~')
         if nm == 'wave': j = 1 if cn.endswith('~') else 0; Q[j][1] += math.sin(tt * 9) * .4
-        if nm in ('cheer', 'up'): Q[0][0] += math.sin(tt * 7) * .12; Q[1][0] += math.sin(tt * 7 + 1) * .12
+        if nm in ('cheer', 'up', 'tadaup'): Q[0][0] += math.sin(tt * 7) * .12; Q[1][0] += math.sin(tt * 7 + 1) * .12
+        if nm == 'clasp' and u >= 1: Q[0][1] += math.sin(tt * 15) * .09; Q[1][1] -= math.sin(tt * 15) * .09          # rubbing the hands
+        spin = 1.0
+        for t0, dur in self.spins:                       # a twirl: the card turns edge-on and round (1 -> 0 -> -1 -> 0 -> 1)
+            if 0 <= tt - t0 < dur: spin = math.cos((tt - t0) / dur * 2 * math.pi)
         ex, exAge = self.expr_at(tt)
         if ex is None: ex = POSE_EX.get(nm) if u >= 1 or e > .5 else POSE_EX.get(pn.rstrip('~'))
         trans = math.sin(math.pi * u) if u < 1 else 0.0
@@ -287,7 +310,7 @@ class Old:
         bob = math.sin(tt * 1.9 + ph) * 7
         return dict(Q=Q, lean=math.degrees(BD['lean'] + xLean + lean), tilt=math.degrees(BD['tilt'] + headDown) + pop * 57, hipX=hipX * PX,
                     w=w * PX, drop=(drop - xBob - bob) * PX, lift=(Lg['lift'][0] * PX, Lg['lift'][1] * PX), kx=(Lg['kx'][0] * PX, Lg['kx'][1] * PX),
-                    jump=jump, shake=shake, squash=(1 + SS) * sqk, twist=BD['tw'], expr=EXMAP.get(ex) if ex else None, push=push, beat=beatP)
+                    jump=jump, shake=shake, squash=(1 + SS) * sqk, spin=spin, twist=BD['tw'], expr=EXMAP.get(ex) if ex else None, push=push, beat=beatP)
 
 
 if __name__ == '__main__':
