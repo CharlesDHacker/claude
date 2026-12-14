@@ -1,5 +1,13 @@
 # Video engine: standing rules
 
+## Our style (from 2026-12-14, overrides the character-drawing parts of rules 12-13 below)
+Read `docs/style-guide.md` first. In short: an image model draws each character as a parts sheet on green (head, arms with
+hands, body, props) plus a face sheet (blink, talk, smirk, shout) in Kael's construction (big wide head straight on the
+collar, square shoulders, thick coloured sleeves, drawn hands, thick outer outline, soft gradient shading, a tall build).
+Claude cuts it (`tools/rick/cutout_parts.py`), rigs and acts it (`tools/rick/cutout_scene.py`: cards on pivots, anticipation,
+overshoot, settle, always alive), and builds the lit 3D world, the 3D props and the effects. Never draw characters in code
+again, and never make limbs look like 3D tubes.
+
 ## Character motion (applies to every new video and every re-render)
 The user's bar: characters must move as fluidly and actively as the reference creator's
 (One Piece explainer shorts in docs/ref + the uploads studied in docs/motion-analysis.md).

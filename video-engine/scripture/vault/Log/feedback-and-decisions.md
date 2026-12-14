@@ -353,6 +353,9 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   shoulders with anticipation, overshoot and settle; the 3D sword kept upright in the fist; the room dome from the raised
   palm; the Rick world and camera). Stills: `docs/design/room_surgeon_cutout_v1.jpg`. The sheet has one face, so faces
   need drawn variants (blink, talk, smirk) from the same source.
+- **"What can you take away from this to make this our style from now on"**: written up as `docs/style-guide.md` and put at
+  the top of `CLAUDE.md`: image-model parts sheets in Kael's construction, cut and rigged by Claude in a lit 3D world, 3D
+  props and effects only. Open question for the user: Kael's vivid flat-colour sets or Rick's realistic textured sets.
 
 ## Standing decisions
 
