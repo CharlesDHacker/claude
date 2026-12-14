@@ -5,8 +5,8 @@
  "shots": [
   {"at": "N01", "set": "prison", "cam": "hero_low", "title": [0.1, 2.0], "melt": 1.6,
    "cast": [{"look": "warden", "s": 1.12, "x": 0, "acts": [["fists", 0], ["charge", 0.9], ["face", 0, "angry"]]}]},
-  {"at": "N01", "atc": "@N01.4", "set": "toilet", "cam": "push", "shake": 0.2,
-   "cast": [{"look": "warden", "s": 1.12, "x": 0, "sink": 1.0, "acts": [["strain", 0, 1.2], ["face", 0, "pain"]]}]},
+  {"at": "N01", "atc": "@N01.4", "set": "toilet", "cam": "loo_push", "shake": 0.2,
+   "cast": [{"look": "warden", "s": 1.12, "x": 0, "sink": 0.15, "acts": [["strain", 0, 1.2], ["face", 0, "pain"]]}]},
 
   {"at": "N02", "set": "fruit", "cam": "push", "bite": 1.3, "cast": []},
   {"at": "N02", "atc": "@N02.2", "set": "fruit", "cam": "close_push", "bin": 0.5, "cast": []},
@@ -31,14 +31,14 @@
 
   {"at": "N06", "set": "dinner", "cam": "push", "rumble": 0.3,
    "cast": [{"look": "warden", "s": 1.12, "x": 0, "acts": [["shock", 0.3], ["face", 0.3, "shock"]]}]},
-  {"at": "N06", "atc": "@N06.3", "set": "toilet", "cam": "push", "shake": 0.1, "paper": 0.5,
-   "cast": [{"look": "warden", "s": 1.12, "x": 0, "sink": 1.0, "acts": [["strain", 0, 2.0], ["face", 0, "pain"]]}]},
+  {"at": "N06", "atc": "@N06.3", "set": "toilet", "cam": "loo_push", "shake": 0.1, "paper": 0.5,
+   "cast": [{"look": "warden", "s": 1.12, "x": 0, "sink": 0.15, "acts": [["strain", 0, 2.0], ["face", 0, "pain"]]}]},
 
   {"at": "N07", "set": "clock", "cam": "push", "w1": "@N07.1", "w2": "@N07.2", "w3": "@N07.3",
    "cast": [{"look": "warden", "s": 1.0, "x": -0.95, "acts": [["point", 0.2, 1], ["face", 0, "angry"]]}]},
 
-  {"at": "N08", "set": "toilet", "cam": "close_push", "shake": 0.2,
-   "cast": [{"look": "warden", "s": 1.12, "x": 0, "sink": 1.0, "acts": [["strain", 0, 2.0], ["face", 0, "pain"]]}]},
+  {"at": "N08", "set": "toilet", "cam": "loo_push", "shake": 0.2,
+   "cast": [{"look": "warden", "s": 1.12, "x": 0, "sink": 0.15, "acts": [["strain", 0, 2.0], ["face", 0, "pain"]]}]},
   {"at": "N08", "atc": "@N08.2", "set": "clock", "cam": "push", "w1": 0.1, "cast": []},
 
   {"at": "N09", "set": "home", "cam": "push", "wilt": "@N09.2",
@@ -50,10 +50,10 @@
 
   {"at": "N10", "set": "prison", "cam": "hero_low", "bars": 0.8,
    "cast": [{"look": "warden", "s": 1.12, "x": 0, "acts": [["cross", 0.1], ["face", 0, "smug"]]}]},
-  {"at": "N10", "atc": "@N10.3", "set": "toilet", "cam": "push", "bars": 0.6, "title": [0.8, 1.6],
-   "cast": [{"look": "warden", "s": 1.12, "x": 0, "sink": 1.0, "acts": [["strain", 0, 2.0], ["face", 0, "pain"]]}]},
+  {"at": "N10", "atc": "@N10.3", "set": "toilet", "cam": "loo_push", "bars": 0.6, "title": [0.8, 1.6],
+   "cast": [{"look": "warden", "s": 1.12, "x": 0, "sink": 0.15, "acts": [["strain", 0, 2.0], ["face", 0, "pain"]]}]},
 
-  {"at": "N11", "set": "toilet", "cam": "push", "paper": 0.1,
-   "cast": [{"look": "warden", "s": 1.12, "x": 0, "sink": 1.0, "acts": [["wave", 0.2, 1], ["face", 0.2, "happy"]]}]}
+  {"at": "N11", "set": "toilet", "cam": "loo_push", "paper": 0.1,
+   "cast": [{"look": "warden", "s": 1.12, "x": 0, "sink": 0.15, "acts": [["wave", 0.2, 1], ["face", 0.2, "happy"]]}]}
  ]
 }
