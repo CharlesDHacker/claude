@@ -13,7 +13,10 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); CAR
 FPS = 24; D = json.load(open(TIMED)); SH = D['shots']; TOTAL = D['total']; os.makedirs(OUT, exist_ok=True)
 ss = lambda t: t * t * t * (t * (t * 6 - 15) + 10)
 NEWER = os.path.getmtime(os.environ['OP09_NEWER']) if os.environ.get('OP09_NEWER') else None      # re-render in place: frames older than this file count as missing
-def stale(fp): return not os.path.exists(fp) or (NEWER is not None and os.path.getmtime(fp) < NEWER)
+def stale(fp):
+    dj = os.environ.get('OP09_DONEJPG')          # frames already converted to JPEG elsewhere count as done (resume after a restart)
+    if dj and os.path.exists(os.path.join(dj, os.path.basename(fp)[:-4] + '.jpg')): return False
+    return not os.path.exists(fp) or (NEWER is not None and os.path.getmtime(fp) < NEWER)
 INKC = (.03, .025, .05, 1)
 
 def img(path, noncolor=False):
