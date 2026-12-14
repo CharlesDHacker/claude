@@ -1228,9 +1228,9 @@ RIGS = {
                  cuffs=(((44, 60, 150), .9, 1.3, .12),)),   # OP11 the surgeon: navy coat sleeves, cream trousers, his long sword
  'warden': dict(bx=.06, hw=.86, sleeve=LIN((38, 38, 54)), leg=LIN((30, 30, 44)), skin=LIN((176, 190, 212)), shoe=LIN((20, 18, 26)), wide=1.35, hand_k=1.25,
                 cuffs=(((206, 208, 220), .9, 1.3, .22), ((140, 40, 66), .9, 1.3, 1.0))),   # OP11 poison warden: black sleeves, a maroon armband, grey cuffs, blue-grey hands
- 'rubberKid': dict(bx=.06, hw=.72, sleeve=LIN((240, 196, 150)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.0),   # OP12 rubber hero: bare arms and shins, sandals
- 'rubberWhite': dict(bx=.06, hw=.72, sleeve=LIN((240, 196, 150)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.0, ringeye=(226, 40, 70)),        # the awakened form: white sleeves with a puffy cloud cuff
- 'rubberOld': dict(bx=.06, hw=.56, sleeve=LIN((222, 186, 156)), leg=LIN((222, 186, 156)), skin=LIN((222, 186, 156)), shoe=LIN((150, 108, 66)), hip_y=3.0, arm_len=.92),
+ 'rubberKid': dict(bx=.06, hw=.72, sleeve=LIN((240, 196, 150)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.0, hip_w=.44, fw=.5),   # OP12 rubber hero: bare arms and shins, sandals
+ 'rubberWhite': dict(bx=.06, hw=.72, sleeve=LIN((240, 196, 150)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.0, hip_w=.44, fw=.5, ringeye=(226, 40, 70), jelly=1),        # the awakened form: white sleeves with a puffy cloud cuff
+ 'rubberOld': dict(bx=.06, hw=.6, hip_w=.38, fw=.42, sleeve=LIN((222, 186, 156)), leg=LIN((222, 186, 156)), skin=LIN((222, 186, 156)), shoe=LIN((150, 108, 66)), hip_y=3.0, arm_len=.92),
  'dragonEmp': dict(bx=.06, hw=.98, sleeve=LIN((206, 150, 108)), leg=LIN((84, 70, 118)), skin=LIN((206, 150, 108)), shoe=LIN((30, 24, 36)), wide=1.5, hand_k=1.35,
                 cuffs=(((226, 216, 240), .9, 1.35, 1.0),)),       # the dragon emperor: bare tanned arms, a pale coat band at the shoulder, dark purple trousers
  'elder_wig': dict(bx=.06, hw=.68, sleeve=LIN((22, 20, 28)), leg=LIN((22, 20, 28)), skin=LIN((210, 150, 120)), shoe=LIN((20, 18, 24))),
@@ -1270,6 +1270,8 @@ def acting(R, acts, t, seed, quiet=False):
              hd=[0.0, .014 * math.sin(t * 8.9 + seed)], h={-1: [sx[-1] - .16 + .03 * math.sin(t * 2.3 + seed), 2.72 + .03 * math.sin(t * 3 + seed)], 1: [sx[1] + .16 + .03 * math.sin(t * 2.7 + seed), 2.72 + .03 * math.sin(t * 3.4 + seed)]},
              f={-1: [bx - R.get('fw', .32) + .02, 5.1], 1: [bx + R.get('fw', .32) + .02, 5.1]}, flip=1.0, own={-1: 0.0, 1: 0.0}, legown=0.0)
     if quiet: c['lean'] = c['tilt'] = 0.0; c['squash'] = 1.0                                     # motion capture supplies the idle life
+    if R.get('jelly') and not quiet:     # the awakened form never holds still: a rubbery bounce, wobble and sway all the time
+        c['squash'] += .06 * math.sin(t * 7.6 + seed); c['tilt'] += 6 * math.sin(t * 4.3 + seed); c['lean'] += 3 * math.sin(t * 3.1 + seed * 2); c['hop'] += .04 * abs(math.sin(t * 5.4 + seed))
     if SD: c['h'] = {-1: [bx - .1, 2.7 + .03 * math.sin(t * 3 + seed)], 1: [bx + .16, 2.72 + .03 * math.sin(t * 3.4 + seed)]}; c['f'] = {-1: [bx - .3, 5.1], 1: [bx + .34, 5.1]}      # arms hang straight, a fighting stance
     def to(side, tgt, w):
         for i in (0, 1): c['h'][side][i] += (tgt[i] - c['h'][side][i]) * w
@@ -1543,7 +1545,7 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
         bl = bladestrip('blade', W_ * .5, W_ * .45, blk, 0); inkhull(bl, inkm, .006)
         ed = bladestrip('bladeedge', W_ * .5 + .065, W_ * .45 + .055, edge, -.002)            # the pale blue cutting edge showing along one side
         gd = box('crossguard', (0, .27, 0), (.5, .045, .045), goldm); gd.parent = SW; inkhull(gd, inkm, .005)
-        for s_ in (-1, 1): c_ = box('guardcap', (s_ * .26, .27, 0), (.04, .06, .06), goldm); c_.parent = SW
+        for g_s in (-1, 1): c_ = box('guardcap', (g_s * .26, .27, 0), (.04, .06, .06), goldm); c_.parent = SW
         gp = bpy.data.materials.new('swordgrip'); ntg = nodes(gp); tcg = N(ntg, 'ShaderNodeTexCoord'); xg = N(ntg, 'ShaderNodeSeparateXYZ'); L(ntg, tcg.outputs['Object'], xg.inputs[0])
         fg = mth(ntg, 'FRACT', mth(ntg, 'MULTIPLY', mth(ntg, 'ADD', xg.outputs['Z'], mth(ntg, 'MULTIPLY', xg.outputs['X'], 1.2)), 22.0)); cg = mixrgb(ntg, mth(ntg, 'GREATER_THAN', fg, .78), (.97, .97, .98), (.55, .55, .62))
         tg_ = N(ntg, 'ShaderNodeBsdfToon'); L(ntg, cg, tg_.inputs['Color']); finish(ntg, addsh(ntg, tg_.outputs[0], emission(ntg, cg, .45)))
@@ -1588,7 +1590,7 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
         if MOV:                                                                                 # the capture: body lean, head, hips dropping into bent knees, feet planted
             m = MOV.at(t, bool(face)); c['lean'] += m['lean']; c['tilt'] += m['tilt']; c['hop'] += LEGM * m['drop']; c['dx'] += max(-.3, min(.3, LEGM * m['plant']))
         if pw: q = min(1, max(0, (t - pw[0]) / pw[1])); tv.outputs[0].default_value = -.02 + tmax * (1 - (1 - q) ** 2); tv.outputs[0].keyframe_insert('default_value', frame=f)
-        sq = c['squash']; pl.location = (x0 + c['dx'] * (face or 1), y0, .01 + c['hop'] - cdef.get('sink', 0))      # sink: sitting on a toilet, standing in a tub; pl.scale = (s_ * c['flip'] / math.sqrt(sq), s_ * sq, s_); pl.keyframe_insert('location', frame=f); pl.keyframe_insert('scale', frame=f)
+        sq = c['squash']; pl.location = (x0 + c['dx'] * (face or 1), y0, .01 + c['hop'] - cdef.get('sink', 0)); pl.scale = (s_ * c['flip'] / math.sqrt(sq), s_ * sq, s_); pl.keyframe_insert('location', frame=f); pl.keyframe_insert('scale', frame=f)      # sink: sitting on a toilet, standing in a tub
         tw.location = (x0 + c['dx'] * (face or 1), y0, .01 + c['hop']); tw.scale = (s_, s_, s_); tw.keyframe_insert('location', frame=f)
         th = -math.radians(c['lean']); ct, st = math.cos(th), math.sin(th)
         def lean_pt(p):  dx_, dy_ = p[0] - hip[0], p[1] - hip[1]; return (hip[0] + dx_ * ct - dy_ * st, hip[1] + dx_ * st + dy_ * ct)

@@ -1079,12 +1079,14 @@ def rubber_kid(white=False, old=False):
     def det(d, l):
         # shorts: the lower part of the one shape, a centre seam, folds, a cuff band along the bottom
         d.rectangle([P(bx - 1.4, top + 1.8), P(bx + 1.4, top + bh + .2)], fill=SH_)
-        d.line([P(bx + .02, top + 1.85), P(bx + .02, top + bh + .1)], fill=SHD, width=int(.035 * R))
+        d.line([P(bx + .02, top + 1.85), P(bx + .02, top + bh - .5)], fill=SHD, width=int(.035 * R))
         for s_ in (-1, 1):
             for a, b in ((.25, 0), (.5, .1)): d.line(spline([(bx + s_ * a, top + 1.95 + b), (bx + s_ * (a + .06), top + 2.2 + b), (bx + s_ * (a + .02), top + 2.42)], n=6, closed=False), fill=SHD, width=int(.024 * R))
         cuff = WH if white else (246, 246, 250, 255)
-        for k in range(15):                     # the frilled / rolled cuff: a row of soft scallops at the hem
-            x_ = bx - 1.0 + k * .145; d.ellipse([P(x_ - .1, top + bh - .2), P(x_ + .1, top + bh + .02)], fill=cuff, outline=LAVD if white else (180, 186, 210, 255), width=int(.014 * R))
+        for k in range(15):                     # the frilled / rolled cuff: a row of soft scallops at each leg's hem
+            x_ = bx - 1.0 + k * .145
+            if abs(x_ - bx) < .2: continue
+            d.ellipse([P(x_ - .1, top + bh - .2), P(x_ + .1, top + bh + .02)], fill=cuff, outline=LAVD if white else (180, 186, 210, 255), width=int(.014 * R))
         # the open vest / shirt over the chest
         d.rectangle([P(bx - 1.4, top - .2), P(bx + 1.4, top + 1.48)], fill=TOP_)
         d.polygon(spline([(bx - .3, top - .1), (bx + .34, top - .1), (bx + .42, top + .7), (bx + .38, top + 1.48), (bx - .34, top + 1.48), (bx - .38, top + .7)], n=6), fill=SK)
@@ -1118,7 +1120,7 @@ def rubber_kid(white=False, old=False):
             d.polygon(spline([(bx + .5, top + 1.78), (bx + .68, top + 1.78), (bx + .72, top + 2.25), (bx + .56, top + 2.3)], n=6), fill=SASH)
             d.line([P(bx + .6, top + 1.84), P(bx + .64, top + 2.22)], fill=SASHD, width=int(.02 * R))
     shape = spline([(bx, top - .04), (bx + hw * .8, top + .02), (bx + hw * 1.0, top + .5), (bx + hw * 1.02, top + 1.3), (bx + hw * 1.08, top + 1.85), (bx + hw * 1.18, top + bh - .1), (bx + hw * 1.1, top + bh + .02),
-                    (bx + .06, top + bh - .08), (bx - .06, top + bh - .08), (bx - hw * 1.1, top + bh + .02), (bx - hw * 1.18, top + bh - .1), (bx - hw * 1.08, top + 1.85), (bx - hw * 1.02, top + 1.3), (bx - hw * 1.0, top + .5), (bx - hw * .8, top + .02)], n=10)
+                    (bx + .16, top + bh + .02), (bx + .05, top + bh - .52), (bx - .05, top + bh - .52), (bx - .16, top + bh + .02), (bx - hw * 1.1, top + bh + .02), (bx - hw * 1.18, top + bh - .1), (bx - hw * 1.08, top + 1.85), (bx - hw * 1.02, top + 1.3), (bx - hw * 1.0, top + .5), (bx - hw * .8, top + .02)], n=10)
     inked(img, shape, TOP_, w=.055, heavy=(.1, .04)); clip_paint(img, shape, det); shade(img, shape, .3, tone=(.8, .74, .96) if white else (.64, .56, .74))
     def back(hl):
         if white:                               # the straw hat hanging behind his head (brim and crown peeking out)
@@ -1138,11 +1140,7 @@ def rubber_kid(white=False, old=False):
                 pts += [(s_ * .7, .4)]; sh_ = spline(pts, n=4); inked(hl, sh_, HAIR, w=.04, heavy=(.02, .02))
                 clip_paint(hl, sh_, lambda d_, l, s_=s_: [d_.line([P(s_ * .95, -.45 + k * .26), P(s_ * 1.18, -.42 + k * .27)], fill=(70, 80, 134, 255), width=int(.022 * R)) for k in range(4)])
     def front(d, l):
-        if white:                               # a few curls falling over the forehead
-            pts = [(-1.2, -1.3), (1.2, -1.3), (1.12, -.4)]
-            for k in range(5): x_ = .8 - k * .4; pts += [(x_ - .14, -.6), (x_ - .26, -.36 - .08 * (k % 2))]
-            pts += [(-1.12, -.42)]; d.polygon(spline(pts, n=5), fill=HAIR)
-            for k in range(4): x_ = -.6 + k * .4; d.arc([P(x_ - .12, -.82), P(x_ + .12, -.58)], 200, 520, fill=LAVD, width=int(.022 * R))
+        if white: pass                          # the white hair's fringe is painted over the head instead (hair_cap), so no head outline shows through it
         else:
             d.polygon(spline([(-1.2, -1.2), (1.2, -1.2), (1.2, -.3), (0, -.36), (-1.2, -.3)], n=4), fill=(196, 140, 112, 255))     # the hat's shadow
             pts = [(-1.15, -1.3), (1.15, -1.3), (1.12, -.3)]
@@ -1158,8 +1156,16 @@ def rubber_kid(white=False, old=False):
                 for k in range(3): d.arc([P(s_ * .5 - .24, .12 + k * .1), P(s_ * .5 + .24, .3 + k * .1)], 20, 160, fill=(170, 130, 120, 255), width=int(.02 * R))
                 d.line(spline([(s_ * .25, .62), (s_ * .4, .82), (s_ * .32, 1.0)], n=6, closed=False), fill=(170, 130, 120, 255), width=int(.022 * R))
             for k in range(3): d.line(spline([(-.4, -.42 + k * .1), (0, -.46 + k * .1), (.4, -.42 + k * .1)], n=6, closed=False), fill=(176, 140, 126, 255), width=int(.018 * R))
+    def hair_cap(hl):                           # white form: the hair over the top of the head, covering the head's outline, fringe in rounded tongues
+        pts = [(-1.3, .1), (-1.32, -.6), (-1.0, -1.3), (0, -1.5), (1.0, -1.3), (1.32, -.6), (1.3, .1), (1.04, -.05)]
+        for k in range(6): x_ = .86 - k * .36; pts += [(x_ - .06, -.52 + .04 * (k % 2)), (x_ - .2, -.3 - .06 * (k % 2))]
+        pts += [(-1.06, -.05)]
+        cp = spline(pts, n=6); inked(hl, cp, HAIR, w=.05, heavy=(.02, .03)); shade(hl, cp, .24, tone=(.78, .72, .98))
+        d_ = ImageDraw.Draw(hl)
+        for k, (x_, y_, r_) in enumerate(((-.6, -.95, .18), (.1, -1.1, .2), (.75, -.9, .17))):
+            d_.line(spline([(x_ + r_ * math.cos(t_ * .6 + k) * (1 - t_ / 17), y_ + r_ * math.sin(t_ * .6 + k) * (1 - t_ / 17)) for t_ in range(17)], n=3, closed=False), fill=LAVD, width=int(.028 * R))
     hshape = blob(0, .06, .88, 1.08, ((4, .05, math.pi), (2, .05, 0))) if old else None
-    hl = g_head(img, SK, 'kind', back=back, front=front, face_extra=extra, hat=None if white else straw_hat(), shape=hshape)
+    hl = g_head(img, SK, 'kind', back=back, front=front, face_extra=extra, hat=hair_cap if white else straw_hat(), shape=hshape)
     g_place_head(img, hl, HS=.84, DY=.2)
     return img
 
