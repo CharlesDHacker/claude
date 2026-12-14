@@ -313,6 +313,94 @@ def traced(folder):
     return c
 
 
+# ---------------- rig parts: the same drawing split onto our existing skeleton (user: "In terms of structure theyre similar")
+PS = .93; HEADY = .16            # 1 unit here (their face half-width) = .93 rig painter units; the face centre sits at painter y = .16
+def export_part(card, outdir, name):
+    """Save a part the way the Blender rig expects (tools/rickcard.py format): colour png, flat normal map, empty power layer,
+    full grow map, no glow, and a json with where the rig's feet point lies in the image (painter x .09, y 5.15)."""
+    rgba = np.dstack([np.clip(card.rgb, 0, 1), card.a]); im = Image.fromarray((rgba * 255).astype(np.uint8), 'RGBA').resize((W // SS, H // SS), Image.LANCZOS)
+    bb = im.getbbox(); pad = 6; bb = (max(0, bb[0] - pad), max(0, bb[1] - pad), min(im.width, bb[2] + pad), min(im.height, bb[3] + pad)); im = im.crop(bb); w, h = im.size
+    base = os.path.join(outdir, name); im.save(base + '.png')
+    Image.new('RGB', (w, h), (128, 128, 255)).save(base + '_n.png'); Image.new('RGBA', (w, h), (0, 0, 0, 0)).save(base + '_power.png')
+    Image.fromarray(np.full((h, w), 65535, np.uint16)).save(base + '_grow.png'); Image.new('L', (w, h), 0).save(base + '_glow.png')
+    fx, fy = (.09 / PS - X0) * R - bb[0], ((5.15 - HEADY) / PS - Y0) * R - bb[1]
+    json.dump(dict(w=w, h=h, R=R / PS, feet_x=fx, feet_y=fy, head_units_tall=6.5), open(base + '.json', 'w')); print(base + '.png', w, h)
+
+
+def rig_parts(folder, outdir, name='surgeonCR'):
+    """The surgeon as RIG PARTS in the creator's drawing: an upright head card (their hat, face, hair and fur rope, taken from
+    the trace and stood straight; the rig tilts it), a body card (turtleneck, yellow top, shorts, coat back, jagged collar),
+    two coat-front panels that hang from the shoulders on springs, and an open-hand card. Sleeves, legs, fists and shoes are
+    drawn live by the rig; the long sword is a 3D prop in the scene."""
+    import cv2
+    R_ = np.load(os.path.join(folder, 'regions.npz')); tr = json.load(open(os.path.join(folder, 'trace.json'))); PL = json.load(open(os.path.join(folder, 'body_polys.json')))
+    fcx, fcy = tr['face']; un = tr['unit']; sc = K / un; RR = {k: R_[k] for k in R_.files}
+    cs, _ = cv2.findContours(RR['face'], cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE); ch = PL['features']['chin']
+    pts = np.vstack([c_.reshape(-1, 2) for c_ in cs] + [np.array([[ch[0] + int(dx * un), ch[1] + int(dy * un)] for dx, dy in ((0, .1), (-.3, .07), (.3, .06), (-.55, -.03), (.55, -.05))])])
+    fm = np.zeros_like(RR['face']); cv2.fillPoly(fm, [cv2.convexHull(pts.astype(np.int32))], 255); RR['face'] = fm
+    Mr = cv2.getRotationMatrix2D((fcx, fcy), tr['tilt'], 1.0); A = np.float32([[sc, 0], [0, sc]])            # stand the tilted head upright
+    M = np.hstack([A @ Mr[:, :2], (A @ Mr[:, 2] + np.float32([-X0 * K - fcx * sc, -Y0 * K - fcy * sc]))[:, None]]).astype(np.float32)
+    def reg(nm, soft=2.0, tidy=0):
+        src = RR[nm]
+        if tidy: ke = lambda k: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)); src = cv2.morphologyEx(cv2.morphologyEx(src, cv2.MORPH_CLOSE, ke(tidy)), cv2.MORPH_OPEN, ke(int(tidy * .75) | 1))
+        m = cv2.warpAffine(src.astype(np.float32) / 255, M, (W, H), flags=cv2.INTER_LINEAR); m = cv2.GaussianBlur(m, (0, 0), soft * sc); return (m > .5).astype(np.float32)
+    th = math.radians(-tr['tilt']); ct, st = math.cos(th), math.sin(th)
+    loc = lambda x, y: (((x - fcx) * ct - (y - fcy) * st) / un, ((x - fcx) * st + (y - fcy) * ct) / un)
+    SKIN = (242, 206, 164); NAVY, NAVY2, TRIM = (28, 40, 112), (14, 20, 64), (150, 176, 244); YEL = (238, 180, 16); BLK = (20, 18, 34); WHITE = (244, 244, 252); T = .022
+    # ---- head
+    c = Card(); lim = poly([(-1.33, -2.12), (1.6, -2.12), (1.6, 3), (-1.33, 3)], .1)             # drop the sword tuft the trace caught beside the hat
+    face = reg('face', 30, tidy=61); hat0 = reg('hat', 8, tidy=41) * lim
+    hd = np.maximum(grow(face, .13), hat0); hd = (cv2.GaussianBlur(hd, (0, 0), .05 * K) > .5).astype(np.float32); c.shape(hd, BLK, ink=T, shade=0)
+    c.shape(face, SKIN, ink=.016, shade=.12, light=(.6, -.6)); FT = PL['features']
+    for key, sx in (('eye_l', -1), ('eye_r', 1)): eye3(c, *loc(*FT[key]), sx)
+    mx_, my_ = loc(*FT['mouth']); c.put(brush([(mx_ - .2, my_ + .02), (mx_ - .07, my_ + .08), (mx_ + .08, my_ + .06), (mx_ + .22, my_ - .1)], .066), INK)
+    gx_, gy_ = loc(*FT['chin']); c.put(poly([(gx_ - .08, gy_ - .1), (gx_ + .08, gy_ - .1), (gx_ + .035, gy_ + .06), (gx_ - .035, gy_ + .06)], .01), BLK)
+    rope = spline([loc(*p_) for p_ in PL['rope']], 12)
+    above = poly([(rope[0][0] - .4, -3), (rope[0][0] - .4, rope[0][1] + .08)] + [(x_, y_ + .08) for x_, y_ in rope] + [(rope[-1][0] + .3, rope[-1][1] + .08), (rope[-1][0] + .3, -3)])
+    hat = hat0 * above; hh = (hat * 255).astype(np.uint8); cs_, _ = cv2.findContours(hh, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)       # one lumpy dome: fill the notch the sword cut
+    hull_ = np.zeros_like(hh); cv2.fillPoly(hull_, [cv2.convexHull(np.vstack(cs_))], 255); hat = (cv2.GaussianBlur(hull_.astype(np.float32) / 255, (0, 0), .04 * K) > .5).astype(np.float32) * above
+    c.shape(hat, WHITE, ink=T, shade=.3, light=(.5, -.85)); c.put(reg('spots', 2.5) * hat, (22, 16, 28))
+    nb = 11; Lr = [0.0]
+    for i in range(len(rope) - 1): Lr.append(Lr[-1] + math.hypot(rope[i + 1][0] - rope[i][0], rope[i + 1][1] - rope[i][1]))
+    for i in range(nb):
+        d_ = Lr[-1] * i / (nb - 1) * .93; k_ = max(k for k in range(len(Lr)) if Lr[k] <= d_); bx, by = rope[k_]; nx_, ny_ = rope[min(len(rope) - 1, k_ + 1)]
+        ang = math.atan2(ny_ - by, nx_ - bx); rr = .165 + .02 * math.sin(i * 2.3); c.shape(ell(bx, by, rr, rr * 1.2, ang + .35), WHITE, ink=T, shade=.22, light=(.3, -.9))
+        ca, sa = math.cos(ang), math.sin(ang); rp = lambda u_, v_: (bx + u_ * ca - v_ * sa, by + u_ * sa + v_ * ca)
+        c.put(brush([rp(.02, -rr * 1.05), rp(rr * .85, .02), rp(.04, rr * 1.1)], .05, .008), INK); c.put(brush([rp(-rr * .5, rr * .2), rp(-rr * .1, rr * .55)], .014, .006), (150, 150, 180))
+    ex_, ey_ = rope[-1]; c.shape(ell(ex_ + .03, ey_ - .02, .25, .24), WHITE, ink=T, shade=.3, light=(.4, -.8))
+    rings = reg('rings', 1); c.put(grow(rings, .016), INK); c.put(rings, (240, 186, 36))
+    export_part(c, outdir, name + '_rig_head')
+    # ---- body: shoulders at y 1.14, hips 3.03 (the rig's skeleton in these units)
+    c = Card()
+    c.shape(poly([(-1.12, 1.0), (1.12, 1.0), (1.34, 4.7), (-1.34, 4.7)], .1), NAVY2, ink=T, shade=0)                                 # the back of the coat
+    c.shape(poly([(-.6, .72), (.6, .72), (.62, 3.22), (-.62, 3.22)], .1), BLK, ink=T, shade=0)
+    c.shape(poly([(-.47, 1.42), (.47, 1.42), (.5, 2.86), (-.5, 2.86)], .02), YEL, ink=0, shade=.14, light=(.4, -.8))
+    c.put(brush([(-.4, 1.05), (0, 1.25), (.4, 1.05)], .016, .008), (104, 100, 130)); lx, ly = 0.0, 1.95
+    for a in (.62, 2.52, 3.72, 5.7): c.line([(lx, ly), (lx + math.cos(a) * .44, ly + math.sin(a) * .44)], .05, BLK); c.put(ell(lx + math.cos(a) * .46, ly + math.sin(a) * .46, .06, .06), BLK)
+    c.put(ell(lx, ly, .27, .27), BLK); c.put(ell(lx, ly, .225, .225), YEL); c.put(ell(lx, ly, .195, .195), BLK); c.put(ell(lx, ly, .17, .17), YEL)
+    for sx in (-1, 1): c.put(ell(lx + sx * .065, ly - .05, .024, .036), BLK)
+    c.put(brush([(lx - .1, ly + .03), (lx, ly + .1), (lx + .1, ly + .03)], .036, .02), BLK)
+    export_part(c, outdir, name + '_rig')
+    # ---- the two coat fronts (hung from the shoulders; the rig swings them), each with its half of the jagged collar
+    for sx, tag in ((-1, 'L'), (1, 'R')):
+        c = Card()
+        c.shape(poly([(sx * .5, 1.02), (sx * 1.02, .96), (sx * 1.3, 1.5), (sx * 1.46, 4.72), (sx * .64, 4.72), (sx * .5, 2.4)], .1), NAVY, ink=T, shade=.3, light=(.3 * -sx, -.9))
+        c.line([(sx * .53, 1.5), (sx * .52, 2.6), (sx * .66, 4.68)], .022, (120, 140, 226)); c.line([(sx * .95, 2.2), (sx * 1.02, 3.6), (sx * 1.08, 4.66)], .012, NAVY2)
+        c.shape(poly([(sx * .3, .72), (sx * 1.14, .9), (sx * 1.2, 1.26), (sx * .98, 1.14), (sx * .9, 1.46), (sx * .72, 1.26), (sx * .6, 1.7), (sx * .42, 1.32)], .012), (34, 48, 128), ink=T, shade=.2, cel=(0, .03, TRIM))
+        export_part(c, outdir, name + '_rig_flap' + tag)
+    # ---- the open hand (palm at the origin), for raised-hand beats
+    c = Card(); hp = (0.0, 0.0); hm = ell(0, 0, .3, .29); caps = []
+    for ang, ln, bend in ((-.5, .52, -.1), (-.17, .6, -.04), (.16, .6, .04), (.48, .5, .1)):
+        r0 = (math.sin(ang) * .2, -math.cos(ang) * .2); mid = (math.sin(ang + bend) * (.2 + ln * .55), -math.cos(ang + bend) * (.2 + ln * .55)); tip = (math.sin(ang + bend * 2.2) * (.2 + ln), -math.cos(ang + bend * 2.2) * (.2 + ln))
+        hm = np.maximum(hm, tube([r0, mid, tip], .17, .15)); caps.append(tip)
+    hm = np.maximum(hm, tube([(-.24, .05), (-.4, -.08)], .15, .13)); c.put(grow(hm, .05), NAVY2); c.shape(hm, (238, 226, 222), ink=0, shade=.12, light=(.3, -.9))
+    for t_ in caps: c.put(ell(t_[0], t_[1] + .015, .062, .058), (250, 250, 255))
+    for dx in (-.12, 0, .12): c.put(ell(dx, -.06, .03, .03), (60, 84, 150))
+    c.put(brush([(-.16, .1), (0, .04), (.16, .1)], .03, .012), (60, 84, 150))
+    export_part(c, outdir, name + '_rig_hand')
+
+
 LOOKS = {'surgeon': surgeon, 'surgeon_fist': lambda: surgeon('fist')}
 if __name__ == '__main__':
-    (traced(sys.argv[3]) if sys.argv[1] == 'traced' else LOOKS[sys.argv[1]]()).save(sys.argv[2])
+    if sys.argv[1] == 'rig': rig_parts(sys.argv[3], sys.argv[2])
+    else: (traced(sys.argv[3]) if sys.argv[1] == 'traced' else LOOKS[sys.argv[1]]()).save(sys.argv[2])

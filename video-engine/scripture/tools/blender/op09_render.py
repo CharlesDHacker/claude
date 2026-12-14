@@ -982,7 +982,24 @@ def set_lab(sh, rnd, cam, nfr, ink):
     veils(rnd, cam, mist_mat((.4, .8, .85), .35), 5, ((-5, 5), (2, 7), (.3, 1.2)), (3, 5), 0, nfr)
     motes(rnd, (.6, 1.0, .9), 3, 50, ((-4, 4), (-1, 5), (.3, 3.5)), (.4, .9), nfr)
 
-SETS = dict(jungle=(set_jungle, 'day'), lab=(set_lab, 'hall'), fists=(set_fists, 'dusk'), ice=(set_ice, 'dusk'), magma=(set_magma, 'magma'), duel=(set_duel, 'dusk'), hq=(set_hq, 'day'), elders=(set_elders, 'hall'), sea=(set_sea, 'day'), island=(set_island, 'dusk'))
+def grid_mat(name, c1, c2, scale, mortar=.012, wall=False):
+    """Flat tiles with thin grout lines, as painted (emission): the creator's tiled rooms."""
+    m = bpy.data.materials.new(name); nt = nodes(m); tc = N(nt, 'ShaderNodeTexCoord'); br = N(nt, 'ShaderNodeTexBrick'); br.offset = 0; br.inputs['Scale'].default_value = scale
+    br.inputs['Color1'].default_value = (*c1, 1); br.inputs['Color2'].default_value = (*c1, 1); br.inputs['Mortar'].default_value = (*c2, 1); br.inputs['Mortar Size'].default_value = mortar
+    br.inputs['Brick Width'].default_value = .5; br.inputs['Row Height'].default_value = .5
+    mp = N(nt, 'ShaderNodeMapping'); mp.inputs['Rotation'].default_value = (math.radians(-90) if wall else 0, 0, 0); L(nt, tc.outputs['Object'], mp.inputs['Vector']); L(nt, mp.outputs[0], br.inputs['Vector']); finish(nt, emission(nt, br.outputs['Color'], 1)); return m
+def set_tile(sh, rnd, cam, nfr, ink):
+    """The surgeon's room in the creator's video: blue tiled wall turned a little off square, a pale band, dark wainscot, tiled floor,
+    a monitor with a green pulse, a soft glow behind the cast."""
+    room = bpy.data.objects.new('room', None); bpy.context.scene.collection.objects.link(room)
+    wall = box('wall', (0, 3.2, 2.2), (14, .1, 7), grid_mat('wall', LIN((92, 168, 230)), LIN((40, 104, 180)), 2.2, wall=True)); band = box('band', (0, 3.12, 1.25), (14, .06, .1), emit_mat('band', LIN((206, 226, 246)), 1))
+    wains = box('wains', (0, 3.13, .6), (14, .06, 1.2), grid_mat('wains', LIN((40, 100, 180)), LIN((22, 62, 130)), 2.2, wall=True)); mon = box('monitor', (-1.9, 2.9, 1.55), (.62, .2, .7), emit_mat('mon', LIN((10, 16, 30)), 1))
+    pulse = box('pulse', (-1.9, 2.78, 1.55), (.42, .02, .03), emit_mat('pulse', (.05, 1.0, .35), 2.2))
+    for o_ in (wall, band, wains, mon, pulse): o_.parent = room; o_.visible_shadow = False
+    room.rotation_euler[2] = math.radians(-12)
+    fl = plane('floor', (0, 0, 0), 9, 9, grid_mat('floor', LIN((62, 132, 204)), LIN((40, 100, 172)), 1.6))
+    gl = bpy.data.objects.new('glow', bpy.data.lights.new('glow', 'AREA')); bpy.context.scene.collection.objects.link(gl); gl.data.energy = 260; gl.data.color = (.55, .8, 1.0); gl.data.size = 3; gl.location = (.9, 2.4, 2.6); gl.rotation_euler = (math.radians(100), 0, 0)
+SETS = dict(tile=(set_tile, 'hall'), jungle=(set_jungle, 'day'), lab=(set_lab, 'hall'), fists=(set_fists, 'dusk'), ice=(set_ice, 'dusk'), magma=(set_magma, 'magma'), duel=(set_duel, 'dusk'), hq=(set_hq, 'day'), elders=(set_elders, 'hall'), sea=(set_sea, 'day'), island=(set_island, 'dusk'))
 
 # ---------------- cameras: (pos0, pos1, target0, target1, lens) ----------------
 def mir(c): f = lambda p: (-p[0], p[1], p[2]); return (f(c[0]), f(c[1]), f(c[2]), f(c[3]), c[4])
@@ -1194,6 +1211,10 @@ RIGS = {
  'cloneSnake': dict(fem=1, iris=(240, 200, 40), cuffs=(((90, 255, 170), 1.6, 1.3, .18),), bx=.06, hw=.6, sleeve=LIN((150, 96, 64)), leg=LIN((150, 96, 64)), skin=LIN((150, 96, 64)), shoe=LIN((40, 40, 52))),
  'cloneBear': dict(iris=(250, 200, 70), bx=.06, hw=1.08, sleeve=LIN((26, 26, 40)), leg=LIN((240, 240, 244)), skin=LIN((116, 80, 62)), shoe=LIN((40, 40, 52)), wide=1.6),
  'genius': dict(bx=.06, hw=.74, sleeve=LIN((246, 246, 250)), leg=LIN((60, 56, 80)), skin=LIN((232, 190, 150)), shoe=LIN((40, 36, 48))),
+ # creator-style character on the same skeleton (tools/crcard.py rig parts): thin ink, no sticker layers, thick sleeves, bare legs,
+ # coat fronts on springs, a painted face, the long sword as a 3D rod in the screen-left hand
+ 'surgeonCR': dict(cr=1, painted_face=1, bx=.09, hw=1.1, fw=.3, arm_w=1.6, leg_w=1.12, hand_k=1.45, flaps=(('L', -.88, 1.14), ('R', .88, 1.14)), sword3d='rod', sword_side=-1,
+                   sleeve=LIN((28, 40, 112)), leg=LIN((236, 204, 156)), skin=LIN((242, 206, 164)), shoe=LIN((24, 22, 38))),
  'elder_wig': dict(bx=.06, hw=.68, sleeve=LIN((22, 20, 28)), leg=LIN((22, 20, 28)), skin=LIN((210, 150, 120)), shoe=LIN((20, 18, 24))),
 }
 def sm(x): x = min(1, max(0, x)); return x * x * (3 - 2 * x)
@@ -1393,8 +1414,11 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
         o.scale = (1, 1, FLAT)         # pressed flat like a paper cut-out, so the outline layers behind it stack by depth and never swallow it
         return o, sp
     PARTM, HAIRM, INKM, STM = OL['sil' if SIL else 'part'] * HW, OL['hair'] * HW, OL['ink'] * HW, OL['stick'] * HW; RIMX, RIMY = CUR['d'] * OL['rim'][0] * HW, OL['rim'][1] * HW
+    CR = bool(R.get('cr'))                                # the creator's drawing: one thin dark-navy line, no rim band, no contour ring, no sticker border
+    if CR: PARTM, HAIRM, INKM, STM, RIMX, RIMY = .0145 * HW, .002 * HW, 0.0, 0.0, 0.0, 0.0
     FLAT, DZ = .003, .0004                                # tube flattening, and the depth step between one part's own layers
     rimc = RIM_OF.get(look, CUR['rim']); contm, stickm, rimm = emit_mat('contour', OL['ink_col'], 1), emit_mat('sticker', OL['stick_col'], 1), emit_mat('rimlight', rimc, 1)
+    if CR: inkm = emit_mat('inkcr', (.012, .010, .035), 1); contm = stickm = rimm = inkm
     def flatcopy(name, data, mat, loc):
         o = bpy.data.objects.new(name, data); sc.collection.objects.link(o); o.parent = pl; o.location = loc; o.scale = (1, 1, FLAT); o.visible_shadow = False
         if mat: o.material_slots[0].link = 'OBJECT'; o.material_slots[0].material = mat
@@ -1421,10 +1445,14 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
         return out
     # every part has its own depth slot 1.5 mm apart (its layers take 3 * DZ = 1.2 mm below it), so no part's ink can cut through another part:
     # far arm -1.5, body 0, head 1.5 (face parts up to 2.8), legs 3 / 4.5, feet 6 / 7.5, arms 9 / 10.5, hands 12 / 13.5, fists 15 / 16.5 (mm)
-    arms = {sd: limb('arm', sleeve, .16 * U * wide - .003, (-.0015 if (face and sd < 0) else (.009 if sd < 0 else .0105))) for sd in (-1, 1)}; legs = {sd: limb('leg', legm, .185 * U * wide - .003, (.003 if sd < 0 else .0045)) for sd in (-1, 1)}
-    hands = {sd: blobpart('hand', .2 * U, .19 * U, skin, (.012 if sd < 0 else .0135)) for sd in (-1, 1)}; feet = {sd: blobpart('foot', .34 * U * (1 + (wide - 1) * .7), .14 * U, shoe, (.006 if sd < 0 else .0075)) for sd in (-1, 1)}
+    aw, lw_ = R.get('arm_w', wide), R.get('leg_w', wide); hk = R.get('hand_k', 1.0)
+    arms = {sd: limb('arm', sleeve, .16 * U * aw - .003, (-.0015 if (face and sd < 0) else (.009 if sd < 0 else .0105))) for sd in (-1, 1)}; legs = {sd: limb('leg', legm, .185 * U * lw_ - .003, (.003 if sd < 0 else .0045)) for sd in (-1, 1)}
+    hands = {sd: blobpart('hand', .2 * U * hk, .19 * U * hk, skin, (.012 if sd < 0 else .0135)) for sd in (-1, 1)}; feet = {sd: blobpart('foot', .34 * U * (1 + (lw_ - 1) * .7), .14 * U, shoe, (.006 if sd < 0 else .0075)) for sd in (-1, 1)}
     cuffs = {sd: [(blobpart('cuff', (.16 * U * wide - .003) * rm, (.16 * U * wide - .003) * rm, emit_mat('cuff', LIN(col_), em), (.0108 if sd < 0 else .0123)), k_) for (col_, em, rm, k_) in R.get('cuffs', ())] for sd in (-1, 1)}      # rolled sleeves and glowing armbands
-    if not SIL: outline_card(body, body_look, hip, mx, 0, rimc); outline_card(head, head_look, neck, mx, .0015, rimc, head=True)
+    if not SIL and not CR: outline_card(body, body_look, hip, mx, 0, rimc); outline_card(head, head_look, neck, mx, .0015, rimc, head=True)
+    flaps = []                                          # coat fronts: their own cards hung from the shoulders, swung by springs (the creator's coat follows the arm and lags the body)
+    for tag, fx_, fy_ in R.get('flaps', ()):
+        fm_, _ = card_mat(body_look + '_flap' + tag, False); piv = M2(fx_, fy_); flaps.append((quad_obj('flap', body_look + '_flap' + tag, fm_, piv, pl, .0009, mx), piv, -1 if fx_ < bx else 1))
     if os.environ.get('OP09_NOBODY'): body.hide_render = head.hide_render = True          # debug: limbs and outline layers only
     props = {}; su = .72 * U
     def HP(hx, hy): q = M2(hx * .72, hy * .72 + .3); return ((q[0] - neck[0]) * mx, q[1] - neck[1])      # head art units -> the head object's own space
@@ -1433,7 +1461,7 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
         eg = emit_mat('sileye', (.85, .95, 1.0), 2.2)
         for ex_ in (-.27, .27):
             for o_ in disc_obj('eye', .075 * U, .035 * U, eg, eg, head, .0004): o_.location.x, o_.location.y = HP(ex_, -.02)
-    else:     # the acting face
+    elif not R.get('painted_face'):     # the acting face (a creator-style head carries its own painted face for now)
         white, mdark = emit_mat('eyewhite', (.97, .95, .9), .95), emit_mat('mouthdark', (.32, .04, .07), .9); EY = .03 if look == 'fleetAdm' else -.02
         eyes = [] if look == 'iceAdm_nap' else ([(.5, -.04, -1)] if face else [(-.27, EY, -1), (.27, EY, 1)])       # (x, y, which end of the lid is the inner one)
         FR = dict(eyes=[], mouth=(.67, .5, .3) if face else (0, .49, .4))
@@ -1461,7 +1489,20 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
     for sd in prop_sides:
         pm_, _ = card_mat(body_look + '_prop', MAG); anchor = M2(0, 0); props[sd] = quad_obj('prop', body_look + '_prop', pm_, anchor, pl, .015, mx); outline_card(props[sd], body_look + '_prop', anchor, mx, .015 + (.0015 if sd > 0 else 0), rimc)
     SW = None
-    if R.get('sword3d'):   # his real sword (docs/ref/op10/swordsman_sword_ref.jpg): a huge curved black blade longer than he is, a pale blue edge band,
+    SWSD = R.get('sword_side', 1)
+    if R.get('sword3d') == 'rod':   # the surgeon's long sword as the creator shows it: a real 3D rod stood beside him, gripped low, taller than his hat
+        SW = bpy.data.objects.new('sword', None); sc.collection.objects.link(SW); SW.parent = pl; SW.rotation_euler[2] = math.radians(5.5)
+        rx90 = (math.radians(90), 0, 0); blk, whi, gold, red = emit_mat('rodblack', (.012, .011, .022), 1), emit_mat('rodwhite', (.9, .9, .96), 1), emit_mat('rodgold', (.9, .55, .04), 1), emit_mat('rodred', (.75, .03, .04), 1)
+        sb = cyl('scabbard', (0, .66, 0), .03, 2.16, blk, 14, rx90, sm=True); sb.parent = SW; inkhull(sb, ink, .006)
+        for k in range(8):                               # the wrapped hilt: black and white bands
+            hb = cyl('hilt', (0, 1.78 + k * .075, 0), .026, .075, whi if k % 2 else blk, 12, rx90, sm=True); hb.parent = SW
+        for k in range(7):                               # white crosses down the scabbard
+            for a_ in (45, -45): xb = box('cross', (0, -.2 + k * .29, .031), (.045, .009, .003), whi); xb.parent = SW; xb.rotation_euler[2] = math.radians(a_)
+        for a_ in (0, 90): gd = box('guard', (0, 1.74, 0), (.3, .03, .03), gold); gd.parent = SW; gd.rotation_euler[1] = math.radians(a_); inkhull(gd, ink, .006)
+        for (dx_, dz_) in ((0, 0), (-.06, 0), (.06, 0), (0, .05)): tf = ball('tuft', (dx_, 1.6, dz_), .055, whi); tf.parent = SW; inkhull(tf, ink, .006)
+        ts = cyl('tassel', (.06, 1.36, .03), .03, .1, red, 10, rx90, r2=.004); ts.parent = SW; inkhull(ts, ink, .005)
+        for o_ in SW.children: o_.visible_shadow = False
+    elif R.get('sword3d'):   # his real sword (docs/ref/op10/swordsman_sword_ref.jpg): a huge curved black blade longer than he is, a pale blue edge band,
         # a long gold cross-guard, a long white wrapped grip and a gold pommel, carried over his shoulder. Built in 3D and lit with the scene.
         SW = bpy.data.objects.new('sword', None); sc.collection.objects.link(SW); SW.parent = pl; SW.rotation_euler[2] = math.radians(-38)
         blk, edge, goldm = toon_mat('swordblack', (.07, .07, .1), .25), emit_mat('swordedge', (.62, .84, 1.0), 1.3), toon_mat('swordgold', (1.0, .8, .25), .5)
@@ -1528,13 +1569,14 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
         def lean_pt(p):  dx_, dy_ = p[0] - hip[0], p[1] - hip[1]; return (hip[0] + dx_ * ct - dy_ * st, hip[1] + dx_ * st + dy_ * ct)
         body.rotation_euler[2] = th * mx; body.keyframe_insert('rotation_euler', frame=f)
         nk = lean_pt(neck); head.location = ((nk[0] + c['hd'][0] * U) * mx, nk[1] + c['hd'][1] * U, .0015); head.rotation_euler[2] = (th * .6 - math.radians(c['tilt'])) * mx; head.keyframe_insert('location', frame=f); head.keyframe_insert('rotation_euler', frame=f)
+        HS = {}
         for sd in (-1, 1):
             S = lean_pt(M2(bx + sd * (hw - .1), 1.22)); T = M2(*c['h'][sd]); T = (T[0] + (nk[0] - neck[0]) * .5, T[1])
             E, T = ik2(S, T, A1, A2, lambda e, sd=sd: -e[1] * 1.0 + sd * e[0] * .6)            # elbow hangs down and out
             if MOV:                                                                             # captured arm, unless an act places this hand on purpose
                 nu, nv = m['arm'][sd]; Em = (S[0] + nu[0] * A1, S[1] + nu[1] * A1); Tm = (Em[0] + nv[0] * A2, Em[1] + nv[1] * A2)
-                w_ = 1.0 if (SW is not None and sd == 1) else min(1.0, c['own'][sd]); E, T = lerp2(Em, E, w_), lerp2(Tm, T, w_)
-            if OLD and not (SW is not None and sd == 1):                                        # old pose angles: upper arm out from hanging, forearm relative; turned with the body
+                w_ = 1.0 if (SW is not None and sd == SWSD) else min(1.0, c['own'][sd]); E, T = lerp2(Em, E, w_), lerp2(Tm, T, w_)
+            if OLD and not (SW is not None and sd == SWSD):                                        # old pose angles: upper arm out from hanging, forearm relative; turned with the body
                 a_, b_ = o_['Q'][0 if sd < 0 else 1]; rt = lambda v: (v[0] * ct - v[1] * st, v[0] * st + v[1] * ct)
                 u_ = rt((math.sin(a_) * sd, -math.cos(a_))); v_ = rt((math.sin(a_ + b_) * sd, -math.cos(a_ + b_)))
                 E = (S[0] + u_[0] * A1, S[1] + u_[1] * A1); T = (E[0] + v_[0] * A2, E[1] + v_[1] * A2)
@@ -1546,7 +1588,9 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
             for (objs, k_) in cuffs[sd]:
                 for o in objs: o.location.x, o.location.y = T[0] + (E[0] - T[0]) * k_ + o['ox'], T[1] + (E[1] - T[1]) * k_ + o['oy']; o.keyframe_insert('location', frame=f)
             if sd in props: po = props[sd]; po.location = (T[0], T[1] + .03, .015 + (.0015 if sd > 0 else 0)); po.keyframe_insert('location', frame=f)
-            if SW is not None and sd == 1: SW.location = (T[0], T[1] + .02, -.0035)      # behind the head and body: the blade rests over his shoulder; SW.keyframe_insert('location', frame=f)
+            if SW is not None and sd == SWSD and R.get('sword3d') == 'rod': SW.location = (T[0], T[1], .02); SW.keyframe_insert('location', frame=f)      # stood in front of the body; the fist is drawn over it
+            HS[sd] = (S, T)
+            if SW is not None and sd == SWSD and R.get('sword3d') != 'rod': SW.location = (T[0], T[1] + .02, -.0035)      # behind the head and body: the blade rests over his shoulder; SW.keyframe_insert('location', frame=f)
             Hh = M2(bx + sd * (.06 if face else .28), 2.98); F = M2(*c['f'][sd])
             K, F = ik2(Hh, F, L1, L2, (lambda e: e[0]) if face else (lambda e, sd=sd: sd * e[0] * (1 if abs(F[0] - Hh[0]) < .25 * U else 0) + e[0] * (F[0] - Hh[0])))   # side-on: knees bend forward; front-on: outward
             if MOV and c['legown'] < 1:
@@ -1554,6 +1598,12 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
             Hh, K, F = XM(Hh), XM(K), XM(F)
             setlimb(legs[sd][1], Hh, K, F, f, legs[sd][2])
             for o in feet[sd]: o.location.x, o.location.y = F[0] + (mx * .16 * U if face else sd * .1 * U) + o['ox'], F[1] + .03 + o['oy']; o.keyframe_insert('location', frame=f)
+        for fo, piv, fsd in flaps:                                                              # coat fronts: pulled up and out by a raised arm, lagging the body, overshooting, settling
+            S_, T_ = HS[fsd * mx] if (fsd * mx) in HS else HS[fsd]; rise = max(0.0, min(1.0, (T_[1] - S_[1]) / (1.3 * U) + .15)); out_ = max(0.0, min(1.0, abs(T_[0] - S_[0]) / (1.2 * U)))
+            tgt = fsd * (.2 * rise + .1 * out_ * rise) - th * .55 - fsd * .0 + .9 * (SP.get(('flapdx', fsd), (c['dx'], 0))[0] - c['dx'])
+            SP[('flapdx', fsd)] = (SP.get(('flapdx', fsd), (c['dx'], 0))[0] * .7 + c['dx'] * .3, 0)
+            ang = spring(('flap', fsd), tgt, .2, .78); pv = lean_pt(piv); fo.location = (pv[0] * mx, pv[1], .0009); fo.rotation_euler[2] = (th + ang) * mx
+            fo.keyframe_insert('location', frame=f); fo.keyframe_insert('rotation_euler', frame=f)
         if FR:                                                                                  # pose the face
             fc = face_at(facts, t, dface, seed); op = max(.05, fc['eo'])
             for E_ in FR['eyes']:
@@ -1631,6 +1681,7 @@ def burst(cam, t0, big=False, loc=(0, -.5, 1.35), k=1.0):
 # per-set mood for the creator's finish (lift/gamma/gain colour balance, the haze colour distance fades into, mist start/depth in metres)
 MOOD = {
  'jungle': dict(lift=(.98, .97, 1.04), gamma=(1.0, 1.0, 1.02), gain=(1.08, 1.02, .94), haze=(.62, .8, 1.0), haze_k=.32, mist=(10, 70), sat=1.18, contrast=10, vig=.42, bloom=.55),
+ 'tile':   dict(lift=(.98, 1.0, 1.04), gamma=(1.0, 1.0, 1.02), gain=(1.0, 1.02, 1.05), haze=(.5, .72, .95), haze_k=.15, mist=(6, 30), sat=1.08, contrast=5, vig=.4, bloom=.5),
  'lab':    dict(lift=(.9, 1.0, 1.08), gamma=(.94, 1.0, 1.04), gain=(.9, 1.04, 1.06), haze=(.24, .52, .58), haze_k=.6, mist=(4, 22), sat=1.15, contrast=14, vig=.5, bloom=.7),
 }
 KEYDIR = [None]
