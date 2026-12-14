@@ -316,6 +316,20 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   sleeve and pant tubes with a line behind, real plank and dirt textures, one hard sun, shadow twins behind the cards,
   a camera that glides in and lands, keyed acting with anticipation and settle, breathing, sway, blinks). Proportions
   measured on his frame. Sheet: `docs/design/rick_scratch_v1.jpg`.
+- **"Sleeves shouldn't wrap around its body"**, **"is the sleeves supposed to be 3d? Arms and limbs i mean"**: in Rick's
+  rig the limbs are 3D curve tubes with a flat ink material, so they read as drawn lines. Ours were lit like solid objects and
+  their shoulders sat at the body's edge, so they bowed round its side. Now: flat unlit limbs with the line just behind them;
+  shoulders inside the body, arms hanging over its front.
+- **"The entire point of this was so you have a base... turn the character into the guy whos ability is room"**, then
+  **"Yikes that's bad bro"** on the first try (a tiny toy in the frame, washed-out skin, a coat skirt that hid the egg,
+  a dome of glare). Then: **"Take inspiration from the anime creator who i'll now be calling kaels designs and how he puts
+  the limbs body and head shape together."** Rebuilt as `tools/rick/kael.py` from Kael's own frame of the surgeon
+  (`docs/design/trace_surgeon/frame.png`): a big wide head straight on a black turtleneck (no neck, no egg), square
+  shoulders as wide as the head, the long open coat as its own shape with the yellow top showing, THICK coloured sleeves
+  and big drawn hands (open palm, fist round the sword), short sturdy legs, his lash-wing eyes and brush smirk, the tall
+  spotted hat with the bead band. It runs on the Rick machinery (`tools/rick/scene.py` reads the build's `rig.json`): a lit
+  plank room, the sword as the only 3D prop, the room as a pale-blue dome bursting from the raised palm.
+  Sheet: `docs/design/room_surgeon_kael_v1.jpg`. Name the anime creator "Kael" from now on.
 
 ## Standing decisions
 
