@@ -1229,7 +1229,7 @@ RIGS = {
  'warden': dict(bx=.06, hw=.86, sleeve=LIN((38, 38, 54)), leg=LIN((30, 30, 44)), skin=LIN((176, 190, 212)), shoe=LIN((20, 18, 26)), wide=1.35, hand_k=1.25,
                 cuffs=(((206, 208, 220), .9, 1.3, .22), ((140, 40, 66), .9, 1.3, 1.0))),   # OP11 poison warden: black sleeves, a maroon armband, grey cuffs, blue-grey hands
  'rubberKid': dict(brow_w=0.28, brow_h=.08, mouth_w=.52,  leg_len=.8, bx=.06, hw=.72, sleeve=LIN((240, 196, 150)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.36, hip_w=.44, fw=.5),   # OP12 rubber hero: bare arms and shins, sandals
- 'rubberWhite': dict(dot_eyes=1, arc_eyes=1, grin_smile=1, facemap={'neutral': 'kind', 'alert': 'kind', 'bored': 'kind', 'sad': 'kind', 'angry': 'grin', 'happy': 'grin', 'smug': 'grin'}, mouth_w=.66,  leg_len=.8, bx=.06, hw=.72, sleeve=LIN((240, 196, 150)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.36, hip_w=.44, fw=.5, jelly=1),        # the awakened form: white sleeves with a puffy cloud cuff
+ 'rubberWhite': dict(arc_eyes=1, grin_smile=1, brow_w=0.26, brow_h=.065, eye_rx=.22, eye_ry=.15, lid_w=.42, lid_h=.1, lower_lid=1, ringeye=(206, 44, 64), facemap={'neutral': 'kind', 'alert': 'kind', 'bored': 'kind', 'sad': 'kind', 'angry': 'grin', 'happy': 'grin', 'smug': 'grin'}, mouth_w=.66,  leg_len=.8, bx=.06, hw=.72, sleeve=LIN((240, 196, 150)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.36, hip_w=.44, fw=.5, jelly=1),        # the awakened form: white sleeves with a puffy cloud cuff
  'rubberOld': dict(brow_w=0.26, brow_h=.07,  leg_len=.8, bx=.06, hw=.6, hip_w=.38, fw=.42, sleeve=LIN((222, 186, 156)), leg=LIN((222, 186, 156)), skin=LIN((222, 186, 156)), shoe=LIN((150, 108, 66)), hip_y=3.36, arm_len=.92),
  'dragonEmp': dict(brow_w=0.4, bx=.06, hw=1.12, hip_y=3.95, leg_len=.55, sleeve=LIN((214, 166, 128)), sleeve_r=LIN((196, 62, 44)), leg=LIN((74, 84, 78)), skin=LIN((214, 166, 128)), shoe=LIN((20, 18, 24)), wide=1.6, hand_k=1.4, hip_w=.5, fw=.55, sh_y=1.0,
                 cuffs=(((24, 22, 30), .9, 1.35, .2), ((210, 180, 60), 1.1, 1.0, .27))),      # the dragon emperor: bare arms (the left in red scale tattoo), black spiked wristbands with a gold edge
@@ -1545,6 +1545,7 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
                 for o_ in pu: o_.data.materials[0] = emit_mat('ringred', LIN(R['ringeye']), 1.0) if o_ is pu[1] else inkm
                 disc_obj('ringcore', .066 * su, .072 * su, inkm, inkm, pu[1], .0003)      # a big dark pupil inside a thin red ring (friendly, not wild)
                 for o_ in disc_obj('ringglint', .022 * su, .022 * su, white, white, pu[1], .0005): o_.location.x, o_.location.y = -.03 * su, .035 * su
+            ll = None
             if R.get('lower_lid'):    # Kael's eye: a thin line under the eye as well as the heavy upper lid
                 ll = rect_obj('lowlid', R.get('eye_rx', .24) * 1.7 * su, .024 * su, inkm, head, .0011); ll.location.x, ll.location.y = HP(ex_, ey_ + R.get('eye_ry', .21) * .95)
             arc = None
@@ -1554,7 +1555,7 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
                     a_ = math.radians(15 + 150 * k / 12); vv.append((bm.verts.new((math.cos(a_) * (rr + th_ / 2), math.sin(a_) * (rr + th_ / 2) * .9 - .06 * su, 0)), bm.verts.new((math.cos(a_) * (rr - th_ / 2), math.sin(a_) * (rr - th_ / 2) * .9 - .06 * su, 0))))
                 for k in range(12): bm.faces.new([vv[k][0], vv[k + 1][0], vv[k + 1][1], vv[k][1]])
                 arc = _mesh_obj('joyarc', bm, (0, 0, 0), inkm); arc.parent = head; arc.location = (*HP(ex_, ey_), .0012); arc.visible_shadow = False
-            FR['eyes'].append(dict(c=HP(ex_, ey_), e=e_, dsc=dsc, pu=pu, lid=lid, br=br, by=HP(ex_, ey_ - .37)[1], arc=arc))
+            FR['eyes'].append(dict(c=HP(ex_, ey_), e=e_, dsc=dsc, pu=pu, lid=lid, br=br, by=HP(ex_, ey_ - .37)[1], arc=arc, ll=ll))
         mxp, myp, mw = FR['mouth']; FR['mc'] = HP(mxp, myp); FR['mw'] = mw * su
         if R.get('fem'): FR['mw'] = mw * su * .7
         FR['line'] = curve('mouth', emit_mat('lips', (.55, .12, .18), 1) if R.get('fem') else inkm, .03 * su, .0008, head, 5); FR['open'] = disc_obj('mopen', .19 * su, .17 * su, mdark, inkm, head, .0008)
@@ -1711,6 +1712,8 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
                 if E_.get('arc') is not None:
                     shut = op < .3; E_['arc'].scale = (1, 1, 1) if shut else (0, 0, 0); E_['arc'].keyframe_insert('scale', frame=f)
                     for o in E_['pu'] + E_['dsc']: o.scale = (0, 0, 0) if shut else o.scale; o.keyframe_insert('scale', frame=f)
+                    for o in ([E_['ll']] if E_.get('ll') is not None else []): o.scale = (0, 0, 0) if shut else (1, 1, 1); o.keyframe_insert('scale', frame=f)
+                if E_.get('arc') is not None: E_['lid'].scale = (0, 0, 0) if op < .3 else (1, 1, 1); E_['lid'].keyframe_insert('scale', frame=f)
                 lid = E_['lid']; lid.location.x, lid.location.y = cx_, cy_ + .168 * su * op - .01 * su; lid.rotation_euler[2] = math.radians(fc['sl']) * e_; lid.keyframe_insert('location', frame=f); lid.keyframe_insert('rotation_euler', frame=f)
                 br = E_['br']; br.location.x, br.location.y = cx_, E_['by'] + fc['by'] * su + (.05 * su if (dface == 'smug' and E_['e'] > 0) else 0); br.rotation_euler[2] = math.radians(fc['ba']) * e_; br.keyframe_insert('location', frame=f); br.keyframe_insert('rotation_euler', frame=f)
             jd = max(0.0, act_env(acts, 'jaw', t, .12, .8, .25)) + .7 * max(0.0, act_env(acts, 'pop', t, .1, .8, .2))   # jaw drops to the floor
