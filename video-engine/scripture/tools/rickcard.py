@@ -1161,9 +1161,10 @@ def rubber_kid(white=False, old=False):
             for k in range(3): d.line(spline([(-.4, -.42 + k * .1), (0, -.46 + k * .1), (.4, -.42 + k * .1)], n=6, closed=False), fill=(176, 140, 126, 255), width=int(.018 * R))
     def hair_cap(hl):                           # white form: the hair over the top of the head, covering the head's outline, fringe in rounded tongues
         pts = [(-1.3, .1), (-1.32, -.6), (-1.0, -1.3), (0, -1.5), (1.0, -1.3), (1.32, -.6), (1.3, .1), (1.04, -.05)]
-        for k in range(6): x_ = .86 - k * .36; pts += [(x_ - .06, -.52 + .04 * (k % 2)), (x_ - .2, -.3 - .06 * (k % 2))]
+        for k in range(6): x_ = .86 - k * .36; pts += [(x_ - .06, -.6 + .04 * (k % 2)), (x_ - .2, -.44 - .06 * (k % 2))]
         pts += [(-1.06, -.05)]
-        cp = spline(pts, n=6); inked(hl, cp, HAIR, w=.05, heavy=(.02, .03)); shade(hl, cp, .24, tone=(.78, .72, .98))
+        cp = spline(pts, n=6); fill(hl, cp, HAIR); shade(hl, cp, .24, tone=(.78, .72, .98))      # no black edge: the fringe's lower edge is only a soft lavender shade, never a line across the forehead
+        clip_paint(hl, cp, lambda d_, l: d_.line(cp[len(cp) // 2:] , fill=(206, 196, 240, 255), width=int(.03 * R)))
         d_ = ImageDraw.Draw(hl)
         for k, (x_, y_, r_) in enumerate(((-.6, -.95, .18), (.1, -1.1, .2), (.75, -.9, .17))):
             d_.line(spline([(x_ + r_ * math.cos(t_ * .6 + k) * (1 - t_ / 17), y_ + r_ * math.sin(t_ * .6 + k) * (1 - t_ / 17)) for t_ in range(17)], n=3, closed=False), fill=LAVD, width=int(.028 * R))
