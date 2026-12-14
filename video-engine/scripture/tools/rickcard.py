@@ -1132,7 +1132,7 @@ def rubber_kid(white=False, old=False):
                 a_ = math.pi * (1.0 + 1.0 * k / 22); r_ = 1.75 + .5 * math.sin(k * 1.9) ** 2 + .6 * (1 - abs(k - 11) / 11)
                 pts.append((math.cos(a_) * r_ * 1.05, -.2 + math.sin(a_) * r_ * 1.12))
             pts = [(-.9, .75), (-1.45, .5)] + pts + [(1.45, .5), (.9, .75)]
-            mass = spline(pts, n=8); inked(hairl, mass, HAIR, w=.055, heavy=(.03, .03)); shade(hairl, mass, .3, tone=(.78, .72, .98))
+            mass = spline(pts, n=8); inked(hairl, mass, HAIR, w=.055, heavy=(.03, .03)); shade(hairl, mass, .13, tone=(.8, .75, .98))
             for k, (x_, y_, r_) in enumerate(((-.95, -.95, .26), (-.35, -1.45, .28), (.32, -1.5, .3), (.92, -1.05, .26), (-1.2, -.3, .2), (1.2, -.35, .2), (0, -1.05, .22), (-.65, -1.25, .18), (.62, -1.3, .18))):
                 clip_paint(hairl, mass, lambda d_, l, x_=x_, y_=y_, r_=r_, k=k: d_.line(spline([(x_ + r_ * math.cos(t_ * .6 + k) * (1 - t_ / 17), y_ + r_ * math.sin(t_ * .6 + k) * (1 - t_ / 17)) for t_ in range(17)], n=3, closed=False), fill=LAVD, width=int(.03 * R)))
             if RIG: HAIRL[0] = hairl
@@ -1159,15 +1159,23 @@ def rubber_kid(white=False, old=False):
                 for k in range(3): d.arc([P(s_ * .5 - .24, .12 + k * .1), P(s_ * .5 + .24, .3 + k * .1)], 20, 160, fill=(170, 130, 120, 255), width=int(.02 * R))
                 d.line(spline([(s_ * .25, .62), (s_ * .4, .82), (s_ * .32, 1.0)], n=6, closed=False), fill=(170, 130, 120, 255), width=int(.022 * R))
             for k in range(3): d.line(spline([(-.4, -.42 + k * .1), (0, -.46 + k * .1), (.4, -.42 + k * .1)], n=6, closed=False), fill=(176, 140, 126, 255), width=int(.018 * R))
-    def hair_cap(hl):                           # white form: the hair over the top of the head, covering the head's outline, fringe in rounded tongues
-        pts = [(-1.3, .1), (-1.32, -.6), (-1.0, -1.3), (0, -1.5), (1.0, -1.3), (1.32, -.6), (1.3, .1), (1.04, -.05)]
-        for k in range(6): x_ = .86 - k * .36; pts += [(x_ - .06, -.6 + .04 * (k % 2)), (x_ - .2, -.44 - .06 * (k % 2))]
-        pts += [(-1.06, -.05)]
-        cp = spline(pts, n=6); fill(hl, cp, HAIR); shade(hl, cp, .24, tone=(.78, .72, .98))      # no black edge: the fringe's lower edge is only a soft lavender shade, never a line across the forehead
-        clip_paint(hl, cp, lambda d_, l: d_.line(cp[len(cp) // 2:] , fill=(206, 196, 240, 255), width=int(.03 * R)))
-        d_ = ImageDraw.Draw(hl)
-        for k, (x_, y_, r_) in enumerate(((-.6, -.95, .18), (.1, -1.1, .2), (.75, -.9, .17))):
-            d_.line(spline([(x_ + r_ * math.cos(t_ * .6 + k) * (1 - t_ / 17), y_ + r_ * math.sin(t_ * .6 + k) * (1 - t_ / 17)) for t_ in range(17)], n=3, closed=False), fill=LAVD, width=int(.028 * R))
+    def hair_cap(hl):                           # white form: the front of the hair. Flame locks sweep from a centre part over the forehead and
+        # temples and run straight into the big mass behind: same white, no edge where it leaves the head, no hood shape
+        d_ = ImageDraw.Draw(hl); SKSH = (212, 160, 122, 255); head = blob(0, .02, 1.0, 1.03, HEAD_WOB)
+        tips = [(.98, -.02, .2), (.62, -.36, .26), (.24, -.46, .24), (-.1, -.3, .3), (-.5, -.44, .24), (-.84, -.3, .24), (-1.02, 0, .16)]      # (x, y of each lock's tip, its width), right to left
+        def fringe(dy=0.0):
+            pts = [(-1.2, -.3), (-1.34, -.8), (-1.05, -1.36), (-.4, -1.6), (.4, -1.6), (1.05, -1.36), (1.34, -.8), (1.2, -.3)]
+            for k, (tx, ty, w_) in enumerate(tips):
+                pts += [(tx + w_ * .9, ty - .34 + dy), (tx + w_ * .25, ty - .1 + dy), (tx, ty + dy), (tx - w_ * .55, ty - .26 + dy)]
+            return spline(pts, n=5)
+        clip_paint(hl, head, lambda dd, l: dd.polygon(fringe(.09), fill=SKSH))          # the hair's soft shadow on his forehead
+        cp = fringe(); fill(hl, cp, HAIR)
+        for k, (tx, ty, w_) in enumerate(tips):         # each lock: a thin plum edge along its lower side only where it lies on the face, a lavender crease running up into the hair
+            edge = spline([(tx + w_ * .9, ty - .34), (tx + w_ * .25, ty - .1), (tx, ty), (tx - w_ * .55, ty - .26)], n=8, closed=False)
+            clip_paint(hl, head, lambda dd, l, edge=edge: dd.line(edge, fill=(96, 84, 150, 255), width=int(.03 * R)))
+            d_.line(spline([(tx - w_ * .5, ty - .3), (tx - w_ * .2, ty - .62), (tx * .9 + .1, ty - .95)], n=8, closed=False), fill=LAV, width=int(.024 * R))
+        for k, (x_, y_, r_) in enumerate(((-.55, -1.05, .17), (.15, -1.2, .19), (.8, -.95, .16))):
+            d_.line(spline([(x_ + r_ * math.cos(t_ * .6 + k) * (1 - t_ / 17), y_ + r_ * math.sin(t_ * .6 + k) * (1 - t_ / 17)) for t_ in range(17)], n=3, closed=False), fill=LAVD, width=int(.026 * R))
     hshape = blob(0, .06, .88, 1.08, ((4, .05, math.pi), (2, .05, 0))) if old else None
     hl = g_head(img, SK, 'kind', back=back, front=front, face_extra=extra, hat=hair_cap if white else straw_hat(), shape=hshape)
     g_place_head(img, hl, HS=.84, DY=.2)
