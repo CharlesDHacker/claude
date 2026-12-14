@@ -1221,6 +1221,8 @@ RIGS = {
  # the Rick's clips body with a skin tone, sleeves and pants (tools/crcard.py rick_base): his proportions, one dark-plum line, no sticker layers
  'rickBase': dict(cr=1, ink_w=.022, ink_col=LIN((27, 22, 34)), head_s=1.0, head_dy=0.0, dot_eyes=1, bx=.0, hw=.98, sh_y=1.12, fw=.32, hip_w=.36, hip_y=2.5, leg_len=1.2,
                   arm_len=1.08, arm_w=.36, leg_w=.32, hand_k=.42, foot_k=(.8, .55), sleeve=LIN((58, 104, 186)), leg=LIN((62, 66, 88)), skin=LIN((236, 192, 152)), shoe=LIN((30, 26, 36))),
+ 'surgeon': dict(bx=.06, hw=.7, sleeve=LIN((34, 48, 128)), leg=LIN((232, 212, 170)), skin=LIN((232, 190, 150)), shoe=LIN((26, 22, 30)),
+                 cuffs=(((44, 60, 150), .9, 1.3, .12),)),   # OP11 the surgeon: navy coat sleeves, cream trousers, his long sword
  'warden': dict(bx=.06, hw=.86, sleeve=LIN((38, 38, 54)), leg=LIN((30, 30, 44)), skin=LIN((176, 190, 212)), shoe=LIN((20, 18, 26)), wide=1.35, hand_k=1.25,
                 cuffs=(((206, 208, 220), .9, 1.3, .22), ((140, 40, 66), .9, 1.3, 1.0))),   # OP11 poison warden: black sleeves, a maroon armband, grey cuffs, blue-grey hands
  'elder_wig': dict(bx=.06, hw=.68, sleeve=LIN((22, 20, 28)), leg=LIN((22, 20, 28)), skin=LIN((210, 150, 120)), shoe=LIN((20, 18, 24))),
@@ -1356,7 +1358,7 @@ FACES = {
  'smug': dict(eo=.56, sl=0, by=.05, ba=-5, ms=.7, mo=0, mt=0, pw=1), 'sleep': dict(eo=.05, sl=0, by=0, ba=-5, ms=0, mo=.42, mt=0, pw=1),
  'sad': dict(eo=.7, sl=-8, by=.02, ba=-17, ms=-.7, mo=0, mt=0, pw=1),
 }
-DEFFACE = {'warden': 'angry', 'cloneShark': 'angry', 'cloneHawk': 'bored', 'cloneSnake': 'smug', 'cloneBear': 'neutral', 'genius': 'happy', 'iceAdm': 'bored', 'iceAdm_nap': 'sleep', 'magmaAdm': 'angry', 'fleetAdm': 'kind', 'marine': 'alert'}
+DEFFACE = {'warden': 'angry', 'surgeon': 'smug', 'cloneShark': 'angry', 'cloneHawk': 'bored', 'cloneSnake': 'smug', 'cloneBear': 'neutral', 'genius': 'happy', 'iceAdm': 'bored', 'iceAdm_nap': 'sleep', 'magmaAdm': 'angry', 'fleetAdm': 'kind', 'marine': 'alert'}
 def face_at(acts, t, default, seed):
     """Expression at time t. Acts set faces by themselves (a punch is rage -> shout, a hit is pain); ['face', t, name] sets one by hand.
     Faces swap in 2 frames (the creator's rule: no slow melts)."""
@@ -1573,7 +1575,7 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
         if MOV:                                                                                 # the capture: body lean, head, hips dropping into bent knees, feet planted
             m = MOV.at(t, bool(face)); c['lean'] += m['lean']; c['tilt'] += m['tilt']; c['hop'] += LEGM * m['drop']; c['dx'] += max(-.3, min(.3, LEGM * m['plant']))
         if pw: q = min(1, max(0, (t - pw[0]) / pw[1])); tv.outputs[0].default_value = -.02 + tmax * (1 - (1 - q) ** 2); tv.outputs[0].keyframe_insert('default_value', frame=f)
-        sq = c['squash']; pl.location = (x0 + c['dx'] * (face or 1), y0, .01 + c['hop']); pl.scale = (s_ * c['flip'] / math.sqrt(sq), s_ * sq, s_); pl.keyframe_insert('location', frame=f); pl.keyframe_insert('scale', frame=f)
+        sq = c['squash']; pl.location = (x0 + c['dx'] * (face or 1), y0, .01 + c['hop'] - cdef.get('sink', 0))      # sink: sitting on a toilet, standing in a tub; pl.scale = (s_ * c['flip'] / math.sqrt(sq), s_ * sq, s_); pl.keyframe_insert('location', frame=f); pl.keyframe_insert('scale', frame=f)
         tw.location = (x0 + c['dx'] * (face or 1), y0, .01 + c['hop']); tw.scale = (s_, s_, s_); tw.keyframe_insert('location', frame=f)
         th = -math.radians(c['lean']); ct, st = math.cos(th), math.sin(th)
         def lean_pt(p):  dx_, dy_ = p[0] - hip[0], p[1] - hip[1]; return (hip[0] + dx_ * ct - dy_ * st, hip[1] + dx_ * st + dy_ * ct)
@@ -1670,6 +1672,56 @@ def old_fx(OLD, pl, curve, inkm, HANDS, bx, nfr):
             rg.scale = (0, 0, 0); rg.keyframe_insert('scale', frame=max(1, f0 - 1))
             for f, k_ in ((f0, .3), (f0 + 4, 1.3 * fx.get('size', 1)), (f0 + 8, 0)): rg.scale = (k_, k_ * .32, k_); rg.keyframe_insert('scale', frame=f)
 
+def op11_fx(fx, rnd, cam, nfr):
+    """OP11 effects, 'name:t0' (seconds from the shot start):
+    room     a pale-blue dome with a bright rim grows from above the cast's raised hand to cover the set, overshoots and settles
+    heart    a red cartoon heart pops out beside the surgeon's hand and beats (from the set module's PROPS, else a built heart)
+    poison   purple glowing blobs and drips rise round the warden, with a purple light pulsing on him
+    strawhat a straw hat lies in a bubbling purple puddle in front of the cast"""
+    name, t0 = fx.split(':')[0], float(fx.split(':')[1]); f0 = 1 + int(t0 * FPS); sc = bpy.context.scene
+    if name == 'room':
+        m = bpy.data.materials.new('room'); nt = nodes(m); lw = N(nt, 'ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .3
+        pw = mth(nt, 'POWER', lw.outputs['Facing'], 3.0); ad = N(nt, 'ShaderNodeMath', operation='MULTIPLY_ADD', use_clamp=True); L(nt, pw, ad.inputs[0]); ad.inputs[1].default_value = 1.0; ad.inputs[2].default_value = .08
+        em = emission(nt, (.45, .82, 1.0), 2.6); tr = N(nt, 'ShaderNodeBsdfTransparent'); finish(nt, mixsh(nt, ad.outputs[0], tr.outputs[0], em))
+        bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=32, radius=1); dome = _mesh_obj('room', bm, (0, 0, 0), m, smooth=True)
+        for k in ('visible_shadow', 'visible_diffuse', 'visible_glossy'): setattr(dome, k, False)
+        lt = bpy.data.objects.new('roomlight', bpy.data.lights.new('roomlight', 'POINT')); sc.collection.objects.link(lt); lt.data.color = (.45, .8, 1.0)
+        for f in range(1, nfr + 1):
+            u = (f - f0) / 10.0
+            if u < 0: r, z, en = .001, 2.4, 0
+            else:
+                e = 1 - (1 - min(u, 1)) ** 3 + (.06 * math.sin(math.pi * u) if u < 1 else .02 * math.exp(-(u - 1) * 2) * math.sin((u - 1) * 6)); r = .15 + 2.25 * e; z = 2.4 * (1 - min(1, e)) + .1; en = 220 * math.exp(-max(0, u) * 1.5)
+            dome.location = (.35 * (1 - min(1, max(0, u))), 0, z); dome.scale = (r, r, r); lt.location = dome.location; lt.data.energy = en
+            dome.keyframe_insert('location', frame=f); dome.keyframe_insert('scale', frame=f); lt.keyframe_insert('location', frame=f); lt.data.keyframe_insert('energy', frame=f)
+    elif name == 'heart':
+        P_ = globals().get('PROPS', {})
+        if 'heart' in P_: h = P_['heart'](None, (.62, -.45, 1.95), .9)
+        else:
+            m = toon_mat('heart', (1.0, .05, .08), .5); h = bpy.data.objects.new('heart', None); sc.collection.objects.link(h); h.location = (.62, -.45, 1.95)
+            for sx in (-1, 1): b = ball('lobe', (sx * .09, 0, .06), .12, m); b.parent = h
+            c_ = cone((0, 0, -.08), .17, .26, m, verts=24, rot=(math.pi, 0, 0)); c_.parent = h
+        for f in range(1, nfr + 1):
+            u = (f - f0) / 6.0; k = 0 if u < 0 else min(1, u) * (1 + .18 * max(0, math.sin((f - f0) / FPS * 2 * math.pi * 1.6)) ** 6); h.scale = (k, k, k); h.keyframe_insert('scale', frame=f)
+    elif name == 'poison':
+        m = emit_mat('poison', (.62, .12, 1.0), 2.4); m2 = toon_mat('poisond', (.42, .06, .66), .5)
+        lt = bpy.data.objects.new('poisonlight', bpy.data.lights.new('poisonlight', 'POINT')); sc.collection.objects.link(lt); lt.location = (0, -.8, 1.4); lt.data.color = (.7, .2, 1.0)
+        for f in range(1, nfr + 1): lt.data.energy = 0 if f < f0 else 160 + 60 * math.sin(f * .5); lt.data.keyframe_insert('energy', frame=f)
+        for k in range(26):
+            a_ = rnd.uniform(0, 2 * math.pi); rr = rnd.uniform(.55, 1.1); x, y = math.cos(a_) * rr, -.15 + math.sin(a_) * .25; s0 = rnd.uniform(.05, .13); b = ball('blob', (x, y, .2), s0, m if k % 3 else m2)
+            d0 = f0 + rnd.randint(0, 14); sp = rnd.uniform(.9, 1.6)
+            for f in range(1, nfr + 1):
+                t_ = (f - d0) / FPS; vis = 0 if t_ < 0 else min(1, t_ * 4)
+                b.location = (x + .08 * math.sin(f * .2 + k), y, .2 + max(0, t_) * sp * .9); b.scale = (vis,) * 3; b.keyframe_insert('location', frame=f); b.keyframe_insert('scale', frame=f)
+    elif name == 'strawhat':
+        P_ = globals().get('PROPS', {}); pud = cyl('puddle', (-.4, -.75, .01), .62, .02, emit_mat('puddle', (.5, .08, .82), 1.6), verts=40); pud.scale = (1, .55, 1)
+        if 'strawhat' in P_: P_['strawhat'](None, (-.4, -.75, .06), .8)
+        else:
+            mt = toon_mat('straw', (1.0, .82, .32), .4); cyl('brim', (-.4, -.75, .05), .4, .03, mt, verts=32); cyl('crown', (-.4, -.75, .16), .22, .2, mt, verts=32); cyl('band', (-.4, -.75, .1), .225, .06, toon_mat('band', (.86, .08, .1), .4), verts=32)
+        mb = emit_mat('bub', (.75, .3, 1.0), 2.0)
+        for k in range(9):
+            b = ball('bub', (-.4 + rnd.uniform(-.5, .5), -.75 + rnd.uniform(-.25, .25), .03), .04, mb); ph = rnd.uniform(0, 1)
+            for f in range(1, nfr + 1): u = ((f / FPS + ph) % .8) / .8; k_ = 0 if f < f0 else math.sin(u * math.pi); b.scale = (k_,) * 3; b.keyframe_insert('scale', frame=f)
+
 def burst(cam, t0, big=False, loc=(0, -.5, 1.35), k=1.0):
     """A star-shaped impact flash between the fighters (gold and white), 5 frames."""
     n = 14; R1, R2 = (1.9, .7) if big else (1.0, .38); verts = [(0, 0, 0)] + [(math.cos(i / (2 * n) * 2 * math.pi) * (R1 if i % 2 == 0 else R2), math.sin(i / (2 * n) * 2 * math.pi) * (R1 if i % 2 == 0 else R2), 0) for i in range(2 * n)]
@@ -1734,6 +1786,7 @@ def build(i, sh, nfr):
     for fx in sh.get('fx', []):
         if fx.startswith('bursts:'): [burst(cam, float(x.split('@')[0]), False, (float(x.split('@')[1]) if '@' in x else 0, -.5, 1.5)) for x in fx[7:].split(',')]      # 't@x': time and where across the frame
         elif fx.startswith('bigburst:'): burst(cam, float(fx[9:]), True)
+        elif fx.split(':')[0] in ('room', 'heart', 'poison', 'strawhat'): op11_fx(fx, rnd, cam, nfr)      # OP11 effects
         elif fx == 'blizzard': motes(rnd, (1, 1, 1), 2.2, 340, ((-9, 9), (-3, 14), (.2, 7.5)), (-3.2, -1.4), nfr, radius=.03)
         elif fx == 'daynight':   # ten days go by: the sky dims and brightens
             for f in range(1, nfr + 1): bg.inputs['Strength'].default_value = .55 + .45 * math.cos((f - 1) / FPS * 2 * math.pi * 1.6); bg.inputs['Strength'].keyframe_insert('default_value', frame=f)
