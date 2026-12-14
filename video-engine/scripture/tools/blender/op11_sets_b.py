@@ -24,6 +24,12 @@ def empty(name, loc=(0, 0, 0), parent=None):
     o = link(bpy.data.objects.new(name, None)); o.location = loc; o.parent = parent; return o
 def P(o, parent): o.parent = parent; return o
 def _ink(): return bpy.data.materials.get('ink') or ink_mat()
+def _ink_lit():
+    """The engine's ink hull, but see-through to shadow rays, so a round prop keeps its cel light and dark side under the hull."""
+    m = bpy.data.materials.get('ink_lit')
+    if m: return m
+    m = bpy.data.materials.new('ink_lit'); nt = nodes(m); g = N(nt, 'ShaderNodeNewGeometry'); lp = N(nt, 'ShaderNodeLightPath'); tr = N(nt, 'ShaderNodeBsdfTransparent')
+    finish(nt, mixsh(nt, mth(nt, 'MAXIMUM', g.outputs['Backfacing'], lp.outputs['Is Shadow Ray']), emission(nt, (.03, .025, .05, 1), 1), tr.outputs[0])); return m
 def K(o, path, keys):
     for f, v in keys:
         if path == 'scale' and isinstance(v, (int, float)): v = (v, v, v)
@@ -47,9 +53,10 @@ def cel2(name, c1, c2=None, emit=.4):
     if isinstance(col, tuple): t.inputs['Color'].default_value = col
     else: L(nt, col, t.inputs['Color'])
     finish(nt, addsh(nt, t.outputs[0], emission(nt, col, emit))); return m, v.outputs[0]
-def floor_mat(name, c1, c2, mortar, scale, bw=1.0, rh=1.0, emit=.32):
-    """Painted floor slabs / tiles / planks: a brick pattern on the ground plane, toon lit."""
-    m = bpy.data.materials.new(name); nt = nodes(m); tc = N(nt, 'ShaderNodeTexCoord'); br = N(nt, 'ShaderNodeTexBrick'); L(nt, tc.outputs['Object'], br.inputs['Vector'])
+def floor_mat(name, c1, c2, mortar, scale, bw=1.0, rh=1.0, emit=.32, wall=False):
+    """Painted floor slabs / tiles / planks: a brick pattern on the ground plane (or on a front face with wall=True), toon lit."""
+    m = bpy.data.materials.new(name); nt = nodes(m); tc = N(nt, 'ShaderNodeTexCoord'); br = N(nt, 'ShaderNodeTexBrick')
+    mp = N(nt, 'ShaderNodeMapping'); mp.inputs['Rotation'].default_value = (math.radians(-90) if wall else 0, 0, 0); L(nt, tc.outputs['Object'], mp.inputs['Vector']); L(nt, mp.outputs[0], br.inputs['Vector'])
     br.inputs['Color1'].default_value = (*c1, 1); br.inputs['Color2'].default_value = (*c2, 1); br.inputs['Mortar'].default_value = (*mortar, 1)
     br.inputs['Scale'].default_value = scale; br.inputs['Mortar Size'].default_value = .02; br.inputs['Brick Width'].default_value = bw; br.inputs['Row Height'].default_value = rh
     t = N(nt, 'ShaderNodeBsdfToon'); t.inputs['Size'].default_value = .7; L(nt, br.outputs['Color'], t.inputs['Color'])
@@ -137,7 +144,7 @@ def sparkle(loc, r, mat, cam, f0=1, nfr=100, phase=0.0):
 def shake_lines(x, y, z, side, f0, f1, ink):
     """Comic motion strokes beside something that rattles."""
     for k in range(3):
-        zz = z + (k - 1) * .14; o = tube_curve('shake', [(x, y, zz - .06), (x + side * .06, y, zz), (x, y, zz + .06)], .012, emit_mat('shakeln', (1, 1, 1), 1.4))
+        zz = z + (k - 1) * .17; o = tube_curve('shake', [(x, y, zz - .08), (x + side * .08, y, zz), (x, y, zz + .08)], .018, emit_mat('shakeln', (1, 1, 1), 1.6))
         o.visible_shadow = False; keys = [(1, 0), (f0 - 1, 0)]
         for f in range(f0, f1, 2): keys.append((f, 1.0 if (f // 2 + k) % 2 == 0 else .6))
         keys.append((f1, 0)); K(o, 'scale', keys)
@@ -153,10 +160,17 @@ def bubbles_burst(centre, spread, n, mat, f0, nfr, rnd, rise=(.25, .6), size=(.0
             sk += [(f, 0), (f + per * .55, 1.0), (f + per * .85, 1.15), (f + per * .86, 0)]; lk += [(f, (x, y, centre[2])), (f + per * .85, (x, y, centre[2] + dz))]; f += per
         K(b, 'scale', sk); K(b, 'location', lk)
 
+def place_props(sh):
+    """Shot option "set_props": [[name, x, y, z, scale], ...] puts PROPS (heart, strawhat, bottle, fruit) into the set."""
+    for it in sh.get('set_props', []) or []:
+        fn = PROPS_.get(it[0])
+        if fn: fn(None, (float(it[1]), float(it[2]), float(it[3])), float(it[4]) if len(it) > 4 else 1.0)
+PROPS_ = {}
+
 
 # ======================= 1. clock: a prison wall with one giant 24-hour clock =======================
 # wedges: (option, start angle, end angle in degrees clockwise from the top, colour, icon, label); 24 h = 360 degrees
-WEDGES = (('w1', 0, 150, (150, 52, 232), 'toilet', '10H'), ('w2', 150, 270, (40, 52, 150), 'moon', '8H'), ('w3', 270, 360, (255, 204, 34), 'pen', '4H'))
+WEDGES = (('w1', 0, 150, (150, 52, 232), 'toilet', '10H', 38), ('w2', 150, 270, (40, 52, 150), 'moon', '8H', 0), ('w3', 270, 360, (255, 204, 34), 'pen', '4H', 0))
 def icon_toilet(parent, ink, mat):
     shapes = [[(-.52, .1), (-.24, .1), (-.24, .62), (-.52, .62)], [(-.58, .6), (-.18, .6), (-.18, .72), (-.58, .72)],
               [(.12 + .4 * math.cos(-a / 20 * math.pi), .12 + .34 * math.sin(-a / 20 * math.pi)) for a in range(21)],
@@ -191,24 +205,24 @@ def build_clock(sh, nfr, ink, C, R, rnd):
     # wedges, dim or lit
     ts = {w[0]: opt(sh, w[0]) for w in WEDGES}; anyopt = any(v is not None for v in ts.values())
     events = []
-    for name, a0, a1, rgb, icon, label in WEDGES:
-        c = LIN(rgb); dim = tuple(.22 * v + .05 for v in c); m, fac = cel2('wedge_' + name, dim, vivid(c, 1.2), .2); st = emit_strength(m)
+    for name, a0, a1, rgb, icon, label, loff in WEDGES:
+        c = LIN(rgb); dim = tuple(.4 * v + .045 for v in c); m, fac = cel2('wedge_' + name, dim, vivid(c, 1.2), .2); st = emit_strength(m)
         n = max(8, int((a1 - a0) / 3)); pts = [(0, 0)] + [(math.sin(math.radians(a0 + (a1 - a0) * i / n)) * R * .96, math.cos(math.radians(a0 + (a1 - a0) * i / n)) * R * .96) for i in range(n + 1)]
         piv = empty('wedge_' + name, (0, -.12, 0), root); w = prism('wedge', pts, .06, (0, 0, 0), m, parent=piv); inkhull(w, ink, .03)
-        mid = math.radians((a0 + a1) / 2); ir = R * (.5 if a1 - a0 > 100 else .55)
+        mid = math.radians((a0 + a1) / 2); ir = R * .42
         ic = empty('icon', (math.sin(mid) * ir, -.06, math.cos(mid) * ir), piv); s_ic = R * (.36 if a1 - a0 > 100 else .3); ic.scale = (s_ic, s_ic, s_ic)
         light_icon = toon_mat('iconw', LIN((255, 250, 240)), .7); dark_icon = toon_mat('icond', LIN((30, 30, 70)), .4)
         if icon == 'toilet': icon_toilet(ic, ink, light_icon)
         elif icon == 'moon': icon_moon(ic, ink, toon_mat('moon', LIN((255, 238, 150)), .8))
         else: icon_pen(ic, ink, light_icon, dark_icon)
-        lr = R * .8; text3d('label', label, (math.sin(mid) * lr, -.07, math.cos(mid) * lr - .02), R * .15, dark_icon if icon == 'pen' else light_icon, ink, piv)
+        lr = R * (.66 if loff else .74); la = mid + math.radians(loff); text3d('label', label, (math.sin(la) * lr, -.07, math.cos(la) * lr - .02), R * .23, light_icon, ink, piv)
         t = ts[name]; lit_now = (t is None and not anyopt) or (t is not None and t < 0)
         if lit_now or t is None:
-            fac.default_value = 1.0 if lit_now else 0.0; st.default_value = .55 if lit_now else .12
+            fac.default_value = 1.0 if lit_now else 0.0; st.default_value = .55 if lit_now else .3
             if not lit_now: ic.scale = tuple(v * .85 for v in ic.scale)
             continue
         f0 = fr(t); events.append((t, (a0 + a1) / 2))
-        ksock(fac, [(1, 0), (f0 - 1, 0), (f0 + 2, 1)]); ksock(st, [(1, .12), (f0 - 1, .12), (f0 + 2, 2.6), (f0 + 10, 1.2), (f0 + 20, .75)])
+        ksock(fac, [(1, 0), (f0 - 1, 0), (f0 + 2, 1)]); ksock(st, [(1, .3), (f0 - 1, .3), (f0 + 2, 2.6), (f0 + 10, 1.2), (f0 + 20, .75)])
         K(piv, 'scale', [(1, 1), (f0 - 1, 1), (f0 + 3, 1.2), (f0 + 7, .94), (f0 + 11, 1.05), (f0 + 15, 1.0)])
         K(piv, 'location', [(1, (0, -.12, 0)), (f0 - 1, (0, -.12, 0)), (f0 + 3, (0, -.34, 0)), (f0 + 14, (0, -.2, 0))])
         rg = torus('popring', (math.sin(mid) * R * .55, -.4, math.cos(mid) * R * .55), R * .35, .04, emit_mat('popring', vivid(c, 1.3), 3.0), (math.pi / 2, 0, 0), 48); rg.parent = root; rg.visible_shadow = False
@@ -218,8 +232,8 @@ def build_clock(sh, nfr, ink, C, R, rnd):
     for a in (0, 150, 270):                                   # cream spokes between the wedges
         o = box('spoke', (math.sin(math.radians(a)) * R * .48, -.17, math.cos(math.radians(a)) * R * .48), (.05, .02, R * .96), cream); o.rotation_euler = (0, math.radians(a), 0); o.parent = root
     for k in range(24):                                       # hour ticks, long every six hours
-        a = k / 24 * TAU; big = k % 6 == 0; rr = R * (.86 if big else .9)
-        o = box('tick', (math.sin(a) * rr, -.18, math.cos(a) * rr), (.05 if big else .028, .02, R * (.14 if big else .07)), cream); o.rotation_euler = (0, a, 0); o.parent = root
+        a = k / 24 * TAU; big = k % 6 == 0; rr = R * (.86 if big else .91)
+        o = box('tick', (math.sin(a) * rr, -.18, math.cos(a) * rr), (.06 if big else .03, .02, R * (.15 if big else .06)), cream); o.rotation_euler = (0, a, 0); o.parent = root
     hp = empty('handpivot', (0, -.42, 0), root)
     inkhull(prism('hand', [(-.05 * R, -.2 * R), (.05 * R, -.2 * R), (.035 * R, .58 * R), (.1 * R, .6 * R), (0, .84 * R), (-.1 * R, .6 * R), (-.035 * R, .58 * R)], .04, (0, 0, 0), red, parent=hp), ink, .03)
     inkhull(P(cyl('cap', (0, -.47, 0), R * .08, .08, gold, 24, (math.pi / 2, 0, 0), sm=True), root), ink, .02)
@@ -243,6 +257,8 @@ def build_clock(sh, nfr, ink, C, R, rnd):
     return root
 
 def set_clock(sh, rnd, cam, nfr, ink):
+    _set_clock(sh, rnd, cam, nfr, ink); place_props(sh)
+def _set_clock(sh, rnd, cam, nfr, ink):
     """A prison wall (teal stone blocks, a plinth, torches, chains, a barred high window, tally marks scratched on the stone) carrying
     one giant round clock: a 24-hour day cut into three wedges (10 h purple with a toilet, 8 h navy with a moon, 4 h yellow with a pen)."""
     LIVE['nfr'] = nfr
@@ -250,7 +266,7 @@ def set_clock(sh, rnd, cam, nfr, ink):
     box('wall', (0, 2.75, 4.5), (18, .5, 9), brick_mat('prisonwall', LIN((70, 140, 158)), 1.3, .55, .42)).visible_shadow = False
     pl = box('plinth', (0, 2.46, .3), (18, .12, .6), toon_mat('plinth', LIN((40, 86, 104)), .3)); inkhull(pl, ink, .02)
     box('plinthtop', (0, 2.4, .62), (18, .14, .06), toon_mat('plinthcap', LIN((90, 160, 176)), .4))
-    C = (float(sh.get('clock_x', .55)), 2.42, float(sh.get('clock_z', 3.15))); R = float(sh.get('clock_r', 1.55))
+    C = (float(sh.get('clock_x', .45)), 2.42, float(sh.get('clock_z', 3.0))); R = float(sh.get('clock_r', 1.08))
     build_clock(sh, nfr, ink, C, R, rnd)
     wall_glow(C[0], 2.49, C[2], R * 1.9, LIN((120, 220, 255)), .35)
     iron = toon_mat('iron', LIN((40, 40, 52)), .2); wood = toon_mat('torchwood', LIN((120, 70, 36)), .3)
@@ -291,21 +307,20 @@ def make_fruit(parent, loc, s=1.0, ink=None, bite_dir=None, spin=None, nfr=1):
         d = Vector(d).normalized(); lump = 1 + .05 * math.sin(5 * math.atan2(d.y, d.x)) * (1 - abs(d.z))
         if d.z > .72: lump -= .5 * (d.z - .72)
         v = d * R * lump * k; v.z *= .93; return v
-    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=48, v_segments=28, radius=1)
+    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=80, v_segments=48, radius=1)
     for v in bm.verts: v.co = surf(v.co)
     skin = toon_mat('fruitskin', LIN((166, 70, 236)), .45); lines = toon_mat('fruitswirl', LIN((84, 20, 150)), .3)
-    body = _mesh_obj('fruitbody', bm, (0, 0, 0), skin, smooth=True); body.parent = root
-    n = 26; gold = math.pi * (3 - math.sqrt(5))
+    body = _mesh_obj('fruitbody', bm, (0, 0, 0), skin, smooth=True); body.parent = root; inkhull(body, _ink_lit(), .014)
+    n = 26; gold = math.pi * (3 - math.sqrt(5)); swirls = []
     for i in range(n):                                        # swirl curls spread evenly over the skin
         z = 1 - 2 * (i + .5) / n; rr = math.sqrt(1 - z * z); d = Vector((math.cos(gold * i) * rr, math.sin(gold * i) * rr, z))
         if d.z > .68 or d.z < -.9: continue
-        if bite_dir is not None and d.angle(Vector(bite_dir)) < math.radians(48): continue
         u = d.cross(Vector((0, 0, 1))).normalized(); w = d.cross(u); sz = .4 * (1.05 - abs(d.z) * .3); turn = 1 if i % 2 else -1
         pts = []
         for j in range(22):
             th = .35 + j / 21 * 2.2 * math.pi; rad = sz * th / (2.55 * math.pi)
             pts.append(tuple(surf(d * 1.0 + (u * math.cos(th * turn) + w * math.sin(th * turn)) * rad, 1.018)))
-        P(tube_curve('swirl', pts, .015, lines), body)
+        swirls.append((P(tube_curve('swirl', pts, .015, lines), body), d.copy()))
     stem = toon_mat('stem', LIN((70, 120, 40)), .35)
     sp = [(0, 0, R * .78), (0, 0, R * 1.08), (R * .06, 0, R * 1.3), (R * .3, 0, R * 1.42), (R * .46, 0, R * 1.28), (R * .4, 0, R * 1.1), (R * .22, 0, R * 1.12), (R * .22, 0, R * 1.26)]
     P(tube_curve('stem', sp, .03, stem, ink), body)
@@ -314,7 +329,7 @@ def make_fruit(parent, loc, s=1.0, ink=None, bite_dir=None, spin=None, nfr=1):
     g = ball('glint', tuple(surf((-.5, -.62, .6), 1.0)), R * .14, emit_mat('fglint', (1, 1, 1), 1.4)); g.scale = (1, .3, .55); g.rotation_euler = (0, math.radians(35), 0); g.parent = root; g.visible_shadow = False
     if spin:                                                  # slow turn (radians per second)
         K(body, 'rotation_euler', [(f, (0, 0, spin * (f - 1) / FPS)) for f in range(1, nfr + 8, 6)])
-    return root, body, surf
+    return root, body, surf, swirls
 
 def make_bin(loc, ink, rnd):
     """A dented metal bin with a ribbed body, a tilted lid and a peel hanging over the rim."""
@@ -350,6 +365,8 @@ def fly(f0, nfr, centre, rad, ph, rnd, ink):
     return e
 
 def set_fruit(sh, rnd, cam, nfr, ink):
+    _set_fruit(sh, rnd, cam, nfr, ink); place_props(sh)
+def _set_fruit(sh, rnd, cam, nfr, ink):
     """A dark, vivid stage: glossy violet floor, an indigo wall with a magenta halo and rings, a spotlight cone falling on a cream and
     gold pedestal, sparkles; the swirl fruit floats and turns above it."""
     LIVE['nfr'] = nfr; cast = bool(sh.get('cast'))
@@ -371,30 +388,35 @@ def set_fruit(sh, rnd, cam, nfr, ink):
     cone_m = beam_mat('spotcone', LIN((255, 236, 200)), .2, .02); sc_ = cyl('spotbeam', (fx, fy, 3.5), .95, 7.0, cone_m, 48, r2=.12); sc_.visible_shadow = False
     sp = lamp('spot', 'SPOT', (fx, fy - .4, 7.0), 2600, LIN((255, 236, 210)), .2); sp.data.spot_size = math.radians(34); sp.data.spot_blend = .35; sp.rotation_euler = (math.radians(3.5), 0, 0)
     light_pool(fx, fy, 1.1, LIN((255, 220, 180)), .7)
-    lamp('rimL', 'POINT', (fx - 2.2, 2.5, 2.6), 300, LIN((90, 160, 255)), .5); lamp('rimR', 'POINT', (fx + 2.2, 2.0, 2.2), 260, LIN((255, 80, 200)), .5)
+    for nm_, lp_, e_, c_ in (('rimL', (fx - 2.2, 2.5, 2.6), 300, (90, 160, 255)), ('rimR', (fx + 2.2, 2.0, 2.2), 260, (255, 80, 200))): lamp(nm_, 'POINT', lp_, e_, LIN(c_), .5).visible_glossy = False      # no light blobs in the glossy floor
     # the fruit, its bite and the bin
-    spin = .32; tb = opt(sh, 'bite'); bite_dir = None
+    spin = .22; tb = opt(sh, 'bite'); bite_dir = None
     if tb is not None:
-        th = spin * max(0, tb) ; wd = Vector((math.sin(math.radians(50)), -math.cos(math.radians(50)), .25)).normalized()
+        th = spin * max(0, tb); wd = Vector((math.sin(math.radians(24)), -math.cos(math.radians(24)), .22)).normalized()
         bite_dir = Vector((wd.x * math.cos(-th) - wd.y * math.sin(-th), wd.x * math.sin(-th) + wd.y * math.cos(-th), wd.z))
-    root, body, surf = make_fruit(None, (fx, fy, fz), 1.0, ink, bite_dir, spin, nfr)
+    root, body, surf, swirls = make_fruit(None, (fx, fy, fz), 1.0, ink, bite_dir, spin, nfr)
     K(root, 'location', [(f, (fx, fy, fz + .06 * math.sin((f - 1) / FPS * 2.4))) for f in range(1, nfr + 2, 3)])
     for k in range(6): sparkle((fx + math.cos(k * 1.05) * .62, fy - .35, fz + math.sin(k * 1.05) * .5), .07, emit_mat('spk', (1, .95, .8), 2.5), cam, 1, nfr, k)
     if tb is not None:
         f0 = fr(tb); R = .36; d = Vector(bite_dir).normalized(); up = Vector((0, 0, 1)); tv = (up - d * d.dot(up)).normalized()
-        flesh = toon_mat('flesh', LIN((250, 236, 200)), .5); bm = bmesh.new()
-        for j in (-1, 0, 1):
-            c = Vector(surf(d)) - d * .01 + tv * j * .1; bmesh.ops.create_icosphere(bm, subdivisions=3, radius=.13, matrix=Matrix.Translation(c))
-        cut = _mesh_obj('bitecut', bm, (0, 0, 0), flesh); cut.parent = body; cut.hide_render = True; cut.display_type = 'WIRE'
-        far = tuple(Vector(cut.location) + d * 3.0); K(cut, 'location', [(1, far), (f0 - 1, far), (f0, (0, 0, 0))])
-        mod = body.modifiers.new('bite', 'BOOLEAN'); mod.operation = 'DIFFERENCE'; mod.object = cut
-        try: mod.solver = 'EXACT'
-        except TypeError: pass
-        for k_, v_ in (('material_mode', 'TRANSFER'), ('use_self', True), ('use_hole_tolerant', True)):
-            try: setattr(mod, k_, v_)
-            except (AttributeError, TypeError): pass
+        # the bite is a shape key: skin inside three bite spheres is pushed inward onto their far side, and those faces turn to flesh
+        fm_, ffac = cel2('flesh', LIN((166, 70, 236)), LIN((252, 238, 205)), .45); body.data.materials.append(fm_); fi = len(body.data.materials) - 1
+        sph = [(Vector(surf(d)) - d * .03 + tv * j * .11, .15 if j == 0 else .13) for j in (-1, 0, 1)]
+        body.shape_key_add(name='Basis', from_mix=False); kb = body.shape_key_add(name='bite', from_mix=False); inside = set()
+        for i, v in enumerate(body.data.vertices):
+            p_ = v.co.copy(); moved = False
+            for _ in range(3):
+                for c, r in sph:
+                    w = p_ - c
+                    if w.length < r - 1e-5: wd = w.dot(d); p_ = p_ - d * (wd + math.sqrt(max(0.0, wd * wd - w.length_squared + r * r))); moved = True
+            if moved: kb.data[i].co = p_; inside.add(i)
+        for poly in body.data.polygons:
+            if sum(1 for vi in poly.vertices if vi in inside) >= len(poly.vertices) - 1: poly.material_index = fi
+        K(kb, 'value', [(1, 0), (f0 - 1, 0), (f0, 1)]); ksock(ffac, [(1, 0), (f0 - 1, 0), (f0, 1)])
+        for so, sd in swirls:                                 # swirls on the bitten chunk go with it
+            if sd.angle(d) < math.radians(42): K(so, 'scale', [(1, 1), (f0 - 1, 1), (f0, 0)])
         crumbs = toon_mat('crumb', LIN((250, 236, 200)), .5)
-        wp = Vector((fx, fy, fz)) + Vector((math.sin(math.radians(50)), -math.cos(math.radians(50)), .25)).normalized() * R
+        wp = Vector((fx, fy, fz)) + Vector((math.sin(math.radians(24)), -math.cos(math.radians(24)), .22)).normalized() * R
         for k in range(7):                                    # crumbs fly off the bite
             c = ball('crumb', tuple(wp), .025, crumbs, ico=1); a = k / 7 * TAU
             K(c, 'scale', [(1, 0), (f0 - 1, 0), (f0, 1), (f0 + 10, 1), (f0 + 12, 0)]); K(c, 'location', [(f0, tuple(wp)), (f0 + 11, (wp.x + .5 * math.cos(a) + .3, wp.y - .2, wp.z + .45 * math.sin(a) - .2))])
@@ -425,6 +447,8 @@ def make_duck(loc, ink, parent=None):
     for s_ in (-1, 1): ball('duckeye', (.12, s_ * .045, .17), .014, emit_mat('eye', LIN((20, 20, 30)), 1)).parent = e
     return e
 def set_tub(sh, rnd, cam, nfr, ink):
+    _set_tub(sh, rnd, cam, nfr, ink); place_props(sh)
+def _set_tub(sh, rnd, cam, nfr, ink):
     """A bright tiled bathroom: aqua tiled walls with a blue band, a checker floor, a white bathtub with gold feet facing the camera (front
     wall y = -0.45, rim z = 0.62), foam and a rubber duck on the water, taps, a striped shower curtain, a shelf, a towel, a window."""
     LIVE['nfr'] = nfr; td = opt(sh, 'drain'); f0 = fr(td) if td is not None else None; dims = []
@@ -446,9 +470,12 @@ def set_tub(sh, rnd, cam, nfr, ink):
     # water, foam, duck: all ride on one empty that drops when the tub drains
     wl = empty('waterlevel', (0, 0, .5))
     m = bpy.data.materials.new('water'); nt = nodes(m); tc = N(nt, 'ShaderNodeTexCoord'); xyz = N(nt, 'ShaderNodeSeparateXYZ'); L(nt, tc.outputs['Object'], xyz.inputs[0])
-    ang = mth(nt, 'ARCTAN2', xyz.outputs['Y'], xyz.outputs['X']); rad = N(nt, 'ShaderNodeVectorMath'); rad.operation = 'LENGTH'; L(nt, tc.outputs['Object'], rad.inputs[0])
-    sw = mth(nt, 'GREATER_THAN', mth(nt, 'FRACT', mth(nt, 'ADD', mth(nt, 'MULTIPLY', ang, 3 / TAU), mth(nt, 'MULTIPLY', rad.outputs['Value'], 3.2))), .55)
-    val = N(nt, 'ShaderNodeValue'); val.outputs[0].default_value = 0.0; wc = mixrgb(nt, mth(nt, 'MULTIPLY', sw, val.outputs[0]), LIN((90, 210, 240)), LIN((210, 248, 255)))
+    spin = N(nt, 'ShaderNodeValue'); spin.outputs[0].default_value = 0.0
+    PX = .55; dx_ = mth(nt, 'SUBTRACT', xyz.outputs['X'], PX); ang = mth(nt, 'ADD', mth(nt, 'ARCTAN2', xyz.outputs['Y'], dx_), spin.outputs[0])
+    cxy = N(nt, 'ShaderNodeCombineXYZ'); L(nt, dx_, cxy.inputs[0]); L(nt, xyz.outputs['Y'], cxy.inputs[1]); rad = N(nt, 'ShaderNodeVectorMath'); rad.operation = 'LENGTH'; L(nt, cxy.outputs[0], rad.inputs[0])
+    sw = mth(nt, 'GREATER_THAN', mth(nt, 'FRACT', mth(nt, 'ADD', mth(nt, 'MULTIPLY', ang, 3 / TAU), mth(nt, 'MULTIPLY', rad.outputs['Value'], 4.5))), .55)
+    near = maprange(nt, rad.outputs['Value'], .12, .42, 1, 0)                     # the swirl shows round the plug only
+    val = N(nt, 'ShaderNodeValue'); val.outputs[0].default_value = 0.0; wc = mixrgb(nt, mth(nt, 'MULTIPLY', mth(nt, 'MULTIPLY', sw, near), val.outputs[0]), LIN((70, 200, 240)), LIN((215, 250, 255)))
     tt = N(nt, 'ShaderNodeBsdfToon'); L(nt, wc, tt.inputs['Color']); es = emission(nt, wc, .6); finish(nt, addsh(nt, tt.outputs[0], es))
     bmw = bmesh.new(); rings = [bmw.verts.new((0, 0, 0))]; nr, ns = 10, 48; vv = [[None] * ns for _ in range(nr)]
     for i in range(nr):
@@ -458,11 +485,11 @@ def set_tub(sh, rnd, cam, nfr, ink):
         for j in range(ns): bmw.faces.new([vv[i][j], vv[i + 1][j], vv[i + 1][(j + 1) % ns], vv[i][(j + 1) % ns]])
     water = _mesh_obj('water', bmw, (0, 0, 0), m, smooth=True); water.parent = wl; water.location = (0, cy, 0)
     foam = toon_mat('foam', LIN((255, 255, 255)), .7); fg = empty('foam', (0, 0, 0), wl)
-    for k in range(95):                                        # foam piled along the sides and ends, a few heaps near the front rim
+    for k in range(80):                                        # foam piled along the sides and ends, a few heaps near the front rim
         side = k % 4
         if side == 0: x, y = rnd.uniform(-.92, -.45), rnd.uniform(-.32, .38)
-        elif side == 1: x, y = rnd.uniform(.45, .92), rnd.uniform(-.32, .38)
-        elif side == 2: x, y = rnd.uniform(-.9, .9), rnd.uniform(-.38, -.26)
+        elif side == 1: x, y = rnd.uniform(.3, .92), rnd.choice((-1, 1)) * rnd.uniform(.26, .38)
+        elif side == 2: x, y = rnd.choice((-1, 1)) * rnd.uniform(.3, .9), rnd.uniform(-.38, -.28)
         else: x, y = rnd.uniform(-.9, .9), rnd.uniform(.3, .4)
         r_ = rnd.uniform(.05, .12); b = ball('foam', (x, cy + y, rnd.uniform(.0, .07)), r_, foam); b.parent = fg; b.visible_shadow = False
     duck = make_duck((-.55, cy - .1, .0), ink, wl); duck.rotation_euler = (0, 0, math.radians(-25))
@@ -479,34 +506,45 @@ def set_tub(sh, rnd, cam, nfr, ink):
         cyl('tapstem', (tx, cy + dy, .7), .025, .1, chrome, 10)
         for a in (0, math.pi / 2): o = box('tapx', (tx, cy + dy, .77), (.14, .03, .03), chrome); o.rotation_euler = (0, 0, a + .4)
         ball('tapcap', (tx, cy + dy, .79), .03, emit_mat('tapcap', LIN(c_), 1.0))
-    rod = cyl('rod', (-.1, .55, 2.35), .02, 2.6, chrome, 10, (0, math.pi / 2, 0))
-    for k in range(7):                                        # a bunched shower curtain at the left end
-        o = cyl('pleat', (-1.12 + k * .07, .5 + .04 * (k % 2), 1.5), .06, 1.7, toon_mat('pleat%d' % (k % 2), LIN((255, 255, 255)) if k % 2 else LIN((100, 210, 245)), .5), 10); o.scale = (1, .6, 1); inkhull(o, ink, .008)
+    cyl('rod', (-.75, .55, 2.35), .02, .9, toon_mat('rod', LIN((120, 140, 170)), .25), 10, (0, math.pi / 2, 0))
+    bmc = bmesh.new(); nx_, nz_ = 40, 6; gv = [[bmc.verts.new((-1.2 + .5 * i / nx_, .55 + .05 * math.sin(i / nx_ * 7 * TAU / 2), .75 + 1.6 * j / nz_)) for j in range(nz_ + 1)] for i in range(nx_ + 1)]
+    for i in range(nx_):                                      # a bunched shower curtain at the left end: one pleated sheet, striped
+        for j in range(nz_): bmc.faces.new([gv[i][j], gv[i + 1][j], gv[i + 1][j + 1], gv[i][j + 1]])
+    bmesh.ops.solidify(bmc, geom=bmc.faces[:], thickness=.015)
+    cu_ = _mesh_obj('curtain', bmc, (0, 0, 0), stripe_mat('curtain', LIN((255, 255, 255)), LIN((90, 200, 245)), 0.0, 0.0), smooth=True)
+    cm = bpy.data.materials.new('curtainm'); nt2 = nodes(cm); tc2 = N(nt2, 'ShaderNodeTexCoord'); x2 = N(nt2, 'ShaderNodeSeparateXYZ'); L(nt2, tc2.outputs['Object'], x2.inputs[0])
+    cc2 = mixrgb(nt2, mth(nt2, 'GREATER_THAN', mth(nt2, 'FRACT', mth(nt2, 'MULTIPLY', x2.outputs['X'], 14)), .5), LIN((255, 255, 255)), LIN((90, 200, 245))); t2 = N(nt2, 'ShaderNodeBsdfToon'); L(nt2, cc2, t2.inputs['Color'])
+    finish(nt2, addsh(nt2, t2.outputs[0], emission(nt2, cc2, .5))); cu_.data.materials[0] = cm; inkhull(cu_, ink, .012)
     sv = toon_mat('shelf', LIN((255, 255, 255)), .55); inkhull(box('shelf', (1.55, 2.25, 1.62), (.8, .22, .04), sv), ink, .01)
     for k, c_ in enumerate(((255, 90, 150), (90, 220, 120), (120, 120, 255))):
         o = lathe('shampoo', [(0, 0), (.06, 0), (.065, .2), (.03, .25), (.03, .3), (0, .3)], (1.3 + k * .24, 2.2, 1.64), toon_mat('sham%d' % k, LIN(c_), .5), 16); inkhull(o, ink, .008)
     tw = box('towel', (-1.75, 2.33, 1.35), (.5, .05, .8), stripe_mat('towel', LIN((255, 120, 160)), LIN((255, 200, 220)), 7.0, 0)); inkhull(tw, ink, .015)
     cyl('towelbar', (-1.75, 2.3, 1.76), .02, .65, chrome, 8, (0, math.pi / 2, 0))
-    wv = box('window', (-.3, 2.38, 2.55), (1.0, .04, .65), emit_mat('frost', LIN((230, 248, 255)), 1.5)); dims.append(emit_strength(wv.data.materials[0]))
+    wv = box('window', (-.3, 2.38, 2.55), (1.0, .04, .65), emit_mat('frost', LIN((200, 236, 255)), .95)); dims.append(emit_strength(wv.data.materials[0]))
     inkhull(box('winframe', (-.3, 2.4, 2.55), (1.12, .03, .77), sv), ink, .01); box('winmull', (-.3, 2.36, 2.55), (.04, .02, .65), sv)
-    rug = loft('rug', [(0, .8, .3, 0), (.015, .8, .3, 0)], (0, -.95, 0), toon_mat('rug', LIN((60, 140, 255)), .5), 48, 2.0); inkhull(rug, ink, .01)
-    lmp = lamp('bathfill', 'AREA', (0, -1.5, 3.0), 520, LIN((255, 248, 236))); lmp.data.size = 3; lmp.rotation_euler = (math.radians(35), 0, 0)
+    rug = loft('rug', [(0, .55, .2, 0), (.02, .55, .2, 0)], (.15, -.8, 0), toon_mat('rug', LIN((255, 110, 150)), .7), 48, 3.0); inkhull(rug, ink, .01)
+    lmp = lamp('bathfill', 'AREA', (0, -1.5, 3.0), 320, LIN((255, 248, 236))); lmp.data.size = 3; lmp.rotation_euler = (math.radians(35), 0, 0)
     lw = lamp('winlight', 'POINT', (-.3, 1.8, 2.5), 120, LIN((220, 240, 255)), .6)
     if f0 is not None:                                        # the drain: swirl, vortex, water drops, foam shrinks, light dims
         sk_ = water.shape_key_add(name='Basis', from_mix=False); vk = water.shape_key_add(name='vortex', from_mix=False)
         for i, v in enumerate(water.data.vertices):
-            r_ = math.hypot(v.co.x, v.co.y / .45); vk.data[i].co.z = v.co.z - .22 * math.exp(-(r_ / .35) ** 2)
+            r_ = math.hypot((v.co.x - PX) / .45, v.co.y / .45); vk.data[i].co.z = v.co.z - .16 * math.exp(-(r_ / .5) ** 2)
         K(vk, 'value', [(1, 0), (f0, 0), (f0 + 14, 1)])
         ksock(val.outputs[0], [(1, 0), (f0, 0), (f0 + 10, 1)])
-        K(water, 'rotation_euler', [(1, (0, 0, 0)), (f0, (0, 0, 0)), (nfr + 1, (0, 0, -3.2 * (nfr + 1 - f0) / FPS))])
-        K(wl, 'location', [(1, (0, 0, .5)), (f0 + 4, (0, 0, .5)), (f0 + 44, (0, 0, .24))])
-        K(fg, 'scale', [(1, 1), (f0 + 4, 1), (f0 + 44, .55)]); K(fg, 'rotation_euler', [(1, (0, 0, 0)), (f0, (0, 0, 0)), (nfr + 1, (0, 0, -.8 * (nfr + 1 - f0) / FPS))])
+        ksock(spin.outputs[0], [(f, 0.0 if f <= f0 else -4.0 * (f - f0) / FPS) for f in range(1, nfr + 8, 6)])
+        K(wl, 'location', [(1, (0, 0, .5)), (f0 + 4, (0, 0, .5)), (f0 + 44, (0, 0, .36))])
+        K(fg, 'scale', [(1, 1), (f0 + 4, 1), (f0 + 44, .6)])
         for s_ in dims:
             if s_ is not None: b0 = s_.default_value; ksock(s_, [(1, b0), (f0, b0), (f0 + 30, b0 * .72)])
-        for lo, e0 in ((lmp, 520), (lw, 120)): K(lo.data, 'energy', [(1, e0), (f0, e0), (f0 + 30, e0 * .6)])
+        for lo, e0 in ((lmp, 320), (lw, 120)): K(lo.data, 'energy', [(1, e0), (f0, e0), (f0 + 30, e0 * .6)])
         for o in bpy.data.objects:
             if o.name.startswith(('key', 'fill')) and o.type == 'LIGHT': e0 = o.data.energy; K(o.data, 'energy', [(1, e0), (f0, e0), (f0 + 30, e0 * .7)])
-        bubbles_burst((0, cy, .52), (.25, .12), 10, foam, f0 + 6, nfr, rnd, (.05, .15), (.02, .05), wl)
+        bubbles_burst((PX, cy, .02), (.2, .12), 10, foam, f0 + 6, nfr, rnd, (.05, .15), (.02, .05), wl)
+        sw_e = empty('swirl', (PX, cy, .012), wl); swm = emit_mat('swirlline', LIN((235, 252, 255)), 1.2)
+        for k in range(3):                                    # white whirlpool streaks spinning round the drain
+            a0 = k / 3 * TAU; pts = [(math.cos(a0 + u * 3.2) * (.05 + .24 * u), math.sin(a0 + u * 3.2) * (.05 + .24 * u) * .85, 0) for u in [i / 9 for i in range(10)]]
+            o = tube_curve('swirlline', pts, .014, swm); o.parent = sw_e; o.visible_shadow = False
+        appear(sw_e, f0 + 4, 1.0); K(sw_e, 'rotation_euler', [(f, (0, 0, 0 if f <= f0 else -5.0 * (f - f0) / FPS)) for f in range(1, nfr + 8, 4)])
     motes(rnd, (1, 1, 1), 2, 20, ((-1.5, 1.5), (-.5, 2), (.8, 2.6)), (.3, .7), nfr)
 
 
@@ -540,6 +578,8 @@ def make_bowl(loc, ink):
             o.rotation_euler = (rr.uniform(-.4, .4), rr.uniform(-.4, .4), rr.uniform(0, 3)); o.parent = bits; inkhull(o, ink, .004)
     return root, stew, fac, st, bits
 def set_dinner(sh, rnd, cam, nfr, ink):
+    _set_dinner(sh, rnd, cam, nfr, ink); place_props(sh)
+def _set_dinner(sh, rnd, cam, nfr, ink):
     """The prison mess: pale green painted brick over a dark green dado, a serving hatch glowing warm with a pot and steam, a chalk
     menu (only stew), barred high windows, hanging lamps, long tables and benches behind, and a heavy wooden table in front of the
     cast (top z = 0.95, front edge y = -0.6) with a tin bowl of stew, a spoon, bread, a cup and a small skull bottle."""
@@ -548,7 +588,7 @@ def set_dinner(sh, rnd, cam, nfr, ink):
     box('wall', (0, 3.4, 4), (16, .2, 8), brick_mat('messwall', LIN((176, 206, 178)), 1.0, .4, .45)).visible_shadow = False
     box('dado', (0, 3.27, .65), (16, .06, 1.3), toon_mat('dado', LIN((40, 110, 90)), .38)).visible_shadow = False
     box('dadoline', (0, 3.23, 1.32), (16, .05, .06), toon_mat('dadoline', LIN((255, 200, 50)), .5))
-    wood, wood2 = floor_mat('plank', LIN((170, 100, 50)), LIN((150, 86, 42)), LIN((80, 40, 20)), 2.4, 3.0, .5, .38), toon_mat('woodleg', LIN((120, 66, 32)), .32)
+    wood, wood2 = floor_mat('plank', LIN((214, 140, 72)), LIN((196, 124, 62)), LIN((110, 60, 28)), 2.4, 3.0, .5, .4), toon_mat('woodleg', LIN((150, 88, 44)), .34)
     iron = toon_mat('miron', LIN((50, 54, 66)), .2)
     hx = 1.45                                                  # serving hatch
     box('hatch', (hx, 3.28, 1.75), (1.3, .04, .9), emit_mat('hatchglow', LIN((255, 150, 60)), 1.2)).visible_shadow = False
@@ -578,10 +618,15 @@ def set_dinner(sh, rnd, cam, nfr, ink):
     tbl = empty('table', (0, 0, 0)); ty0, ty1 = -.6, -.04; tyc = (ty0 + ty1) / 2
     inkhull(P(box('tabletop', (0, tyc, .9), (3.4, ty1 - ty0, .1), wood), tbl), ink, .02)
     inkhull(P(box('apron', (0, ty0 + .05, .78), (3.2, .06, .16), wood2), tbl), ink, .012)
+    woodv = floor_mat('plankv', LIN((200, 126, 62)), LIN((184, 112, 54)), LIN((100, 54, 24)), 2.4, 3.0, .32, .36, wall=True)
+    fp = P(box('frontpanel', (0, ty0 + .1, .45), (3.2, .1, .74), woodv), tbl); inkhull(fp, ink, .015)
+    for sx_ in (-.75, .75):                                   # iron straps and bolts: a heavy bolted-down prison table
+        P(box('strap', (sx_, ty0 + .045, .45), (.1, .02, .74), iron), tbl)
+        for bz in (.2, .45, .7): P(ball('bolt', (sx_, ty0 + .03, bz), .022, toon_mat('boltm', LIN((170, 176, 190)), .45)), tbl)
     for lx in (-1.55, 1.55):
         for ly in (ty0 + .07, ty1 - .07): inkhull(P(box('tleg', (lx, ly, .42), (.14, .14, .84), wood2), tbl), ink, .012)
     bx, by = float(sh.get('bowl_x', .3)), -.3
-    bowl, stew, fac, st, bits = make_bowl((bx, by, .95), ink); bowl.parent = tbl
+    bowl, stew, fac, st, bits = make_bowl((bx, by, .95), ink); bowl.parent = tbl; bowl.scale = (1.3, 1.3, 1.3)
     sp = empty('spoon', (bx + .38, by - .05, .955), tbl); sp.rotation_euler = (0, 0, math.radians(-30)); steel = toon_mat('spoon', LIN((210, 220, 236)), .5)
     inkhull(P(box('spoonhandle', (.12, 0, .008), (.24, .03, .012), steel), sp), ink, .005); sb = P(ball('spoonbowl', (-.04, 0, .016), .045, steel), sp); sb.scale = (1.4, 1, .35); inkhull(sb, ink, .005)
     bread = ball('bread', (-1.0, -.32, .99), .1, toon_mat('bread', LIN((230, 160, 70)), .45)); bread.scale = (1.4, .9, .55); bread.parent = tbl; inkhull(bread, ink, .01)
@@ -594,10 +639,10 @@ def set_dinner(sh, rnd, cam, nfr, ink):
         K(bpiv, 'location', [(1, bpos), (fa, bpos), (f0, (hx_, by, hz_))]); K(bpiv, 'rotation_euler', [(1, (0, 0, 0)), (fa, (0, 0, 0)), (f0, (0, tilt, 0))])
         mouth = Vector((hx_, by, hz_)) + Vector((math.sin(tilt), 0, math.cos(tilt))) * .3 * 1.25
         pm = emit_mat('poison', LIN((190, 70, 255)), 2.2)
-        stream = tube_curve('pourstream', [tuple(mouth), (mouth.x + .02, by, mouth.z - .05), (bx, by, 1.15), (bx, by, 1.08)], .028, pm, ink); stream.visible_shadow = False
+        stream = tube_curve('pourstream', [tuple(mouth), (mouth.x + .02, by, mouth.z - .05), (bx, by, 1.2), (bx, by, 1.14)], .028, pm, ink); stream.visible_shadow = False
         cu = stream.data; K(cu, 'bevel_factor_end', [(1, 0), (f0, 0), (f0 + 5, 1)]); K(cu, 'bevel_factor_start', [(1, 0), (f0 + 40, 0), (f0 + 48, 1)])
         ksock(fac, [(1, 0), (f0 + 3, 0), (f0 + 16, 1)]); ksock(st, [(1, .45), (f0 + 3, .45), (f0 + 16, 1.6), (f0 + 22, 1.0)] + [(f, 1.0 + .6 * abs(math.sin((f - f0) * .25))) for f in range(f0 + 24, nfr + 2, 4)])
-        bubbles_burst((bx, by, 1.09), (.15, .12), 12, emit_mat('pbub', LIN((210, 120, 255)), 1.8), f0 + 8, nfr, rnd, (.04, .14), (.02, .045))
+        bubbles_burst((bx, by, 1.14), (.2, .15), 14, emit_mat('pbub', LIN((210, 120, 255)), 1.8), f0 + 8, nfr, rnd, (.04, .14), (.02, .045))
         gl = lamp('poisonglow', 'POINT', (bx, by - .1, 1.35), 0, LIN((190, 80, 255)), .2); K(gl.data, 'energy', [(1, 0), (f0 + 4, 0), (f0 + 16, 90)])
         puffs(rnd, cam, 4, ((bx - .2, bx + .2), (by - .1, by + .05), (1.2, 1.5)), (.07, .12), LIN((170, 80, 255)), .9, .5, nfr, ink, grow=tp + .7)
         for k in range(5):                                     # splash drops
@@ -612,23 +657,34 @@ def set_dinner(sh, rnd, cam, nfr, ink):
             if tp is not None and o is bpiv: continue
             hk = [(1, tuple(base)), (f0 - 1, tuple(base))] + [(f, tuple(base + Vector((0, 0, .035 if (f // 3) % 2 else 0)))) for f in range(f0 + 1, f1, 3)] + [(f1, tuple(base))]; K(o, 'location', hk)
         K(bits, 'location', [(1, (0, 0, 0)), (f0 - 1, (0, 0, 0))] + [(f, (0, 0, .02 if (f // 2) % 2 else 0)) for f in range(f0, f1, 2)] + [(f1, (0, 0, 0))])
-        for s_ in (-1, 1): shake_lines(s_ * 1.85, -.6, .7, s_, f0, f1, ink)
+        for s_ in (-1, 1): shake_lines(s_ * .82, -.72, .5, s_, f0, f1, ink); shake_lines(bx + s_ * .42, by - .1, 1.12, s_, f0, f1, ink)
     motes(rnd, (1.0, .9, .7), 3, 30, ((-2.5, 2.5), (.5, 3), (.5, 3.5)), (.3, .8), nfr)
 
 
 # ======================= 5. home: a bright everyday kitchen =======================
 def set_home(sh, rnd, cam, nfr, ink):
+    _set_home(sh, rnd, cam, nfr, ink); place_props(sh)
+def _set_home(sh, rnd, cam, nfr, ink):
     """Real life: butter-yellow striped wallpaper, a white tiled splash-back, a wood floor, mint cabinets with a wood counter, a sink
     under a window with gingham curtains, a cream stove with a red pot (x = -0.6), a fridge, a wall clock, a calendar, a fruit bowl,
     a sky-blue door with a brass lever (door centre x = -1.6), and a potted flower on a stool (x = 1.2)."""
     LIVE['nfr'] = nfr; W = 2.4
-    plane('floor', (0, 0, 0), 30, 30, floor_mat('woodfloor', LIN((222, 176, 120)), LIN((206, 160, 106)), LIN((150, 100, 60)), 1.1, 3.0, .45, .4))
+    for o in bpy.data.objects:                               # the day sun is too strong indoors
+        if o.type == 'LIGHT' and o.name.startswith(('key', 'fill')): o.data.energy *= .7
+    for x_, y_ in ((-1.4, .2), (1.6, .2), (-1.4, 1.6), (1.6, 1.6)):
+        cyl('downlight', (x_, y_, 3.29), .1, .02, emit_mat('downlight', LIN((255, 246, 220)), 2.5), 20).visible_shadow = False
+    plane('floor', (0, 0, 0), 30, 30, floor_mat('woodfloor', LIN((214, 172, 126)), LIN((200, 158, 114)), LIN((150, 106, 70)), 1.1, 3.0, .45, .2))
     wp = bpy.data.materials.new('wallpaper2'); nt = nodes(wp); tc = N(nt, 'ShaderNodeTexCoord'); xyz = N(nt, 'ShaderNodeSeparateXYZ'); L(nt, tc.outputs['Object'], xyz.inputs[0])
-    s_ = mth(nt, 'GREATER_THAN', mth(nt, 'FRACT', mth(nt, 'MULTIPLY', xyz.outputs['X'], 3.0)), .5); c_ = mixrgb(nt, s_, LIN((255, 238, 170)), LIN((255, 226, 146)))
-    t_ = N(nt, 'ShaderNodeBsdfToon'); L(nt, c_, t_.inputs['Color']); finish(nt, addsh(nt, t_.outputs[0], emission(nt, c_, .45)))
+    s_ = mth(nt, 'GREATER_THAN', mth(nt, 'FRACT', mth(nt, 'MULTIPLY', xyz.outputs['X'], 3.0)), .5); c_ = mixrgb(nt, s_, LIN((214, 238, 252)), LIN((190, 224, 248)))
+    t_ = N(nt, 'ShaderNodeBsdfToon'); L(nt, c_, t_.inputs['Color']); finish(nt, addsh(nt, t_.outputs[0], emission(nt, c_, .3)))
     box('wall', (0, W + .1, 3), (14, .2, 6), wp).visible_shadow = False
+    box('ceiling', (0, 0, 3.35), (14, 8, .1), toon_mat('ceiling', LIN((226, 216, 204)), .32)).visible_shadow = False
+    inkhull(box('cornice', (0, W - .04, 3.25), (14, .12, .12), toon_mat('cornice', LIN((255, 255, 255)), .6)), ink, .01)
+    box('kskirting', (0, W - .01, .07), (14, .04, .14), toon_mat('kskirting', LIN((255, 255, 255)), .55))
+    pend = cyl('pendcord', (.35, .9, 2.9), .008, .9, toon_mat('cord', LIN((40, 40, 50)), .2), 6)
+    inkhull(cyl('pendshade', (.35, .9, 2.38), .26, .24, toon_mat('pendshade', LIN((255, 120, 90)), .5), 24, r2=.07), ink, .01); ball('pendbulb', (.35, .9, 2.25), .07, emit_mat('pendbulb', LIN((255, 240, 200)), 3.0))
     box('splash', (.9, W - .01, 1.22), (3.6, .04, .6), grid_mat('splash', LIN((250, 252, 255)), LIN((180, 200, 220)), 4.0, wall=True)).visible_shadow = False
-    white, mint, mint2 = toon_mat('kwhite', LIN((252, 250, 244)), .55), toon_mat('mint', LIN((120, 220, 196)), .45), toon_mat('mint2', LIN((90, 190, 166)), .4)
+    white, mint, mint2 = toon_mat('kwhite', LIN((252, 250, 244)), .55), toon_mat('mint', LIN((255, 208, 96)), .45), toon_mat('mint2', LIN((246, 184, 64)), .42)
     wtop, brass, black = toon_mat('worktop', LIN((214, 160, 100)), .42), toon_mat('brass', LIN((255, 196, 70)), .5), toon_mat('kblack', LIN((30, 30, 40)), .2)
     # counter with cabinets and a sink
     inkhull(box('cabinets', (1.2, W - .32, .44), (2.9, .6, .88), mint), ink, .015); inkhull(box('worktop', (1.2, W - .32, .91), (3.0, .66, .05), wtop), ink, .012)
@@ -638,7 +694,7 @@ def set_home(sh, rnd, cam, nfr, ink):
     chrome = toon_mat('kchrome', LIN((206, 216, 232)), .5); tube_curve('tap', [(1.0, W - .08, .93), (1.0, W - .08, 1.2), (1.0, W - .2, 1.28), (1.0, W - .3, 1.18)], .022, chrome, ink)
     # window with gingham curtains, sky and a tree outside
     box('kwinsky', (1.0, W - .005, 1.85), (1.0, .02, .8), emit_mat('kwinsky', LIN((120, 200, 255)), 1.3)).visible_shadow = False
-    ball('kcloud', (.8, W - .01, 2.0), .14, emit_mat('kcloud', (1, 1, 1), 1.4)).scale = (2.0, .1, 1.0); ball('ktree', (1.35, W - .012, 1.62), .25, emit_mat('ktree', LIN((80, 200, 90)), 1.0)).scale = (1, .1, 1)
+    ball('kcloud', (.8, W - .01, 2.0), .14, emit_mat('kcloud', (1, 1, 1), 1.4)).scale = (2.0, .1, 1.0); [cyl('ktree', (1.3 + dx2, W - .012, 1.6 + dz2), rr2, .005, emit_mat('ktree', LIN((80, 200, 90)), 1.0), 24, (math.pi / 2, 0, 0)) for dx2, dz2, rr2 in ((0, 0, .16), (.14, -.04, .13), (-.12, -.05, .12), (.04, .12, .12))]
     inkhull(box('kwinframe', (1.0, W - .02, 1.85), (1.12, .03, .92), white), ink, .01); box('kmull', (1.0, W - .04, 1.85), (.04, .02, .8), white); box('kmull2', (1.0, W - .04, 1.85), (1.0, .02, .04), white)
     ging = checker_mat('gingham', LIN((240, 60, 60)), LIN((255, 240, 240)), 14.0, .5)
     for s2 in (-1, 1): o = box('curtain', (1.0 + s2 * .55, W - .08, 1.9), (.24, .06, .95), ging); inkhull(o, ink, .008)
@@ -658,22 +714,28 @@ def set_home(sh, rnd, cam, nfr, ink):
     # fridge, clock, calendar, fruit bowl, shelf
     inkhull(box('fridge', (3.05, W - .35, 1.0), (.8, .7, 2.0), toon_mat('fridge', LIN((236, 246, 255)), .5)), ink, .02); box('fridgeline', (3.05, W - .71, 1.3), (.8, .02, .02), chrome)
     for k, c2 in enumerate(((255, 80, 80), (80, 160, 255), (255, 210, 40))): ball('magnet', (2.85 + k * .15, W - .72, 1.6 - k * .12), .03, toon_mat('mag%d' % k, LIN(c2), .6))
-    ck = cyl('kclock', (-.2, W - .02, 2.45), .2, .05, white, 32, (math.pi / 2, 0, 0)); inkhull(ck, ink, .012); torus('kclockrim', (-.2, W - .05, 2.45), .2, .02, toon_mat('kclockrim', LIN((255, 120, 60)), .5), (math.pi / 2, 0, 0))
-    for a, l2 in ((30, .14), (130, .1)): o = box('kclockhand', (-.2 + math.sin(math.radians(a)) * l2 / 2, W - .06, 2.45 + math.cos(math.radians(a)) * l2 / 2), (.015, .01, l2), black); o.rotation_euler = (0, math.radians(a), 0)
+    ckx, ckz = 2.1, 2.62; ck = cyl('kclock', (ckx, W - .02, ckz), .17, .05, white, 32, (math.pi / 2, 0, 0)); inkhull(ck, ink, .012); torus('kclockrim', (ckx, W - .05, ckz), .17, .02, toon_mat('kclockrim', LIN((255, 120, 60)), .5), (math.pi / 2, 0, 0))
+    for a, l2 in ((30, .12), (130, .085)): o = box('kclockhand', (ckx + math.sin(math.radians(a)) * l2 / 2, W - .06, ckz + math.cos(math.radians(a)) * l2 / 2), (.015, .01, l2), black); o.rotation_euler = (0, math.radians(a), 0)
     box('calendar', (-.62, W - .01, 1.75), (.36, .02, .44), white); box('calhead', (-.62, W - .02, 1.92), (.36, .02, .1), toon_mat('calhead', LIN((230, 50, 50)), .5))
     for r2 in range(3):
         for c2 in range(4): box('calday', (-.74 + c2 * .08, W - .025, 1.8 - r2 * .09), (.05, .01, .05), toon_mat('calday', LIN((200, 200, 210)), .4))
     fb = lathe('fruitbowl', [(0, 0), (.08, 0), (.17, .08), (.16, .085), (0, .02)], (2.1, W - .35, .935), toon_mat('fbowl', LIN((80, 160, 255)), .5), 24); inkhull(fb, ink, .008)
     for k, c2 in enumerate(((240, 40, 40), (255, 200, 30), (90, 200, 60), (255, 140, 20))): o = ball('kfruit', (2.02 + (k % 2) * .14, W - .35 + (k // 2) * .06 - .03, 1.04 + (k // 2) * .04), .06, toon_mat('kf%d' % k, LIN(c2), .5)); inkhull(o, ink, .005)
-    inkhull(box('kshelf', (2.2, W - .1, 2.2), (.8, .2, .04), wtop), ink, .008)
-    for k, c2 in enumerate(((255, 160, 80), (200, 120, 255), (120, 220, 255))): inkhull(lathe('jar', [(0, 0), (.06, 0), (.06, .16), (.04, .18), (0, .18)], (1.95 + k * .25, W - .1, 2.22), toon_mat('jar%d' % k, LIN(c2), .5), 16), ink, .006)
+    for k in range(2):                                         # upper cabinets right of the window
+        x = 1.85 + k * .5; inkhull(box('upcab', (x, W - .17, 2.05), (.48, .34, .7), mint), ink, .012); inkhull(box('upcabdoor', (x, W - .345, 2.05), (.4, .02, .6), mint2), ink, .005); ball('upknob', (x + (.14 if k else -.14), W - .37, 1.82), .025, brass)
+    inkhull(box('kshelf', (-.62, W - .1, 2.2), (.75, .2, .04), wtop), ink, .008)
+    for k, c2 in enumerate(((255, 160, 80), (200, 120, 255), (120, 200, 120))): inkhull(lathe('jar', [(0, 0), (.06, 0), (.06, .16), (.04, .18), (0, .18)], (-.85 + k * .22, W - .1, 2.22), toon_mat('jar%d' % k, LIN(c2), .5), 16), ink, .006)
+    for k, c2 in enumerate(((80, 160, 255), (255, 110, 110))): o = cyl('plate', (-.5 + k * .1, W - .14, 2.35), .11, .02, toon_mat('plate%d' % k, LIN(c2), .5), 24, (math.radians(80), 0, 0)); inkhull(o, ink, .004)
+    inkhull(box('hood', (-.62, W - .2, 1.72), (.66, .36, .22), white), ink, .01)
+    inkhull(box('sign', (-1.6, W - .01, 2.6), (.62, .03, .24), toon_mat('signbg', LIN((255, 250, 236)), .6)), ink, .01)
+    text3d('signtext', 'HOME', (-1.6, W - .035, 2.6), .15, toon_mat('signtxt', LIN((220, 60, 70)), .6))
     # the door (centre x = -1.6) with a brass lever that can melt
     dx = -1.6; inkhull(box('doorframe', (dx, W - .02, 1.08), (1.04, .06, 2.2), white), ink, .012)
-    door = box('door', (dx, W - .07, 1.04), (.88, .06, 2.06), toon_mat('door', LIN((110, 176, 240)), .45)); inkhull(door, ink, .012)
-    for (px, pz, ph) in ((-.2, 1.5, .7), (.2, 1.5, .7), (-.2, .5, .7), (.2, .5, .7)): inkhull(box('doorpanel', (dx + px, W - .105, pz), (.3, .02, ph), toon_mat('doorpanel', LIN((140, 196, 250)), .5)), ink, .005)
-    hp = (dx + .32, W - .13, 1.0); inkhull(cyl('rose', hp, .045, .02, brass, 20, (math.pi / 2, 0, 0)), ink, .005)
+    door = box('door', (dx, W - .07, 1.04), (.88, .06, 2.06), toon_mat('door', LIN((214, 128, 66)), .42)); inkhull(door, ink, .012)
+    for (px, pz, ph) in ((-.2, 1.5, .7), (.2, 1.5, .7), (-.2, .5, .7), (.2, .5, .7)): inkhull(box('doorpanel', (dx + px, W - .105, pz), (.3, .02, ph), toon_mat('doorpanel', LIN((234, 156, 90)), .48)), ink, .005)
+    hp = (dx + .3, W - .13, 1.0); inkhull(cyl('rose', hp, .065, .025, brass, 20, (math.pi / 2, 0, 0)), ink, .006); inkhull(box('keyplate', (hp[0], hp[1] + .005, hp[2] - .15), (.06, .015, .12), brass), ink, .004)
     hm, hfac = cel2('lever', LIN((255, 196, 70)), LIN((170, 60, 255)), .5); hst = emit_strength(hm)
-    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, vec=(.17, .03, .03), verts=bm.verts); bmesh.ops.translate(bm, vec=(-.085, -.03, 0), verts=bm.verts)
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, vec=(.22, .045, .045), verts=bm.verts); bmesh.ops.translate(bm, vec=(-.11, -.04, 0), verts=bm.verts)
     bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if abs(e.verts[0].co.x - e.verts[1].co.x) > .1], cuts=10, use_grid_fill=True)
     lever = _mesh_obj('lever', bm, hp, hm); inkhull(lever, ink, .006)
     # wilting flower on a stool at x = 1.2
@@ -712,7 +774,7 @@ def set_home(sh, rnd, cam, nfr, ink):
     if th is not None:
         f0 = fr(th); bk = lever.shape_key_add(name='Basis', from_mix=False); mk = lever.shape_key_add(name='melt', from_mix=False)
         for i, v in enumerate(lever.data.vertices):
-            u = min(1, -v.co.x / .17); mk.data[i].co = (v.co.x * .85, v.co.y * 1.15, v.co.z * (1 + .8 * u) - .2 * u ** 1.6)
+            u = min(1, -v.co.x / .22); mk.data[i].co = (v.co.x * .8, v.co.y * 1.15, v.co.z * (1 + 1.2 * u) - .26 * u ** 1.5)
         K(mk, 'value', [(1, 0), (f0, 0), (f0 + 26, 1)]); ksock(hfac, [(1, 0), (f0, 0), (f0 + 12, 1)]); ksock(hst, [(1, .5), (f0, .5), (f0 + 12, 1.8), (f0 + 30, 1.1)])
         goo = emit_mat('goo', LIN((170, 60, 255)), 1.5)
         for k in range(3):                                     # goo drips run down the door
@@ -732,15 +794,16 @@ def set_home(sh, rnd, cam, nfr, ink):
             if k % 2: inkhull(b, ink, .004)
             fs = f0 + 2 + k; per = rnd.randint(16, 26); keys_s, keys_l = [(1, 0), (fs - 1, 0)], [(1, tuple(b.location))]
             while fs < nfr + per:
-                top = (potp[0] + math.cos(a) * r_ * 3, potp[1] + math.sin(a) * r_ - .1, potp[2] + .55 + rnd.uniform(0, .5))
+                top = (potp[0] + math.cos(a) * r_ * 4, potp[1] + math.sin(a) * r_ - .15, potp[2] + .7 + rnd.uniform(0, .9))
                 keys_s += [(fs, .3), (fs + per * .3, 1.1), (fs + per * .9, .9), (fs + per * .95, 0)]; keys_l += [(fs, (potp[0] + math.cos(a) * r_, potp[1] + math.sin(a) * r_, potp[2] + .25)), (fs + per * .95, top)]; fs += per
             K(b, 'scale', keys_s); K(b, 'location', keys_l)
         for k in range(4):                                     # overflow running down the pot
             a = math.radians(-120 + k * 25); o = ball('overflow', (potp[0] + math.cos(a) * .18, potp[1] + math.sin(a) * .18, potp[2] + .24), .035, pm); o.visible_shadow = False
             K(o, 'scale', [(1, 0), (f0 + 6 + k * 3, 0), (f0 + 8 + k * 3, (1, 1, 1)), (f0 + 34 + k * 3, (.9, .9, 2.4))]); K(o, 'location', [(1, tuple(o.location)), (f0 + 8 + k * 3, tuple(o.location)), (f0 + 34 + k * 3, (o.location.x, o.location.y, potp[2] + .1))])
-        gl = lamp('potglow', 'POINT', (potp[0], potp[1] - .2, potp[2] + .6), 0, LIN((180, 80, 255)), .2); K(gl.data, 'energy', [(1, 0), (f0, 0), (f0 + 6, 120), (nfr + 1, 80)])
+        gl = lamp('potglow', 'POINT', (potp[0], potp[1] - .2, potp[2] + .6), 0, LIN((180, 80, 255)), .2); K(gl.data, 'energy', [(1, 0), (f0, 0), (f0 + 6, 160), (nfr + 1, 110)])
+        wg = wall_glow(potp[0], W - .02, potp[2] + .7, 1.0, LIN((190, 90, 255)), .8); appear(wg, f0 + 2, 1.0)
         puffs(rnd, cam, 4, ((potp[0] - .25, potp[0] + .25), (potp[1] - .2, potp[1]), (potp[2] + .5, potp[2] + .9)), (.08, .14), LIN((160, 70, 240)), .8, .6, nfr, ink, grow=tpot + .2)
-    lk = lamp('kitchensun', 'AREA', (1.0, W - .6, 2.0), 140, LIN((255, 240, 210))); lk.data.size = 1.0; lk.rotation_euler = (math.radians(-80), 0, 0)
+    lk = lamp('kitchensun', 'AREA', (1.0, W - .6, 2.0), 80, LIN((255, 240, 210))); lk.data.size = 1.0; lk.rotation_euler = (math.radians(-80), 0, 0)
     light_pool(1.0, 1.2, 1.4, LIN((255, 240, 190)), .35)
     motes(rnd, (1, .95, .8), 2.5, 24, ((-1.5, 2.5), (.5, 2.2), (.6, 2.6)), (.3, .7), nfr)
 
@@ -755,7 +818,7 @@ def prop_heart(parent, loc, s=1.0):
         r = (2 - 2 * sp + sp * math.sqrt(abs(math.cos(phi))) / (sp + 1.4)) / 4 * .22
         v.co = (rho * r * math.cos(phi), y * .1 * (.4 + .6 * rho), rho * r * math.sin(phi) + .1)
     o = _mesh_obj('heartbody', bm, (0, 0, 0), toon_mat('heart', LIN((236, 30, 60)), .55), smooth=True); o.parent = inner; inkhull(o, ink, .012)
-    g = ball('heartglint', (-.09, -.085, .14), .035, emit_mat('hglint', (1, 1, 1), 1.4)); g.scale = (1, .3, .6); g.rotation_euler = (0, math.radians(35), 0); g.parent = inner
+    g = ball('heartglint', (-.07, -.088, .115), .03, emit_mat('hglint', (1, 1, 1), 1.4)); g.scale = (1, .3, .6); g.rotation_euler = (0, math.radians(35), 0); g.parent = inner
     nf = bpy.context.scene.frame_end or 200; per = int(.8 * FPS); keys = []
     for f in range(1, nf + per, per): keys += [(f, s), (f + 2, s * 1.16), (f + 5, s), (f + 7, s * 1.08), (f + 11, s)]
     K(inner, 'scale', keys); return root
@@ -770,7 +833,7 @@ def prop_strawhat(parent, loc, s=1.0):
     return root
 def prop_bottle(parent, loc, s=1.0): return make_bottle(parent, loc, s)
 def prop_fruit(parent, loc, s=1.0):
-    root, body, _ = make_fruit(parent, loc, s, _ink()); return root
+    return make_fruit(parent, loc, s, _ink())[0]
 
 
 # ======================= registration =======================
@@ -787,17 +850,18 @@ def register(E):
         'fruit':  dict(lift=(1.0, .94, 1.08), gamma=(1.0, .97, 1.04), gain=(1.06, .98, 1.06), haze=(.2, .08, .35), haze_k=.25, mist=(6, 25), sat=1.25, contrast=14, vig=.6, bloom=.8),
         'tub':    dict(lift=(.98, 1.0, 1.03), gamma=(1.0, 1.0, 1.02), gain=(1.04, 1.03, 1.0), haze=(.75, .92, 1.0), haze_k=.12, mist=(6, 30), sat=1.15, contrast=8, vig=.35, bloom=.5),
         'dinner': dict(lift=(.97, 1.0, 1.0), gamma=(1.0, 1.0, 1.0), gain=(1.1, 1.02, .92), haze=(.35, .45, .4), haze_k=.2, mist=(6, 30), sat=1.18, contrast=12, vig=.5, bloom=.65),
-        'home':   dict(lift=(1.0, 1.0, .98), gamma=(1.0, 1.0, .99), gain=(1.06, 1.03, .96), haze=(1.0, .95, .85), haze_k=.1, mist=(6, 30), sat=1.12, contrast=8, vig=.32, bloom=.45),
+        'home':   dict(lift=(.98, .99, 1.0), gamma=(1.0, 1.0, 1.0), gain=(1.0, 1.0, .97), haze=(.9, .92, .95), haze_k=.05, mist=(6, 30), sat=1.15, contrast=12, vig=.38, bloom=.35),
     })
     E['CAMS'].update({
-        'clock_push':  ((.75, -3.9, 2.7), (.55, -2.9, 2.9), (.55, 2.4, 3.0), (.55, 2.4, 3.1), 30),       # the clock fills the frame, the cast's heads at the bottom
+        'clock_push':  ((.6, -2.7, 2.7), (.45, -1.9, 2.95), (.45, 2.4, 2.95), (.45, 2.4, 3.0), 30),       # the clock fills the frame, the cast's heads at the bottom
         'fruit_push':  ((-.35, -3.7, 1.95), (-.1, -3.0, 1.85), (.15, .3, 1.35), (.15, .3, 1.4), 30),       # the fruit and the pedestal top (fruit at x = 0)
         'fruit_low':   ((.4, -2.6, .7), (.15, -2.1, .8), (0, .3, 1.5), (0, .3, 1.55), 28),
-        'tub_push':    ((.45, -3.7, 1.75), (.12, -3.0, 1.6), (0, .1, .85), (0, .1, .9), 30),            # the whole tub, a sunk figure's head mid-frame
-        'tub_close':   ((-.3, -2.4, 1.5), (-.1, -1.9, 1.4), (0, .1, .95), (0, .1, 1.0), 32),
+        'tub_push':    ((.4, -3.3, 1.85), (.1, -2.6, 1.72), (0, .1, .92), (0, .1, .95), 30),            # the whole tub, a sunk figure's head mid-frame
+        'tub_close':   ((-.3, -2.4, 1.9), (-.1, -1.9, 1.75), (0, .1, .95), (0, .1, 1.0), 32),
+        'tub_drain':   ((.85, -2.1, 2.3), (.7, -1.8, 2.2), (.5, .05, .42), (.5, .05, .4), 30),       # down onto the plug end for the drain
         'bowl_push':   ((.55, -1.7, 1.75), (.4, -1.2, 1.6), (.3, -.3, .98), (.3, -.3, 1.0), 32),        # down into the stew
         'pot_push':    ((-.2, -.9, 1.85), (-.4, -.2, 1.65), (-.75, 1.95, 1.1), (-.77, 1.95, 1.12), 32),
         'flower_push': ((.95, -2.0, 1.55), (1.1, -1.4, 1.4), (1.2, .3, 1.05), (1.2, .3, 1.1), 32),
         'handle_push': ((-1.0, -.9, 1.45), (-1.2, -.1, 1.3), (-1.3, 2.25, 1.0), (-1.3, 2.25, .98), 32),
     })
-    E.setdefault('PROPS', {}).update(heart=prop_heart, strawhat=prop_strawhat, bottle=prop_bottle, fruit=prop_fruit)
+    E.setdefault('PROPS', {}).update(heart=prop_heart, strawhat=prop_strawhat, bottle=prop_bottle, fruit=prop_fruit); PROPS_.update(E['PROPS'])
