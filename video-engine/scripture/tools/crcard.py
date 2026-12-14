@@ -273,10 +273,10 @@ def traced(folder):
         rgb, a = turned(layer)
         if clip is not None: a = a * clip
         c.rgb = c.rgb * (1 - a[..., None]) + rgb * a[..., None]; c.a = np.maximum(c.a, a)
-    face0 = reg('face', 9, tidy=61); hat0 = reg('hat', 8, tidy=41) * poly([(-3, -3), (1.52, -3), (1.52, 3), (-3, 3)])
+    face0 = reg('face', 30, tidy=61); hat0 = reg('hat', 8, tidy=41) * poly([(-3, -3), (1.52, -3), (1.52, 3), (-3, 3)])
     hd = np.maximum(grow(face0, .13), hat0); hd = (cv2.GaussianBlur(hd, (0, 0), .05 * K) > .5).astype(np.float32)      # hair: one clean dark mass hugging the face and hat
     c.shape(hd, BLK, ink=T, shade=0)
-    face = reg('face', 9, tidy=61); c.shape(face, SKIN, ink=.016, shade=.12, light=(.6, -.6))
+    face = reg('face', 30, tidy=61); c.shape(face, SKIN, ink=.016, shade=.12, light=(.6, -.6))
     FT = PL.get('features', {})                                                         # eye / mouth / chin positions read off the frame (3x px)
     f = Card()
     for key, sx in (('eye_l', -1), ('eye_r', 1)):
