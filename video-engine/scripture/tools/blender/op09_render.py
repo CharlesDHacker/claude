@@ -1695,17 +1695,17 @@ def op11_fx(fx, rnd, cam, nfr):
             dome.keyframe_insert('location', frame=f); dome.keyframe_insert('scale', frame=f); lt.keyframe_insert('location', frame=f); lt.data.keyframe_insert('energy', frame=f)
     elif name == 'heart':
         P_ = globals().get('PROPS', {})
-        if 'heart' in P_: h = P_['heart'](None, (.62, -.45, 1.95), .9)
+        if 'heart' in P_: h = P_['heart'](None, (.38, -.6, 1.85), .8)
         else:
-            m = toon_mat('heart', (1.0, .05, .08), .5); h = bpy.data.objects.new('heart', None); sc.collection.objects.link(h); h.location = (.62, -.45, 1.95)
+            m = toon_mat('heart', (1.0, .05, .08), .5); h = bpy.data.objects.new('heart', None); sc.collection.objects.link(h); h.location = (.38, -.6, 1.85)
             for sx in (-1, 1): b = ball('lobe', (sx * .09, 0, .06), .12, m); b.parent = h
             c_ = cone((0, 0, -.08), .17, .26, m, verts=24, rot=(math.pi, 0, 0)); c_.parent = h
         for f in range(1, nfr + 1):
             u = (f - f0) / 6.0; k = 0 if u < 0 else min(1, u) * (1 + .18 * max(0, math.sin((f - f0) / FPS * 2 * math.pi * 1.6)) ** 6); h.scale = (k, k, k); h.keyframe_insert('scale', frame=f)
     elif name == 'poison':
         m = emit_mat('poison', (.62, .12, 1.0), 2.4); m2 = toon_mat('poisond', (.42, .06, .66), .5)
-        lt = bpy.data.objects.new('poisonlight', bpy.data.lights.new('poisonlight', 'POINT')); sc.collection.objects.link(lt); lt.location = (0, -.8, 1.4); lt.data.color = (.7, .2, 1.0)
-        for f in range(1, nfr + 1): lt.data.energy = 0 if f < f0 else 160 + 60 * math.sin(f * .5); lt.data.keyframe_insert('energy', frame=f)
+        lt = bpy.data.objects.new('poisonlight', bpy.data.lights.new('poisonlight', 'POINT')); sc.collection.objects.link(lt); lt.location = (0, -.6, .35); lt.data.color = (.7, .2, 1.0)
+        for f in range(1, nfr + 1): lt.data.energy = 0 if f < f0 else 40 + 15 * math.sin(f * .5); lt.data.keyframe_insert('energy', frame=f)
         for k in range(26):
             a_ = rnd.uniform(0, 2 * math.pi); rr = rnd.uniform(.55, 1.1); x, y = math.cos(a_) * rr, -.15 + math.sin(a_) * .25; s0 = rnd.uniform(.05, .13); b = ball('blob', (x, y, .2), s0, m if k % 3 else m2)
             d0 = f0 + rnd.randint(0, 14); sp = rnd.uniform(.9, 1.6)
