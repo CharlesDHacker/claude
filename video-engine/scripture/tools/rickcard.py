@@ -1039,7 +1039,167 @@ def surgeon():
     g_place_head(img, hl)
     return img
 
-LOOKS = {'surgeon': surgeon, 'warden': warden, 'iceAdm': ice_admiral, 'magmaAdm': magma_admiral, 'marine': marine, 'fleetAdm': fleet_admiral, 'elder': elder, 'iceBack': ice_back, 'cloneShark': clone, 'cloneHawk': clone, 'cloneSnake': clone, 'cloneBear': clone, 'genius': genius}
+def straw_hat(low=-.46, tilt=0.0):
+    """The straw hat: a low yellow dome, a red band, a wide brim with a few straw strokes."""
+    def f(hl):
+        STRAW, STRAWD, RED = (246, 206, 92, 255), (196, 150, 52, 255), (204, 36, 44, 255)
+        crown = spline([(-.92, low), (-.9, low - .5), (-.55, low - .86), (.5, low - .88), (.9, low - .52), (.94, low)], n=10)
+        inked(hl, crown, STRAW, w=.05, heavy=(.03, .03)); shade(hl, crown, .18, tone=(.78, .66, .6))
+        clip_paint(hl, crown, lambda d_, l: d_.polygon(spline([(-1.0, low - .26), (1.0, low - .28), (1.0, low + .02), (-1.0, low + .02)], n=4), fill=RED))
+        brim = blob(0, low + .06, 1.62, .24, ((2, .03, 0),), rot=tilt); inked(hl, brim, STRAW, w=.045, heavy=(.02, .03)); shade(hl, brim, .07, tone=(.74, .62, .56))
+        clip_paint(hl, brim, lambda d_, l: [d_.line([P(x_, low - .1), P(x_ * 1.04, low + .2)], fill=STRAWD, width=int(.02 * R)) for x_ in (-1.3, -1.0, -.7, .7, 1.0, 1.3)])
+    return f
+
+def rubber_kid(white=False, old=False):
+    """The rubber hero, built like the warden card: ONE outline from the collar to the knees (vest or shirt, sash and shorts
+    inside it, every detail painted within), a bold single hair shape, the hat behind or on the head; no loose pieces.
+    Normal: open red vest with a dark lining and gold buttons, bare chest with the big X scar and abs, yellow sash with its knot,
+    blue knee shorts with a white rolled cuff, shaggy black hair, straw hat, stitched scar under his left eye.
+    white=True (docs/ref/op12/white_form_full_ref.jpg): white open shirt with gold buttons and a lace tie, short puffy sleeves,
+    purple sash knotted at his left hip with a long tail flying out, white frilled shorts, white hair in one big mass of flame
+    curls with swirls, the straw hat hanging behind his head (the smoke round him is a scene effect). Eyes, brows, mouth, arms,
+    shins and sandals come from the rig (RIGS['rubberWhite'] gives the red ring eyes). old=True: shrivelled after it ends."""
+    img = layer(); bx, top = .06, .8; hw = .6 if old else .72
+    SK = (222, 188, 160, 255) if old else (240, 194, 146, 255); SKD = (204, 146, 108, 255)
+    WH, LAV, LAVD = (252, 252, 255, 255), (214, 204, 244, 255), (160, 144, 214, 255)
+    if white: TOP_, TOPD, LIN_ = WH, LAV, (226, 218, 248, 255)
+    else: TOP_, TOPD, LIN_ = ((180, 56, 58, 255), (120, 30, 36, 255), (130, 30, 38, 255)) if old else ((222, 36, 44, 255), (150, 18, 30, 255), (140, 16, 28, 255))
+    SASH, SASHD = ((150, 100, 204, 255), (104, 66, 160, 255)) if white else ((250, 204, 56, 255), (204, 152, 30, 255))
+    SH_, SHD = (WH, LAV) if white else (((84, 102, 158, 255), (58, 72, 120, 255)) if old else ((48, 94, 200, 255), (28, 60, 146, 255)))
+    HAIR = WH if white else ((204, 204, 212, 255) if old else (22, 20, 32, 255)); GOLD = (242, 198, 64, 255)
+    bh = 2.62
+    if white:                                   # the sash tail flies out from his left hip (screen right), behind the body
+        tail = spline([(bx + .55, top + 1.48), (bx + 1.1, top + 1.5), (bx + 1.6, top + 1.7), (bx + 2.1, top + 1.72), (bx + 2.5, top + 1.95), (bx + 2.2, top + 2.12), (bx + 2.45, top + 2.4), (bx + 1.95, top + 2.42), (bx + 1.5, top + 2.2), (bx + 1.0, top + 2.15), (bx + .6, top + 1.95)], n=10)
+        inked(img, tail, SASH); shade(img, tail, .3, tone=(.7, .62, .86))
+        clip_paint(img, tail, lambda d_, l: [d_.line(spline([(bx + .7, top + 1.58 + j * .14), (bx + 1.5, top + 1.6 + j * .14), (bx + 2.3, top + 1.56 + j * .14)], n=8, closed=False), fill=SASHD, width=int(.024 * R)) for j in range(3)])
+        for s_ in (-1, 1):                      # short puffy sleeves standing out at the shoulders
+            sl = spline([(bx + s_ * .4, top + .02), (bx + s_ * .98, top + .08), (bx + s_ * 1.14, top + .55), (bx + s_ * 1.02, top + .86), (bx + s_ * .6, top + .72)], n=8)
+            inked(img, sl, TOP_); shade(img, sl, .22, tone=(.78, .72, .96))
+            clip_paint(img, sl, lambda d_, l, s_=s_: d_.line(spline([(bx + s_ * .7, top + .2), (bx + s_ * .86, top + .5), (bx + s_ * .8, top + .78)], n=6, closed=False), fill=TOPD, width=int(.024 * R)))
+    def det(d, l):
+        # shorts: the lower part of the one shape, a centre seam, folds, a cuff band along the bottom
+        d.rectangle([P(bx - 1.4, top + 1.8), P(bx + 1.4, top + bh + .2)], fill=SH_)
+        d.line([P(bx + .02, top + 1.85), P(bx + .02, top + bh + .1)], fill=SHD, width=int(.035 * R))
+        for s_ in (-1, 1):
+            for a, b in ((.25, 0), (.5, .1)): d.line(spline([(bx + s_ * a, top + 1.95 + b), (bx + s_ * (a + .06), top + 2.2 + b), (bx + s_ * (a + .02), top + 2.42)], n=6, closed=False), fill=SHD, width=int(.024 * R))
+        cuff = WH if white else (246, 246, 250, 255)
+        for k in range(15):                     # the frilled / rolled cuff: a row of soft scallops at the hem
+            x_ = bx - 1.0 + k * .145; d.ellipse([P(x_ - .1, top + bh - .2), P(x_ + .1, top + bh + .02)], fill=cuff, outline=LAVD if white else (180, 186, 210, 255), width=int(.014 * R))
+        # the open vest / shirt over the chest
+        d.rectangle([P(bx - 1.4, top - .2), P(bx + 1.4, top + 1.48)], fill=TOP_)
+        d.polygon(spline([(bx - .3, top - .1), (bx + .34, top - .1), (bx + .42, top + .7), (bx + .38, top + 1.48), (bx - .34, top + 1.48), (bx - .38, top + .7)], n=6), fill=SK)
+        for s_ in (-1, 1):                      # pecs, abs
+            d.arc([P(bx + s_ * .2 - .2, top + .34), P(bx + s_ * .2 + .2, top + .6)], 10, 170, fill=SKD, width=int(.026 * R))
+            for k in range(3): d.arc([P(bx + s_ * .12 - .1, top + .76 + k * .2), P(bx + s_ * .12 + .1, top + .9 + k * .2)], 0, 180, fill=SKD, width=int(.02 * R))
+        d.line([P(bx + .02, top + .7), P(bx + .02, top + 1.42)], fill=SKD, width=int(.02 * R))
+        sc, scl = (212, 116, 110, 255), (240, 172, 158, 255)              # the big X scar
+        for (a, b) in (((-.3, .1), (.36, .84)), ((.34, .1), (-.3, .84))):
+            d.line([P(bx + a[0], top + a[1]), P(bx + b[0], top + b[1])], fill=sc, width=int(.11 * R)); d.line([P(bx + a[0], top + a[1]), P(bx + b[0], top + b[1])], fill=scl, width=int(.034 * R))
+        if old:
+            for k in range(4): d.line(spline([(bx - .25, top + .95 + k * .12), (bx, top + .99 + k * .12), (bx + .25, top + .95 + k * .12)], n=6, closed=False), fill=(176, 136, 116, 255), width=int(.02 * R))
+        for s_ in (-1, 1):                      # lining along the open edges, cloth folds
+            d.line(spline([(bx + s_ * .34, top - .06), (bx + s_ * .43, top + .7), (bx + s_ * .39, top + 1.48)], n=8, closed=False), fill=LIN_, width=int(.075 * R))
+            for k in range(2): d.line(spline([(bx + s_ * (.66 + k * .16), top + .3 + k * .12), (bx + s_ * (.72 + k * .16), top + .9), (bx + s_ * (.66 + k * .18), top + 1.4)], n=6, closed=False), fill=TOPD, width=int(.024 * R))
+        for k in range(4):                      # gold buttons
+            q = P(bx - .52, top + .3 + k * .27); d.ellipse([q[0] - .056 * R, q[1] - .056 * R, q[0] + .056 * R, q[1] + .056 * R], fill=GOLD, outline=INK, width=int(.013 * R))
+            d.ellipse([q[0] - .026 * R, q[1] - .032 * R, q[0], q[1] - .006 * R], fill=(255, 242, 186, 255))
+        if white:                               # the lace tie
+            d.line(spline([(bx - .26, top), (bx + .02, top + .18), (bx + .3, top)], n=6, closed=False), fill=(234, 230, 246, 255), width=int(.03 * R))
+            for s_ in (-1, 1): d.ellipse([P(bx + .02 + s_ * .1 - .07, top + .13), P(bx + .02 + s_ * .1 + .07, top + .25)], outline=(196, 186, 230, 255), width=int(.024 * R))
+            for dx in (-.07, .09): d.line([P(bx + .02, top + .2), P(bx + dx, top + .48)], fill=(234, 230, 246, 255), width=int(.024 * R))
+            for k in range(11):                 # the shirt's frilled hem above the sash
+                x_ = bx - .95 + k * .19
+                if abs(x_ - bx) > .3: d.ellipse([P(x_ - .1, top + 1.32), P(x_ + .1, top + 1.5)], fill=WH, outline=LAVD, width=int(.014 * R))
+        # the sash wound round the waist, knotted at his left hip
+        d.polygon(spline([(bx - 1.4, top + 1.44), (bx + 1.4, top + 1.38), (bx + 1.4, top + 1.86), (bx - 1.4, top + 1.9)], n=4), fill=SASH)
+        for j in range(3): d.line(spline([(bx - 1.1, top + 1.52 + j * .12), (bx, top + 1.5 + j * .13), (bx + 1.1, top + 1.46 + j * .12)], n=6, closed=False), fill=SASHD, width=int(.022 * R))
+        kn = blob(bx + .56, top + 1.64, .17, .2, ((3, .08, 1),)); d.polygon(kn, fill=SASHD); d.arc([P(bx + .44, top + 1.5), P(bx + .68, top + 1.78)], 200, 340, fill=SASH, width=int(.03 * R))
+        if not white:                           # the yellow sash's short tail hanging from the knot
+            d.polygon(spline([(bx + .5, top + 1.78), (bx + .68, top + 1.78), (bx + .72, top + 2.25), (bx + .56, top + 2.3)], n=6), fill=SASH)
+            d.line([P(bx + .6, top + 1.84), P(bx + .64, top + 2.22)], fill=SASHD, width=int(.02 * R))
+    shape = spline([(bx, top - .04), (bx + hw * .8, top + .02), (bx + hw * 1.0, top + .5), (bx + hw * 1.02, top + 1.3), (bx + hw * 1.08, top + 1.85), (bx + hw * 1.18, top + bh - .1), (bx + hw * 1.1, top + bh + .02),
+                    (bx + .06, top + bh - .08), (bx - .06, top + bh - .08), (bx - hw * 1.1, top + bh + .02), (bx - hw * 1.18, top + bh - .1), (bx - hw * 1.08, top + 1.85), (bx - hw * 1.02, top + 1.3), (bx - hw * 1.0, top + .5), (bx - hw * .8, top + .02)], n=10)
+    inked(img, shape, TOP_, w=.055, heavy=(.1, .04)); clip_paint(img, shape, det); shade(img, shape, .3, tone=(.8, .74, .96) if white else (.64, .56, .74))
+    def back(hl):
+        if white:                               # the straw hat hanging behind his head (brim and crown peeking out)
+            # the hair: ONE big mass of flame curls, its edge a run of rounded tongues that curl up and outward
+            pts = []
+            for k in range(23):
+                a_ = math.pi * (1.0 + 1.0 * k / 22); r_ = 1.75 + .5 * math.sin(k * 1.9) ** 2 + .6 * (1 - abs(k - 11) / 11)
+                pts.append((math.cos(a_) * r_ * 1.05, -.2 + math.sin(a_) * r_ * 1.12))
+            pts = [(-.9, .75), (-1.45, .5)] + pts + [(1.45, .5), (.9, .75)]
+            mass = spline(pts, n=8); inked(hl, mass, HAIR, w=.055, heavy=(.03, .03)); shade(hl, mass, .3, tone=(.78, .72, .98))
+            for k, (x_, y_, r_) in enumerate(((-.95, -.95, .26), (-.35, -1.45, .28), (.32, -1.5, .3), (.92, -1.05, .26), (-1.2, -.3, .2), (1.2, -.35, .2), (0, -1.05, .22), (-.65, -1.25, .18), (.62, -1.3, .18))):
+                clip_paint(hl, mass, lambda d_, l, x_=x_, y_=y_, r_=r_, k=k: d_.line(spline([(x_ + r_ * math.cos(t_ * .6 + k) * (1 - t_ / 17), y_ + r_ * math.sin(t_ * .6 + k) * (1 - t_ / 17)) for t_ in range(17)], n=3, closed=False), fill=LAVD, width=int(.03 * R)))
+        else:                                   # shaggy hair sticking out under the hat: one jagged shape each side and at the nape
+            for s_ in (-1, 1):
+                pts = [(s_ * .7, -.6)]
+                for k in range(4): pts += [(s_ * (1.3 + .06 * (k % 2)), -.48 + k * .26), (s_ * .98, -.36 + k * .26)]
+                pts += [(s_ * .7, .4)]; sh_ = spline(pts, n=4); inked(hl, sh_, HAIR, w=.04, heavy=(.02, .02))
+                clip_paint(hl, sh_, lambda d_, l, s_=s_: [d_.line([P(s_ * .95, -.45 + k * .26), P(s_ * 1.18, -.42 + k * .27)], fill=(70, 80, 134, 255), width=int(.022 * R)) for k in range(4)])
+    def front(d, l):
+        if white:                               # a few curls falling over the forehead
+            pts = [(-1.2, -1.3), (1.2, -1.3), (1.12, -.4)]
+            for k in range(5): x_ = .8 - k * .4; pts += [(x_ - .14, -.6), (x_ - .26, -.36 - .08 * (k % 2))]
+            pts += [(-1.12, -.42)]; d.polygon(spline(pts, n=5), fill=HAIR)
+            for k in range(4): x_ = -.6 + k * .4; d.arc([P(x_ - .12, -.82), P(x_ + .12, -.58)], 200, 520, fill=LAVD, width=int(.022 * R))
+        else:
+            d.polygon(spline([(-1.2, -1.2), (1.2, -1.2), (1.2, -.3), (0, -.36), (-1.2, -.3)], n=4), fill=(196, 140, 112, 255))     # the hat's shadow
+            pts = [(-1.15, -1.3), (1.15, -1.3), (1.12, -.3)]
+            for k in range(7): x_ = .92 - k * .3; pts += [(x_ - .08, -.4 - .05 * (k % 2)), (x_ - .2, .02 - .12 * ((k + 1) % 2))]
+            pts += [(-1.12, -.32)]; d.polygon(spline(pts, n=4), fill=HAIR)
+            for k in range(6): x_ = .75 - k * .3; d.line([P(x_, -.36), P(x_ - .08, -.1)], fill=(70, 80, 134, 255), width=int(.022 * R))
+    def extra(hl, d, head):
+        if not white and not old:
+            d.line(spline([(-.46, .25), (-.32, .3), (-.18, .27)], n=6, closed=False), fill=(150, 70, 64, 255), width=int(.03 * R))
+            for k in range(3): x_ = -.42 + k * .11; d.line([P(x_, .22), P(x_ + .01, .34)], fill=(150, 70, 64, 255), width=int(.02 * R))
+        if old:
+            for s_ in (-1, 1):
+                for k in range(3): d.arc([P(s_ * .5 - .24, .12 + k * .1), P(s_ * .5 + .24, .3 + k * .1)], 20, 160, fill=(170, 130, 120, 255), width=int(.02 * R))
+                d.line(spline([(s_ * .25, .62), (s_ * .4, .82), (s_ * .32, 1.0)], n=6, closed=False), fill=(170, 130, 120, 255), width=int(.022 * R))
+            for k in range(3): d.line(spline([(-.4, -.42 + k * .1), (0, -.46 + k * .1), (.4, -.42 + k * .1)], n=6, closed=False), fill=(176, 140, 126, 255), width=int(.018 * R))
+    hshape = blob(0, .06, .88, 1.08, ((4, .05, math.pi), (2, .05, 0))) if old else None
+    hl = g_head(img, SK, 'kind', back=back, front=front, face_extra=extra, hat=None if white else straw_hat(), shape=hshape)
+    g_place_head(img, hl, HS=.84, DY=.2)
+    return img
+
+def dragon_emperor():
+    """The dragon emperor (in his human form) in the duel video's style: huge, a long pale lavender open coat with its tails
+    behind, a bare tanned chest with scars, a thick twisted white-and-purple rope belt, a long black mane down his back, a
+    long black moustache and beard, two big pale horns curving up and out. Limbs and hands come from the rig."""
+    img = layer(); bx, top, hw = .06, .7, .98
+    COAT, COATD, SK, HAIR, HORN = (226, 216, 240, 255), (150, 122, 196, 255), (206, 150, 108, 255), (22, 20, 30, 255), (238, 228, 210, 255)
+    for s_ in (-1, 1):            # the mane falls behind his shoulders, then the coat tails
+        mane = spline([(bx + s_ * .3, top - .5), (bx + s_ * 1.25, top - .2), (bx + s_ * 1.5, top + 1.4), (bx + s_ * 1.2, top + 2.3), (bx + s_ * .6, top + 1.0)], n=10)
+        inked(img, mane, HAIR); shade(img, mane, .2, tone=(.7, .66, .86))
+        tail = spline([(bx + s_ * .3, top + 1.4), (bx + s_ * 1.02, top + 1.3), (bx + s_ * 1.18, top + 3.5), (bx + s_ * .3, top + 3.55)], n=8)
+        inked(img, tail, COAT); shade(img, tail, .16, tone=(.7, .64, .86))
+    def det(d, l):
+        d.polygon(spline([(bx - .5, top - .06), (bx + .52, top - .06), (bx + .42, top + 2.2), (bx - .4, top + 2.2)], n=6), fill=SK)      # bare chest
+        for (a, b) in (((-.3, .5), (.22, .95)), ((.1, .35), (.36, .7)), ((-.34, 1.3), (-.02, 1.62))): d.line([P(bx + a[0], top + a[1]), P(bx + b[0], top + b[1])], fill=(150, 96, 80, 255), width=int(.04 * R))
+        d.line(spline([(bx - .02, top + .2), (bx, top + 1.0), (bx + .02, top + 1.9)], n=6, closed=False), fill=(170, 112, 84, 255), width=int(.025 * R))
+        for k in range(9):        # the twisted rope belt
+            x_ = bx - .98 + k * .245; d.polygon(spline([(x_, top + 2.2), (x_ + .22, top + 2.14), (x_ + .3, top + 2.42), (x_ + .08, top + 2.48)], n=4), fill=(246, 244, 250, 255) if k % 2 else (130, 96, 186, 255))
+        for s_ in (-1, 1): d.line(spline([(bx + s_ * .5, top - .02), (bx + s_ * .46, top + 1.2), (bx + s_ * .42, top + 2.2)], n=8, closed=False), fill=COATD, width=int(.04 * R))
+    g_body(img, COAT, bx=bx, top=top, bh=3.0, hw=hw, detail=det, tone=(.7, .64, .86))
+    def back(hl):
+        for s_ in (-1, 1):        # horns: out from the temples, then curving up
+            hn = spline([(s_ * .55, -.7), (s_ * 1.2, -1.05), (s_ * 1.55, -1.7), (s_ * 1.48, -2.25), (s_ * 1.3, -1.75), (s_ * .95, -1.25), (s_ * .45, -1.0)], n=10)
+            inked(hl, hn, HORN, w=.05, heavy=(.03, .03)); shade(hl, hn, .2, tone=(.74, .68, .66))
+        mane = blob(0, -.1, 1.35, 1.25, ((5, .05, 0),)); inked(hl, mane, HAIR, w=.05, heavy=(.03, .03))
+    def front(d, l):
+        d.polygon(spline([(-1.1, -1.3), (1.1, -1.3), (1.05, -.5), (.4, -.7), (0, -.52), (-.4, -.7), (-1.05, -.5)], n=6), fill=HAIR)
+    def extra(hl, d, head):
+        for s_ in (-1, 1):        # the long moustache that hangs past the jaw, and the beard
+            ms = spline([(s_ * .05, .56), (s_ * .5, .5), (s_ * .95, .9), (s_ * 1.05, 1.5), (s_ * .9, 1.55), (s_ * .7, .95), (s_ * .3, .7)], n=8)
+            inked(hl, ms, HAIR, w=.04, heavy=(.02, .02))
+        bd = spline([(-.36, .92), (.36, .92), (.26, 1.5), (0, 1.62), (-.26, 1.5)], n=8); inked(hl, bd, HAIR, w=.04, heavy=(.02, .02))
+    hl = g_head(img, SK, 'angry', back=back, front=front, face_extra=extra)
+    g_place_head(img, hl, HS=.74, DY=.12)
+    return img
+
+LOOKS = {'rubberKid': rubber_kid, 'rubberWhite': lambda: rubber_kid(white=True), 'rubberOld': lambda: rubber_kid(old=True), 'dragonEmp': dragon_emperor,
+         'surgeon': surgeon, 'warden': warden, 'iceAdm': ice_admiral, 'magmaAdm': magma_admiral, 'marine': marine, 'fleetAdm': fleet_admiral, 'elder': elder, 'iceBack': ice_back, 'cloneShark': clone, 'cloneHawk': clone, 'cloneSnake': clone, 'cloneBear': clone, 'genius': genius}
 img = LOOKS[BASE]()
 if RIG and SIDE and BASE == 'marine': img = squeeze(img, .06, .6)
 def emit(NAME, img, KIND, GLOWP):

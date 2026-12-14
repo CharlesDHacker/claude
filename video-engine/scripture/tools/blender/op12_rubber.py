@@ -1,0 +1,322 @@
+"""OP12 (the rubber awakening): the rubber world. Loaded by tools/blender/op09_render.py like the op11 set modules.
+
+What the show does when the hero awakens, and how it is built here (docs/op12-plan.md):
+  * the ground turns to rubber: it ripples out in rings from where he lands or slaps it (a Wave modifier on a dense grid),
+    it stretches up like a trampoline when he grabs it and snaps back with a wobble (a Hook pulled by an animated empty),
+    and a whole section peels up like a sheet and bends back (SimpleDeform BEND, keyed with a spring);
+  * every surface is toy rubber: a saturated toon colour, a hard white specular blob that slides as the camera moves, a soft
+    lighter rim (rubber_mat);
+  * things jiggle: roof ornaments, lanterns and props squash and stretch on a damped spring after each hit (jiggle);
+  * cartoon physics: a lightning bolt grabbed and bent into a rope, a dragon swung like a jump rope, the heartbeat drums
+    (white rings pulsing out), steam puffing off him when it ends.
+Sets: 'skullroof' (night, fire, before the awakening), 'rubberroof' (the same roof under a bright cartoon sky, rubber),
+'drumdark' (black void with the heartbeat), 'cloudsky' (above the clouds, for the giant and the jump rope).
+Timed options are seconds from the shot start (the timeline resolves "@N05.2" strings):
+  ripple: [t, ...] or [[t, x, y, amp], ...]   rubber rings from (x, y) (default under the cast)
+  pull:   [t0, t1, x, height]                  the ground is grabbed at x and stretched up to height, then snaps back
+  peel:   t                                    the slab in front of the cast peels up into a curved shield and wobbles
+  jig:    [t, ...]                             every jiggly prop on the set bounces at these times
+FX (shot 'fx' list): 'drums:t0:t1:bpm', 'bolt:t0', 'dragon:t0:mode' (mode fly | rope), 'steam:t0', 'shine:t0', 'popring:t'.
+Naming rule: only visual descriptions here (the hero, the dragon emperor, the white form), never names.
+"""
+import bpy, bmesh, math, random
+from mathutils import Vector
+
+NEED = ('box', 'cyl', 'ball', 'plane', 'tube_curve', 'torus', '_mesh_obj', 'toon_mat', 'flat_mat', 'emit_mat', 'inkhull', 'puffs', 'motes',
+        'FPS', 'LIN', 'nodes', 'N', 'L', 'mth', 'maprange', 'mixrgb', 'mixsh', 'addsh', 'emission', 'finish', 'vivid', '_TM', 'cone')
+G = {}          # per-shot handles: the rubber ground, the jiggly props
+
+
+def register(E):
+    g = globals()
+    for k in NEED: g[k] = E[k]
+    E['SKIES']['toonday'] = dict(h=(.62, .84, 1.0), z=(.1, .32, .86), mid=((.1, (.5, .76, 1.0)),), cloud=((1, 1, 1), (.9, .93, 1), (1, 1, 1)),
+                                 sun=(1, .98, .9), key=(1.0, .94, .84), kdir=(.3, -.6, -.75), ken=1.35, fill=(.72, .84, 1.0))
+    E['SKYG']['toonday'] = ((0, (.7, .86, 1.0)), (.1, (.3, .6, 1.0)), (.35, (.08, .32, .86)), (.8, (.03, .14, .5)))
+    E['RIMS']['toonday'] = E['LIN']((255, 250, 236))
+    E['SKIES']['firenight'] = dict(h=(.5, .14, .2), z=(.03, .02, .08), mid=((.15, (.4, .1, .22)),), cloud=((.3, .12, .2), (.2, .08, .16), (.26, .1, .2)),
+                                   sun=(1, .5, .3), key=(1.0, .55, .32), kdir=(-.35, -.5, -.78), ken=2.0, fill=(.4, .36, .9))
+    E['SKYG']['firenight'] = ((0, (1.0, .42, .18)), (.08, (.72, .16, .2)), (.3, (.24, .06, .2)), (.8, (.03, .02, .08)))
+    E['RIMS']['firenight'] = E['LIN']((255, 150, 80))
+    E['SKIES']['void'] = dict(h=(.03, .02, .06), z=(0, 0, .02), mid=((.3, (.02, .01, .04)),), cloud=((.1, .1, .1),) * 3,
+                              sun=(1, 1, 1), key=(.9, .9, 1.0), kdir=(.2, -.6, -.75), ken=1.4, fill=(.5, .5, .9))
+    E['SKYG']['void'] = ((0, (.05, .02, .08)), (.5, (.01, .0, .03)), (1, (0, 0, 0)))
+    E['RIMS']['void'] = E['LIN']((220, 220, 255))
+    E['SETS'].update(skullroof=(set_skullroof, 'firenight'), rubberroof=(set_rubberroof, 'toonday'), drumdark=(set_drumdark, 'void'),
+                     cloudsky=(set_cloudsky, 'toonday'))
+    E['MOOD']['skullroof'] = dict(lift=(.95, .96, 1.06), gamma=(1.0, 1.0, 1.02), gain=(1.1, .98, .92), haze=(.5, .16, .2), haze_k=.35, mist=(6, 40),
+                                  sat=1.25, contrast=14, vig=.55, bloom=.9)
+    E['MOOD']['rubberroof'] = dict(lift=(1.0, 1.0, 1.02), gamma=(1.0, 1.0, 1.0), gain=(1.04, 1.03, 1.0), haze=(.5, .7, 1.0), haze_k=.06, mist=(16, 90),
+                                   sat=1.3, contrast=14, vig=.5, bloom=.4)
+    E['MOOD']['drumdark'] = dict(lift=(1.0, 1.0, 1.04), gamma=(1.0, 1.0, 1.0), gain=(1.0, 1.0, 1.04), haze=(.0, .0, .02), haze_k=.0, mist=(8, 60),
+                                 sat=1.1, contrast=10, vig=.7, bloom=1.0)
+    E['MOOD']['cloudsky'] = dict(E['MOOD']['rubberroof'])
+    E['CAMS'].update({
+        'roof_push':  ((.4, -4.6, 1.5), (.2, -3.7, 1.45), (0, .2, 1.4), (0, .2, 1.4), 28),
+        'roof_close': ((.25, -3.1, .95), (.1, -2.6, 1.0), (0, 0, 1.45), (0, 0, 1.5), 30),        # low hero close-up: he fills the frame like the warden shots
+        'roof_low':   ((-.9, -4.2, .45), (-.6, -3.5, .55), (0, .5, 1.6), (0, .5, 1.7), 24),      # low hero push: the ground fills the bottom of frame
+        'roof_wide':  ((1.4, -7.2, 2.6), (.9, -6.4, 2.3), (0, .8, 1.3), (0, .8, 1.3), 26),
+        'pull_push':  ((1.2, -4.6, 1.2), (.9, -3.9, 1.3), (.7, 0, 1.2), (.7, 0, 1.4), 26),       # the grabbed ground at x ~ .7
+        'peel_low':   ((-.4, -5.4, .7), (-.2, -4.6, .8), (0, -.6, 1.3), (0, -.6, 1.4), 24),
+        'drum_push':  ((0, -3.4, 1.0), (0, -2.6, .95), (0, 0, .7), (0, 0, .7), 30),
+        'sky_up':     ((0, -9.0, .6), (0, -8.0, 1.1), (0, 0, 3.4), (0, 0, 3.6), 22),             # looking up at the giant
+        'sky_wide':   ((2.2, -12.5, 3.2), (1.6, -11.0, 3.4), (0, 0, 3.4), (0, 0, 3.4), 22),
+    })
+    E['FX'].update(drums=fx_drums, bolt=fx_bolt, dragon=fx_dragon, steam=fx_steam, shine=fx_shine, popring=fx_popring)
+
+
+# ---------------------------------------------------------------- helpers
+def fr(t): return 1 + int(round(float(t) * FPS))
+def tlist(v):
+    if v is None: return []
+    return [v] if isinstance(v, (int, float, str)) else list(v)
+
+
+def rubber_mat(name, col, gloss=1.0, emit=.3, rim=.35):
+    """Toy rubber: saturated toon diffuse, a hard white specular blob (toon glossy), a soft lighter rim, a little self-light."""
+    key = 'rub_' + name
+    if key in _TM: return _TM[key]
+    m = bpy.data.materials.new(key); nt = nodes(m); c = vivid(col, 1.3)
+    t = N(nt, 'ShaderNodeBsdfToon'); t.inputs['Color'].default_value = (*c, 1); t.inputs['Size'].default_value = .62; t.inputs['Smooth'].default_value = .04
+    gl = N(nt, 'ShaderNodeBsdfToon'); gl.component = 'GLOSSY'; gl.inputs['Color'].default_value = (gloss, gloss, gloss, 1); gl.inputs['Size'].default_value = .16; gl.inputs['Smooth'].default_value = .03
+    lw = N(nt, 'ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .4
+    rc = tuple(min(1.0, v * .55 + .45) for v in c)
+    sh = addsh(nt, addsh(nt, t.outputs[0], gl.outputs[0]), emission(nt, c, emit))
+    sh = addsh(nt, sh, mixsh(nt, mth(nt, 'MULTIPLY', maprange(nt, lw.outputs['Facing'], .55, .8), rim), N(nt, 'ShaderNodeBsdfTransparent').outputs[0], emission(nt, rc, .9)))
+    finish(nt, sh); _TM[key] = m; return m
+
+
+def grid(name, sx, sy, nx, ny, loc, mat):
+    bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=nx, y_segments=ny, size=.5)
+    for v in bm.verts: v.co.x *= sx; v.co.y *= sy
+    o = _mesh_obj(name, bm, loc, mat, smooth=True); return o
+
+
+def spring_curve(t, t0, freq=5.5, decay=4.5):
+    """0 before t0; then a damped oscillation starting at 1 (for a bounce that rings out)."""
+    if t < t0: return 0.0
+    u = t - t0; return math.exp(-decay * u) * math.cos(2 * math.pi * freq * u)
+
+
+def jiggle(o, times, nfr, amp=.22, freq=5.0, decay=4.0, base=None):
+    """Squash and stretch on a damped spring after each hit: wide-and-short, then tall-and-thin, ringing out."""
+    sx0, sy0, sz0 = base or tuple(o.scale)
+    if not times: return
+    for f in range(1, nfr + 1, 1):
+        t = (f - 1) / FPS; k = sum(amp * spring_curve(t, float(ti), freq, decay) for ti in times)
+        o.scale = (sx0 * (1 + k), sy0 * (1 + k), sz0 * (1 - k * 1.3)); o.keyframe_insert('scale', frame=f)
+
+
+def ripple(obj, t0, x=0.0, y=0.0, amp=.12, speed=.11, width=.9, life=60, nfr=1):
+    """Rubber rings running out from (x, y) across the ground and dying away."""
+    w = obj.modifiers.new('ripple', 'WAVE'); w.use_x = w.use_y = True; w.use_normal = False; w.use_cyclic = False
+    w.start_position_x, w.start_position_y = x - obj.location.x, y - obj.location.y
+    w.time_offset = fr(t0); w.speed = speed; w.height = amp; w.width = width; w.narrowness = 1.2; w.damping_time = life * .7; w.lifetime = life; w.falloff_radius = 9.0
+    return w
+
+
+def pull(obj, t0, t1, x, y, height, nfr, radius=1.6):
+    """The ground grabbed and stretched up like a trampoline: a hook rises with his hand, holds, then lets go and the rubber rings."""
+    e = bpy.data.objects.new('grab', None); bpy.context.scene.collection.objects.link(e); e.location = (x, y, 0)
+    vg = obj.vertex_groups.new(name='all'); vg.add(list(range(len(obj.data.vertices))), 1.0, 'REPLACE')
+    h = obj.modifiers.new('pull', 'HOOK'); h.object = e; h.vertex_group = 'all'; h.falloff_type = 'SMOOTH'; h.falloff_radius = radius; h.strength = 1.0
+    h.center = (x - obj.location.x, y - obj.location.y, 0)
+    for f in range(1, nfr + 1):
+        t = (f - 1) / FPS
+        if t < t0: z = 0
+        elif t < t1: u = min(1, (t - t0) / .35); z = height * (1 - (1 - u) ** 3) + .04 * math.sin((t - t0) * 9) * height
+        else: z = height * spring_curve(t, t1, 3.2, 3.0)
+        e.location.z = z; e.keyframe_insert('location', frame=f)
+    return e
+
+
+def peel(sheet, pivot_y, t0, nfr, deg=-120):
+    """A slab of rubber floor peeled up into a curved shield (bent round its back edge), wobbling as it lands upright."""
+    org = bpy.data.objects.new('peel_axis', None); bpy.context.scene.collection.objects.link(org); org.location = (0, pivot_y, 0)
+    org.rotation_euler = (0, math.radians(90), 0)          # bend around the world X axis
+    m = sheet.modifiers.new('peel', 'SIMPLE_DEFORM'); m.deform_method = 'BEND'; m.origin = org; m.deform_axis = 'X'
+    for f in range(1, nfr + 1):
+        t = (f - 1) / FPS
+        if t < t0: a = 0
+        else: u = min(1, (t - t0) / .3); a = deg * (1 - (1 - u) ** 2) + deg * .12 * spring_curve(t, t0 + .3, 3.5, 3.5)
+        m.angle = math.radians(a); m.keyframe_insert('angle', frame=f)
+
+
+def opt(sh, k, d=None): return sh.get(k, d)
+
+
+# ---------------------------------------------------------------- the castle roof
+def roof_dressing(rnd, ink, night):
+    """The roof of the skull-island castle: long rows of curved tiles running away, a ridge with two gold fish ornaments,
+    paper lanterns, the skull dome behind, smoke and embers at night."""
+    TILE = (.2, .22, .34) if night else (.34, .38, .62)
+    tiles = [rubber_mat('tile%d%d' % (night, k), c, .7) for k, c in enumerate((TILE, tuple(v * .82 for v in TILE)))]
+    for j in range(16):                                    # tile rows on the far slopes, both sides of the stage
+        for s_ in (-1, 1):
+            x0 = s_ * (3.0 + j * .32)
+            o = cyl('tilerow', (x0, 8, -.2 - j * .12), .14, 18, tiles[j % 2], 14, (math.radians(90), 0, 0)); inkhull(o, ink, .012)
+    ridge = box('ridge', (0, 10.5, .5), (18, .7, .5), tiles[0]); inkhull(ridge, ink, .02)
+    gold = rubber_mat('gold%d' % night, (1.0, .74, .16), 1.0, .45)
+    jig = []
+    for s_ in (-1, 1):                                     # the two gold fish ornaments on the ridge ends: body, tail up, fins
+        root = bpy.data.objects.new('fish', None); bpy.context.scene.collection.objects.link(root); root.location = (s_ * 5.2, 10.5, .8)
+        b = ball('fishbody', (0, 0, .55), .55, gold); b.scale = (.6, .6, 1.2); b.parent = root; inkhull(b, ink, .03)
+        tl = cone((0, 0, 1.4), .45, .6, gold, 8); tl.parent = root; tl.rotation_euler = (0, math.radians(s_ * 20), 0); inkhull(tl, ink, .03)
+        for e_ in (-1, 1): ey = ball('fisheye', (e_ * .28, -.4, .75), .12, flat_mat('fe', (1, 1, 1))); ey.parent = root
+        jig.append(root)
+    pal = [rubber_mat('lantern%d' % k, c, .9, .9) for k, c in enumerate(((1.0, .3, .2), (1.0, .7, .2)))]
+    for k, x in enumerate((-3.4, -2.1, 2.2, 3.6)):          # paper lanterns on strings
+        root = bpy.data.objects.new('lantern', None); bpy.context.scene.collection.objects.link(root); root.location = (x, 3.2 + (k % 2) * 1.2, 3.4)
+        ln = ball('lant', (0, 0, -.7), .32, pal[k % 2]); ln.scale = (1, 1, 1.3); ln.parent = root; inkhull(ln, ink, .02)
+        st = cyl('string', (0, 0, -.2), .01, .8, flat_mat('str', (.1, .08, .1)), 6); st.parent = root
+        jig.append(root)
+    dome = ball('skulldome', (0, 26, 2), 7.5, rubber_mat('dome%d' % night, (.82, .78, .72) if not night else (.36, .3, .34), .5)); dome.scale = (1.2, 1, .8); inkhull(dome, ink, .05)
+    for s_ in (-1, 1): ey = ball('socket', (s_ * 2.6, 19.5, 4.2), 1.6, flat_mat('sock', (.04, .03, .05))); ey.scale = (1, .3, 1.15)
+    return jig
+
+
+def rubber_ground(sh, ink, night, nfr):
+    col = (.3, .36, .7) if not night else (.18, .16, .28)
+    g = grid('ground', 40, 30, 160, 120, (0, 6, 0), toon_mat('ground%d' % night, vivid(col, 1.2), .3))
+    for i, r_ in enumerate(tlist(opt(sh, 'ripple'))):
+        t, x, y, a = (r_ + [0, 0, .12][len(r_) - 1:]) if isinstance(r_, list) else (r_, 0, 0, .12)
+        ripple(g, t, x, y, a, nfr=nfr)
+    p = opt(sh, 'pull')
+    if p: pull(g, p[0], p[1], p[2] if len(p) > 2 else .7, -1.0, p[3] if len(p) > 3 else 1.4, nfr)
+    G['ground'] = g
+    lines = rubber_mat('tilelines%d' % night, tuple(v * .72 for v in col), .3, .2)      # tile seams painted as raised strips that ride the waves
+    for j in range(9):
+        s_ = grid('seam', 40, .05, 160, 1, (0, -2.6 + j * 1.1, .004), lines); s_.modifiers.new('sw', 'SHRINKWRAP').target = g
+    return g
+
+
+def set_skullroof(sh, rnd, cam, nfr, ink):
+    jig = roof_dressing(rnd, ink, True); rubber_ground(sh, ink, True, nfr)
+    motes(rnd, (1.0, .55, .2), 3.0, 140, ((-7, 7), (-2, 14), (.2, 6.5)), (1.2, 2.4), nfr, radius=.025)     # embers rising
+    puffs(rnd, cam, 7, ((-12, 12), (14, 24), (3, 9)), (1.6, 3.0), (.3, .1, .14), .3, .6, nfr, ink)
+    for f_ in range(5):                                       # fires burning along the far roofs
+        lt = bpy.data.lights.new('fire', 'POINT'); lt.energy = 300; lt.color = (1.0, .45, .15); lt.shadow_soft_size = 1.5
+        o = bpy.data.objects.new('fire', lt); bpy.context.scene.collection.objects.link(o); o.location = (-8 + f_ * 4, 12, 1.5)
+    for o in jig: jiggle(o, tlist(opt(sh, 'jig')), nfr)
+
+
+def set_rubberroof(sh, rnd, cam, nfr, ink):
+    jig = roof_dressing(rnd, ink, False); g = rubber_ground(sh, ink, False, nfr)
+    puffs(rnd, cam, 9, ((-16, 16), (16, 30), (4, 12)), (1.8, 3.4), (1, 1, 1), .75, .4, nfr, ink)          # big white cartoon clouds
+    if opt(sh, 'peel') is not None:                           # a slab of floor in front of the cast peels up into a shield
+        slab = grid('slab', 2.6, 1.4, 52, 28, (0, -1.4, .02), rubber_mat('slab', (.5, .54, .86), .8, .3)); inkhull(slab, ink, .02)
+        peel(slab, -.7, float(opt(sh, 'peel')), nfr)
+    for o in jig: jiggle(o, tlist(opt(sh, 'jig')) + [t[0] if isinstance(t, list) else t for t in tlist(opt(sh, 'ripple'))], nfr)
+    if opt(sh, 'shine') is not None: fx_shine('shine:%s' % opt(sh, 'shine'), rnd, cam, nfr)
+
+
+def set_drumdark(sh, rnd, cam, nfr, ink):
+    fl = plane('floor', (0, 4, 0), 40, 30, flat_mat('voidfloor', (.02, .015, .03), .9)); fl.visible_shadow = False
+    motes(rnd, (1, 1, 1), 2.0, 80, ((-5, 5), (-1, 8), (.1, 5)), (.3, .8), nfr, radius=.012)
+
+
+def set_cloudsky(sh, rnd, cam, nfr, ink):
+    puffs(rnd, cam, 22, ((-18, 18), (-4, 30), (-1.2, .4)), (1.6, 3.2), (1, 1, 1), .8, 0, nfr, ink)          # a floor of clouds
+    puffs(rnd, cam, 8, ((-22, 22), (24, 40), (4, 14)), (2.4, 4.2), (1, 1, 1), .75, .5, nfr, ink)
+    roof = ball('islandtop', (0, 18, -6), 9, rubber_mat('isl', (.42, .46, .74), .5)); roof.scale = (1.6, 1, .5); inkhull(roof, ink, .06)
+
+
+# ---------------------------------------------------------------- effects
+def fx_drums(fx, rnd, cam, nfr):
+    """The heartbeat drums: on every beat two white rings burst out from his chest and a glow pulses (ba-dum, ba-dum)."""
+    p = fx.split(':'); t0, t1, bpm = float(p[1]), float(p[2]), float(p[3]) if len(p) > 3 else 100
+    mat = emit_mat('drumring', (1, 1, 1), 4.0); glow = emit_mat('drumglow', (1, .96, .85), 3.0)
+    beat = 60 / bpm; t = t0; k = 0
+    lt = bpy.data.lights.new('heart', 'POINT'); lt.color = (1, .95, .85); lo = bpy.data.objects.new('heart', lt); bpy.context.scene.collection.objects.link(lo); lo.location = (0, -.5, 1.3)
+    for f in range(1, nfr + 1): lt.energy = 0; lt.keyframe_insert('energy', frame=f)
+    while t < t1:
+        for j, dt in enumerate((0, .2)):                     # ba ... dum
+            tt = t + dt; f0 = fr(tt)
+            if f0 > nfr: break
+            r = torus('drum', (0, -.2, 1.3), .3, .035, mat, (math.radians(90), 0, 0)); r.visible_shadow = False
+            r.scale = (.2, .2, .2); r.keyframe_insert('scale', frame=f0); r.scale = (6, 6, 6); r.keyframe_insert('scale', frame=f0 + 14)
+            r.hide_render = True; r.keyframe_insert('hide_render', frame=max(1, f0 - 1)); r.hide_render = False; r.keyframe_insert('hide_render', frame=f0); r.hide_render = True; r.keyframe_insert('hide_render', frame=f0 + 15)
+            for ff, en in ((f0, 0), (f0 + 2, 900 if j == 0 else 600), (f0 + 9, 0)): lt.energy = en; lt.keyframe_insert('energy', frame=min(nfr, ff))
+        t += beat; k += 1
+
+
+def fx_bolt(fx, rnd, cam, nfr):
+    """A lightning bolt: a zigzag of white-hot light strikes, then is grabbed and bends into a soft rubber rope that swings."""
+    t0 = float(fx.split(':')[1]); core = emit_mat('boltcore', (1, 1, .92), 9.0); halo = emit_mat('bolthalo', (1, .9, .3), 3.0)
+    n = 12; zig = [(.55 + (.22 if k % 2 else -.22) * (0 if k in (0, n - 1) else 1), -.3, 6.5 - k * .5) for k in range(n)]
+    o = tube_curve('bolt', zig, .05, core); h = tube_curve('bolthalo', zig, .11, halo); h.visible_shadow = o.visible_shadow = False
+    for ob in (o, h):
+        pts = ob.data.splines[0].points
+        for f in range(1, nfr + 1):
+            t = (f - 1) / FPS; u = max(0.0, min(1.0, (t - t0 - .35) / .45)); u = u * u * (3 - 2 * u)
+            for k, pt in enumerate(pts):
+                zx, zy, zz = zig[k]; a = k / (n - 1)                                  # rope: a hanging loop held at both ends, swinging
+                sw = .25 * math.sin((t - t0) * 6) * u
+                rx, ry, rz = .55 - .9 + 1.8 * a, -.3 + sw * math.sin(a * math.pi), 2.2 - 1.6 * math.sin(a * math.pi) * (1 - .15 * math.sin((t - t0) * 9))
+                pt.co = (zx + (rx - zx) * u, zy + (ry - zy) * u, zz + (rz - zz) * u, 1); pt.keyframe_insert('co', frame=f)
+        ob.hide_render = True; ob.keyframe_insert('hide_render', frame=1); ob.hide_render = False; ob.keyframe_insert('hide_render', frame=fr(t0))
+    fl = bpy.data.lights.new('flash', 'POINT'); fl.color = (1, .95, .7); fo = bpy.data.objects.new('flash', fl); bpy.context.scene.collection.objects.link(fo); fo.location = (.5, -1, 3)
+    for ff, en in ((1, 0), (fr(t0), 0), (fr(t0) + 1, 4000), (fr(t0) + 6, 600), (fr(t0) + 14, 150)): fl.energy = en; fl.keyframe_insert('energy', frame=max(1, ff))
+
+
+def dragon_parts(ink):
+    """The blue eastern dragon as a rubbery 3D prop (flat toon blue, a cream belly stripe, ink hull) with a cel-shaded head."""
+    blue, belly, horn, red = rubber_mat('dragon', (.24, .46, .95), .9), rubber_mat('belly', (.98, .9, .7), .6), rubber_mat('dhorn', (.98, .94, .82), .7), rubber_mat('dmouth', (.8, .12, .16), .5)
+    head = bpy.data.objects.new('dhead', None); bpy.context.scene.collection.objects.link(head)
+    sk = ball('skull', (0, 0, 0), .55, blue); sk.scale = (1.0, 1.5, .8); sk.parent = head; inkhull(sk, ink, .03)
+    sn = ball('snout', (0, -.7, -.08), .4, blue); sn.scale = (.9, 1.2, .6); sn.parent = head; inkhull(sn, ink, .03)
+    jw = ball('jaw', (0, -.55, -.32), .3, red); jw.scale = (.8, 1.2, .4); jw.parent = head
+    for s_ in (-1, 1):
+        hn = cone((s_ * .3, .45, .45), .09, .9, horn, 8); hn.rotation_euler = (math.radians(-55), math.radians(s_ * 18), 0); hn.parent = head; inkhull(hn, ink, .015)
+        ey = ball('deye', (s_ * .36, -.45, .22), .15, flat_mat('dew', (1, 1, .9))); ey.parent = head
+        pu = ball('dpu', (s_ * .38, -.57, .24), .07, flat_mat('dpu', (.02, .02, .03))); pu.parent = head
+        wh = tube_curve('whisker', [(s_ * .3, -1.0, -.1), (s_ * .9, -1.3, .1), (s_ * 1.4, -1.2, .5), (s_ * 1.7, -1.4, .9)], .025, belly); wh.parent = head
+    return head, blue, belly
+
+
+def fx_dragon(fx, rnd, cam, nfr):
+    """The dragon: 'fly' coils across the sky behind the cast; 'rope' is grabbed by its tail by the giant and swung round
+    him in a big jump-rope loop (front, down under his feet, behind, over his head) while its eyes pop."""
+    p = fx.split(':'); t0 = float(p[1]); mode = p[2] if len(p) > 2 else 'fly'
+    ink = bpy.data.materials.get('ink'); head, blue, belly = dragon_parts(ink); n = 16
+    body = tube_curve('dbody', [(0, 0, 0)] * n, .32, blue, ink); bel = tube_curve('dbelly', [(0, 0, 0)] * n, .2, belly)
+    for f in range(1, nfr + 1):
+        t = (f - 1) / FPS; tt = max(0.0, t - t0)
+        pts = []
+        for k in range(n):
+            a = k / (n - 1)
+            if mode == 'rope':                                   # a loop round the hero's body (x ~ 0), spinning about the X axis
+                ph = tt * 5.5 + a * 2.0; R_ = 3.2 + .4 * math.sin(a * math.pi)
+                pts.append((-2.4 + 4.8 * a, -math.sin(ph) * R_ * .6, 3.4 + math.cos(ph) * R_))
+            else:                                                # S-curve flying left to right high in the sky
+                x = -9 + tt * 4.2 - a * 6; pts.append((x, 6 + 1.2 * math.sin(a * 6 + tt * 3), 5.5 + 1.0 * math.sin(a * 5 + tt * 2.5)))
+        for ob, dz in ((body, 0), (bel, -.12)):
+            for pt, q in zip(ob.data.splines[0].points, pts): pt.co = (q[0], q[1] - .1 * (dz != 0), q[2] + dz, 1); pt.keyframe_insert('co', frame=f)
+        hd = Vector(pts[-1]); dr = (hd - Vector(pts[-2])).normalized()
+        head.location = hd + dr * .4; head.rotation_euler = dr.to_track_quat('-Y', 'Z').to_euler(); head.keyframe_insert('location', frame=f); head.keyframe_insert('rotation_euler', frame=f)
+
+
+def fx_steam(fx, rnd, cam, nfr):
+    """Steam pouring off him as the power runs out (he shrivels): white puffs rising and growing."""
+    t0 = float(fx.split(':')[1])
+    puffs(rnd, cam, 9, ((-.8, .8), (-.4, .3), (.6, 2.6)), (.25, .45), (1, 1, 1), .9, 1.6, nfr, bpy.data.materials.get('ink'), grow=t0)
+
+
+def fx_shine(fx, rnd, cam, nfr):
+    """The awakening's light: a white sun-burst behind the cast (rays turning slowly) and a bloom flash."""
+    t0 = float(fx.split(':')[1]); m = emit_mat('rays', (1, .98, .9), 3.5); root = bpy.data.objects.new('rays', None); bpy.context.scene.collection.objects.link(root); root.location = (0, 2.5, 2.0)
+    for k in range(14):
+        a = k / 14 * 2 * math.pi; bm = bmesh.new(); w = .16
+        vs = [bm.verts.new(v) for v in ((0, 0, 0), (math.cos(a - w) * 9, 0, math.sin(a - w) * 9), (math.cos(a + w) * 9, 0, math.sin(a + w) * 9))]; bm.faces.new(vs)
+        o = _mesh_obj('ray', bm, (0, 0, 0), m); o.parent = root; o.visible_shadow = False
+    root.rotation_euler = (0, 0, 0)
+    for f in range(1, nfr + 1):
+        t = (f - 1) / FPS; s_ = 0 if t < t0 else min(1.0, (t - t0) / .25); root.scale = (s_, 1, s_); root.rotation_euler[1] = t * .35
+        root.keyframe_insert('scale', frame=f); root.keyframe_insert('rotation_euler', frame=f)
+
+
+def fx_popring(fx, rnd, cam, nfr):
+    """A flat white impact ring on the ground with stars (for bounces and landings)."""
+    t0 = float(fx.split(':')[1]); m = emit_mat('popring', (1, 1, 1), 3.0)
+    r = torus('popring', (0, 0, .03), .4, .04, m); r.visible_shadow = False
+    for ff, s_ in ((max(1, fr(t0) - 1), 0.0), (fr(t0), .3), (fr(t0) + 10, 4.0), (fr(t0) + 11, 0.0)): r.scale = (s_, s_, s_ * .4); r.keyframe_insert('scale', frame=ff)

@@ -1228,6 +1228,11 @@ RIGS = {
                  cuffs=(((44, 60, 150), .9, 1.3, .12),)),   # OP11 the surgeon: navy coat sleeves, cream trousers, his long sword
  'warden': dict(bx=.06, hw=.86, sleeve=LIN((38, 38, 54)), leg=LIN((30, 30, 44)), skin=LIN((176, 190, 212)), shoe=LIN((20, 18, 26)), wide=1.35, hand_k=1.25,
                 cuffs=(((206, 208, 220), .9, 1.3, .22), ((140, 40, 66), .9, 1.3, 1.0))),   # OP11 poison warden: black sleeves, a maroon armband, grey cuffs, blue-grey hands
+ 'rubberKid': dict(bx=.06, hw=.72, sleeve=LIN((240, 196, 150)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.0),   # OP12 rubber hero: bare arms and shins, sandals
+ 'rubberWhite': dict(bx=.06, hw=.72, sleeve=LIN((240, 196, 150)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.0, ringeye=(226, 40, 70)),        # the awakened form: white sleeves with a puffy cloud cuff
+ 'rubberOld': dict(bx=.06, hw=.56, sleeve=LIN((222, 186, 156)), leg=LIN((222, 186, 156)), skin=LIN((222, 186, 156)), shoe=LIN((150, 108, 66)), hip_y=3.0, arm_len=.92),
+ 'dragonEmp': dict(bx=.06, hw=.98, sleeve=LIN((206, 150, 108)), leg=LIN((84, 70, 118)), skin=LIN((206, 150, 108)), shoe=LIN((30, 24, 36)), wide=1.5, hand_k=1.35,
+                cuffs=(((226, 216, 240), .9, 1.35, 1.0),)),       # the dragon emperor: bare tanned arms, a pale coat band at the shoulder, dark purple trousers
  'elder_wig': dict(bx=.06, hw=.68, sleeve=LIN((22, 20, 28)), leg=LIN((22, 20, 28)), skin=LIN((210, 150, 120)), shoe=LIN((20, 18, 24))),
 }
 def sm(x): x = min(1, max(0, x)); return x * x * (3 - 2 * x)
@@ -1360,8 +1365,9 @@ FACES = {
  'shock': dict(eo=1.32, sl=0, by=.17, ba=-10, ms=0, mo=.75, mt=0, pw=.55), 'pain': dict(eo=.1, sl=9, by=-.06, ba=25, ms=0, mo=0, mt=1, pw=1),
  'smug': dict(eo=.56, sl=0, by=.05, ba=-5, ms=.7, mo=0, mt=0, pw=1), 'sleep': dict(eo=.05, sl=0, by=0, ba=-5, ms=0, mo=.42, mt=0, pw=1),
  'sad': dict(eo=.7, sl=-8, by=.02, ba=-17, ms=-.7, mo=0, mt=0, pw=1),
+ 'grin': dict(eo=1.0, sl=6, by=.03, ba=10, ms=1.0, mo=.55, mt=1, pw=.8),     # the awakened form's wide toothy grin
 }
-DEFFACE = {'warden': 'angry', 'surgeon': 'smug', 'cloneShark': 'angry', 'cloneHawk': 'bored', 'cloneSnake': 'smug', 'cloneBear': 'neutral', 'genius': 'happy', 'iceAdm': 'bored', 'iceAdm_nap': 'sleep', 'magmaAdm': 'angry', 'fleetAdm': 'kind', 'marine': 'alert'}
+DEFFACE = {'rubberKid': 'happy', 'rubberWhite': 'grin', 'rubberOld': 'bored', 'dragonEmp': 'angry', 'warden': 'angry', 'surgeon': 'smug', 'cloneShark': 'angry', 'cloneHawk': 'bored', 'cloneSnake': 'smug', 'cloneBear': 'neutral', 'genius': 'happy', 'iceAdm': 'bored', 'iceAdm_nap': 'sleep', 'magmaAdm': 'angry', 'fleetAdm': 'kind', 'marine': 'alert'}
 def face_at(acts, t, default, seed):
     """Expression at time t. Acts set faces by themselves (a punch is rage -> shout, a hit is pain); ['face', t, name] sets one by hand.
     Faces swap in 2 frames (the creator's rule: no slow melts)."""
@@ -1493,6 +1499,10 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
                 sg = 1 if ex_ > 0 else -1
                 for (lx, ly, ang, ln_) in ((.27, .02, 35, .16), (.22, .06, 62, .12)): la = rect_obj('lash', ln_ * su, .04 * su, inkm, lid, .0001); la.location = (sg * lx * su, ly * su, .0001); la.rotation_euler[2] = math.radians(sg * ang)
                 for o_ in disc_obj('blush', .15 * su, .07 * su, emit_mat('blush', (.95, .45, .5), .9), emit_mat('blush', (.95, .45, .5), .9), head, .0005): o_.location.x, o_.location.y = HP(ex_ + sg * .05, ey_ + .3)
+            if R.get('ringeye'):      # red ring irises with a dark core and a glint (the awakened form)
+                for o_ in pu: o_.data.materials[0] = emit_mat('ringred', LIN(R['ringeye']), 1.0) if o_ is pu[1] else inkm
+                disc_obj('ringcore', .032 * su, .036 * su, inkm, inkm, pu[1], .0003); disc_obj('ringin', .052 * su, .056 * su, white, inkm, pu[1], .0002)
+                for o_ in disc_obj('ringglint', .022 * su, .022 * su, white, white, pu[1], .0005): o_.location.x, o_.location.y = -.03 * su, .035 * su
             FR['eyes'].append(dict(c=HP(ex_, ey_), e=e_, dsc=dsc, pu=pu, lid=lid, br=br, by=HP(ex_, ey_ - .37)[1]))
         mxp, myp, mw = FR['mouth']; FR['mc'] = HP(mxp, myp); FR['mw'] = mw * su
         if R.get('fem'): FR['mw'] = mw * su * .7
@@ -1750,7 +1760,8 @@ MOOD = {
  'lab':    dict(lift=(.9, 1.0, 1.08), gamma=(.94, 1.0, 1.04), gain=(.9, 1.04, 1.06), haze=(.24, .52, .58), haze_k=.6, mist=(4, 22), sat=1.15, contrast=14, vig=.5, bloom=.7),
 }
 # extra sets and props for later episodes live in their own modules (tools/blender/op11_sets_*.py); each registers into SETS, MOOD, CAMS
-for _m in ('op11_sets_a', 'op11_sets_b'):
+FX = {}     # effect name -> handler(fx, rnd, cam, nfr); filled by set modules
+for _m in ('op11_sets_a', 'op11_sets_b', 'op12_rubber'):
     try: __import__(_m).register(globals())
     except ImportError: pass
 KEYDIR = [None]
@@ -1790,6 +1801,7 @@ def build(i, sh, nfr):
         if fx.startswith('bursts:'): [burst(cam, float(x.split('@')[0]), False, (float(x.split('@')[1]) if '@' in x else 0, -.5, 1.5)) for x in fx[7:].split(',')]      # 't@x': time and where across the frame
         elif fx.startswith('bigburst:'): burst(cam, float(fx[9:]), True)
         elif fx.split(':')[0] in ('room', 'heart', 'poison', 'strawhat'): op11_fx(fx, rnd, cam, nfr)      # OP11 effects
+        elif fx.split(':')[0] in FX: FX[fx.split(':')[0]](fx, rnd, cam, nfr)                               # module effects (OP12 rubber world)
         elif fx == 'blizzard': motes(rnd, (1, 1, 1), 2.2, 340, ((-9, 9), (-3, 14), (.2, 7.5)), (-3.2, -1.4), nfr, radius=.03)
         elif fx == 'daynight':   # ten days go by: the sky dims and brightens
             for f in range(1, nfr + 1): bg.inputs['Strength'].default_value = .55 + .45 * math.cos((f - 1) / FPS * 2 * math.pi * 1.6); bg.inputs['Strength'].keyframe_insert('default_value', frame=f)
