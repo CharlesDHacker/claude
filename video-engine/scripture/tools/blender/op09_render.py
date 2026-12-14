@@ -1228,8 +1228,8 @@ RIGS = {
                  cuffs=(((44, 60, 150), .9, 1.3, .12),)),   # OP11 the surgeon: navy coat sleeves, cream trousers, his long sword
  'warden': dict(bx=.06, hw=.86, sleeve=LIN((38, 38, 54)), leg=LIN((30, 30, 44)), skin=LIN((176, 190, 212)), shoe=LIN((20, 18, 26)), wide=1.35, hand_k=1.25,
                 cuffs=(((206, 208, 220), .9, 1.3, .22), ((140, 40, 66), .9, 1.3, 1.0))),   # OP11 poison warden: black sleeves, a maroon armband, grey cuffs, blue-grey hands
- 'rubberKid': dict(brow_w=0.34,  leg_len=.8, bx=.06, hw=.72, sleeve=LIN((240, 196, 150)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.36, hip_w=.44, fw=.5),   # OP12 rubber hero: bare arms and shins, sandals
- 'rubberWhite': dict(brow_w=0.34,  leg_len=.8, bx=.06, hw=.72, sleeve=LIN((240, 196, 150)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.36, hip_w=.44, fw=.5, ringeye=(226, 40, 70), jelly=1),        # the awakened form: white sleeves with a puffy cloud cuff
+ 'rubberKid': dict(brow_w=0.34, mouth_w=.52,  leg_len=.8, bx=.06, hw=.72, sleeve=LIN((240, 196, 150)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.36, hip_w=.44, fw=.5),   # OP12 rubber hero: bare arms and shins, sandals
+ 'rubberWhite': dict(brow_w=0.34, grin_smile=1, facemap={'neutral': 'grin', 'kind': 'grin', 'happy': 'grin', 'smug': 'grin', 'bored': 'grin', 'alert': 'grin', 'angry': 'grin', 'sad': 'grin'}, mouth_w=.66,  leg_len=.8, bx=.06, hw=.72, sleeve=LIN((240, 196, 150)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.36, hip_w=.44, fw=.5, ringeye=(226, 40, 70), jelly=1),        # the awakened form: white sleeves with a puffy cloud cuff
  'rubberOld': dict(brow_w=0.32,  leg_len=.8, bx=.06, hw=.6, hip_w=.38, fw=.42, sleeve=LIN((222, 186, 156)), leg=LIN((222, 186, 156)), skin=LIN((222, 186, 156)), shoe=LIN((150, 108, 66)), hip_y=3.36, arm_len=.92),
  'dragonEmp': dict(brow_w=0.4, bx=.06, hw=1.12, hip_y=3.95, leg_len=.55, sleeve=LIN((214, 166, 128)), sleeve_r=LIN((196, 62, 44)), leg=LIN((74, 84, 78)), skin=LIN((214, 166, 128)), shoe=LIN((20, 18, 24)), wide=1.6, hand_k=1.4, hip_w=.5, fw=.55, sh_y=1.0,
                 cuffs=(((24, 22, 30), .9, 1.35, .2), ((210, 180, 60), 1.1, 1.0, .27))),      # the dragon emperor: bare arms (the left in red scale tattoo), black spiked wristbands with a gold edge
@@ -1404,7 +1404,7 @@ FACES = {
  'shock': dict(eo=1.32, sl=0, by=.17, ba=-10, ms=0, mo=.75, mt=0, pw=.55), 'pain': dict(eo=.1, sl=9, by=-.06, ba=25, ms=0, mo=0, mt=1, pw=1),
  'smug': dict(eo=.56, sl=0, by=.05, ba=-5, ms=.7, mo=0, mt=0, pw=1), 'sleep': dict(eo=.05, sl=0, by=0, ba=-5, ms=0, mo=.42, mt=0, pw=1),
  'sad': dict(eo=.7, sl=-8, by=.02, ba=-17, ms=-.7, mo=0, mt=0, pw=1),
- 'grin': dict(eo=1.0, sl=6, by=.03, ba=10, ms=1.0, mo=.55, mt=1, pw=.8),     # the awakened form's wide toothy grin
+ 'grin': dict(eo=1.18, sl=0, by=.12, ba=-6, ms=1.0, mo=.7, mt=1, pw=.85),     # the awakened form's wide toothy grin
 }
 DEFFACE = {'rubberKid': 'happy', 'rubberWhite': 'grin', 'rubberOld': 'bored', 'dragonEmp': 'angry', 'warden': 'angry', 'surgeon': 'smug', 'cloneShark': 'angry', 'cloneHawk': 'bored', 'cloneSnake': 'smug', 'cloneBear': 'neutral', 'genius': 'happy', 'iceAdm': 'bored', 'iceAdm_nap': 'sleep', 'magmaAdm': 'angry', 'fleetAdm': 'kind', 'marine': 'alert'}
 def face_at(acts, t, default, seed):
@@ -1526,7 +1526,7 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
     elif not R.get('painted_face'):     # the acting face (a creator-style head carries its own painted face for now)
         white, mdark = emit_mat('eyewhite', (.97, .95, .9), .95), emit_mat('mouthdark', (.32, .04, .07), .9); EY = .03 if look == 'fleetAdm' else -.02
         eyes = [] if look == 'iceAdm_nap' else ([(.5, -.04, -1)] if face else [(-.27, EY, -1), (.27, EY, 1)])       # (x, y, which end of the lid is the inner one)
-        FR = dict(eyes=[], mouth=(.67, .5, .3) if face else (0, .49, .4))
+        FR = dict(eyes=[], mouth=(.67, .5, .3) if face else (0, .49, R.get('mouth_w', .4)))
         for (ex_, ey_, e_) in eyes:
             FEM = R.get('fem'); ek = 1.1 if FEM else 1.0
             IR = R.get('iris'); ik = 1.35 if IR else 1.0
@@ -1550,8 +1550,16 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
         if R.get('fem'): FR['mw'] = mw * su * .7
         FR['line'] = curve('mouth', emit_mat('lips', (.55, .12, .18), 1) if R.get('fem') else inkm, .03 * su, .0008, head, 5); FR['open'] = disc_obj('mopen', .19 * su, .17 * su, mdark, inkm, head, .0008)
         tg = bpy.data.objects.new('teeth', None); sc.collection.objects.link(tg); tg.parent = head; tg.location = (*FR['mc'], .0009); FR['teeth'] = tg
-        rect_obj('tb', mw * su * 1.2, .22 * su, inkm, tg, 0); rect_obj('tw', mw * su * 1.06, .14 * su, white, tg, .0001)
-        for k_ in (-1, 0, 1): rect_obj('tl', .018 * su, .14 * su, inkm, tg, .0002).location.x = k_ * mw * su * .27
+        if R.get('grin_smile'):                  # a huge open laughing grin: a D-shaped mouth, a row of top teeth, a tongue
+            def dshape(nm, sx_, sy_, mat_, z_, top=.07, dip=.05):
+                bm = bmesh.new(); pts = [((u / 10) * sx_, top * su - dip * su * (u / 10) ** 2) for u in range(-10, 11)] + [(math.sin(a_) * sx_, top * su - dip * su - sy_ * math.cos(a_) * .9) for a_ in [math.pi / 2 - k * math.pi / 16 for k in range(1, 16)]]
+                bm.faces.new([bm.verts.new((x_, y_, 0)) for x_, y_ in pts]); o_ = _mesh_obj(nm, bm, (0, 0, z_), mat_); o_.parent = tg; o_.visible_shadow = False; return o_
+            dshape('gb', mw * su * .62, .3 * su, inkm, 0); dshape('gr', mw * su * .55, .25 * su, emit_mat('mouthred', (.62, .08, .14), .95), .0001)
+            dshape('gt', mw * su * .55, .07 * su, white, .0002, top=.055, dip=.04)
+            tq = disc_obj('tongue', mw * su * .26, .09 * su, emit_mat('tongue', (.95, .42, .5), .95), inkm, tg, .0002); [setattr(o_.location, 'y', -.16 * su) for o_ in tq]
+        else:
+            rect_obj('tb', mw * su * 1.2, .22 * su, inkm, tg, 0); rect_obj('tw', mw * su * 1.06, .14 * su, white, tg, .0001)
+            for k_ in (-1, 0, 1): rect_obj('tl', .018 * su, .14 * su, inkm, tg, .0002).location.x = k_ * mw * su * .27
     pw = cdef.get('power'); prop_sides = R.get('prop_sides', (-1, 1)) if ((pw or R.get('always_prop')) and R.get('prop')) else ()          # powered up: both fists are wrapped (lava, or ice hugging the hand)
     for sd in prop_sides:
         pm_, _ = card_mat(body_look + '_prop', MAG); anchor = M2(0, 0); props[sd] = quad_obj('prop', body_look + '_prop', pm_, anchor, pl, .015, mx); outline_card(props[sd], body_look + '_prop', anchor, mx, .015 + (.0015 if sd > 0 else 0), rimc)
@@ -1607,6 +1615,10 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
         for a in acts:
             if a[0] == 'talk': facts.append(['talk', a[1], a[1] + 2.0])
             if a[0] == 'laugh': facts.append(['laugh', a[1], a[1] + 1.3])
+        if any(a[0] == 'face' for a in acts):           # faces set by hand win over the pose track
+            facts = [x for x in facts if x[0] != 'face'] + [['face', -9.0, dface]] + [a for a in acts if a[0] == 'face']
+    if R.get('facemap'):                                # a character's own take on each expression (the white form grins through everything)
+        facts = [[x[0], x[1], R['facemap'].get(x[2], x[2])] + x[3:] if x[0] == 'face' and len(x) > 2 else x for x in facts]
     HANDS = {}
     def spring(key, target, k=.42, d=.52):
         x, v = SP.get(key, (target, 0.0)); v = v * d + (target - x) * k; x += v; SP[key] = (x, v); return x
