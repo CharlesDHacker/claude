@@ -309,6 +309,13 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   drawn live, skin hands, dark shoes, one dark-plum line, no sticker layers, the acting face on top. New rig options:
   `head_s`, `head_dy`, `hip_y`, `hip_w`, `leg_len`, `arm_len`, `arm_w`, `leg_w`, `hand_k`, `ink_w`, `ink_col`. Sheet:
   `docs/design/rick_base_body.jpg`. Rule: build the plain base first and get it approved before adding a costume.
+- **"Not his structure dawg"** then **"Dont adjust just start from scratch."** The user sent a Rick's clips tutorial video
+  (`docs/ref/rick/`); its transcript says his look comes from real textures, real light and shadows and a moving camera.
+  Built a new character system from scratch, apart from the old rig: `tools/rick/paint.py` (head, egg body with shirt,
+  belt and pants, face cards per expression) and `tools/rick/scene.py` (painted cards on his skeleton, thin coloured
+  sleeve and pant tubes with a line behind, real plank and dirt textures, one hard sun, shadow twins behind the cards,
+  a camera that glides in and lands, keyed acting with anticipation and settle, breathing, sway, blinks). Proportions
+  measured on his frame. Sheet: `docs/design/rick_scratch_v1.jpg`.
 
 ## Standing decisions
 
