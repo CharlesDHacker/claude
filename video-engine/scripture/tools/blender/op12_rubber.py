@@ -62,7 +62,7 @@ def register(E):
         'sky_up':     ((0, -6.2, .7), (0, -5.3, 1.0), (0, 0, 2.5), (0, 0, 2.7), 24),             # looking up at the giant
         'sky_wide':   ((2.2, -12.5, 3.2), (1.6, -11.0, 3.4), (0, 0, 3.4), (0, 0, 3.4), 22),
     })
-    E['FX'].update(drums=fx_drums, bolt=fx_bolt, dragon=fx_dragon, steam=fx_steam, shine=fx_shine, popring=fx_popring, capword=fx_capword)
+    E['FX'].update(drums=fx_drums, bolt=fx_bolt, dragon=fx_dragon, steam=fx_steam, shine=fx_shine, popring=fx_popring, capword=fx_capword, speedlines=fx_speedlines)
 
 
 # ---------------------------------------------------------------- helpers
@@ -361,3 +361,25 @@ def fx_capword(fx, rnd, cam, nfr):
             out = 1.0 if t <= t1 + .5 else max(0.0, 1 - (t - t1 - .5) / .3)
             o.scale = (sx * pop * out, pop * out, sz * pop * out)
         o.keyframe_insert('scale', frame=f); o.keyframe_insert('location', frame=f)
+
+
+def fx_speedlines(fx, rnd, cam, nfr):
+    """Manga focus lines: thin white streaks pointing in from the frame edges, redrawn every two frames (boiling), on the
+    camera so they frame him like a cartoon panel. 'speedlines:t0:t1'."""
+    p = fx.split(':'); t0, t1 = float(p[1]), float(p[2]); m = emit_mat('speedline', (1, 1, 1), 1.6)
+    root = bpy.data.objects.new('speedlines', None); bpy.context.scene.collection.objects.link(root); root.parent = cam; root.location = (0, 0, -1.0)
+    lines = []
+    for k in range(34):
+        bm = bmesh.new(); a = k / 34 * 2 * math.pi; r0 = .62; r1 = r0 + .5
+        w = .006 + .006 * (k % 3)
+        vs = [bm.verts.new(v) for v in ((math.cos(a - w) * r1, math.sin(a - w) * r1 * 1.8, 0), (math.cos(a + w) * r1, math.sin(a + w) * r1 * 1.8, 0), (math.cos(a) * r0, math.sin(a) * r0 * 1.8, 0))]
+        bm.faces.new(vs); o = _mesh_obj('sl', bm, (0, 0, 0), m); o.parent = root; o.visible_shadow = False; lines.append((o, a))
+    for f in range(1, nfr + 1, 2):
+        t = (f - 1) / FPS; on = t0 <= t <= t1
+        for o, a in lines:
+            jit = rnd.uniform(.85, 1.25) if on else 0.0
+            o.scale = (jit, jit, 1); o.rotation_euler[2] = rnd.uniform(-.03, .03); o.keyframe_insert('scale', frame=f); o.keyframe_insert('rotation_euler', frame=f)
+            try:
+                for fc in o.animation_data.action.fcurves:
+                    for kp in fc.keyframe_points: kp.interpolation = 'CONSTANT'
+            except Exception: pass

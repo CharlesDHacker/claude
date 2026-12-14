@@ -1228,10 +1228,10 @@ RIGS = {
                  cuffs=(((44, 60, 150), .9, 1.3, .12),)),   # OP11 the surgeon: navy coat sleeves, cream trousers, his long sword
  'warden': dict(bx=.06, hw=.86, sleeve=LIN((38, 38, 54)), leg=LIN((30, 30, 44)), skin=LIN((176, 190, 212)), shoe=LIN((20, 18, 26)), wide=1.35, hand_k=1.25,
                 cuffs=(((206, 208, 220), .9, 1.3, .22), ((140, 40, 66), .9, 1.3, 1.0))),   # OP11 poison warden: black sleeves, a maroon armband, grey cuffs, blue-grey hands
- 'rubberKid': dict( leg_len=.8, bx=.06, hw=.72, sleeve=LIN((240, 196, 150)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.36, hip_w=.44, fw=.5),   # OP12 rubber hero: bare arms and shins, sandals
- 'rubberWhite': dict( leg_len=.8, bx=.06, hw=.72, sleeve=LIN((240, 196, 150)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.36, hip_w=.44, fw=.5, ringeye=(226, 40, 70), jelly=1),        # the awakened form: white sleeves with a puffy cloud cuff
- 'rubberOld': dict( leg_len=.8, bx=.06, hw=.6, hip_w=.38, fw=.42, sleeve=LIN((222, 186, 156)), leg=LIN((222, 186, 156)), skin=LIN((222, 186, 156)), shoe=LIN((150, 108, 66)), hip_y=3.36, arm_len=.92),
- 'dragonEmp': dict(bx=.06, hw=1.12, hip_y=3.95, leg_len=.55, sleeve=LIN((214, 166, 128)), sleeve_r=LIN((196, 62, 44)), leg=LIN((74, 84, 78)), skin=LIN((214, 166, 128)), shoe=LIN((20, 18, 24)), wide=1.6, hand_k=1.4, hip_w=.5, fw=.55, sh_y=1.0,
+ 'rubberKid': dict(brow_w=0.34,  leg_len=.8, bx=.06, hw=.72, sleeve=LIN((240, 196, 150)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.36, hip_w=.44, fw=.5),   # OP12 rubber hero: bare arms and shins, sandals
+ 'rubberWhite': dict(brow_w=0.34,  leg_len=.8, bx=.06, hw=.72, sleeve=LIN((240, 196, 150)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.36, hip_w=.44, fw=.5, ringeye=(226, 40, 70), jelly=1),        # the awakened form: white sleeves with a puffy cloud cuff
+ 'rubberOld': dict(brow_w=0.32,  leg_len=.8, bx=.06, hw=.6, hip_w=.38, fw=.42, sleeve=LIN((222, 186, 156)), leg=LIN((222, 186, 156)), skin=LIN((222, 186, 156)), shoe=LIN((150, 108, 66)), hip_y=3.36, arm_len=.92),
+ 'dragonEmp': dict(brow_w=0.4, bx=.06, hw=1.12, hip_y=3.95, leg_len=.55, sleeve=LIN((214, 166, 128)), sleeve_r=LIN((196, 62, 44)), leg=LIN((74, 84, 78)), skin=LIN((214, 166, 128)), shoe=LIN((20, 18, 24)), wide=1.6, hand_k=1.4, hip_w=.5, fw=.55, sh_y=1.0,
                 cuffs=(((24, 22, 30), .9, 1.35, .2), ((210, 180, 60), 1.1, 1.0, .27))),      # the dragon emperor: bare arms (the left in red scale tattoo), black spiked wristbands with a gold edge
  'elder_wig': dict(bx=.06, hw=.68, sleeve=LIN((22, 20, 28)), leg=LIN((22, 20, 28)), skin=LIN((210, 150, 120)), shoe=LIN((20, 18, 24))),
 }
@@ -1262,6 +1262,30 @@ def quad_obj(name, look, mat, pivot, parent, z, mx=1, pad=0):
     if mx < 0:
         for v in me.vertices: v.co.x = -v.co.x
     o = bpy.data.objects.new(name, me); o.data.materials.append(mat); bpy.context.scene.collection.objects.link(o); o.parent = parent; o.location = (px * mx, py, z); o.visible_shadow = False; return o
+def hair_card(look, mat, pivot, head, nfr, mx=1, nx=14, ny=14, amp=.06):
+    """Flowing hair (the white form): the hair card as a dense grid behind the head, parented to it, rippled sideways by a
+    noise displacement whose texture scrolls upward, so the curls flicker and flow like white flames; the scalp end stays put."""
+    meta = json.load(open(os.path.join(CARD, look + '.json'))); mpp = U / meta['R']; w, h, fx, fy = meta['w'] * mpp, meta['h'] * mpp, meta['feet_x'] * mpp, meta['feet_y'] * mpp
+    px, py = pivot; x0, x1, y0, y1 = -fx - px, w - fx - px, -(h - fy) - py, fy - py
+    vs, fs, uvs = [], [], []
+    for j in range(ny + 1):
+        for i in range(nx + 1): vs.append((x0 + (x1 - x0) * i / nx, y0 + (y1 - y0) * j / ny, 0))
+    for j in range(ny):
+        for i in range(nx): a = j * (nx + 1) + i; fs.append((a, a + 1, a + nx + 2, a + nx + 1))
+    me = bpy.data.meshes.new('hair'); me.from_pydata(vs, [], fs); uv = me.uv_layers.new()
+    for poly in me.polygons:
+        for li in poly.loop_indices: v = me.vertices[me.loops[li].vertex_index].co; uv.data[li].uv = ((v.x - x0) / (x1 - x0), (v.y - y0) / (y1 - y0))
+    if mx < 0:
+        for v in me.vertices: v.co.x = -v.co.x
+    o = bpy.data.objects.new('hair', me); o.data.materials.append(mat); bpy.context.scene.collection.objects.link(o); o.parent = head; o.location = (0, 0, -.0006); o.visible_shadow = False
+    vg = o.vertex_groups.new(name='flow'); top = max(v.co.y for v in me.vertices); base = top - (top - min(v.co.y for v in me.vertices)) * .62
+    for v in me.vertices: vg.add([v.index], max(0.0, min(1.0, (v.co.y - base) / (top - base))) ** 1.3, 'REPLACE')
+    em = bpy.data.objects.new('hairflow', None); bpy.context.scene.collection.objects.link(em)
+    tex = bpy.data.textures.new('hairflow', 'CLOUDS'); tex.noise_scale = .9; tex.noise_depth = 1
+    for ax, k in (('X', 1.0), ('Y', .45)):
+        d = o.modifiers.new('flow' + ax, 'DISPLACE'); d.texture = tex; d.texture_coords = 'OBJECT'; d.texture_coords_object = em; d.direction = ax; d.vertex_group = 'flow'; d.mid_level = .5; d.strength = amp * U * k * 9
+    for f in range(1, nfr + 1, 2): em.location = (0, 0, (f - 1) / FPS * 1.1); em.keyframe_insert('location', frame=f)
+    return o
 def cartoon_env(t, t0, rise, hold, fall, over=.18):
     """0 before t0; snaps up to 1 with an overshoot, holds, snaps back with a rubber wobble."""
     if t < t0: return 0.0
@@ -1437,6 +1461,8 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
     hip = M2(R['bx'], 2.96); neck = M2(0, 1.02); bx, hw = R['bx'], R['hw']
     mx = -1 if face < 0 else 1; XM = lambda q: (q[0] * mx, q[1])
     body = quad_obj('body', body_look, bm_, hip, pl, 0, mx); head = quad_obj('head', head_look, hm_, neck, pl, .0015, mx)
+    if os.path.exists(os.path.join(CARD, look + '_rig_hair.json')) and not face:      # flowing hair card behind the head
+        hair_card(look + '_rig_hair', card_mat(look + '_rig_hair', False)[0], neck, head, nfr, mx)
     tw = quad_obj('twin', body_look, bm_, (0, 0), None, 0); tw.visible_shadow = True; tw.rotation_euler = (math.radians(90), 0, -math.atan2(-key_dir.x, -key_dir.y))
     for k in ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_volume_scatter'): setattr(tw, k, False)
     sleeve, legm, skin, shoe = limb_mat(R['sleeve'], ink), limb_mat(R['leg'], ink), emit_mat('skin', R['skin'], .9), emit_mat('shoe', R['shoe'], .8); inkm = emit_mat('inkflat', PINK if not SIL else INKC[:3], 1)
@@ -1510,7 +1536,7 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
                 rs = .07 * su * ek; bm = bmesh.new(); vv = [bm.verts.new((math.cos(math.radians(90 + 36 * k)) * rs * (1 if k % 2 == 0 else .42), math.sin(math.radians(90 + 36 * k)) * rs * (1 if k % 2 == 0 else .42), 0)) for k in range(10)]; bm.faces.new(vv)
                 st_ = _mesh_obj('starpupil', bm, (0, 0, .0001), inkm); st_.parent = pu[1]; st_.visible_shadow = False
                 hl_ = disc_obj('irisglint', .025 * su, .025 * su, white, white, pu[1], .00015); [setattr(o_.location, 'x', -.035 * su) or setattr(o_.location, 'y', .035 * su) for o_ in hl_]
-            lid = rect_obj('lid', (.001 if DOT else .52) * su * ek, .07 * su if FEM else (.001 if DOT else .095) * su, inkm, head, .0012); br = rect_obj('brow', .44 * su if FEM else (.4 * su if IR else (.26 * su if DOT else .54 * su)), .05 * su if FEM else (.09 * su if IR else (.045 * su if DOT else .12 * su)), inkm, head, .0013)
+            lid = rect_obj('lid', (.001 if DOT else .52) * su * ek, .07 * su if FEM else (.001 if DOT else .095) * su, inkm, head, .0012); br = rect_obj('brow', .44 * su if FEM else (.4 * su if IR else (.26 * su if DOT else R.get('brow_w', .54) * su)), .05 * su if FEM else (.09 * su if IR else (.045 * su if DOT else .12 * su)), inkm, head, .0013)
             if FEM:   # a feminine face: thin brows, lashes flicking out at the outer corner, blush, rose lips
                 sg = 1 if ex_ > 0 else -1
                 for (lx, ly, ang, ln_) in ((.27, .02, 35, .16), (.22, .06, 62, .12)): la = rect_obj('lash', ln_ * su, .04 * su, inkm, lid, .0001); la.location = (sg * lx * su, ly * su, .0001); la.rotation_euler[2] = math.radians(sg * ang)

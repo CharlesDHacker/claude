@@ -1050,6 +1050,7 @@ def straw_hat(low=-.46, tilt=0.0):
         clip_paint(hl, brim, lambda d_, l: [d_.line([P(x_, low - .1), P(x_ * 1.04, low + .2)], fill=STRAWD, width=int(.02 * R)) for x_ in (-1.3, -1.0, -.7, .7, 1.0, 1.3)])
     return f
 
+HAIRL = [None]
 def rubber_kid(white=False, old=False):
     """The rubber hero, built like the warden card: ONE outline from the collar to the knees (vest or shirt, sash and shorts
     inside it, every detail painted within), a bold single hair shape, the hat behind or on the head; no loose pieces.
@@ -1124,15 +1125,17 @@ def rubber_kid(white=False, old=False):
     inked(img, shape, TOP_, w=.055, heavy=(.1, .04)); clip_paint(img, shape, det); shade(img, shape, .3, tone=(.8, .74, .96) if white else (.64, .56, .74))
     def back(hl):
         if white:                               # the straw hat hanging behind his head (brim and crown peeking out)
+            hairl = layer() if RIG else hl                      # rig: the hair is its own card so the scene can make it flow
             # the hair: ONE big mass of flame curls, its edge a run of rounded tongues that curl up and outward
             pts = []
             for k in range(23):
                 a_ = math.pi * (1.0 + 1.0 * k / 22); r_ = 1.75 + .5 * math.sin(k * 1.9) ** 2 + .6 * (1 - abs(k - 11) / 11)
                 pts.append((math.cos(a_) * r_ * 1.05, -.2 + math.sin(a_) * r_ * 1.12))
             pts = [(-.9, .75), (-1.45, .5)] + pts + [(1.45, .5), (.9, .75)]
-            mass = spline(pts, n=8); inked(hl, mass, HAIR, w=.055, heavy=(.03, .03)); shade(hl, mass, .3, tone=(.78, .72, .98))
+            mass = spline(pts, n=8); inked(hairl, mass, HAIR, w=.055, heavy=(.03, .03)); shade(hairl, mass, .3, tone=(.78, .72, .98))
             for k, (x_, y_, r_) in enumerate(((-.95, -.95, .26), (-.35, -1.45, .28), (.32, -1.5, .3), (.92, -1.05, .26), (-1.2, -.3, .2), (1.2, -.35, .2), (0, -1.05, .22), (-.65, -1.25, .18), (.62, -1.3, .18))):
-                clip_paint(hl, mass, lambda d_, l, x_=x_, y_=y_, r_=r_, k=k: d_.line(spline([(x_ + r_ * math.cos(t_ * .6 + k) * (1 - t_ / 17), y_ + r_ * math.sin(t_ * .6 + k) * (1 - t_ / 17)) for t_ in range(17)], n=3, closed=False), fill=LAVD, width=int(.03 * R)))
+                clip_paint(hairl, mass, lambda d_, l, x_=x_, y_=y_, r_=r_, k=k: d_.line(spline([(x_ + r_ * math.cos(t_ * .6 + k) * (1 - t_ / 17), y_ + r_ * math.sin(t_ * .6 + k) * (1 - t_ / 17)) for t_ in range(17)], n=3, closed=False), fill=LAVD, width=int(.03 * R)))
+            if RIG: HAIRL[0] = hairl
         else:                                   # shaggy hair sticking out under the hat: one jagged shape each side and at the nape
             for s_ in (-1, 1):
                 pts = [(s_ * .7, -.6)]
@@ -1167,6 +1170,8 @@ def rubber_kid(white=False, old=False):
     hshape = blob(0, .06, .88, 1.08, ((4, .05, math.pi), (2, .05, 0))) if old else None
     hl = g_head(img, SK, 'kind', back=back, front=front, face_extra=extra, hat=hair_cap if white else straw_hat(), shape=hshape)
     g_place_head(img, hl, HS=.84, DY=.2)
+    if RIG and white and HAIRL[0] is not None:   # the hair card, scaled and placed exactly like the head
+        HS_, DY_ = .84, .2; h2 = HAIRL[0].resize((int(W * HS_), int(H * HS_)), Image.LANCZOS); out = layer(); out.alpha_composite(h2, (int(CX - CX * HS_), int(CY - CY * HS_ + DY_ * R))); EXTRA['hair'] = out
     return img
 
 def dragon_emperor():
