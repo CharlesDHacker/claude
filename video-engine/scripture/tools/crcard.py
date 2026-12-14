@@ -12,7 +12,7 @@ What their characters look like, measured on close-ups:
 Units: head half-width = 1, origin = head centre, y down. Output: PNG with alpha, cropped, plus a small json.
 Usage: python3 tools/crcard.py surgeon OUT.png
 """
-import json, math, sys
+import json, math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
@@ -219,6 +219,87 @@ def surgeon(part='body'):
     DY[0] = 0.0; return c
 
 
+def traced(folder):
+    """Repaint a character from a traced creator frame (tools/crtrace.py regions + hand-digitised body outlines in
+    body_polys.json, both in 3x frame pixels). The shapes are THEIRS (tilted head, lumpy hat, bulging arm, fanned fingers);
+    the paint is our clean drawing: thin ink, soft gradients, deep colours. Used to calibrate against their look."""
+    import cv2
+    R_ = np.load(os.path.join(folder, 'regions.npz')); tr = json.load(open(os.path.join(folder, 'trace.json'))); PL = json.load(open(os.path.join(folder, 'body_polys.json')))
+    fcx, fcy = tr['face']; un = tr['unit']; sc = K / un; M = np.float32([[sc, 0, -X0 * K - fcx * sc], [0, sc, -Y0 * K - fcy * sc]])
+    def reg(name, soft=2.0):
+        m = cv2.warpAffine(R_[name].astype(np.float32) / 255, M, (W, H), flags=cv2.INTER_LINEAR); m = cv2.GaussianBlur(m, (0, 0), soft * sc); return (m > .5).astype(np.float32)
+    def pl(name, sm=.03): return poly([((x - fcx) / un, (y - fcy) / un) for x, y in PL[name]], sm)
+    U = lambda x, y: ((x - fcx) / un, (y - fcy) / un)
+    c = Card(); SKIN = (242, 206, 164); NAVY, NAVY2, TRIM = (28, 40, 112), (14, 20, 64), (150, 176, 244); YEL = (238, 180, 16); BLK = (20, 18, 34); WHITE = (244, 244, 252); T = .022
+    # body, back to front
+    c.shape(pl('coat_back'), NAVY2, ink=T, shade=0)
+    for k in ('leg_l', 'leg_r'): c.shape(pl(k, .02), (236, 204, 156), ink=T, shade=.14, light=(.8, -.3))
+    c.shape(pl('torso', .05), BLK, ink=T, shade=0)
+    c.shape(pl('shirt', .012), YEL, ink=0, shade=.14, light=(.4, -.8))
+    c.put(brush([U(815, 1850), U(940, 1925), U(1085, 1860)], .016, .008), (104, 100, 130))
+    lx, ly = U(942, 2170)
+    for a in (.62, 2.52, 3.72, 5.7): c.line([(lx, ly), (lx + math.cos(a) * .5, ly + math.sin(a) * .5)], .05, BLK); c.put(ell(lx + math.cos(a) * .52, ly + math.sin(a) * .52, .06, .06), BLK)
+    c.put(ell(lx, ly, .27, .27), BLK); c.put(ell(lx, ly, .225, .225), YEL); c.put(ell(lx, ly, .195, .195), BLK); c.put(ell(lx, ly, .17, .17), YEL)
+    for sx in (-1, 1): c.put(ell(lx + sx * .065, ly - .05, .024, .036), BLK)
+    c.put(brush([(lx - .1, ly + .03), (lx, ly + .1), (lx + .1, ly + .03)], .036, .02), BLK)
+    for k, lt in (('coat_l', (.5, -.8)), ('coat_r', (-.3, -.9))): c.shape(pl(k, .04), NAVY, ink=T, shade=.3, light=lt)
+    c.line([U(800, 1885), U(755, 2200), U(725, 2650), U(680, 3072)], .022, (120, 140, 226)); c.line([U(1100, 1885), U(1105, 2640), U(1125, 3072)], .022, (120, 140, 226))
+    c.line([U(1215, 2150), U(1222, 3072)], .012, NAVY2); c.line([U(600, 2480), U(560, 3072)], .012, NAVY2)
+    c.shape(pl('collar_r', .012), (34, 48, 128), ink=T, shade=.2)
+    c.shape(pl('sleeve', .06), NAVY, ink=T, shade=.3, light=(-.7, -.6))
+    c.put(brush([U(1185, 1800), U(1262, 1688), U(1402, 1492), U(1512, 1312)], .05, .02), TRIM); c.put(brush([U(1215, 1775), U(1290, 1668), U(1410, 1500)], .016, .006), (232, 240, 255))
+    c.shape(pl('arm_l', .08), NAVY, ink=T, shade=.3, light=(.5, -.7))
+    c.put(brush([U(600, 1800), U(455, 1872), U(362, 1992), U(300, 2140)], .04, .014), TRIM)
+    c.shape(pl('collar_l', .012), (34, 48, 128), ink=T, shade=.2, cel=(0, .03, TRIM))
+    c.shape(ell(*U(560, 2560), 105 / un, 125 / un), SKIN, ink=T, shade=.14, light=(.5, -.8)); c.shape(ell(*U(628, 2648), .13, .11, -.4), SKIN, ink=T, shade=.1)
+    for k in range(3): c.line([U(505 + k * 42, 2585), U(512 + k * 42, 2650)], .014, (150, 112, 100))
+    # head: hair mass, face, features, hat with blotches, the fur rope, earrings
+    th = math.radians(-tr['tilt']); ct, st = math.cos(th), math.sin(th)                 # the head leans: everything on it is drawn upright, then turned
+    loc = lambda x, y: (((x - fcx) * ct - (y - fcy) * st) / un, ((x - fcx) * st + (y - fcy) * ct) / un)      # frame px -> upright head units
+    def turned(layer):
+        Mr = cv2.getRotationMatrix2D(P(0, 0), -tr['tilt'], 1.0)
+        return cv2.warpAffine(layer.rgb, Mr, (W, H), flags=cv2.INTER_LINEAR), cv2.warpAffine(layer.a, Mr, (W, H), flags=cv2.INTER_LINEAR)
+    def stamp(layer, clip=None):
+        rgb, a = turned(layer)
+        if clip is not None: a = a * clip
+        c.rgb = c.rgb * (1 - a[..., None]) + rgb * a[..., None]; c.a = np.maximum(c.a, a)
+    hd = reg('head', 7); n_, lab = cv2.connectedComponents((hd > .5).astype(np.uint8)); big = 1 + int(np.argmax([(lab == i).sum() for i in range(1, n_)])); hd = (lab == big).astype(np.float32)
+    c.shape(hd, BLK, ink=T, shade=0)                                                      # the head's dark mass (hair), stray specks dropped
+    face = reg('face', 5); c.shape(face, SKIN, ink=.014, shade=.12, light=(.6, -.6))
+    FT = PL.get('features', {})                                                         # eye / mouth / chin positions read off the frame (3x px)
+    f = Card()
+    for key, sx in (('eye_l', -1), ('eye_r', 1)):
+        ex, ey = loc(*FT[key]); eye3(f, ex, ey, sx)
+    mx_, my_ = loc(*FT['mouth'])
+    f.put(brush([(mx_ - .2, my_ + .02), (mx_ - .07, my_ + .08), (mx_ + .08, my_ + .06), (mx_ + .22, my_ - .1)], .066), INK)
+    gx_, gy_ = loc(*FT['chin']); f.put(poly([(gx_ - .08, gy_ - .1), (gx_ + .08, gy_ - .1), (gx_ + .035, gy_ + .06), (gx_ - .035, gy_ + .06)], .01), BLK)
+    stamp(f, grow(face, .035))
+    lim = poly([(-3, -3), (1.52, -3), (1.52, 3), (-3, 3)])
+    rope0 = spline([U(*p_) for p_ in PL['rope']], 12)
+    above = poly([(rope0[0][0] - .4, -3)] + [(rope0[0][0] - .4, rope0[0][1] + .08)] + [(x_, y_ + .08) for x_, y_ in rope0] + [(rope0[-1][0] + .3, rope0[-1][1] + .08), (rope0[-1][0] + .3, -3)])
+    hat = reg('hat', 5) * lim * above; c.shape(hat, WHITE, ink=T, shade=.3, light=(.5, -.85)); c.put(reg('spots', 2.5) * hat, (22, 16, 28))
+    # the fur rope: clean beads strung along the line their rope takes across the brow
+    rope = spline([U(*p_) for p_ in PL['rope']], 12); nb = 11; Lr = [0.0]
+    for i in range(len(rope) - 1): Lr.append(Lr[-1] + math.hypot(rope[i + 1][0] - rope[i][0], rope[i + 1][1] - rope[i][1]))
+    for i in range(nb):
+        d_ = Lr[-1] * i / (nb - 1) * .93; k_ = max(k for k in range(len(Lr)) if Lr[k] <= d_); bx, by = rope[k_]; nx_, ny_ = rope[min(len(rope) - 1, k_ + 1)]
+        ang = math.atan2(ny_ - by, nx_ - bx); rr = .165 + .02 * math.sin(i * 2.3)
+        c.shape(ell(bx, by, rr, rr * 1.2, ang + .35), WHITE, ink=T, shade=.22, light=(.3, -.9))
+        ca, sa = math.cos(ang), math.sin(ang); rp = lambda u_, v_: (bx + u_ * ca - v_ * sa, by + u_ * sa + v_ * ca)
+        c.put(brush([rp(.02, -rr * 1.05), rp(rr * .85, .02), rp(.04, rr * 1.1)], .05, .008), INK); c.put(brush([rp(-rr * .5, rr * .2), rp(-rr * .1, rr * .55)], .014, .006), (150, 150, 180))
+    ex_, ey_ = rope[-1]; c.shape(ell(ex_ + .03, ey_ - .02, .25, .24), WHITE, ink=T, shade=.3, light=(.4, -.8))
+    rings = reg('rings', 1); c.put(grow(rings, .016), INK); c.put(rings, (240, 186, 36))
+    # the raised hand: a pale palm and four thin fanned fingers inside their thick dark-blue outline
+    hp = U(1612, 1262); tips = [U(1512, 1005), U(1580, 962), U(1652, 962), U(1722, 1012)]; roots = [U(1548, 1200), U(1590, 1178), U(1634, 1178), U(1676, 1200)]
+    hm = ell(hp[0], hp[1], .29, .28)
+    for r_, t_ in zip(roots, tips): hm = np.maximum(hm, tube([r_, t_], .12, .1))
+    c.put(grow(hm, .05), NAVY2); c.shape(hm, (238, 226, 222), ink=0, shade=.12, light=(.3, -.9))
+    for t_ in tips: c.put(ell(t_[0], t_[1] + .02, .05, .045), (250, 250, 255))
+    for dx in (-.12, 0, .12): c.put(ell(hp[0] + dx, hp[1] - .06, .03, .03), (60, 84, 150))
+    c.put(brush([(hp[0] - .16, hp[1] + .1), (hp[0], hp[1] + .04), (hp[0] + .16, hp[1] + .1)], .03, .012), (60, 84, 150))
+    return c
+
+
 LOOKS = {'surgeon': surgeon, 'surgeon_fist': lambda: surgeon('fist')}
 if __name__ == '__main__':
-    LOOKS[sys.argv[1]]().save(sys.argv[2])
+    (traced(sys.argv[3]) if sys.argv[1] == 'traced' else LOOKS[sys.argv[1]]()).save(sys.argv[2])

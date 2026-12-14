@@ -292,6 +292,15 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   line, thick coloured sleeves, fingered hands. Test scene `tools/blender/cr3d.py` (card + 3D sword + fist card in front).
   Side-by-sides: `docs/design/creator_style_test_v2.jpg`, `_v3.jpg`. Also noted how their coat moves (docs/motion-analysis.md).
   Rule: do only what was asked; when the user names one thing as 3D, nothing else becomes 3D.
+- **"Its still very off" / "The head shape is off the body is off the hands it all feels rigid."** My shapes were
+  symmetric and mathematical (circle head, mirrored coat halves, upright body). Stopped guessing: `tools/crtrace.py` traces
+  their frame into regions (hat, face, hair, hand) and the body outline is digitised by hand off a gridded enlargement
+  (`docs/design/trace_surgeon/`); `tools/crcard.py traced()` repaints those shapes in our clean drawing. What the trace
+  showed: the head leans about 12 degrees, the hat is a lumpy rounded box, the head is about as tall as the torso, the
+  hanging arm is one big rounded bulge, the raised sleeve is a curved banana, the hand has four thin fanned fingers inside
+  a thick dark-blue outline, the fur rope sags along a curve, lines are thin (about .022 of the face half-width) and shading
+  is soft gradient. Side-by-side: `docs/design/creator_style_test_v5.jpg`. Rule: when matching a reference, measure or
+  trace it; pose every character with a lean and asymmetry, never mirrored halves.
 
 ## Standing decisions
 

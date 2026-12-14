@@ -144,10 +144,12 @@ def card(png, y):
     em = N('ShaderNodeEmission'); nt.links.new(im.outputs['Color'], em.inputs['Color']); tr = N('ShaderNodeBsdfTransparent'); mx = N('ShaderNodeMixShader')
     nt.links.new(im.outputs['Alpha'], mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], N('ShaderNodeOutputMaterial').inputs['Surface'])
     return obj('card', bm, m, 0, smooth=False)
-card(CARD, 0.0); card(FIST, -.05)              # the fist sits between the body and the sword: the rod passes in front of it
+card(CARD, 0.0)
+if FIST and os.path.exists(FIST): card(FIST, -.05)              # the fist sits between the body and the sword: the rod passes in front of it
 WHITE = cel('white', (240, 240, 250), (176, 178, 214), rim=0); GOLD = cel('gold', (246, 196, 44), (190, 130, 20), rim=0)
 # the sword, in 3D: a long black rod with white crosses, a gold cross guard, a fur tuft, a wrapped hilt, a red tassel
-A, B = Vector((-.98, -.15, -5.0)), Vector((-1.84, -.15, 3.3)); ax = (B - A).normalized(); G = A + ax * ((1.36 + 5.0) / ax.z); at = lambda t: A + ax * t
+SW = [float(v) for v in os.environ.get('CR_SWORD', '-.98,-5.0,-1.84,3.3,1.36').split(',')]       # bottom x,z ; top x,z ; guard height
+A, B = Vector((SW[0], -.15, SW[1])), Vector((SW[2], -.15, SW[3])); ax = (B - A).normalized(); G = A + ax * ((SW[4] - SW[1]) / ax.z); at = lambda t: A + ax * t
 tube('scabbard', [tuple(A), tuple(G)], .075, cel('scab', (26, 24, 40), (12, 10, 22), rim=.35), ink=.035, seg=12)
 tube('hilt', [tuple(G), tuple(B)], .062, cel('wrap', (240, 240, 250), (190, 190, 220), rim=0, stripes=((26, 24, 40), (240, 240, 250), 5.5)), ink=.03, seg=12)
 WX = flat('wx', (240, 240, 250))
@@ -178,7 +180,8 @@ boxo('monitor', (-3.6, 4.6, -1.0), (.5, .3, .9), flat('mon', (14, 20, 36)), ink=
 # ---------------- camera and render
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam; tg = bpy.data.objects.new('tg', None); sc.collection.objects.link(tg)
 c = cam.constraints.new('TRACK_TO'); c.target = tg; c.track_axis = 'TRACK_NEGATIVE_Z'; c.up_axis = 'UP_Y'
-cam.location = (.15, -21.6, -.9); tg.location = (.15, 0, -.3); cam.data.lens = 92
+CV = [float(v) for v in os.environ.get('CR_CAM', '.15,-.9,-.3,92').split(',')]
+cam.location = (CV[0], -21.6, CV[1]); tg.location = (CV[0], 0, CV[2]); cam.data.lens = CV[3]
 cam.data.dof.use_dof = True; cam.data.dof.focus_object = tg; cam.data.dof.aperture_fstop = 1.4
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.2, .45, .8, 1)
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 24; sc.cycles.use_denoising = False; sc.cycles.max_bounces = 0; sc.cycles.transparent_max_bounces = 24
