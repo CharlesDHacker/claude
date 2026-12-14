@@ -135,15 +135,16 @@ def coat(name, mat, z0, z1, top, hem, gap=.42, th=.07, ink=.05, flare=0.0, seg=4
     return obj(name, bm, mat, ink)
 
 # ---------------- the flat character card and the fist card (always square to the camera)
-def card(png, y):
-    meta = json.load(open(png[:-4] + '.json')); R = meta['R']; hx, hy = meta['head']; w, h = meta['w'] / R, meta['h'] / R
-    x0, z1 = -hx / R, hy / R; bm = bmesh.new(); vs = [bm.verts.new(v) for v in ((x0, y, z1 - h), (x0 + w, y, z1 - h), (x0 + w, y, z1), (x0, y, z1))]; f = bm.faces.new(vs)
+def card(png, y, meta_png=None, pad=0):
+    meta = json.load(open((meta_png or png)[:-4] + '.json')); R = meta['R']; hx, hy = meta['head']; w, h = (meta['w'] + 2 * pad) / R, (meta['h'] + 2 * pad) / R
+    x0, z1 = -(hx + pad) / R, (hy + pad) / R; bm = bmesh.new(); vs = [bm.verts.new(v) for v in ((x0, y, z1 - h), (x0 + w, y, z1 - h), (x0 + w, y, z1), (x0, y, z1))]; f = bm.faces.new(vs)
     uv = bm.loops.layers.uv.new()
     for l, c_ in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): l[uv].uv = c_
     m = bpy.data.materials.new('card'); nt = nt_of(m); N = nt.nodes.new; im = N('ShaderNodeTexImage'); im.image = bpy.data.images.load(png); im.extension = 'CLIP'; im.interpolation = 'Cubic'
     em = N('ShaderNodeEmission'); nt.links.new(im.outputs['Color'], em.inputs['Color']); tr = N('ShaderNodeBsdfTransparent'); mx = N('ShaderNodeMixShader')
     nt.links.new(im.outputs['Alpha'], mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], N('ShaderNodeOutputMaterial').inputs['Surface'])
     return obj('card', bm, m, 0, smooth=False)
+if os.path.exists(CARD[:-4] + '_glow.png'): card(CARD[:-4] + '_glow.png', .12, CARD, json.load(open(CARD[:-4] + '.json')).get('glow_pad', 0))      # their soft blue halo
 card(CARD, 0.0)
 if FIST and os.path.exists(FIST): card(FIST, -.05)              # the fist sits between the body and the sword: the rod passes in front of it
 WHITE = cel('white', (240, 240, 250), (176, 178, 214), rim=0); GOLD = cel('gold', (246, 196, 44), (190, 130, 20), rim=0)
@@ -171,12 +172,27 @@ def tile(name, c1, c2, scale, mortar=.012):
     em = N('ShaderNodeEmission'); nt.links.new(br.outputs['Color'], em.inputs['Color']); nt.links.new(em.outputs[0], N('ShaderNodeOutputMaterial').inputs['Surface']); return m
 def plane(name, c, sx, sy, mat, rot=(0, 0, 0)):
     bm = bmesh.new(); vs = [bm.verts.new((x * sx, y * sy, 0)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; bm.faces.new(vs); o = obj(name, bm, mat, 0, smooth=False, loc=c); o.rotation_euler = rot; return o
-plane('wall', (0, 5.5, 3), 14, 9, tile('wall', (52, 128, 200), (22, 70, 140), 1.0), rot=(math.radians(90), 0, 0))
-plane('band', (0, 5.45, -2.05), 14, .16, flat('band', (224, 238, 250)), rot=(math.radians(90), 0, 0))
-plane('wains', (0, 5.47, -3.8), 14, 1.6, tile('wains', (24, 72, 150), (14, 44, 104), 1.0), rot=(math.radians(90), 0, 0))
-plane('floor', (0, 0, -5.42), 14, 9, tile('floor', (40, 104, 176), (28, 80, 150), .8))
-boxo('monitor', (-3.6, 4.6, -1.0), (.5, .3, .9), flat('mon', (14, 20, 36)), ink=.05)
-
+def soft(name, col, alpha, size=1.0, invert=False):
+    """A soft round patch of colour (a glow, or a dark vignette when inverted): emission through a radial falloff."""
+    m = bpy.data.materials.new(name); nt = nt_of(m); N = nt.nodes.new; Lk = nt.links.new; tc = N('ShaderNodeTexCoord'); g = N('ShaderNodeTexGradient'); g.gradient_type = 'SPHERICAL'
+    mp = N('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1 / size, 1 / size, 1 / size); Lk(tc.outputs['Object'], mp.inputs['Vector']); Lk(mp.outputs[0], g.inputs['Vector'])
+    a = N('ShaderNodeMath'); a.operation = 'MULTIPLY'; a.inputs[1].default_value = alpha
+    if invert: iv = N('ShaderNodeMath'); iv.operation = 'SUBTRACT'; iv.inputs[0].default_value = 1.0; Lk(g.outputs['Fac'], iv.inputs[1]); pw = N('ShaderNodeMath'); pw.operation = 'POWER'; Lk(iv.outputs[0], pw.inputs[0]); pw.inputs[1].default_value = 1.6; Lk(pw.outputs[0], a.inputs[0])
+    else: pw = N('ShaderNodeMath'); pw.operation = 'POWER'; Lk(g.outputs['Fac'], pw.inputs[0]); pw.inputs[1].default_value = 1.5; Lk(pw.outputs[0], a.inputs[0])
+    em = N('ShaderNodeEmission'); em.inputs['Color'].default_value = (*lin(col), 1); tr = N('ShaderNodeBsdfTransparent'); mx = N('ShaderNodeMixShader'); Lk(a.outputs[0], mx.inputs[0]); Lk(tr.outputs[0], mx.inputs[1]); Lk(em.outputs[0], mx.inputs[2])
+    Lk(mx.outputs[0], N('ShaderNodeOutputMaterial').inputs['Surface']); return m
+room = bpy.data.objects.new('room', None); sc.collection.objects.link(room)
+for o_ in (plane('wall', (0, 5.5, 3), 16, 10, tile('wall', (44, 118, 192), (18, 60, 128), .9), rot=(math.radians(90), 0, 0)),
+           plane('band', (0, 5.45, -2.05), 16, .17, flat('band', (206, 226, 246)), rot=(math.radians(90), 0, 0)),
+           plane('wains', (0, 5.47, -3.8), 16, 1.6, tile('wains', (20, 62, 134), (10, 36, 92), .9), rot=(math.radians(90), 0, 0)),
+           boxo('monitor', (-4.3, 4.7, -.6), (.75, .3, .95), flat('mon', (10, 16, 30)), ink=.05),
+           tube('pulse', [(-4.9, 4.38, -.6), (-4.6, 4.38, -.6), (-4.5, 4.38, -.2), (-4.38, 4.38, -.95), (-4.25, 4.38, -.6), (-3.75, 4.38, -.6)], .028, flat('pulse', (60, 255, 150), 2.2), ink=0, seg=6, caps=False)):
+    o_.parent = room
+room.rotation_euler = (math.radians(-4), math.radians(5), math.radians(-13))                 # their wall runs off at an angle behind him, the lines tilting
+plane('floor', (0, 0, -5.42), 16, 12, tile('floor', (30, 86, 158), (20, 64, 132), .8))
+gl = plane('glow', (1.3, 4.2, 1.6), 4.2, 4.2, soft('glow', (170, 220, 255), .7, 4.2), rot=(math.radians(90), 0, 0))
+for (bx, bz, br, ba) in ((2.6, 3.4, .42, .5), (1.6, 4.1, .3, .4), (3.3, 2.5, .26, .45), (-.6, 4.4, .22, .3)): plane('bokeh', (bx, 4.0, bz), br, br, soft('bokeh', (200, 232, 255), ba, br), rot=(math.radians(90), 0, 0))
+plane('vignette', (0, 3.6, -.2), 9, 12, soft('vig', (4, 14, 44), .8, 9.5, invert=True), rot=(math.radians(90), 0, 0))
 # ---------------- camera and render
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam; tg = bpy.data.objects.new('tg', None); sc.collection.objects.link(tg)
 c = cam.constraints.new('TRACK_TO'); c.target = tg; c.track_axis = 'TRACK_NEGATIVE_Z'; c.up_axis = 'UP_Y'

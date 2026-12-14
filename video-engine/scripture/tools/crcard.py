@@ -97,7 +97,10 @@ class Card:
     def save(self, path):
         rgba = np.dstack([np.clip(self.rgb, 0, 1), self.a]); im = Image.fromarray((rgba * 255).astype(np.uint8), 'RGBA').resize((W // SS, H // SS), Image.LANCZOS)
         bb = im.getbbox(); im.crop(bb).save(path)
-        json.dump(dict(R=R, head=[(0 - X0) * R - bb[0], (0 - Y0) * R - bb[1]], w=bb[2] - bb[0], h=bb[3] - bb[1]), open(path[:-4] + '.json', 'w'))
+        from PIL import ImageFilter
+        pad = 160; al = Image.new('L', (bb[2] - bb[0] + 2 * pad, bb[3] - bb[1] + 2 * pad), 0); al.paste(im.crop(bb).split()[3], (pad, pad)); al = al.filter(ImageFilter.GaussianBlur(46))
+        Image.merge('RGBA', [Image.new('L', al.size, v) for v in (150, 205, 255)] + [al.point(lambda v: int(v * .62))]).save(path[:-4] + '_glow.png')
+        json.dump(dict(R=R, head=[(0 - X0) * R - bb[0], (0 - Y0) * R - bb[1]], w=bb[2] - bb[0], h=bb[3] - bb[1], glow_pad=160), open(path[:-4] + '.json', 'w'))
         print(path, bb[2] - bb[0], bb[3] - bb[1])
 
 
@@ -226,8 +229,11 @@ def traced(folder):
     import cv2
     R_ = np.load(os.path.join(folder, 'regions.npz')); tr = json.load(open(os.path.join(folder, 'trace.json'))); PL = json.load(open(os.path.join(folder, 'body_polys.json')))
     fcx, fcy = tr['face']; un = tr['unit']; sc = K / un; M = np.float32([[sc, 0, -X0 * K - fcx * sc], [0, sc, -Y0 * K - fcy * sc]])
-    def reg(name, soft=2.0):
-        m = cv2.warpAffine(R_[name].astype(np.float32) / 255, M, (W, H), flags=cv2.INTER_LINEAR); m = cv2.GaussianBlur(m, (0, 0), soft * sc); return (m > .5).astype(np.float32)
+    def reg(name, soft=2.0, tidy=0):
+        src = R_[name]
+        if tidy:                                     # close gaps and shave bumps first: a traced edge is ragged, their line is one clean curve
+            ke = lambda k: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)); src = cv2.morphologyEx(cv2.morphologyEx(src, cv2.MORPH_CLOSE, ke(tidy)), cv2.MORPH_OPEN, ke(int(tidy * .75) | 1))
+        m = cv2.warpAffine(src.astype(np.float32) / 255, M, (W, H), flags=cv2.INTER_LINEAR); m = cv2.GaussianBlur(m, (0, 0), soft * sc); return (m > .5).astype(np.float32)
     def pl(name, sm=.03): return poly([((x - fcx) / un, (y - fcy) / un) for x, y in PL[name]], sm)
     U = lambda x, y: ((x - fcx) / un, (y - fcy) / un)
     c = Card(); SKIN = (242, 206, 164); NAVY, NAVY2, TRIM = (28, 40, 112), (14, 20, 64), (150, 176, 244); YEL = (238, 180, 16); BLK = (20, 18, 34); WHITE = (244, 244, 252); T = .022
@@ -263,9 +269,10 @@ def traced(folder):
         rgb, a = turned(layer)
         if clip is not None: a = a * clip
         c.rgb = c.rgb * (1 - a[..., None]) + rgb * a[..., None]; c.a = np.maximum(c.a, a)
-    hd = reg('head', 7); n_, lab = cv2.connectedComponents((hd > .5).astype(np.uint8)); big = 1 + int(np.argmax([(lab == i).sum() for i in range(1, n_)])); hd = (lab == big).astype(np.float32)
-    c.shape(hd, BLK, ink=T, shade=0)                                                      # the head's dark mass (hair), stray specks dropped
-    face = reg('face', 5); c.shape(face, SKIN, ink=.014, shade=.12, light=(.6, -.6))
+    face0 = reg('face', 9, tidy=61); hat0 = reg('hat', 8, tidy=41)
+    hd = np.maximum(grow(face0, .13), hat0); hd = (cv2.GaussianBlur(hd, (0, 0), .05 * K) > .5).astype(np.float32)      # hair: one clean dark mass hugging the face and hat
+    c.shape(hd, BLK, ink=T, shade=0)
+    face = reg('face', 9, tidy=61); c.shape(face, SKIN, ink=.016, shade=.12, light=(.6, -.6))
     FT = PL.get('features', {})                                                         # eye / mouth / chin positions read off the frame (3x px)
     f = Card()
     for key, sx in (('eye_l', -1), ('eye_r', 1)):
@@ -277,7 +284,7 @@ def traced(folder):
     lim = poly([(-3, -3), (1.52, -3), (1.52, 3), (-3, 3)])
     rope0 = spline([U(*p_) for p_ in PL['rope']], 12)
     above = poly([(rope0[0][0] - .4, -3)] + [(rope0[0][0] - .4, rope0[0][1] + .08)] + [(x_, y_ + .08) for x_, y_ in rope0] + [(rope0[-1][0] + .3, rope0[-1][1] + .08), (rope0[-1][0] + .3, -3)])
-    hat = reg('hat', 5) * lim * above; c.shape(hat, WHITE, ink=T, shade=.3, light=(.5, -.85)); c.put(reg('spots', 2.5) * hat, (22, 16, 28))
+    hat = reg('hat', 8, tidy=41) * lim * above; c.shape(hat, WHITE, ink=T, shade=.3, light=(.5, -.85)); c.put(reg('spots', 2.5) * hat, (22, 16, 28))
     # the fur rope: clean beads strung along the line their rope takes across the brow
     rope = spline([U(*p_) for p_ in PL['rope']], 12); nb = 11; Lr = [0.0]
     for i in range(len(rope) - 1): Lr.append(Lr[-1] + math.hypot(rope[i + 1][0] - rope[i][0], rope[i + 1][1] - rope[i][1]))
@@ -290,11 +297,13 @@ def traced(folder):
     ex_, ey_ = rope[-1]; c.shape(ell(ex_ + .03, ey_ - .02, .25, .24), WHITE, ink=T, shade=.3, light=(.4, -.8))
     rings = reg('rings', 1); c.put(grow(rings, .016), INK); c.put(rings, (240, 186, 36))
     # the raised hand: a pale palm and four thin fanned fingers inside their thick dark-blue outline
-    hp = U(1612, 1262); tips = [U(1512, 1005), U(1580, 962), U(1652, 962), U(1722, 1012)]; roots = [U(1548, 1200), U(1590, 1178), U(1634, 1178), U(1676, 1200)]
-    hm = ell(hp[0], hp[1], .29, .28)
-    for r_, t_ in zip(roots, tips): hm = np.maximum(hm, tube([r_, t_], .12, .1))
+    hp = U(1612, 1262); hm = ell(hp[0], hp[1], .3, .29); caps = []
+    for ang, ln, bend in ((-.5, .52, -.1), (-.17, .6, -.04), (.16, .6, .04), (.48, .5, .1)):          # angle from straight up, length, sideways curl
+        r0 = (hp[0] + math.sin(ang) * .2, hp[1] - math.cos(ang) * .2); mid = (hp[0] + math.sin(ang + bend) * (.2 + ln * .55), hp[1] - math.cos(ang + bend) * (.2 + ln * .55))
+        tip = (hp[0] + math.sin(ang + bend * 2.2) * (.2 + ln), hp[1] - math.cos(ang + bend * 2.2) * (.2 + ln)); hm = np.maximum(hm, tube([r0, mid, tip], .17, .15)); caps.append(tip)
+    hm = np.maximum(hm, tube([(hp[0] - .24, hp[1] + .05), (hp[0] - .4, hp[1] - .08)], .15, .13))           # the thumb, tucked at the side
     c.put(grow(hm, .05), NAVY2); c.shape(hm, (238, 226, 222), ink=0, shade=.12, light=(.3, -.9))
-    for t_ in tips: c.put(ell(t_[0], t_[1] + .02, .05, .045), (250, 250, 255))
+    for t_ in caps: c.put(ell(t_[0], t_[1] + .015, .062, .058), (250, 250, 255))
     for dx in (-.12, 0, .12): c.put(ell(hp[0] + dx, hp[1] - .06, .03, .03), (60, 84, 150))
     c.put(brush([(hp[0] - .16, hp[1] + .1), (hp[0], hp[1] + .04), (hp[0] + .16, hp[1] + .1)], .03, .012), (60, 84, 150))
     return c
