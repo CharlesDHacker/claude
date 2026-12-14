@@ -1178,7 +1178,7 @@ def dragon_emperor():
     straight up, a short beard and two long thin whiskers hanging to his belt. Arms: bare, the left one in the scale tattoo,
     black spiked wristbands (RIGS['dragonEmp'])."""
     img = layer(); bx, top, hw = .06, .62, 1.12
-    SK, SKD, SKL = (170, 122, 92, 255), (122, 82, 62, 255), (196, 150, 116, 255)
+    SK, SKD, SKL = (214, 166, 128, 255), (166, 118, 88, 255), (234, 190, 152, 255)     # light tan, as in the reference
     FUR, FURD, FURL = (54, 50, 110, 255), (34, 30, 78, 255), (92, 88, 158, 255)
     PANTS, PANTSD = (74, 84, 78, 255), (50, 58, 54, 255); HAIR = (22, 18, 26, 255)
     # ---- the fur cape behind: wide shoulders, a jagged shaggy hem and edges
@@ -1199,7 +1199,7 @@ def dragon_emperor():
             q = P(bx + s_ * .5, top + .62); d.ellipse([q[0] - .04 * R, q[1] - .03 * R, q[0] + .04 * R, q[1] + .03 * R], fill=SKD)
         d.line([P(bx, top + .95), P(bx, top + 2.0)], fill=SKD, width=int(.03 * R))
         scar = spline([(bx - .9, top + .7), (bx - .5, top + .95), (bx - .2, top + .9), (bx - .05, top + 1.25), (bx - .35, top + 1.4), (bx - .7, top + 1.3), (bx - .95, top + 1.05)], n=6)   # ragged burn scar, his right chest
-        d.polygon(scar, fill=(176, 98, 88, 255)); d.line(scar + scar[:1], fill=(130, 64, 60, 255), width=int(.02 * R))
+        d.polygon(scar, fill=(206, 122, 108, 255)); d.line(scar + scar[:1], fill=(150, 80, 70, 255), width=int(.02 * R))
         rs_ = np.random.RandomState(5)               # dragon scales over his left shoulder (screen right)
         for row in range(6):
             for col in range(4):
