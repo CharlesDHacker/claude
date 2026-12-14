@@ -999,7 +999,10 @@ def set_tile(sh, rnd, cam, nfr, ink):
     room.rotation_euler[2] = math.radians(-12)
     fl = plane('floor', (0, 0, 0), 9, 9, grid_mat('floor', LIN((62, 132, 204)), LIN((40, 100, 172)), 1.6))
     gl = bpy.data.objects.new('glow', bpy.data.lights.new('glow', 'AREA')); bpy.context.scene.collection.objects.link(gl); gl.data.energy = 260; gl.data.color = (.55, .8, 1.0); gl.data.size = 3; gl.location = (.9, 2.4, 2.6); gl.rotation_euler = (math.radians(100), 0, 0)
-SETS = dict(tile=(set_tile, 'hall'), jungle=(set_jungle, 'day'), lab=(set_lab, 'hall'), fists=(set_fists, 'dusk'), ice=(set_ice, 'dusk'), magma=(set_magma, 'magma'), duel=(set_duel, 'dusk'), hq=(set_hq, 'day'), elders=(set_elders, 'hall'), sea=(set_sea, 'day'), island=(set_island, 'dusk'))
+def set_studio(sh, rnd, cam, nfr, ink):
+    """A plain backdrop for looking at a character: pale floor, soft wall."""
+    plane('floor', (0, 0, 0), 30, 30, toon_mat('studiofloor', LIN((206, 214, 226)), .35)); w_ = box('wall', (0, 6, 4), (40, .2, 10), toon_mat('studiowall', LIN((168, 190, 216)), .5)); w_.visible_shadow = False
+SETS = dict(studio=(set_studio, 'day'), tile=(set_tile, 'hall'), jungle=(set_jungle, 'day'), lab=(set_lab, 'hall'), fists=(set_fists, 'dusk'), ice=(set_ice, 'dusk'), magma=(set_magma, 'magma'), duel=(set_duel, 'dusk'), hq=(set_hq, 'day'), elders=(set_elders, 'hall'), sea=(set_sea, 'day'), island=(set_island, 'dusk'))
 
 # ---------------- cameras: (pos0, pos1, target0, target1, lens) ----------------
 def mir(c): f = lambda p: (-p[0], p[1], p[2]); return (f(c[0]), f(c[1]), f(c[2]), f(c[3]), c[4])
@@ -1215,6 +1218,9 @@ RIGS = {
  # coat fronts on springs, a painted face, the long sword as a 3D rod in the screen-left hand
  'surgeonCR': dict(cr=1, painted_face=1, bx=.09, hw=1.1, fw=.3, arm_w=1.6, leg_w=1.12, hand_k=1.45, flaps=(('L', -.88, 1.14), ('R', .88, 1.14)), sword3d='rod', sword_side=-1,
                    sleeve=LIN((28, 40, 112)), leg=LIN((236, 204, 156)), skin=LIN((242, 206, 164)), shoe=LIN((24, 22, 38))),
+ # the Rick's clips body with a skin tone, sleeves and pants (tools/crcard.py rick_base): his proportions, one dark-plum line, no sticker layers
+ 'rickBase': dict(cr=1, ink_w=.03, ink_col=LIN((27, 22, 34)), head_s=1.0, head_dy=0.0, bx=.08, hw=.57, fw=.27, hip_w=.26, hip_y=2.62, leg_len=1.14, arm_w=.66, leg_w=.68, hand_k=.72,
+                  sleeve=LIN((58, 104, 186)), leg=LIN((62, 66, 88)), skin=LIN((236, 192, 152)), shoe=LIN((30, 26, 36))),
  'elder_wig': dict(bx=.06, hw=.68, sleeve=LIN((22, 20, 28)), leg=LIN((22, 20, 28)), skin=LIN((210, 150, 120)), shoe=LIN((20, 18, 24))),
 }
 def sm(x): x = min(1, max(0, x)); return x * x * (3 - 2 * x)
@@ -1415,10 +1421,10 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
         return o, sp
     PARTM, HAIRM, INKM, STM = OL['sil' if SIL else 'part'] * HW, OL['hair'] * HW, OL['ink'] * HW, OL['stick'] * HW; RIMX, RIMY = CUR['d'] * OL['rim'][0] * HW, OL['rim'][1] * HW
     CR = bool(R.get('cr'))                                # the creator's drawing: one thin dark-navy line, no rim band, no contour ring, no sticker border
-    if CR: PARTM, HAIRM, INKM, STM, RIMX, RIMY = .0145 * HW, .002 * HW, 0.0, 0.0, 0.0, 0.0
+    if CR: PARTM, HAIRM, INKM, STM, RIMX, RIMY = R.get('ink_w', .0145) * HW, .002 * HW, 0.0, 0.0, 0.0, 0.0
     FLAT, DZ = .003, .0004                                # tube flattening, and the depth step between one part's own layers
     rimc = RIM_OF.get(look, CUR['rim']); contm, stickm, rimm = emit_mat('contour', OL['ink_col'], 1), emit_mat('sticker', OL['stick_col'], 1), emit_mat('rimlight', rimc, 1)
-    if CR: inkm = emit_mat('inkcr', (.012, .010, .035), 1); contm = stickm = rimm = inkm
+    if CR: inkm = emit_mat('inkcr', R.get('ink_col', (.012, .010, .035)), 1); contm = stickm = rimm = inkm
     def flatcopy(name, data, mat, loc):
         o = bpy.data.objects.new(name, data); sc.collection.objects.link(o); o.parent = pl; o.location = loc; o.scale = (1, 1, FLAT); o.visible_shadow = False
         if mat: o.material_slots[0].link = 'OBJECT'; o.material_slots[0].material = mat
@@ -1454,8 +1460,9 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
     for tag, fx_, fy_ in R.get('flaps', ()):
         fm_, _ = card_mat(body_look + '_flap' + tag, False); piv = M2(fx_, fy_); flaps.append((quad_obj('flap', body_look + '_flap' + tag, fm_, piv, pl, .0009, mx), piv, -1 if fx_ < bx else 1))
     if os.environ.get('OP09_NOBODY'): body.hide_render = head.hide_render = True          # debug: limbs and outline layers only
-    props = {}; su = .72 * U
-    def HP(hx, hy): q = M2(hx * .72, hy * .72 + .3); return ((q[0] - neck[0]) * mx, q[1] - neck[1])      # head art units -> the head object's own space
+    HSC, HDY = R.get('head_s', .72), R.get('head_dy', .3)          # how big the head art sits on the skeleton (Rick's own head is full size, centred on the origin)
+    props = {}; su = HSC * U
+    def HP(hx, hy): q = M2(hx * HSC, hy * HSC + HDY); return ((q[0] - neck[0]) * mx, q[1] - neck[1])      # head art units -> the head object's own space
     FR = None
     if SIL:   # two pale eyes glowing out of the dark
         eg = emit_mat('sileye', (.85, .95, 1.0), 2.2)
@@ -1525,7 +1532,7 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
         g_ = cyl('grip', (0, .02, 0), .042, .5, gp, 20, (math.radians(90), 0, 0), sm=True); g_.parent = SW; inkhull(g_, inkm, .005)
         pm_ = cyl('pommel', (0, -.25, 0), .036, .06, goldm, 20, (math.radians(90), 0, 0), sm=True); pm_.parent = SW; inkhull(pm_, inkm, .004)
     tmax = .36 if MAG else .48; tv.outputs[0].default_value = -1; acts = cdef.get('acts', []); x0, y0 = cdef.get('x', 0), cdef.get('y', 0)
-    A1, A2, L1, L2 = .8 * U, .74 * U, 1.12 * U, 1.06 * U; dface = cdef.get('mood') or DEFFACE.get(look, 'neutral')
+    A1, A2, L1, L2 = .8 * U * R.get('arm_len', 1), .74 * U * R.get('arm_len', 1), 1.12 * U * R.get('leg_len', 1), 1.06 * U * R.get('leg_len', 1); dface = cdef.get('mood') or DEFFACE.get(look, 'neutral')
     SP = None                                           # spring state: every channel chases its target, overshoots a little and settles
     MOV = MR.Mo(acts, dface, seed, nfr / FPS) if cdef.get('mocap') else None                        # real captured motion (opt-in; the user preferred the old acting)
     OLD = None if (MOV or cdef.get('procedural') or look == 'iceAdm_nap') else OA.Old(acts, dface, seed, nfr / FPS)   # the old engine's poses, snaps and life
@@ -1591,7 +1598,7 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
             if SW is not None and sd == SWSD and R.get('sword3d') == 'rod': SW.location = (T[0], T[1], .02); SW.keyframe_insert('location', frame=f)      # stood in front of the body; the fist is drawn over it
             HS[sd] = (S, T)
             if SW is not None and sd == SWSD and R.get('sword3d') != 'rod': SW.location = (T[0], T[1] + .02, -.0035)      # behind the head and body: the blade rests over his shoulder; SW.keyframe_insert('location', frame=f)
-            Hh = M2(bx + sd * (.06 if face else .28), 2.98); F = M2(*c['f'][sd])
+            Hh = M2(bx + sd * (.06 if face else R.get('hip_w', .28)), R.get('hip_y', 2.98)); F = M2(*c['f'][sd])
             K, F = ik2(Hh, F, L1, L2, (lambda e: e[0]) if face else (lambda e, sd=sd: sd * e[0] * (1 if abs(F[0] - Hh[0]) < .25 * U else 0) + e[0] * (F[0] - Hh[0])))   # side-on: knees bend forward; front-on: outward
             if MOV and c['legown'] < 1:
                 lu, lw = m['leg'][sd]; Km = (Hh[0] + lu[0] * L1, Hh[1] + lu[1] * L1); Fm = (Km[0] + lw[0] * L2, Km[1] + lw[1] * L2); K, F = lerp2(Km, K, c['legown']), lerp2(Fm, F, c['legown'])

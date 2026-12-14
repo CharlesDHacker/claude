@@ -301,6 +301,14 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   a thick dark-blue outline, the fur rope sags along a curve, lines are thin (about .022 of the face half-width) and shading
   is soft gradient. Side-by-side: `docs/design/creator_style_test_v5.jpg`. Rule: when matching a reference, measure or
   trace it; pose every character with a lean and asymmetry, never mirrored halves.
+- **"In terms of structure theyre similar"** (Rick's clips and the anime creator). I put the surgeon drawing onto our rig
+  in one go; the first still was **"heavily off"** (old pipeline's low camera and heavy grade, stubby arms, disc hands, a
+  blob of a coat). The user stopped that and asked for a simpler first step: **"create ricks clips structure/body just with
+  sleeves pants and a skin tone."** Built `rickBase` (`tools/crcard.py rick_base`, rig entry in `op09_render.py`): Rick's
+  wobbly oval head in a skin tone, his off-centre bean body as a shirt with a pants band and belt, sleeves and pant legs
+  drawn live, skin hands, dark shoes, one dark-plum line, no sticker layers, the acting face on top. New rig options:
+  `head_s`, `head_dy`, `hip_y`, `hip_w`, `leg_len`, `arm_len`, `arm_w`, `leg_w`, `hand_k`, `ink_w`, `ink_col`. Sheet:
+  `docs/design/rick_base_body.jpg`. Rule: build the plain base first and get it approved before adding a costume.
 
 ## Standing decisions
 

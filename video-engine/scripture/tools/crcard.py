@@ -315,16 +315,21 @@ def traced(folder):
 
 # ---------------- rig parts: the same drawing split onto our existing skeleton (user: "In terms of structure theyre similar")
 PS = .93; HEADY = .16            # 1 unit here (their face half-width) = .93 rig painter units; the face centre sits at painter y = .16
-def export_part(card, outdir, name):
+def export_part(card, outdir, name, ps=None, heady=None, relief=False):
     """Save a part the way the Blender rig expects (tools/rickcard.py format): colour png, flat normal map, empty power layer,
     full grow map, no glow, and a json with where the rig's feet point lies in the image (painter x .09, y 5.15)."""
     rgba = np.dstack([np.clip(card.rgb, 0, 1), card.a]); im = Image.fromarray((rgba * 255).astype(np.uint8), 'RGBA').resize((W // SS, H // SS), Image.LANCZOS)
     bb = im.getbbox(); pad = 6; bb = (max(0, bb[0] - pad), max(0, bb[1] - pad), min(im.width, bb[2] + pad), min(im.height, bb[3] + pad)); im = im.crop(bb); w, h = im.size
     base = os.path.join(outdir, name); im.save(base + '.png')
-    Image.new('RGB', (w, h), (128, 128, 255)).save(base + '_n.png'); Image.new('RGBA', (w, h), (0, 0, 0, 0)).save(base + '_power.png')
+    ps = PS if ps is None else ps; heady = HEADY if heady is None else heady
+    if relief:                                       # Rick's "painted roundness": a normal map from the blurred silhouette, lit live by the scene's key light
+        al = np.asarray(im.split()[3], np.float32) / 255; sg = max(1.0, .08 * R / ps / 2); hgt = ndi.gaussian_filter(al, sg) * 3 * sg; gy, gx = np.gradient(hgt)
+        n = np.dstack([-gx, gy, np.ones_like(gx)]); n /= np.linalg.norm(n, axis=2, keepdims=True); Image.fromarray(((n * .5 + .5) * 255).astype(np.uint8), 'RGB').save(base + '_n.png')
+    else: Image.new('RGB', (w, h), (128, 128, 255)).save(base + '_n.png')
+    Image.new('RGBA', (w, h), (0, 0, 0, 0)).save(base + '_power.png')
     Image.fromarray(np.full((h, w), 65535, np.uint16)).save(base + '_grow.png'); Image.new('L', (w, h), 0).save(base + '_glow.png')
-    fx, fy = (.09 / PS - X0) * R - bb[0], ((5.15 - HEADY) / PS - Y0) * R - bb[1]
-    json.dump(dict(w=w, h=h, R=R / PS, feet_x=fx, feet_y=fy, head_units_tall=6.5), open(base + '.json', 'w')); print(base + '.png', w, h)
+    fx, fy = (.09 / ps - X0) * R - bb[0], ((5.15 - heady) / ps - Y0) * R - bb[1]
+    json.dump(dict(w=w, h=h, R=R / ps, feet_x=fx, feet_y=fy, head_units_tall=6.5), open(base + '.json', 'w')); print(base + '.png', w, h)
 
 
 def rig_parts(folder, outdir, name='surgeonCR'):
@@ -400,7 +405,35 @@ def rig_parts(folder, outdir, name='surgeonCR'):
     export_part(c, outdir, name + '_rig_hand')
 
 
+def rick_base(outdir, name='rickBase', shirt=(58, 104, 186), pants=(62, 66, 88), skin=(236, 192, 152)):
+    """The Rick's clips body, with a skin tone, sleeves and pants (user: "create ricks clips structure/body just with sleeves
+    pants and a skin tone"). Measurements from docs/ref/rick-style-short/characters.md, in head units (head radius = 1, origin
+    = head centre, y down): a hand-drawn oval head (ry 1.04, harmonic wobble), a narrow bean body from y .78, 2.05 tall,
+    half-width .62, set off-centre by +.08, with a black copy behind it so the line is thick on one side. The rig draws the
+    sleeves, pant legs, hands and shoes live and adds the acting face, so the head is painted without eyes or mouth."""
+    INKR = (27, 22, 34); dk = lambda c_, k: tuple(int(v * k) for v in c_)
+    # ---- head: wobbly oval, light from the upper left, one soft shade crescent on the lower right
+    c = Card(); wob = ((4, .028, math.pi), (3, .02, math.pi / 2), (5, .006, .9)); pts = []
+    for i in range(160):
+        a = i / 160 * 2 * math.pi; k = 1 + sum(amp * math.cos(m * a + ph) for m, amp, ph in wob); pts.append((math.cos(a) * 1.0 * k, math.sin(a) * 1.04 * k))
+    head = poly(pts); c.put(grow(head, .065), INKR); c.shape(head, skin, ink=0, shade=.1, light=(-.6, -.7))
+    cres = ell(.42, .22, .75, .95) * head * (1 - ell(.18, .02, .78, .98)); c.put(ndi.gaussian_filter(cres, .1 * K) * .55 * head, dk(skin, .84))
+    for sx in (-1, 1): c.put(ndi.gaussian_filter(ell(sx * .5, .34, .2, .11), .05 * K) * .4 * head, (240, 138, 138))           # a touch of cheek
+    export_part(c, outdir, name + '_rig_head', ps=1.0, heady=0.0, relief=True)
+    # ---- body: the bean. Shirt on top, pants from the hips down, a belt line, two soft side shades, the black back-shape
+    c = Card(); bx, top, bot, hw = .08, .78, 2.83, .62
+    bean = poly([(bx - hw * .78, top), (bx + hw * .78, top), (bx + hw, top + .42), (bx + hw * .98, bot - .45), (bx + hw * .7, bot), (bx - hw * .7, bot), (bx - hw * .98, bot - .45), (bx - hw, top + .42)], .2)
+    back = np.roll(np.roll(grow(bean, .03), int(-.1 * K), axis=1), int(.04 * K), axis=0); c.put(back, INKR)
+    c.put(grow(bean, .055), INKR); c.shape(bean, shirt, ink=0, shade=.14, light=(-.6, -.7))
+    hips = poly([(-2, 2.42), (2, 2.38), (2, 4), (-2, 4)]) * bean; c.shape(hips, pants, ink=0, shade=.14, light=(-.6, -.7))
+    c.line([(bx - hw, 2.42), (bx, 2.44), (bx + hw, 2.38)], .05, dk(pants, .55)); c.put(ell(bx + .02, 2.41, .09, .07) * bean, (212, 172, 70))                # belt and buckle
+    for (sx_, op) in ((1, .3), (-1, .25)): c.put(ndi.gaussian_filter(ell(bx + sx_ * hw * .8, 1.9, .2, .9) * bean, .14 * K) * op * bean, INKR)
+    c.line([(bx - .28, .82), (bx, 1.02), (bx + .28, .82)], .04, dk(shirt, .6))                                                                                   # a collar V
+    export_part(c, outdir, name + '_rig', ps=1.0, heady=0.0, relief=True)
+
+
 LOOKS = {'surgeon': surgeon, 'surgeon_fist': lambda: surgeon('fist')}
 if __name__ == '__main__':
-    if sys.argv[1] == 'rig': rig_parts(sys.argv[3], sys.argv[2])
+    if sys.argv[1] == 'rick_base': rick_base(sys.argv[2])
+    elif sys.argv[1] == 'rig': rig_parts(sys.argv[3], sys.argv[2])
     else: (traced(sys.argv[3]) if sys.argv[1] == 'traced' else LOOKS[sys.argv[1]]()).save(sys.argv[2])
