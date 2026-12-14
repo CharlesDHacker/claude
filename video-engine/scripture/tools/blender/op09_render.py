@@ -3,7 +3,8 @@
 Frames are written as OUT_DIR/f%05d.png (global frame number at 24 fps); existing frames are skipped, so it resumes.
 "still" renders only the middle frame of every shot (a storyboard); "A-B" renders shots A..B only."""
 import bpy, bmesh, math, sys, os, json, random
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import mocap_rig as MR      # real motion capture for the rig
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import mocap_rig as MR      # real motion capture for the rig (opt-in: "mocap": 1)
+import oldacts as OA                                                                          # the old engine's acting (OP06), the default
 from mathutils import Vector
 
 argv = sys.argv[sys.argv.index('--') + 1:]
@@ -1364,7 +1365,7 @@ def face_at(acts, t, default, seed):
         k, tt = a[0], t - a[1]
         if tt < 0: continue
         if k == 'talk' and not (len(a) > 2 and t > a[-1]): fc['mo'] = max(fc['mo'], .15 + .55 * abs(math.sin(tt * 12))); fc['mt'] = 0
-        elif k == 'laugh': fc['mo'] = .55 + .3 * math.sin(tt * 26); fc['eo'] = .12
+        elif k == 'laugh' and not (len(a) > 2 and isinstance(a[-1], (int, float)) and t > a[-1]): fc['mo'] = .55 + .3 * math.sin(tt * 26); fc['eo'] = .12
         elif k == 'snore': fc['mo'] = .3 + .18 * math.sin(tt * 2.6)
         elif k == 'look': fc['lx'], fc['ly'] = a[2], a[3]
     return fc
@@ -1485,8 +1486,20 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
     tmax = .36 if MAG else .48; tv.outputs[0].default_value = -1; acts = cdef.get('acts', []); x0, y0 = cdef.get('x', 0), cdef.get('y', 0)
     A1, A2, L1, L2 = .8 * U, .74 * U, 1.12 * U, 1.06 * U; dface = cdef.get('mood') or DEFFACE.get(look, 'neutral')
     SP = None                                           # spring state: every channel chases its target, overshoots a little and settles
-    MOV = None if cdef.get('nomo') or look == 'iceAdm_nap' else MR.Mo(acts, dface, seed, nfr / FPS)      # real captured motion under every act
-    pacts = [a for a in acts if a[0] not in MR.ACTMAP] if MOV else acts; LEGM = L1 + L2; lerp2 = lambda a, b, w: (a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w)
+    MOV = MR.Mo(acts, dface, seed, nfr / FPS) if cdef.get('mocap') else None                        # real captured motion (opt-in; the user preferred the old acting)
+    OLD = None if (MOV or cdef.get('procedural') or look == 'iceAdm_nap') else OA.Old(acts, dface, seed, nfr / FPS)   # the old engine's poses, snaps and life
+    KEEP = ('headshake', 'turn', 'walk', 'snore', 'shiver', 'enter', 'exit', 'shake')
+    pacts = [a for a in acts if a[0] not in MR.ACTMAP] if MOV else ([a for a in acts if a[0] in KEEP] if OLD else acts); LEGM = L1 + L2; lerp2 = lambda a, b, w: (a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w)
+    facts = acts
+    if OLD:                                             # faces follow the old expression track (sampled at 24 fps), mouths still flap on talk and laugh
+        facts, last = [], None
+        for k_ in range(-2, nfr + 1):
+            tt_ = k_ / FPS; nm_ = OLD.at(tt_)['expr'] or dface
+            if nm_ != last: facts.append(['face', tt_, nm_]); last = nm_
+        for a in acts:
+            if a[0] == 'talk': facts.append(['talk', a[1], a[1] + 2.0])
+            if a[0] == 'laugh': facts.append(['laugh', a[1], a[1] + 1.3])
+    HANDS = {}
     def spring(key, target, k=.42, d=.52):
         x, v = SP.get(key, (target, 0.0)); v = v * d + (target - x) * k; x += v; SP[key] = (x, v); return x
     for f in range(-11, nfr + 1):                       # 12 frames of pre-roll so the springs are already alive on frame 1
@@ -1499,6 +1512,12 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
         c['tilt'] = spring('tilt', c['tilt'] + max(-10, min(10, lv * 2.4)), .36, .58)                 # the head lags behind the body, then catches up
         c['squash'] = spring('sq', c['squash'], .5, .45)
         if f < 1: continue
+        if OLD:                                                                                 # the old engine: snap poses, stance, weight shift, bob, beats, squash
+            o_ = OLD.at(t); c['lean'] += o_['lean']; c['tilt'] += o_['tilt'] + 6 * o_['beat']; c['hop'] += (-o_['drop'] + .6 * o_['jump']) * U
+            c['dx'] += o_['hipX'] * U + o_['shake'] * .035 * math.sin(t * 95) + o_['push']; c['squash'] *= o_['squash']
+            c['hd'][0] += o_['twist'] * .05; c['hd'][1] -= .03 * o_['beat']
+            for sd in (-1, 1):
+                j_ = 0 if sd < 0 else 1; c['f'][sd] = [bx + sd * (R.get('fw', .32) + o_['w'] / 2 + o_['kx'][j_]) + .02 - o_['hipX'], 5.1 + o_['drop'] - o_['lift'][j_]]
         if MOV:                                                                                 # the capture: body lean, head, hips dropping into bent knees, feet planted
             m = MOV.at(t, bool(face)); c['lean'] += m['lean']; c['tilt'] += m['tilt']; c['hop'] += LEGM * m['drop']; c['dx'] += max(-.3, min(.3, LEGM * m['plant']))
         if pw: q = min(1, max(0, (t - pw[0]) / pw[1])); tv.outputs[0].default_value = -.02 + tmax * (1 - (1 - q) ** 2); tv.outputs[0].keyframe_insert('default_value', frame=f)
@@ -1514,6 +1533,11 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
             if MOV:                                                                             # captured arm, unless an act places this hand on purpose
                 nu, nv = m['arm'][sd]; Em = (S[0] + nu[0] * A1, S[1] + nu[1] * A1); Tm = (Em[0] + nv[0] * A2, Em[1] + nv[1] * A2)
                 w_ = 1.0 if (SW is not None and sd == 1) else min(1.0, c['own'][sd]); E, T = lerp2(Em, E, w_), lerp2(Tm, T, w_)
+            if OLD and not (SW is not None and sd == 1):                                        # old pose angles: upper arm out from hanging, forearm relative; turned with the body
+                a_, b_ = o_['Q'][0 if sd < 0 else 1]; rt = lambda v: (v[0] * ct - v[1] * st, v[0] * st + v[1] * ct)
+                u_ = rt((math.sin(a_) * sd, -math.cos(a_))); v_ = rt((math.sin(a_ + b_) * sd, -math.cos(a_ + b_)))
+                E = (S[0] + u_[0] * A1, S[1] + u_[1] * A1); T = (E[0] + v_[0] * A2, E[1] + v_[1] * A2)
+            HANDS[(f, sd)] = T
             S, E, T = XM(S), XM(E), XM(T)
             setlimb(arms[sd][1], S, E, T, f, arms[sd][2])
             show_hand = sd not in props
@@ -1530,7 +1554,7 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
             setlimb(legs[sd][1], Hh, K, F, f, legs[sd][2])
             for o in feet[sd]: o.location.x, o.location.y = F[0] + (mx * .16 * U if face else sd * .1 * U) + o['ox'], F[1] + .03 + o['oy']; o.keyframe_insert('location', frame=f)
         if FR:                                                                                  # pose the face
-            fc = face_at(acts, t, dface, seed); op = max(.05, fc['eo'])
+            fc = face_at(facts, t, dface, seed); op = max(.05, fc['eo'])
             for E_ in FR['eyes']:
                 cx_, cy_ = E_['c']; e_ = E_['e'] * mx
                 for o in E_['dsc']: o.location.x, o.location.y = cx_, cy_; o.scale = (1, op, 1); o.keyframe_insert('scale', frame=f)
@@ -1542,10 +1566,48 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
             ln = FR['line'][0]; ln.location = (mcx, mcy, .0008); ln.scale = (0, 0, 0) if (opened or teeth) else (1, 1, 1); ln.keyframe_insert('scale', frame=f)
             for o in FR['open']: o.location.x, o.location.y = mcx, mcy - .03 * su; o.scale = (.8 + .25 * fc['mo'], fc['mo'], 1) if (opened and not teeth) else (0, 0, 0); o.keyframe_insert('scale', frame=f)
             FR['teeth'].scale = (1, 1, 1) if teeth else (0, 0, 0); FR['teeth'].keyframe_insert('scale', frame=f)
+    if OLD: old_fx(OLD, pl, curve, inkm, HANDS, bx, nfr)
     if MAG and pw:
         for sd in (-1, 1):
             lt = bpy.data.lights.new('fist', 'POINT'); lt.energy = 9; lt.color = (1.0, .42, .12); lt.shadow_soft_size = .15; lo = bpy.data.objects.new('fist', lt); sc.collection.objects.link(lo); lo.parent = props[sd]; lo.location = (0, 0, .4)
     return pl
+
+def old_fx(OLD, pl, curve, inkm, HANDS, bx, nfr):
+    """The old engine's marks on the character (p3d/acts.js actFx): wobble lines (( )) boiling at 12 fps around a shaking or straining
+    body or head, a four-point glint that pops and spins, and a flat impact ring at the feet."""
+    white, gold = emit_mat('wob', (1, 1, 1), 1.2), emit_mat('glint', (1.0, .97, .75), 2.0)
+    for fx in OLD.fx:
+        if fx['type'] == 'wiggle':
+            cx, cy, Rr = (bx, 2.25, 1.25) if fx['at'] == 'body' else (0, .15, .95)
+            f0, f1 = max(1, int(fx['t0'] * FPS) + 1), min(nfr, int(fx['t1'] * FPS) + 1)
+            if f1 <= f0: continue
+            for sd in (-1, 1):
+                for j in range(3):
+                    h = Rr * (.5 - j * .1); rad = h * 1.6 * U
+                    for nm_, mat, r_, z_ in (('wob_ink', inkm, .016, .03), ('wob', white, .008, .031)):
+                        o, sp = curve(nm_, mat, r_, z_, pl, 9)
+                        for i, pt in enumerate(sp.points):
+                            an = (-math.pi / 5 + i / 8 * 2 * math.pi / 5) + (math.pi if sd < 0 else 0); pt.co = (math.cos(an) * rad, math.sin(an) * rad, 0, 1)
+                        base = M2(cx + sd * (Rr * 1.15 + j * .16) - sd * h * 1.4, cy)
+                        for f in range(f0 - 1, f1 + 2):
+                            st_ = (f * 12) // FPS; jit = math.sin(st_ * 2.7 + j * 1.9 + sd) * .05; yj = math.cos(st_ * 1.3 + j) * .04
+                            o.location = (base[0] + sd * jit * U, base[1] + yj * U, z_); o.keyframe_insert('location', frame=f)
+                            on = f0 <= f <= f1; o.scale = (1, 1, .003) if on else (0, 0, 0); o.keyframe_insert('scale', frame=f)
+                        for fc_ in o.animation_data.action.fcurves if hasattr(o.animation_data.action, 'fcurves') else []:
+                            for kp in fc_.keyframe_points: kp.interpolation = 'CONSTANT'
+        elif fx['type'] == 'glint':
+            f0 = max(1, int(fx['t'] * FPS) + 1); me = bpy.data.meshes.new('glint'); s_ = .22
+            vs = [(0, 0, 0)] + [(math.cos(i / 8 * 2 * math.pi) * (s_ if i % 2 == 0 else s_ * .2), math.sin(i / 8 * 2 * math.pi) * (s_ if i % 2 == 0 else s_ * .2), 0) for i in range(8)]
+            me.from_pydata(vs, [], [(0, i + 1, (i + 1) % 8 + 1) for i in range(8)]); o = bpy.data.objects.new('glint', me); bpy.context.scene.collection.objects.link(o); o.data.materials.append(gold); o.parent = pl
+            for k_, f in enumerate(range(f0 - 1, f0 + 12)):
+                T = HANDS.get((max(1, min(nfr, f)), -1)) if fx['at'] == 'hand' else M2(.35, -.6)
+                kk = (f - f0) / 11; sc_ = 0 if f < f0 else (kk / .2 if kk < .2 else 1 - (kk - .2) / .8 * .6) * (1 if kk <= 1 else 0)
+                o.location = ((T[0] if T else 0) + .1, (T[1] if T else 1) + .25, .035); o.scale = (sc_, sc_, sc_); o.rotation_euler[2] = kk * 1.2
+                o.keyframe_insert('location', frame=max(1, f)); o.keyframe_insert('scale', frame=max(1, f)); o.keyframe_insert('rotation_euler', frame=max(1, f))
+        elif fx['type'] == 'ring':
+            f0 = max(1, int(fx['t'] * FPS) + 1); rg = torus('oldring', (0, 0, 0), .5, .03, white, (0, 0, 0), 40); rg.parent = pl; rg.location = (M2(bx, 5.15)[0], M2(bx, 5.15)[1], .02)
+            rg.scale = (0, 0, 0); rg.keyframe_insert('scale', frame=max(1, f0 - 1))
+            for f, k_ in ((f0, .3), (f0 + 4, 1.3 * fx.get('size', 1)), (f0 + 8, 0)): rg.scale = (k_, k_ * .32, k_); rg.keyframe_insert('scale', frame=f)
 
 def burst(cam, t0, big=False, loc=(0, -.5, 1.35), k=1.0):
     """A star-shaped impact flash between the fighters (gold and white), 5 frames."""

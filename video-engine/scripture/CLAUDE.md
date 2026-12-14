@@ -45,13 +45,13 @@ Read `docs/motion-analysis.md` before writing shots. In short:
     - **Characters are RIGS, never one painted pose**: body card + head card + 2-bone IK tube limbs + hands, posed every
       frame (`toon()`, `acting()`; parts from `tools/rickcard.py LOOK_rig`). Two characters facing each other are drawn in
       **side profile** (`"face": 1 / -1`, parts from `LOOK_siderig`).
-    - **Bodies play real motion capture, never a few preset poses** (user, after OP10: "characters just have like one pose
-      and all you do is animate it switching around"): `tools/blender/mocap_rig.py` retargets the CMU acting library
-      (`mocap/lib`, `tools/mocap_lib.py`) onto `toon()`: legs, hips, lean and head always, arms unless an act places a hand on
-      purpose. Acts in `MR.ACTMAP` (talk, laugh, point, raise, wave, shrug, cheer, fists, charge, pocket, shock, sad, flex...)
-      play ONE gesture from a take that performs them (wind-up into its key pose, then a moving hold), over a calm idle layer;
-      never let whole takes run (user: "unnatural when they just do random movements"). Give every character a new act every
-      0.6-1 s, chosen for the words. `"nomo": 1` turns it off for an actor.
+    - **Motion is the old engine's acting, as in OP06 "nothing happened"** (user: "The one we did on like the nothing happened";
+      motion capture was tried and rejected: "unnatural when they just do random movements", "i dont like this new motion
+      thingy"). `tools/blender/oldacts.py` ports `p3d/acts.js` + `art/paper2d.js` onto `toon()`: named key poses with their own
+      stance, weight shift, lean, tilt and face; actions snap into a pose with an overshoot, hold, then settle back; idle drift,
+      breathing bob, weight shifts, nod beats; wobble lines, glints, ground rings. Acts are the shot acts (talk, point, raise,
+      wave, cheer, laugh, shrug, cross, hips, fists, pocket, salute, punch, recoil, hop, charge, flex, nod, shock...), a new one
+      every 0.6-1 s, chosen for the words. Motion capture stays only as an opt-in (`"mocap": 1`).
     - **Faces act**: heads are painted with no face; eyes, lids, pupils, brows and mouth are separate animated parts
       (`FACES`, `face_at()`). Every action carries an expression; faces swap in 2 frames; blinks are automatic.
     - **Motion is fluid**: every channel goes through a spring (overshoot, settle, head lag) with a pre-roll; a new action

@@ -274,6 +274,13 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   1.9, 2.1, 2.6): a calm idle layer (the stillest stretch of a standing take, arms damped toward rest) runs the whole shot;
   each act plays ONE gesture, a short wind-up into the take's most expressive key pose, then holds it as a moving hold and
   settles back when the beat ends; talking is a new held gesture about every .9 s. Rule: motion only where the narration asks for it.
+- **"Yeaah i dont like this new motion thingy" / "The one we did on like the nothing happened"** (OP06, old p3d engine). Motion
+  capture is dropped (kept only as an opt-in, `"mocap": 1`). The Blender rig now runs the OP06 acting, ported in
+  `tools/blender/oldacts.py` from `p3d/acts.js` and `art/paper2d.js`: about 45 hand-designed key poses (upper-arm angle + elbow
+  bend) each with its own stance, weight shift, lean, head tilt and expression; actions that snap into a pose with an overshoot
+  (snapE), hold, and settle back to the pose before; slow arm drift, breathing bob, weight rolling between legs in calm poses,
+  a dip through every pose change, nod beats, laugh bounce, shock hop; wobble lines (( )), glints and ground rings.
+  Rule: the OP06 acting is the house motion.
 
 ## Standing decisions
 
