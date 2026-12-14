@@ -7,6 +7,9 @@ collar, square shoulders, thick coloured sleeves, drawn hands, thick outer outli
 Claude cuts it (`tools/rick/cutout_parts.py`), rigs and acts it (`tools/rick/cutout_scene.py`: cards on pivots, anticipation,
 overshoot, settle, always alive), and builds the lit 3D world, the 3D props and the effects. Never draw characters in code
 again, and never make limbs look like 3D tubes.
+Sets mix both looks (user: "Mix both"): Rick's real textures, hard sun and real shadows, tinted to Kael's vivid colours,
+with glowing practical lights, a deep blue fill, and `tools/rick/grade.py` for saturation, bloom and vignette. This replaces
+rule 13's "no photo textures" line.
 
 ## Character motion (applies to every new video and every re-render)
 The user's bar: characters must move as fluidly and actively as the reference creator's

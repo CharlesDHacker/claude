@@ -356,6 +356,9 @@ Newest first. Add an entry whenever the user asks for or corrects something.
 - **"What can you take away from this to make this our style from now on"**: written up as `docs/style-guide.md` and put at
   the top of `CLAUDE.md`: image-model parts sheets in Kael's construction, cut and rigged by Claude in a lit 3D world, 3D
   props and effects only. Open question for the user: Kael's vivid flat-colour sets or Rick's realistic textured sets.
+- **"Mix both"** (Kael's sets or Rick's): real textures, sun and shadows from Rick, in Kael's colour: textures tinted vivid,
+  deep blue fill, glowing practical lights (window, neon), and a finish of saturation, bloom and vignette
+  (`tools/rick/grade.py`). `MOOD=mix` in `tools/rick/cutout_scene.py`; stills `docs/design/room_surgeon_mixed_set_v1.jpg`.
 
 ## Standing decisions
 

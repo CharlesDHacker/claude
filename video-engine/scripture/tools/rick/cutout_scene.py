@@ -37,11 +37,29 @@ def pbr(name, folder, scale=1.0, tint=(1, 1, 1)):
 def box(name, loc, size, mat):
     bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, vec=size, verts=bm.verts)
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); me.materials.append(mat); o = link(bpy.data.objects.new(name, me)); o.location = loc; return o
-box('floor', (0, 1.5, -.05), (14, 10, .1), pbr('dirt', 'burned_ground_01', .45, (1.0, .86, .7)))
-box('wall', (0, 2.2, 2.5), (14, .2, 5.2), pbr('planks', 'brown_planks_03', .55, (1.0, .9, .78)))
-for k_, x_ in enumerate((-1.9, 1.7)): box('post', (x_, 2.0, 2.4), (.16, .16, 5), pbr('post%d' % k_, 'brown_planks_03', 1.4, (.7, .55, .42)))
-sun = link(bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN'))); sun.data.energy = 4.6; sun.data.angle = math.radians(2.5); sun.data.color = (1.0, .88, .72); sun.rotation_euler = (math.radians(58), 0, SUN_AZ)
-w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (.32, .4, .55, 1); bg.inputs[1].default_value = .8
+MOOD = os.environ.get('MOOD', 'mix')
+def glow_mat(name, col, strength):
+    m = bpy.data.materials.new(name); nt = nt_of(m); em = nt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (*col, 1); em.inputs['Strength'].default_value = strength
+    nt.links.new(em.outputs[0], nt.nodes.new('ShaderNodeOutputMaterial').inputs['Surface']); return m
+if MOOD == 'mix':   # our mix (user: "Mix both"): Rick's real textures, light and shadows, in Kael's colour: saturated painted wood,
+                    # deep blue shadow fill, a warm low sun, glowing practical lights in the set (a lit window, a cyan neon strip)
+    box('floor', (0, 1.5, -.05), (14, 10, .1), pbr('dirt', 'burned_ground_01', .45, (1.0, .78, .62)))
+    box('wall', (0, 2.2, 2.5), (14, .2, 5.2), pbr('planks', 'brown_planks_03', .55, (.26, .6, 1.4)))           # planks painted a vivid blue
+    for k_, x_ in enumerate((-1.9, 1.7)): box('post', (x_, 2.0, 2.4), (.16, .16, 5), pbr('post%d' % k_, 'brown_planks_03', 1.4, (.95, .55, .3)))
+    box('window', (-1.15, 2.08, 2.15), (.9, .04, 1.1), glow_mat('window', (1.0, .62, .22), 2.2))                   # a lit window: warm light pouring out
+    FRAME_W = pbr('winframe', 'brown_planks_03', 1.4, (.5, .3, .2))
+    box('mullion', (-1.15, 2.05, 2.15), (.05, .03, 1.12), FRAME_W); box('transom', (-1.15, 2.05, 2.15), (.92, .03, .05), FRAME_W)
+    box('neon', (1.05, 2.08, 2.75), (1.2, .03, .045), glow_mat('neon', (.3, .9, 1.0), 9.0))
+    wl = link(bpy.data.objects.new('winlight', bpy.data.lights.new('winlight', 'AREA'))); wl.data.energy = 60; wl.data.color = (1.0, .7, .35); wl.data.size = 1.0; wl.location = (-1.15, 1.9, 2.15); wl.rotation_euler = (math.radians(-90), 0, 0)
+    nl = link(bpy.data.objects.new('neonlight', bpy.data.lights.new('neonlight', 'AREA'))); nl.data.energy = 40; nl.data.color = (.35, .85, 1.0); nl.data.size = 1.2; nl.location = (1.05, 1.9, 2.75); nl.rotation_euler = (math.radians(-90), 0, 0)
+    sun = link(bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN'))); sun.data.energy = 4.2; sun.data.angle = math.radians(2.5); sun.data.color = (1.0, .78, .52); sun.rotation_euler = (math.radians(58), 0, SUN_AZ)
+    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (.16, .26, .62, 1); bg.inputs[1].default_value = 1.0
+else:               # Rick's plain look
+    box('floor', (0, 1.5, -.05), (14, 10, .1), pbr('dirt', 'burned_ground_01', .45, (1.0, .86, .7)))
+    box('wall', (0, 2.2, 2.5), (14, .2, 5.2), pbr('planks', 'brown_planks_03', .55, (1.0, .9, .78)))
+    for k_, x_ in enumerate((-1.9, 1.7)): box('post', (x_, 2.0, 2.4), (.16, .16, 5), pbr('post%d' % k_, 'brown_planks_03', 1.4, (.7, .55, .42)))
+    sun = link(bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN'))); sun.data.energy = 4.6; sun.data.angle = math.radians(2.5); sun.data.color = (1.0, .88, .72); sun.rotation_euler = (math.radians(58), 0, SUN_AZ)
+    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (.32, .4, .55, 1); bg.inputs[1].default_value = .8
 
 # ---------------- the cut-out character
 def card_mat(png):

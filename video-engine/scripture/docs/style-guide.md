@@ -69,8 +69,13 @@ Prompt template (naming rule: describe the character, never name the character, 
   the sun, and shallow focus on the cast.
 - The camera glides in, lands and holds. On impacts and powers it kicks and pulls back so the effect reads. Cut every 1-2 s
   on the voice.
-- **Open question:** Kael's sets are vivid, flat-coloured rooms with glow and bloom (`CLAUDE.md` rule 13). The tests used
-  Rick's realistic plank room. Pick one before the next video; the Kael look matches these characters.
+- **Sets mix both (user: "Mix both"):** Rick's real things in Kael's colour.
+  - From Rick: real textures (Poly Haven wood, dirt, stone), one hard low sun, real cast shadows, set pieces that sit in
+    the light.
+  - From Kael: textures tinted to vivid painted colours (a strong blue wall, warm orange wood trim), a deep blue shadow
+    fill, glowing practical lights in every set (lit windows, neon or screens) that also light the cast, then the finish
+    in `tools/rick/grade.py` (saturation and contrast pushed, bloom round lights and powers, a dark vignette).
+  - Example: `MOOD=mix` in `tools/rick/cutout_scene.py`; stills in `docs/design/room_surgeon_mixed_set_v1.jpg`.
 
 ## 6. Quality gates
 
