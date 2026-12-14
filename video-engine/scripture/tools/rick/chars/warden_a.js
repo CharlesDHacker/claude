@@ -16,7 +16,7 @@ const PAINT = async () => {
   const TOP = 200, FEET = 2200;                     // cap top and ground: the character is 2000 px tall
   const HS = .76, HEADY = 531;                       // the head is drawn in its own space (origin on the eye line), then scaled
   const BDY = -30;                                   // the torso sits this much higher than first drawn: longer legs
-  const PIV = { head: [0, 724], arm_l: [-448, 990 + BDY], arm_r: [448, 990 + BDY], wings: [0, 1150 + BDY] };
+  const PIV = { head: [0, 724], arm_l: [-448, 955 + BDY], arm_r: [448, 955 + BDY], wings: [0, 1150 + BDY] };
   const ARM_REST = { l: 5 * Math.PI / 180, r: 3 * Math.PI / 180 };   // the arms hang a little outward, not quite alike
   const INK = '#120e1f', OUTW = 18, TAU = Math.PI * 2, D2R = Math.PI / 180;
   const THIN = 6, MED = 9;                          // inner line weights (the outer outline is 18)
@@ -199,8 +199,8 @@ const PAINT = async () => {
     }
     // ---- the coat: one massive shape, a touch asymmetric, full round shoulders under the arms
     g.translate(0, BDY);
-    const coatR = [[0, 815], [220, 825], [400, 858], [492, 905], [522, 990], [508, 1150], [490, 1350], [480, 1480], [488, 1580], [500, 1720], [492, 1812], [460, 1872], [230, 1888], [0, 1892]];
-    const coatL = [[-232, 1894], [-466, 1879], [-496, 1816], [-503, 1720], [-490, 1580], [-482, 1480], [-492, 1350], [-509, 1150], [-523, 992], [-493, 907], [-400, 860], [-220, 825]];
+    const coatR = [[0, 815], [220, 820], [410, 838], [500, 880], [526, 965], [510, 1150], [490, 1350], [480, 1480], [486, 1600], [492, 1760], [486, 1846], [458, 1882], [230, 1890], [0, 1892]];
+    const coatL = [[-232, 1896], [-464, 1888], [-492, 1850], [-497, 1760], [-490, 1600], [-482, 1480], [-492, 1350], [-511, 1150], [-527, 967], [-501, 882], [-410, 840], [-220, 820]];
     const coat = P([...coatR, ...coatL]);
     fill(g, coat, lin(g, -430, 880, 430, 1900, [[0, K.coat[0]], [.42, K.coat[1]], [1, K.coat[2]]]));
     const beltTop = x => 1462 + 23 * (1 - (x / 490) ** 2) - x * .012, BH = 66;
@@ -210,7 +210,7 @@ const PAINT = async () => {
       soft(g, ell(-210, 1720, 150, 190), 'rgba(110,120,180,.12)', 60);
       soft(g, ell(260, 1760, 260, 230), 'rgba(5,5,14,.5)', 60);                                                       // the far lower side falls into shadow
       for (const sx of [1, -1]) {                                                                                     // the arms' shadows down the sides
-        soft(g, P(flip([[340, 900], [540, 880], [520, 1760], [400, 1800], [366, 1300]], sx)), 'rgba(5,5,14,.6)', 22);
+        soft(g, P(flip([[340, 860], [540, 840], [520, 1730], [400, 1770], [366, 1280]], sx)), 'rgba(5,5,14,.6)', 22);
         soft(g, P(lapelPts(sx).map(([x, y]) => [x, y + 26])), 'rgba(5,5,14,.6)', 14);                                 // the lapels' shadows
       }
       soft(g, P([[-490, beltTop(-490) + BH - 8], [0, beltTop(0) + BH - 8], [490, beltTop(490) + BH - 8], [490, beltTop(490) + BH + 26], [0, beltTop(0) + BH + 30], [-490, beltTop(-490) + BH + 26]]), 'rgba(5,5,14,.6)', 11);
@@ -227,9 +227,9 @@ const PAINT = async () => {
       brush(g, front, [3, 6, 6, 6, 5]);
       brush(g, front.map(([x, y]) => [x - 7, y]), [0, 3.5, 4, 4, 3], 'rgba(127,136,171,.55)');
     });
-    rim(g, coat, [[-400, 860], [-493, 907], [-523, 992], [-509, 1150], [-492, 1350], [-482, 1480], [-490, 1580], [-503, 1720], [-496, 1816], [-466, 1879]], 9, K.rim);
-    rim(g, coat, [[-466, 1879], [-232, 1894], [0, 1892]], 5, K.rim, .45);
-    rim(g, coat, [[220, 825], [400, 858], [492, 905]], 7, K.rim, .7); rim(g, coat, [[-220, 825], [-400, 860]], 8, K.rim);
+    rim(g, coat, [[-410, 840], [-501, 882], [-527, 967], [-511, 1150], [-492, 1350], [-482, 1480], [-490, 1600], [-497, 1760], [-492, 1850], [-464, 1888]], 9, K.rim);
+    rim(g, coat, [[-464, 1888], [-232, 1896], [0, 1892]], 5, K.rim, .45);
+    rim(g, coat, [[220, 820], [410, 838], [500, 880]], 7, K.rim, .7); rim(g, coat, [[-220, 820], [-410, 840]], 8, K.rim);
 
     // ---- buttons: two columns of round grey ones
     const BTN = [[-150, 1314], [153, 1310], [-153, 1400], [150, 1404], [-152, 1636], [151, 1640], [-149, 1752], [153, 1748]];
@@ -319,7 +319,7 @@ const PAINT = async () => {
 
     // ---- the pale gold cord, looped twice from his right shoulder across the chest to a hook
     {
-      const loops = [[[-400, 816], [-362, 892], [-324, 990], [-304, 1110], [-246, 1228], [-146, 1278], [-56, 1232]], [[-380, 808], [-330, 876], [-280, 956], [-234, 1046], [-178, 1118], [-112, 1168], [-58, 1208]]];
+      const loops = [[[-400, 816], [-344, 862], [-306, 950], [-290, 1080], [-242, 1216], [-146, 1272], [-56, 1232]], [[-380, 808], [-322, 866], [-274, 948], [-230, 1042], [-176, 1116], [-112, 1166], [-58, 1208]]];
       for (const lp of loops) { g.save(); g.filter = `blur(${7 * SS}px)`; stroke(g, P(lp.map(([x, y]) => [x + 5, y + 13]), false), 24, 'rgba(4,4,12,.6)'); g.restore(); }
       for (const lp of loops) {
         const p = P(lp, false); stroke(g, p, 32); stroke(g, p, 21, lin(g, -400, 800, -40, 1260, [[0, K.cord[0]], [.5, K.cord[1]], [1, K.cord[2]]]));

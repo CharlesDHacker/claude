@@ -1692,6 +1692,10 @@ MOOD = {
  'tile':   dict(lift=(.98, 1.0, 1.04), gamma=(1.0, 1.0, 1.02), gain=(1.0, 1.02, 1.05), haze=(.5, .72, .95), haze_k=.15, mist=(6, 30), sat=1.08, contrast=5, vig=.4, bloom=.5),
  'lab':    dict(lift=(.9, 1.0, 1.08), gamma=(.94, 1.0, 1.04), gain=(.9, 1.04, 1.06), haze=(.24, .52, .58), haze_k=.6, mist=(4, 22), sat=1.15, contrast=14, vig=.5, bloom=.7),
 }
+# extra sets and props for later episodes live in their own modules (tools/blender/op11_sets_*.py); each registers into SETS, MOOD, CAMS
+for _m in ('op11_sets_a', 'op11_sets_b'):
+    try: __import__(_m).register(globals())
+    except ImportError: pass
 KEYDIR = [None]
 # ---------------- one shot ----------------
 def build(i, sh, nfr):

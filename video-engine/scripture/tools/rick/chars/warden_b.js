@@ -380,7 +380,7 @@ const PAINT = async (K) => {
   function finger(g, rx, ry, angDeg, len, w, lx, k0 = 0) {
     const r = w / 2, loc = new Path2D(); loc.moveTo(-r, -10); loc.lineTo(-r * .93, len - r); loc.arc(0, len - r, r * .93, Math.PI, 0, true); loc.lineTo(r, -10); loc.closePath();
     const p = moved(loc, M(rx, ry, angDeg));
-    ink(g, p, FINE * 2.2); fill(g, p, C.hand[1]);
+    ink(g, p, FINE * 1.7); fill(g, p, C.hand[1]);
     g.save(); g.translate(rx, ry); g.rotate(angDeg * DEG); g.clip(loc);
     g.fillStyle = lin(g, r * lx, 0, -r * lx, 0, [[0, C.hand[0]], [.5, C.hand[1]], [1, C.hand[1]]]); g.fillRect(-r - 2, -12, w + 4, len + 14);
     soft(g, rrect(-lx * r * .52 - r * .5, -12, r, len + 12, 4), rgba(C.hand[2], .85), 5);                                   // a soft shadow strip down the far side
@@ -457,7 +457,7 @@ const PAINT = async (K) => {
       edge(g, cuff, 0, 8, 'rgba(255,255,255,.65)', 3);
       for (const [x, y, a] of [[-86, 500, .5], [-72, 494, .5], [-12, 580, -.3], [4, 584, -.3], [20, 498, .4]]) brush(g, [[x, y], [x + 5 * Math.cos(a), y + 9], [x + 3, y + 20]], 1.5, FINE * .75, 1.2, rgba('#3a3656', .8));   // little crease ticks
     });
-    for (const [x, y] of [[cw - 50, 504], [cw - 45, 562]]) button(g, x, y, 16, ['#5a5f7c', '#23243a', '#0e0d1a'], false);
+    for (const [x, y] of [[cw - 50, 504], [cw - 45, 562]]) button(g, x, y, 16, ['#4a4f6c', '#262840', '#15141f'], false);
     g.restore();
     return c;
   }
@@ -491,9 +491,16 @@ const PAINT = async (K) => {
     // ---- hair and beard as one dark mass: two rounded lobes of hair on top, the beard a broad rounded jaw (measured exponent) with a tufted edge
     const a = HEADW / 2 + 36, yw = 548, dep = 216, n = JAW, nT = 15, tuft = [];
     const at = (ph) => [a * Math.sign(Math.cos(ph)) * Math.pow(Math.abs(Math.cos(ph)), 2 / n), yw + dep * Math.pow(Math.sin(ph), 2 / n)];
-    for (let k = 0; k <= nT; k++) {
-      const ph = Math.PI * (k + (k > 0 && k < nT ? (rnd() - .5) * .22 : 0)) / nT, q = at(ph); tuft.push([q[0], q[1], 1]);
-      if (k < nT) { const pm = Math.PI * (k + .5) / nT, m = at(pm), o = 15 + rnd() * 7, nx = Math.cos(pm), ny = Math.sin(pm) * 1.05; tuft.push([m[0] + nx * o, m[1] + ny * o]); }
+    const cusp = []; for (let k = 0; k <= nT; k++) cusp.push(Math.PI * (k + (k > 0 && k < nT ? (rnd() - .5) * .2 : 0)) / nT);
+    const nrm = ph => [Math.cos(ph), Math.sin(ph) * 1.05];
+    for (let k = 0; k <= nT; k++) {                                            // each tuft: a valley, a full curve out to a point that droops, straight back in
+      const q = at(cusp[k]); tuft.push([q[0], q[1], 1]);
+      if (k < nT) {
+        const pa = cusp[k], pb = cusp[k + 1], right = (pa + pb) / 2 < Math.PI / 2, f = right ? .7 : .3, o = 23 + rnd() * 9;
+        const tp = at(pa + (pb - pa) * f), bp = at(pa + (pb - pa) * (1 - f) * (right ? 1.1 : .9)), tn = nrm(pa + (pb - pa) * f), bn = nrm(pa + (pb - pa) * (1 - f));
+        const tip = [tp[0] + tn[0] * o, tp[1] + tn[1] * o + 7, 1], bul = [bp[0] + bn[0] * o * .66, bp[1] + bn[1] * o * .66];
+        if (right) tuft.push(bul, tip); else tuft.push(tip, bul);
+      }
     }
     const lobeR = [[0, 196], [112, 170], [208, 178], [270, 220], [300, 288], [298, 364], [304, 438], [a - 6, 500]];
     const lobeL = [[-(a - 4), 500], [-308, 436], [-302, 360], [-306, 284], [-274, 214], [-210, 174], [-112, 168]];
@@ -537,7 +544,7 @@ const PAINT = async (K) => {
       soft(g, ell(0, 700, 150, 40), rgba(C.hair[0], .22), 26);
       edge(g, mass, 11, 14, rgba(C.hair[0], .7), 6);
       for (let k = 1; k < nT; k++) {                                                                                         // thin creases between the tufts
-        const q = tuft[2 * k], ph = Math.PI * k / nT, ix = -Math.cos(ph), iy = -Math.sin(ph), L = 30 + rnd() * 26, bend = (rnd() - .5) * 20;
+        const q = tuft[3 * k], ph = cusp[k], ix = -Math.cos(ph), iy = -Math.sin(ph), L = 30 + rnd() * 26, bend = (rnd() - .5) * 20;
         brush(g, [[q[0], q[1]], [q[0] + ix * L * .5 + iy * bend * .4, q[1] + iy * L * .5 - ix * bend * .4], [q[0] + ix * L, q[1] + iy * L]], FINE * 1.4, FINE, 1.2, rgba(INK, .9));
         if (k % 2) brush(g, [[q[0] + ix * 8 - iy * 9, q[1] + iy * 8 + ix * 9], [q[0] + ix * L * .7 - iy * 12, q[1] + iy * L * .7 + ix * 12]], 2.5, 3, 1, rgba(C.hair[0], .55));
       }

@@ -18,7 +18,7 @@ canvas painting). The image model draws; Claude cuts, rigs, acts, lights, films 
 | Cutting the parts, pivots | Claude | `tools/rick/cutout_parts.py` |
 | Rig, acting, sets, light, camera, 3D props, VFX, render | Claude | `tools/rick/cutout_scene.py` |
 
-Never draw a character in code again (no painter scripts, no geometric primitives, no tube limbs).
+Code-painted characters are allowed only by the checked method in section 2 ("Keep it simple"); never geometric primitives or tube limbs.
 
 ## 2. The look of the characters (Kael's construction)
 
@@ -33,6 +33,21 @@ Never draw a character in code again (no painter scripts, no geometric primitive
 - **Faces:** half-lidded eyes with an iris, and a brush-stroke mouth. A face must read as the right sex at a glance: men get
   a plain heavy lid line, straight brows and no lash flicks.
 - **Flat, not 3D:** limbs are part of the drawing. Nothing on a character looks like a 3D tube or a plastic toy.
+
+### Keep it simple (user, on a detailed code-painted warden: "way too realistic and loses our touch and identity")
+Our identity is the level of abstraction of `docs/ref/kael/surgeon_parts_sheet.jpg`. Every character is drawn at that level:
+- **Face:** no nose, no wrinkles or creases. Each eye is a simple shape under one thick upper-lid stroke with one thin line
+  beneath, and a shut mouth is one thick stroke.
+- **Shading:** flat colour with one gentle gradient per shape. Edge lights are flat lighter stripes (the sleeve, the coat
+  trims), never airbrushed rims, gloss or modelled 3D volume.
+- **Line:** a very thick dark plum-black outer outline (about 2.5% of the head's width) and only a few thin inner lines.
+- **Detail:** few and bold. Hands are chunky flat shapes with two or three curved lines. Nothing is segmented, stitched or
+  textured.
+- **Proportion:** chibi. The head is 36-40% of the height, the body compact, the legs short, the hands big.
+- **Colour:** rich and saturated, with darks in deep navy or plum, not grey-black.
+
+Characters may be painted in code (Canvas 2D, `tools/rick/chars/`) when independent painters render, zoom in and compare with
+the surgeon sheet over several rounds; a single unchecked pass in code is what failed before.
 
 ## 3. The parts sheet (what to ask the image model for)
 

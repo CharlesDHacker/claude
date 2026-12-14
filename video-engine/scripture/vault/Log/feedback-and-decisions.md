@@ -377,6 +377,11 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   flat cartoon set (`MOOD=flat`: flat vivid colour, no photo textures, a blob shadow, no shallow focus, the drawing shown
   exactly as painted): `docs/design/warden_set_textured_vs_flat.jpg`. Waiting for the user to say whether the set or the
   drawing was the problem.
+- **"His design"** (what was too realistic): the warden's drawing, not the set. He had a nose, wrinkles, modelled airbrushed
+  volume, shine and many small details; the surgeon sheet has none of that. Rule added to `docs/style-guide.md` ("Keep it
+  simple"): no nose or creases, flat colour with one gentle gradient, flat edge stripes instead of rim lights, a very thick
+  outline with few inner lines, chunky simple hands, chibi proportions. The warden is being redrawn to that rule
+  (`tools/rick/chars/warden_head.js`, `warden_body.js`).
 
 ## Standing decisions
 
