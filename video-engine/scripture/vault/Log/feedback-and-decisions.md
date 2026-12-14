@@ -366,6 +366,17 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   pivots, arm scale .78 because the sheet drew the arms too big, arms in front over the drawn shoulder sockets). Stills:
   `docs/design/warden_cutout_v1.jpg`. Lesson: described in words only, the style came out as a gritty detailed illustration,
   not Kael's chunky soft look; the next sheet should pass the surgeon sheet as a style reference.
+- **"Wtf is that"** (the image-model warden: a gorilla monster in a gritty style), **"Couldnt you have made that with code??"**, then
+  the user chose code and sent the real design reference: **"PLEASE TRY WITH EXCELLENT QUALITY"**. Method that worked far better
+  than every earlier code drawing: several independent painters (Canvas 2D in headless Chromium), each forced to render, zoom
+  in and compare with the reference and the surgeon sheet for six rounds. Working warden = painter A's head on painter B's
+  body (`tools/rick/chars/warden_a.js`, `warden_b.js`, `warden_build.py`), with four swappable heads (stern, talk, shout,
+  blink) and wings: `docs/design/warden_code_v1.jpg`. Also: **"U don't need to render an animation"** (stills are enough for
+  a character check) and **"hurry up so we can get to the video"**.
+- **"No it looks way too realistic and loses our touch and identity"** (on seeing the warden in the textured mixed set). Added a
+  flat cartoon set (`MOOD=flat`: flat vivid colour, no photo textures, a blob shadow, no shallow focus, the drawing shown
+  exactly as painted): `docs/design/warden_set_textured_vs_flat.jpg`. Waiting for the user to say whether the set or the
+  drawing was the problem.
 
 ## Standing decisions
 

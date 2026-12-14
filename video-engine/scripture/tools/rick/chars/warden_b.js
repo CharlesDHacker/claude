@@ -69,7 +69,7 @@ const C = {
   hair: ['#444a70', '#1f1e33', '#0f0d1c'],
   cap: ['#4b5274', '#232538', '#100f1c'],
   horn: ['#4f5676', '#24253a', '#11101c'],
-  wing: ['#3a3d62', '#211f38', '#131122'],
+  wing: ['#423e6c', '#262142', '#151028'],
   boot: ['#474b66', '#1e1e2e', '#0f0d1a'],
   trouser: ['#5a607c', '#383c52', '#1f2032'],
   tie: ['#66709a', '#3a4060', '#1c1e32'],
@@ -89,7 +89,7 @@ const C = {
   white: SURGEON.white,
   ring: ['#a2648e', '#7f4672', '#57294f'],
   tear: ['#9adcff', '#5aaeea', '#2f78c0'],
-  lip: ['#f6b08a', '#de8a62', '#b5603c'],
+  lip: ['#f0b48c', '#d68f69', '#a8623f'],
   mouth: ['#8a2a40', '#521630', '#2a0a1c'],
   tongue: ['#ff8fa0', '#e2607c', '#b53e5c'],
   tooth: ['#ffffff', '#f4f0e6', '#cfc6c4'],
@@ -235,7 +235,7 @@ const PAINT = async (K) => {
           soft(g, moved(ribbon(cl, u => 90 - 30 * u), M(-s * 34, 30)), rgba(C.wing[2], .75), 26);
           soft(g, moved(ribbon(cl, u => 46 - 18 * u), M(s * 30, -22)), rgba(C.wing[0], .28), 22);
         }
-        edge(g, shape, 10, 14, rgba(C.wing[0], .8), 6);
+        edge(g, shape, 10, 14, rgba(C.wing[0], .8), 6); edge(g, shape, 5, 8, rgba(C.rimline, .3), 2);
         soft(g, path(flip([[0, 1000], [400, 1150], [500, 1500], [0, 1500]], s)), rgba(C.wing[2], .7), 50);
       });
       for (const [i, t] of tips.entries()) {                                                                               // the finger bones
@@ -266,7 +266,7 @@ const PAINT = async (K) => {
         brush(g, flip([[214, 1780], [226, 1808], [222, 1830]], s), 2, FINE * .8, 1.5, rgba(INK, .6));
         edge(g, leg, 8, 8, rgba(C.trouser[0], .5), 3);
       });
-      const boot = path(flip([[146, 1808], [322, 1802], [322, 1874], [334, 1922], [374, 1952], [416, 1976], [424, 2000, 1], [134, 2000, 1], [130, 1934], [140, 1870]], s));
+      const bd = s < 0 ? 10 : 0, boot = path(flip([[146, 1808], [322 + bd * .4, 1802], [322 + bd * .4, 1874], [334 + bd, 1922], [374 + bd, 1950 + bd * .2], [416 + bd * 1.6, 1976], [424 + bd * 1.8, 2000, 1], [134 + bd * .4, 2000, 1], [130 + bd * .4, 1934], [140, 1870]], s));
       ink(g, boot, INL); fill(g, boot, lin(g, s * 220 - 140, 1810, s * 220 + 140, 2000, three(C.boot, 0, .45, 1)));
       inside(g, boot, () => {
         soft(g, ell(s * 232, 1806, 124, 22), 'rgba(4,4,12,.8)', 10);                                                       // under the trouser leg
@@ -335,13 +335,13 @@ const PAINT = async (K) => {
     // ---- the big turned-up collar and the lapels (viewer's right lapel lies on top)
     for (const s of [-1, 1]) {
       const d = s < 0 ? 7 : 0;
-      const collar = path(flip([[vx(585), 585, 1], [514 + d, 466 - d, 1], [446, 590], [348, 730], [262, 838 + d, 1], [vx(772), 772, 1], [vx(680), 680]], s));
+      const collar = path(flip([[vx(585), 585, 1], [452, 528], [566 + d, 436 - d, 1], [550, 560], [490, 700], [384, 800], [262, 838 + d, 1], [vx(772), 772, 1], [vx(680), 680]], s));
       const lapel = path(flip([[vx(766) + 2, 766, 1], [258, 828, 1], [240, 846, 1], [272, 886 + d, 1], [200, 980], [100, 1050], [s > 0 ? -26 : 12, 1086, 1], [vx(990), 990], [vx(880), 880]], s));
       for (const [p, tone, hi] of [[lapel, C.collar, 0], [collar, C.collar, 1]]) {
         inside(g, coat, () => soft(g, moved(p, M(6, 20)), 'rgba(4,4,12,.6)', 14));                                          // its shadow on the coat
         ink(g, p, INL); fill(g, p, lin(g, s * 300 - 160, 500, s * 300 + 120, 1090, three(tone, 0, .45, 1)));
         inside(g, p, () => {
-          if (hi) soft(g, ell(s * 432 - 30, 556, 60, 100), rgba(tone[0], .7), 30);
+          if (hi) soft(g, ell(s * 470 - 30, 560, 70, 110), rgba(tone[0], .7), 34);
           edge(g, p, 9 * s, 4, rgba(C.maroonDeep[2], .5), 6);                                                               // turn of the cloth along the inner edge
           softLine(g, p, rgba(C.rimline, .95), INL + 9, 1.2);                                                               // the pale edge light just inside the line
           ink(g, p, INL);
@@ -605,7 +605,7 @@ const PAINT = async (K) => {
         inside(g, wh, () => soft(g, ell(x, y - 36, 48, 20), 'rgba(70,48,112,.55)', 7));                                     // the brow's shade on the eye
         fill(g, ell(x - s * 1, y + 3, 10.5, 11), '#17122a'); fill(g, ell(x - s * 1 - 3.5, y - 1.5, 3.2, 3.2), 'rgba(255,255,255,.92)');   // a small hard pupil
       } else {
-        const lid = ell(x, y + 1, 36, 34.5); ink(g, lid, FINE * 2); fill(g, lid, lin(g, 0, y - 34, 0, y + 36, [[0, C.skin[2]], [1, C.skin[1]]]));
+        const lid = ell(x, y + 1, 36, 34.5); ink(g, lid, FINE * 2); fill(g, lid, lin(g, 0, y - 34, 0, y + 36, [[0, C.skin[1]], [1, C.skin[0]]]));
         inside(g, lid, () => soft(g, ell(x, y - 30, 48, 22), 'rgba(90,40,70,.5)', 8));
         brush(g, [[x - 35, y + 4], [x - 14, y + 18], [x + 12, y + 19], [x + 35, y + 5]], 5, 9.5, 5, INK);                   // the shut lid: one plain heavy line
       }
@@ -618,7 +618,7 @@ const PAINT = async (K) => {
     const lipFill = (p, y0, y1) => { ink(g, p, FINE * 2); fill(g, p, lin(g, -60, y0, 40, y1, three(C.lip, 0, .5, 1))); };
     g.save(); g.translate(2, -26); g.rotate(-.012); g.scale(1.08, 1);                                                       // the mouth shapes below were drawn 26 px lower and a little narrower
     if (ex === 'neutral' || ex === 'blink') {
-      const lips = path([[-96, 620, 1], [-48, 600], [0, 604], [48, 599], [98, 618, 1], [50, 628], [0, 632], [-48, 629]]);
+      const lips = path([[-96, 620, 1], [-48, 604], [0, 607], [48, 603], [98, 618, 1], [50, 627], [0, 630], [-48, 628]]);
       lipFill(lips, 598, 632); inside(g, lips, () => soft(g, ell(10, 633, 84, 8), rgba(C.lip[2], .8), 4));
       brush(g, [[-97, 621], [-48, 610], [0, 612], [48, 609], [99, 619]], 5, 9, 5, INK);                                     // the shut line, corners down
       brush(g, [[-42, 648], [0, 652], [42, 647]], 1.5, FINE * .8, 1.5, rgba(C.skinline, .7));

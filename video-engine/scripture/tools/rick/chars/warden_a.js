@@ -14,8 +14,9 @@ const PAINT = async () => {
   // ------------------------------------------------------------------ sheet space
   const SW = 2600, SH = 2300, CX = 1300;            // the sheet; drawing x is measured from the figure's centre line
   const TOP = 200, FEET = 2200;                     // cap top and ground: the character is 2000 px tall
-  const HS = .8, HEADY = 549;                       // the head is drawn in its own space (origin on the eye line), then scaled
-  const PIV = { head: [0, 762], arm_l: [-448, 990], arm_r: [448, 990], wings: [0, 1150] };
+  const HS = .76, HEADY = 531;                       // the head is drawn in its own space (origin on the eye line), then scaled
+  const BDY = -30;                                   // the torso sits this much higher than first drawn: longer legs
+  const PIV = { head: [0, 724], arm_l: [-448, 990 + BDY], arm_r: [448, 990 + BDY], wings: [0, 1150 + BDY] };
   const ARM_REST = { l: 5 * Math.PI / 180, r: 3 * Math.PI / 180 };   // the arms hang a little outward, not quite alike
   const INK = '#120e1f', OUTW = 18, TAU = Math.PI * 2, D2R = Math.PI / 180;
   const THIN = 6, MED = 9;                          // inner line weights (the outer outline is 18)
@@ -134,6 +135,7 @@ const PAINT = async () => {
   // ================================================================== WINGS
   {
     const g = mk('wings', 200, 360, 2400, 1900);
+    g.translate(0, BDY);
     const outline = [[230, 905], [420, 715], [655, 452, 1], [706, 560], [812, 690], [912, 916], [990, 1190, 1], [884, 1196], [806, 1300], [820, 1540, 1], [716, 1430], [640, 1492], [658, 1764, 1], [548, 1590], [410, 1510], [250, 1490]];
     const bones = [[[640, 556], [800, 742], [916, 976], [982, 1176]], [[640, 556], [726, 880], [798, 1250], [818, 1524]], [[640, 556], [640, 1000], [646, 1440], [657, 1748]]];
     for (const sx of [1, -1]) {
@@ -167,16 +169,16 @@ const PAINT = async () => {
     // ---- grey trousers tucked into black boots (behind the coat), toes turned out
     for (const sx of [1, -1]) {
       const d = sx < 0 ? 6 : 0;                                                                                      // the two legs are not twins
-      const tr = P(flip([[64, 1800], [282, 1800], [306 + d, 1900], [308 + d, 1984], [280, 2040], [236, 2054], [124, 2054], [84, 2038], [58, 1980], [60, 1900]], sx));
-      fill(g, tr, lin(g, sx * 180 - 150, 1860, sx * 180 + 150, 2060, [[0, '#5b607c'], [.5, '#40445c'], [1, '#2a2c40']]));
+      const tr = P(flip([[66, 1760], [280, 1760], [304 + d, 1880], [308 + d, 1984], [280, 2040], [236, 2054], [124, 2054], [84, 2038], [58, 1980], [60, 1880]], sx));
+      fill(g, tr, lin(g, sx * 180 - 150, 1840, sx * 180 + 150, 2060, [[0, '#5b607c'], [.5, '#40445c'], [1, '#2a2c40']]));
       inside(g, tr, () => {
-        soft(g, rrect(sx > 0 ? 20 : -340, 1770, 320, 150, 20), 'rgba(8,8,20,.8)', 24);                               // the coat's shadow
+        soft(g, rrect(sx > 0 ? 20 : -340, 1730, 320, 166, 20), 'rgba(8,8,20,.8)', 24);                               // the coat's shadow
         soft(g, ell(sx * 180 + 96, 1990, 50, 90), 'rgba(8,8,20,.45)', 20);
         soft(g, ell(sx * 180 - 70, 1990, 34, 60), 'rgba(170,178,220,.28)', 16);
-        brush(g, flip([[128, 2050], [150, 2004], [146, 1950]], sx), [3, 7, 2]); brush(g, flip([[232, 2050], [218, 2010], [226, 1966]], sx), [3, 6, 2]);   // gathers above the boot
+        brush(g, flip([[128, 2050], [150, 2000], [146, 1936]], sx), [3, 7, 2]); brush(g, flip([[232, 2050], [218, 2006], [226, 1952]], sx), [3, 6, 2]);   // gathers above the boot
         brush(g, flip([[180, 2052], [182, 2022]], sx), [3, 5, 1.5]);
       });
-      rim(g, tr, sx > 0 ? [[60, 1900], [58, 1980], [84, 2038]] : [[-306 - d, 1900], [-308 - d, 1984], [-280, 2040]], 7, '#9299ba', .85);
+      rim(g, tr, sx > 0 ? [[60, 1880], [58, 1980], [84, 2038]] : [[-304 - d, 1880], [-308 - d, 1984], [-280, 2040]], 7, '#9299ba', .85);
       stroke(g, tr, THIN);
       const bt = flip([[92, 2034, 1], [180, 2046], [268, 2034, 1], [272, 2098], [302, 2122], [350 + d, 2148], [374 + d, 2178], [372 + d, 2200, 1], [96, 2200, 1], [90, 2110]], sx), boot = P(bt);
       fill(g, boot, lin(g, sx * 200 - 140, 2040, sx * 200 + 140, 2200, [[0, '#3e4260'], [.45, '#222437'], [1, '#101019']]));
@@ -192,6 +194,7 @@ const PAINT = async () => {
       brush(g, flip([[96, 2178], [230, 2180], [372 + d, 2177]], sx), [4, 5, 4]);
     }
     // ---- the coat: one massive shape, a touch asymmetric, full round shoulders under the arms
+    g.translate(0, BDY);
     const coatR = [[0, 815], [220, 825], [400, 858], [492, 905], [522, 990], [508, 1150], [490, 1350], [480, 1480], [488, 1580], [500, 1720], [492, 1812], [460, 1872], [230, 1888], [0, 1892]];
     const coatL = [[-232, 1894], [-466, 1879], [-496, 1816], [-503, 1720], [-490, 1580], [-482, 1480], [-492, 1350], [-509, 1150], [-523, 992], [-493, 907], [-400, 860], [-220, 825]];
     const coat = P([...coatR, ...coatL]);

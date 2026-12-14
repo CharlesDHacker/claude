@@ -56,6 +56,30 @@ if MOOD == 'mix':   # our mix (user: "Mix both"): Rick's real textures, light an
     nl = link(bpy.data.objects.new('neonlight', bpy.data.lights.new('neonlight', 'AREA'))); nl.data.energy = 40; nl.data.color = (.35, .85, 1.0); nl.data.size = 1.2; nl.location = (1.05, 1.9, 2.75); nl.rotation_euler = (math.radians(-90), 0, 0)
     sun = link(bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN'))); sun.data.energy = 4.2; sun.data.angle = math.radians(2.5); sun.data.color = (1.0, .78, .52); sun.rotation_euler = (math.radians(58), 0, SUN_AZ)
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (.16, .26, .62, 1); bg.inputs[1].default_value = 1.0
+elif MOOD == 'flat':  # our own cartoon look (user: the textured set "looks way too realistic and loses our touch and identity"):
+                      # flat vivid colour, drawn plank lines, no photo textures, no cast shadows (a soft blob under the feet), glowing lights
+    def flatc(name, col, k=1.0): return glow_mat(name, col, k)
+    def planks(name, c1, c2, scale):
+        m = bpy.data.materials.new(name); nt = nt_of(m); N = nt.nodes.new; L = nt.links.new
+        tc = N('ShaderNodeTexCoord'); wv = N('ShaderNodeTexWave'); wv.wave_type = 'BANDS'; wv.bands_direction = 'X'; wv.inputs['Scale'].default_value = scale; wv.inputs['Distortion'].default_value = 0
+        L(tc.outputs['Object'], wv.inputs['Vector']); cr = N('ShaderNodeValToRGB'); cr.color_ramp.interpolation = 'CONSTANT'
+        cr.color_ramp.elements[0].position = 0; cr.color_ramp.elements[0].color = (*c2, 1); cr.color_ramp.elements[1].position = .06; cr.color_ramp.elements[1].color = (*c1, 1); L(wv.outputs['Fac'], cr.inputs['Fac'])
+        gr = N('ShaderNodeSeparateXYZ'); L(tc.outputs['Object'], gr.inputs[0]); mr = N('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = -.5; mr.inputs['From Max'].default_value = .5; mr.inputs['To Min'].default_value = .72; mr.inputs['To Max'].default_value = 1.12; L(gr.outputs['Z'], mr.inputs['Value'])
+        mx = N('ShaderNodeMixRGB'); mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1; L(cr.outputs['Color'], mx.inputs[1]); L(mr.outputs[0], mx.inputs[2])
+        em = N('ShaderNodeEmission'); L(mx.outputs[0], em.inputs['Color']); L(em.outputs[0], N('ShaderNodeOutputMaterial').inputs['Surface']); return m
+    box('floor', (0, 1.5, -.05), (14, 10, .1), flatc('floorc', (.78, .5, .26)))
+    box('floorband', (0, 2.02, .003), (14, .5, .01), flatc('floorband', (.55, .32, .16)))
+    box('wall', (0, 2.2, 2.5), (14, .2, 5.2), planks('wallc', (.13, .36, .86), (.06, .2, .6), 22))
+    box('base', (0, 2.08, .14), (14, .06, .28), flatc('basec', (.05, .14, .42)))
+    for k_, x_ in enumerate((-1.9, 1.7)): box('post', (x_, 2.0, 2.4), (.16, .16, 5), flatc('postc%d' % k_, (.8, .42, .16)))
+    box('window', (-1.15, 2.08, 2.15), (.9, .04, 1.1), glow_mat('window', (1.0, .7, .25), 2.0)); FRAME_W = flatc('winframe', (.32, .16, .08))
+    box('mullion', (-1.15, 2.05, 2.15), (.05, .03, 1.12), FRAME_W); box('transom', (-1.15, 2.05, 2.15), (.92, .03, .05), FRAME_W)
+    for (wx, wz, ww, wh) in ((-1.15, 2.73, 1.02, .06), (-1.15, 1.57, 1.02, .06), (-1.63, 2.15, .06, 1.22), (-.67, 2.15, .06, 1.22)): box('winedge', (wx, 2.05, wz), (ww, .03, wh), FRAME_W)
+    box('neon', (1.05, 2.08, 2.75), (1.2, .03, .045), glow_mat('neon', (.3, .9, 1.0), 6.0))
+    bm = bmesh.new(); bmesh.ops.create_circle(bm, cap_ends=True, segments=40, radius=1); me = bpy.data.meshes.new('blob'); bm.to_mesh(me); bm.free()      # the blob shadow
+    bl = link(bpy.data.objects.new('blob', me)); bl.scale = (CH.get('height', 1.9) * .34, .22, 1); bl.location = (0, .02, .004)
+    bmat = bpy.data.materials.new('blobm'); nt = nt_of(bmat); tr = nt.nodes.new('ShaderNodeBsdfTransparent'); tr.inputs['Color'].default_value = (.45, .38, .5, 1); nt.links.new(tr.outputs[0], nt.nodes.new('ShaderNodeOutputMaterial').inputs['Surface']); me.materials.append(bmat)
+    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (1, 1, 1, 1); bg.inputs[1].default_value = 1.0
 else:               # Rick's plain look
     box('floor', (0, 1.5, -.05), (14, 10, .1), pbr('dirt', 'burned_ground_01', .45, (1.0, .86, .7)))
     box('wall', (0, 2.2, 2.5), (14, .2, 5.2), pbr('planks', 'brown_planks_03', .55, (1.0, .9, .78)))
@@ -70,7 +94,7 @@ def card_mat(png):
     im = N('ShaderNodeTexImage'); im.image = bpy.data.images.load(png); im.interpolation = 'Cubic'; im.extension = 'CLIP'
     bs = N('ShaderNodeBsdfPrincipled'); bs.inputs['Roughness'].default_value = .7; bs.inputs['Specular IOR Level'].default_value = .1; L(im.outputs['Color'], bs.inputs['Base Color'])
     em = N('ShaderNodeEmission'); L(im.outputs['Color'], em.inputs['Color']); em.inputs['Strength'].default_value = 1.0
-    mxs = N('ShaderNodeMixShader'); mxs.inputs[0].default_value = .82; L(bs.outputs[0], mxs.inputs[1]); L(em.outputs[0], mxs.inputs[2])
+    mxs = N('ShaderNodeMixShader'); mxs.inputs[0].default_value = 1.0 if MOOD == 'flat' else .82; L(bs.outputs[0], mxs.inputs[1]); L(em.outputs[0], mxs.inputs[2])
     mr = N('ShaderNodeMapRange'); mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = .3, .7; L(im.outputs['Alpha'], mr.inputs['Value'])
     tr = N('ShaderNodeBsdfTransparent'); mx = N('ShaderNodeMixShader'); L(mr.outputs[0], mx.inputs[0]); L(tr.outputs[0], mx.inputs[1]); L(mxs.outputs[0], mx.inputs[2])
     L(mx.outputs[0], N('ShaderNodeOutputMaterial').inputs['Surface']); return m
@@ -201,7 +225,7 @@ if 'room' in PROPS: build_room()
 # ---------------- camera: glides in and lands; on the burst a small kick and a pull back so the whole dome reads
 cam = link(bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))); sc.camera = cam; cam.data.lens = 35; tg = link(bpy.data.objects.new('tg', None))
 c = cam.constraints.new('TRACK_TO'); c.target = tg; c.track_axis = 'TRACK_NEGATIVE_Z'; c.up_axis = 'UP_Y'
-cam.data.dof.use_dof = True; cam.data.dof.focus_object = tg; cam.data.dof.aperture_fstop = 2.8
+cam.data.dof.use_dof = MOOD != 'flat'; cam.data.dof.focus_object = tg; cam.data.dof.aperture_fstop = 2.8
 for f in range(1, NF + 1):
     e = 1 - (1 - min(1, f / 30)) ** 3; KF = CH.get('kick', 42); kick = .025 * math.exp(-(f - KF) / 4) * math.sin((f - KF) * 2.3) if f >= KF else 0
     back = 1.6 * (1 - (1 - min(1, max(0, (f - 42) / 14))) ** 3) if 'room' in PROPS else 0
