@@ -23,10 +23,15 @@ const PAINT = async () => {
   const L = {};                                     // layers by part name: {c, x0, y0}
 
   // ------------------------------------------------------------------ helpers
+  const SS = 2;                                     // everything is painted at twice the size and reduced at the end: clean edges on clipped shapes
   function mk(name, x0, y0, x1, y1) {
-    const c = new OffscreenCanvas(x1 - x0, y1 - y0), g = c.getContext('2d');
-    g.setTransform(1, 0, 0, 1, CX - x0, -y0); g.lineJoin = 'round'; g.lineCap = 'round';
+    const c = new OffscreenCanvas((x1 - x0) * SS, (y1 - y0) * SS), g = c.getContext('2d');
+    g.setTransform(SS, 0, 0, SS, (CX - x0) * SS, -y0 * SS); g.lineJoin = 'round'; g.lineCap = 'round';
     L[name] = { c, x0, y0 }; return g;
+  }
+  function reduce(name) {
+    const l = L[name], c = new OffscreenCanvas(l.c.width / SS, l.c.height / SS), g = c.getContext('2d');
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(l.c, 0, 0, c.width, c.height); l.c = c;
   }
   // A smooth curve through points. [x, y] is a smooth point, [x, y, 1] a sharp corner. Tangents bisect the two neighbours and the
   // handles are a fixed share of each chord, which keeps unevenly spaced points from wobbling.
@@ -75,7 +80,7 @@ const PAINT = async () => {
   const fill = (g, p, style) => { g.fillStyle = style; g.fill(p); };
   const stroke = (g, p, w, col = INK) => { g.strokeStyle = col; g.lineWidth = w; g.stroke(p); };
   function inside(g, clip, fn) { g.save(); g.clip(clip); fn(); g.restore(); }
-  function soft(g, p, col, blur) { g.save(); g.filter = `blur(${blur}px)`; g.fillStyle = col; g.fill(p); g.restore(); }
+  function soft(g, p, col, blur) { g.save(); g.filter = `blur(${blur * SS}px)`; g.fillStyle = col; g.fill(p); g.restore(); }
   // A brush stroke along a curve with a width that changes along it (widths are spread evenly along the stroke). Returns the
   // filled outline and the two offset edges, so a tapering form (a horn, a finger) can be built from its centre line.
   function ribbon(pts, widths, per = 14, caps = true) {
@@ -160,7 +165,6 @@ const PAINT = async () => {
       rim(g, w, lit ? [[655, 452], [706, 560], [812, 690], [912, 916], [990, 1190]] : [[990, 1190], [884, 1196], [806, 1300], [812, 1420]], 7, '#6a7194', .8);
       g.restore();
     }
-    grain('wings');
   }
 
   // ================================================================== BODY
@@ -316,7 +320,7 @@ const PAINT = async () => {
     // ---- the pale gold cord, looped twice from his right shoulder across the chest to a hook
     {
       const loops = [[[-400, 816], [-362, 892], [-324, 990], [-304, 1110], [-246, 1228], [-146, 1278], [-56, 1232]], [[-380, 808], [-330, 876], [-280, 956], [-234, 1046], [-178, 1118], [-112, 1168], [-58, 1208]]];
-      for (const lp of loops) { g.save(); g.filter = 'blur(7px)'; stroke(g, P(lp.map(([x, y]) => [x + 5, y + 13]), false), 24, 'rgba(4,4,12,.6)'); g.restore(); }
+      for (const lp of loops) { g.save(); g.filter = `blur(${7 * SS}px)`; stroke(g, P(lp.map(([x, y]) => [x + 5, y + 13]), false), 24, 'rgba(4,4,12,.6)'); g.restore(); }
       for (const lp of loops) {
         const p = P(lp, false); stroke(g, p, 32); stroke(g, p, 21, lin(g, -400, 800, -40, 1260, [[0, K.cord[0]], [.5, K.cord[1]], [1, K.cord[2]]]));
         const C = sample(lp, false, 9); g.save(); g.lineCap = 'butt';
@@ -329,7 +333,6 @@ const PAINT = async () => {
       }
       for (const [x, y, r] of [[-392, 812, 24], [-50, 1220, 21]]) { soft(g, ell(x + 4, y + 8, r), 'rgba(4,4,12,.5)', 6); const kn = ell(x, y, r, r * .9, -.4); fill(g, kn, rad(g, x, y, r * 1.2, [[0, K.cord[0]], [.6, K.cord[1]], [1, K.cord[2]]], x - 7, y - 8)); stroke(g, kn, THIN); }
     }
-    grain('body');
   }
 
   // ================================================================== ARMS (arm space: origin on the shoulder pivot, +y down the arm)
@@ -414,7 +417,6 @@ const PAINT = async () => {
     }
     for (const l of [[[-88, 456], [-74, 450]], [[-86, 468], [-72, 462]], [[80, 500], [94, 494]], [[82, 512], [92, 507]]]) brush(g, l, [1.5, 3.5, 1.5], 'rgba(60,56,92,.8)');
     g.restore();
-    grain('arm_' + side);
   }
 
   // ================================================================== HEAD (head space: origin on the eye line, scaled by HS)
@@ -573,12 +575,13 @@ const PAINT = async () => {
     }
   }
   for (const kind of ['neutral', 'talk', 'shout', 'blink']) {
-    const g = headBase(); faceOn(g, kind); L['head_' + kind] = L.head; delete L.head; grain('head_' + kind);
+    const g = headBase(); faceOn(g, kind); L['head_' + kind] = L.head; delete L.head;
   }
 
   // ------------------------------------------------------------------ outline, crop, composites, export
   const names = ['wings', 'body', 'arm_l', 'arm_r', 'head_neutral', 'head_talk', 'head_shout', 'head_blink'];
   let headRing = null;
+  for (const nm of names) { reduce(nm); grain(nm); }
   for (const nm of names) {
     if (nm.startsWith('head_')) { headRing = headRing || outlineRing(L[nm].c); finish(nm, headRing); } else finish(nm);
   }
