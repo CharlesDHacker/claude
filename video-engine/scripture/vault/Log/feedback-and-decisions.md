@@ -281,6 +281,17 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   (snapE), hold, and settle back to the pose before; slow arm drift, breathing bob, weight rolling between legs in calm poses,
   a dip through every pose change, nod beats, laugh bounce, shock hop; wobble lines (( )), glints and ground rings.
   Rule: the OP06 acting is the house motion.
+- **Matching the anime creator's art style** ("how accurate can you replicate the anime creators art style like near 1:1";
+  "Theirs isnt made by an artist its used with claude... similar [to Rick's clips] but it doesnt mean its the exact same").
+  First flat test was "still off, by alot. The eyes, head shape, shape of the body, the sword is 3d i think". I then wrongly
+  rebuilt the whole character as a 3D model: "Who told you to make it 3d", "I said only the sword was 3d". Corrected:
+  characters stay FLAT painted cards; only props like the sword are 3D models in the scene. New painter `tools/crcard.py`
+  works from measurements of their frame (1 unit = the face's half-width): round ball face with a hard-edged cel shadow,
+  dark hair ring, heavy flat lash line with three flicks, grey half-hidden iris, purple under-eye arc, hat much wider than
+  the face (1.38) with fur beads, thick navy ink (no sticker border, no gold rim), flat two-tone clothes with a light trim
+  line, thick coloured sleeves, fingered hands. Test scene `tools/blender/cr3d.py` (card + 3D sword + fist card in front).
+  Side-by-sides: `docs/design/creator_style_test_v2.jpg`, `_v3.jpg`. Also noted how their coat moves (docs/motion-analysis.md).
+  Rule: do only what was asked; when the user names one thing as 3D, nothing else becomes 3D.
 
 ## Standing decisions
 

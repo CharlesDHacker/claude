@@ -18,12 +18,13 @@ from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
 
 R = 300; SS = 2; K = R * SS                       # px per unit on the working canvas
-X0, X1, Y0, Y1 = -2.3, 2.5, -3.0, 5.5
+X0, X1, Y0, Y1 = -2.7, 2.7, -2.4, 5.6
 W, H = int((X1 - X0) * K), int((Y1 - Y0) * K)
 INK = (22, 20, 45)
 
 
-def P(x, y): return ((x - X0) * K, (y - Y0) * K)
+DY = [0.0]                                          # a vertical shift for the parts being painted (the body tucks up under the head)
+def P(x, y): return ((x - X0) * K, (y + DY[0] - Y0) * K)
 def blank(): return Image.new('L', (W, H), 0)
 def arr(m): return np.asarray(m, dtype=np.float32) / 255
 def poly(pts, smooth=0.0):
@@ -76,7 +77,7 @@ class Card:
         c = np.array(col, np.float32) / 255 if not isinstance(col, np.ndarray) else col[y0:y1, x0:x1]
         m3 = m[y0:y1, x0:x1, None]; self.rgb[y0:y1, x0:x1] = self.rgb[y0:y1, x0:x1] * (1 - m3) + (c if c.ndim == 3 else c[None, None, :]) * m3
         self.a[y0:y1, x0:x1] = np.maximum(self.a[y0:y1, x0:x1], m[y0:y1, x0:x1])
-    def shape(self, m, col, ink=.06, shade=.12, light=(-.6, -.8), clip=None):
+    def shape(self, m, col, ink=.06, shade=.12, light=(-.6, -.8), clip=None, cel=None):
         """Their recipe for one shape: an ink line all round, a flat fill, the faintest light-to-dark drift across it."""
         if clip is not None: m = m * clip
         if ink: self.put(grow(m, ink) if clip is None else grow(m, ink) * grow(clip, ink), INK)
@@ -90,6 +91,8 @@ class Card:
             g = np.clip(g, -1, 1)[..., None]; cool = np.array([.88, .92, 1.08], np.float32)
             sub = np.where(g > 0, sub * (1 + shade * .6 * g), sub * (1 + shade * g) * (1 + (cool - 1) * (-g)))
         fill[y0:y1, x0:x1] = np.clip(sub, 0, 1); self.put(m, fill)
+        if cel:                                              # their shading: one flat darker tone with a hard edge, on the side away from the light
+            dx, dy, sc = cel; sh = m * (1 - np.roll(np.roll(m, int(dx * K), axis=1), int(dy * K), axis=0)); self.put(sh, sc)
     def line(self, pts, w, col=INK, w1=None): self.put(tube(pts, w, w1), col)
     def save(self, path):
         rgba = np.dstack([np.clip(self.rgb, 0, 1), self.a]); im = Image.fromarray((rgba * 255).astype(np.uint8), 'RGBA').resize((W // SS, H // SS), Image.LANCZOS)
@@ -123,72 +126,88 @@ def hand_open(c, cx, cy, s=1.0, skin=(247, 214, 170)):
     c.line([(cx - .16 * s, cy + .2 * s), (cx, cy + .13 * s), (cx + .16 * s, cy + .2 * s)], .028 * s, (70, 80, 120))
 
 
-def surgeon():
-    """The surgeon with the spotted fur hat, in the creator's drawing (their frame: docs/ref/op10/creator_living_world.mp4 at 18.4 s)."""
-    c = Card(); SKIN = (247, 214, 170); NAVY, NAVY2, TRIM = (30, 42, 112), (22, 30, 84), (116, 140, 226); YEL = (246, 192, 22); BLK = (24, 22, 38)
-    top = (-.5, -.86)
-    # legs and the back of the coat
-    c.shape(poly([(-1.2, 1.7), (1.15, 1.7), (1.3, 5.4), (-1.38, 5.4)], .08), NAVY2, shade=.1)
-    for sx in (-1, 1): c.shape(poly([(sx * .12, 3.15), (sx * .58, 3.15), (sx * .56, 5.4), (sx * .16, 5.4)], .04), SKIN, ink=.05, shade=.1, light=(-.9, -.3))
-    # torso: black collar, yellow top with the grinning roundel, black shorts
-    c.shape(poly([(-.66, .6), (.66, .6), (.66, 3.3), (-.66, 3.3)], .1), BLK, shade=.0)
-    c.shape(poly([(-.5, 1.34), (.5, 1.34), (.5, 3.0), (-.5, 3.0)], .03), YEL, ink=.0, shade=.1)
-    c.line([(-.34, 1.02), (0, 1.2), (.34, 1.02)], .022, (96, 92, 118))
-    lx, ly = 0.0, 1.9
-    for a in (0.5, 2.64, 3.64, 5.78): c.line([(lx, ly), (lx + math.cos(a) * .44, ly + math.sin(a) * .44)], .07, BLK); c.put(ell(lx + math.cos(a) * .46, ly + math.sin(a) * .46, .06, .06), BLK)
+def blob(cx, cy, rx, ry, seed):
+    """An irregular blotch (the hat's spots): a wobbly ellipse."""
+    pts = []
+    for i in range(40):
+        t = i / 40 * 2 * math.pi; w = 1 + .07 * math.sin(3 * t + seed) + .04 * math.sin(5 * t + seed * 2.3); pts.append((cx + math.cos(t) * rx * w, cy + math.sin(t) * ry * w))
+    return poly(pts, .015)
+def eye2(c, cx, cy, sx):
+    """Their eye, measured on a close-up: a heavy, nearly flat lash line with three flicks at the outer corner, a grey iris
+    half hidden under it with a dark pupil and a glint, a faint lower lid, and a purple arc under the eye."""
+    wh = poly([(cx - sx * .3, cy + .03), (cx - sx * .13, cy - .04), (cx + sx * .15, cy - .045), (cx + sx * .32, cy + .005), (cx + sx * .13, cy + .07), (cx - sx * .13, cy + .072)], .012)
+    c.put(wh, (226, 228, 238)); ix = cx + sx * .02
+    c.put(ell(ix, cy + .005, .118, .124) * wh, (118, 124, 142)); c.put(ell(ix, cy + .005, .062, .066) * wh, (26, 24, 40)); c.put(ell(ix - .06, cy - .05, .03, .03) * wh, (250, 250, 255))
+    c.line([(cx - sx * .33, cy + .04), (cx - sx * .15, cy - .06), (cx + sx * .13, cy - .078), (cx + sx * .34, cy - .005)], .066, INK, .058)
+    for (ax, ay, bx, by, w) in ((.33, -.01, .44, -.085, .034), (.26, -.05, .36, -.145, .03), (.17, -.072, .24, -.165, .028)): c.line([(cx + sx * ax, cy + ay), (cx + sx * bx, cy + by)], w, INK, .012)
+    c.line([(cx - sx * .24, cy + .095), (cx, cy + .118), (cx + sx * .24, cy + .085)], .018, (40, 30, 60), .012)
+    c.line([(cx - sx * .28, cy + .19), (cx - sx * .02, cy + .25), (cx + sx * .26, cy + .19)], .024, (122, 72, 122), .014)
+
+
+def surgeon(part='body'):
+    """The surgeon with the spotted fur hat as a FLAT card in the creator's drawing, measured on their frame
+    (docs/ref/op10/creator_living_world.mp4 at 18.4 s; 1 unit = the face's half-width). His sword is a 3D model in the
+    scene, so it is not painted here; the fist that grips it is its own small card ('fist') that sits in front of the sword."""
+    c = Card(); SKIN, SKIN_S = (247, 214, 170), (214, 170, 140); NAVY, NAVY2, TRIM = (30, 44, 118), (19, 26, 76), (120, 146, 232); YEL = (246, 192, 22); BLK = (24, 22, 38)
+    WHITE, LAV = (242, 242, 250), (184, 186, 222)
+    DY[0] = -.26
+    if part == 'fist':
+        c.shape(ell(-1.2, 3.35, .31, .29), SKIN, ink=.055, shade=0, cel=(-.07, -.05, SKIN_S))
+        for k in range(3): c.line([(-1.34 + k * .13, 3.2), (-1.32 + k * .13, 3.4)], .022, (130, 100, 92))
+        DY[0] = 0.0; return c
+    # the back of the coat and the legs
+    c.shape(poly([(-1.25, 1.5), (1.25, 1.5), (1.5, 5.6), (-1.5, 5.6)], .08), NAVY2, shade=0)
+    for sx in (-1, 1): c.shape(poly([(sx * .13, 3.8), (sx * .6, 3.8), (sx * .58, 5.6), (sx * .17, 5.6)], .04), SKIN, ink=.05, shade=0, cel=(.1, 0, SKIN_S))
+    # torso: black collar and shorts, yellow top with the grinning roundel
+    c.shape(poly([(-.64, .75), (.64, .75), (.64, 3.95), (-.64, 3.95)], .1), BLK, shade=0)
+    c.shape(poly([(-.49, 1.95), (.49, 1.95), (.49, 3.67), (-.49, 3.67)], .03), YEL, ink=0, shade=0, cel=(.12, 0, (214, 150, 16)))
+    c.line([(-.36, 1.25), (0, 1.45), (.36, 1.25)], .02, (96, 92, 118))
+    lx, ly = 0.0, 2.3
+    for a in (0.5, 2.64, 3.64, 5.78): c.line([(lx, ly), (lx + math.cos(a) * .43, ly + math.sin(a) * .43)], .07, BLK); c.put(ell(lx + math.cos(a) * .45, ly + math.sin(a) * .45, .06, .06), BLK)
     c.put(ell(lx, ly, .27, .27), BLK); c.put(ell(lx, ly, .2, .2), YEL)
     for sx in (-1, 1): c.put(ell(lx + sx * .075, ly - .05, .028, .04), BLK)
     c.line([(lx - .11, ly + .03), (lx - .05, ly + .1), (lx + .05, ly + .1), (lx + .11, ly + .03)], .03, BLK)
-    # the long coat: two round-shouldered front panels, a lighter trim line down the opening, a turned collar, a lit outer edge
+    # the coat: two round-shouldered panels hanging open, darker toward the outside, a light trim down the opening
     for sx in (-1, 1):
-        c.shape(poly([(sx * .5, .95), (sx * 1.0, .92), (sx * 1.28, 1.5), (sx * 1.36, 5.4), (sx * .56, 5.4), (sx * .48, 2.2)], .1), NAVY, shade=.16)
-        c.line([(sx * .53, 1.4), (sx * .5, 2.4), (sx * .58, 5.35)], .034, TRIM)
-        c.line([(sx * .9, 2.2), (sx * .95, 3.6), (sx * .98, 5.3)], .022, NAVY2)
-        c.shape(poly([(sx * .42, .7), (sx * 1.08, .96), (sx * .86, 1.66), (sx * .5, 1.36)], .05), (40, 56, 140), ink=.045, shade=.1)
-    c.line([(-1.36, 1.9), (-1.42, 3.6), (-1.44, 5.3)], .03, TRIM)
-    # the raised arm (screen right): a thick sleeve tube up to an open hand
-    c.shape(tube([(.98, 1.3), (1.26, .4), (1.52, -.5)], .56, .5), NAVY, ink=.06, shade=.16)
-    c.line([(1.02, .9), (1.2, .3), (1.36, -.3)], .028, NAVY2)
-    # hair framing the face, then the head: a wide rounded square
-    c.shape(squircle(0, -.02, 1.17, .88, 3.6), (20, 18, 34), ink=.05, shade=0)
-    c.shape(squircle(0, .02, 1.03, .8, 3.4), SKIN, ink=.045, shade=.07)
-    c.put(poly([(-.17, .58), (.17, .58), (.03, .8), (-.03, .8)], .012), BLK)                                  # goatee
-    c.line([(-.2, .36), (-.06, .44), (.1, .42), (.26, .3)], .045, INK, .032)                                  # the smirk: one smooth curve
-    eye(c, -.47, -.02, 1.0, -1); eye(c, .47, -.05, 1.0, 1)
-    # the hat: a wide flattened white dome with dark blotches, and a rope of fur beads round the brow
-    dome = poly([(-1.22, -.4), (-1.26, -1.0), (-1.0, -1.5), (-.45, -1.72), (.35, -1.72), (.95, -1.48), (1.2, -1.0), (1.18, -.42)], .16)
-    c.shape(dome, (238, 238, 248), ink=.065, shade=.24, light=(-.3, -1.0))
-    for (bx, by, rx, ry, rot) in ((-.62, -1.3, .14, .1, .3), (-.1, -1.42, .18, .1, 0), (.46, -1.4, .16, .1, -.2), (-.9, -.92, .17, .12, .2), (-.36, -.98, .21, .13, .1),
-                                  (.2, -1.02, .21, .13, -.05), (.74, -1.0, .18, .12, -.2), (-.62, -.62, .18, .1, 0), (-.05, -.64, .21, .11, 0), (.52, -.66, .2, .11, 0), (1.0, -.7, .1, .1, 0)):
-        c.put(ell(bx, by, rx, ry, rot) * dome, (32, 26, 40)); c.put(ell(bx - rx * .3, by - ry * .35, rx * .3, ry * .2, rot) * dome, (74, 66, 90))
+        pan = poly([(sx * .5, 1.2), (sx * 1.0, 1.12), (sx * 1.34, 1.6), (sx * 1.52, 5.6), (sx * .64, 5.6), (sx * .5, 2.6)], .1)
+        c.shape(pan, NAVY, ink=.055, shade=0, cel=(-sx * .16, 0, NAVY2))
+        c.line([(sx * .54, 1.7), (sx * .52, 2.8), (sx * .66, 5.55)], .034, TRIM); c.line([(sx * .95, 2.6), (sx * 1.02, 4.0), (sx * 1.08, 5.5)], .02, NAVY2)
+    c.line([(-1.5, 2.6), (-1.56, 4.0), (-1.58, 5.5)], .03, TRIM)
+    for sx in (-1, 1):                                                                                       # the turned collar with its jagged edge
+        c.shape(poly([(sx * .34, .88), (sx * 1.18, 1.08), (sx * 1.24, 1.42), (sx * 1.02, 1.3), (sx * .92, 1.62), (sx * .74, 1.42), (sx * .62, 1.86), (sx * .44, 1.5)], .012),
+                (44, 62, 150), ink=.05, shade=0, cel=(-sx * .08, -.04, (30, 44, 118)))
+    # the raised arm (screen right), a thick sleeve
+    arm = tube([(1.22, 1.32), (1.52, .5), (1.8, -.36)], .58, .5)
+    c.shape(arm, NAVY, ink=.055, shade=0, cel=(.12, -.03, NAVY2)); c.line([(1.2, .7), (1.38, .1), (1.56, -.42)], .028, TRIM)
+    DY[0] = 0.0
+    # hair, then the face: a round ball, shadowed down the screen-left side
+    c.shape(ell(0, -.04, 1.13, 1.05), (22, 20, 38), ink=.045, shade=0)
+    c.shape(ell(0, -.02, .97, 1.0), SKIN, ink=.035, shade=0, cel=(.13, -.03, SKIN_S))
+    c.put(poly([(-.13, .76), (.13, .76), (.05, .95), (-.05, .95)], .012), BLK)                                # goatee
+    c.line([(-.17, .46), (-.04, .52), (.1, .5), (.24, .4)], .052, INK, .04)                                   # the smirk
+    eye2(c, -.5, -.03, -1); eye2(c, .5, -.03, 1)
+    # the hat: a wide lumpy white dome with dark blotches, and a rope of fur beads over the brow
+    dome = poly([(-1.34, -.46), (-1.42, -1.05), (-1.22, -1.58), (-.72, -1.94), (0, -2.04), (.72, -1.94), (1.22, -1.58), (1.42, -1.05), (1.36, -.46)], .2)
+    c.shape(dome, WHITE, ink=.065, shade=0, cel=(.1, -.16, LAV))
+    for k, (bx, by, rx, ry) in enumerate(((-.32, -1.72, .19, .11), (.28, -1.72, .19, .11), (-.84, -1.34, .22, .15), (-.22, -1.36, .25, .16), (.4, -1.36, .24, .16), (.95, -1.32, .2, .15),
+                                         (-1.02, -.92, .2, .14), (-.44, -.94, .26, .15), (.18, -.95, .26, .15), (.8, -.93, .23, .15), (1.24, -.9, .1, .12))):
+        b = blob(bx, by, rx, ry, k * 1.7) * dome; c.put(b, (30, 24, 38)); c.put(ell(bx - rx * .35, by - ry * .4, rx * .26, ry * .18) * b, (78, 70, 96))
     n = 11
     for i in range(n):
-        u = i / (n - 1); bx = -1.2 + u * 2.14; by = -.38 + .08 * math.sin(u * math.pi) - .05 * u
-        c.shape(ell(bx, by, .15, .17, .25), (242, 242, 250), ink=.045, shade=.26, light=(-.3, -1.0))
-        c.line([(bx - .07, by - .1), (bx + .02, by), (bx + .05, by + .12)], .028, INK, .012)
-    c.shape(ell(1.16, -.5, .22, .21), (242, 242, 250), ink=.05, shade=.26, light=(-.3, -1.0))
-    for sx, ex, ey in ((-1, -1.1, .1), (1, 1.06, .06)):                                                       # two gold rings in each ear
+        u = i / (n - 1); bx = -1.36 + u * 2.42; by = -.47 + .07 * math.sin(u * math.pi) - .03 * u
+        c.shape(ell(bx, by, .17, .2, .3), WHITE, ink=.05, shade=0, cel=(.03, -.09, LAV)); c.line([(bx - .09, by - .1), (bx - .01, by + .02), (bx + .04, by + .15)], .03, INK, .012)
+    c.shape(ell(1.33, -.52, .24, .23), WHITE, ink=.055, shade=0, cel=(.05, -.1, LAV))
+    for sx in (-1, 1):                                                                                       # two gold rings in each ear
         for k in (0, 1):
-            ring = ell(ex + sx * .02 * k, ey + .14 * k, .08, .08); c.put(grow(ring, .028), INK); c.put(ring, (242, 190, 40)); c.put(ell(ex + sx * .02 * k, ey + .14 * k, .036, .036), (20, 18, 34))
-    # the sword: a long black scabbard with white crosses, gold guard, fur tuft, wrapped hilt
-    sx_ = lambda y: -1.42 + (y + 1.17) * .095
-    c.shape(tube([(sx_(-2.85), -2.85), (sx_(-1.2), -1.2)], .13), (232, 232, 240), ink=.04, shade=.1)
-    for k in range(9): y = -2.75 + k * .17; c.line([(sx_(y) - .06, y), (sx_(y) + .06, y + .09)], .035, BLK)
-    c.shape(tube([(sx_(-1.0), -1.0), (sx_(5.4), 5.4)], .16), (26, 24, 40), ink=.035, shade=0)
-    for k in range(8):
-        y = -.2 + k * .74; x = sx_(y)
-        for a in (.78, -.78): c.line([(x - math.cos(a) * .045, y - math.sin(a) * .045), (x + math.cos(a) * .045, y + math.sin(a) * .045)], .02, (240, 240, 250))
-    c.shape(tube([(-1.84, -1.2), (-1.04, -1.14)], .1), (240, 190, 40), ink=.04, shade=.15); c.shape(ell(sx_(-1.17), -1.17, .11, .1), (250, 214, 90), ink=.035, shade=.1)
-    c.shape(poly([(-1.72, -.84), (-1.58, -.96), (-1.36, -.9), (-1.2, -.97), (-1.14, -.78), (-1.26, -.66), (-1.5, -.7), (-1.66, -.66)], .05), (242, 242, 250), ink=.045, shade=.22)
-    # the hanging arm (screen left): a round shoulder bulging out, and its fist round the scabbard
-    c.shape(tube([(-1.12, 1.32), (-1.42, 2.1), (-1.2, 2.9)], .64, .52), NAVY, ink=.06, shade=.18)
-    c.line([(-1.62, 1.75), (-1.68, 2.2), (-1.56, 2.7)], .028, TRIM)
-    c.shape(ell(-1.08, 3.05, .3, .27), SKIN, ink=.05, shade=.1)
-    for k in range(3): c.line([(-1.24 + k * .13, 2.9), (-1.22 + k * .13, 3.08)], .022, (130, 100, 92))
-    hand_open(c, 1.62, -.86, .82, (244, 234, 228))
-    return c
+            ring = ell(sx * 1.14 + sx * .02 * k, .16 + .15 * k, .082, .082); c.put(grow(ring, .028), INK); c.put(ring, (242, 190, 40)); c.put(ell(sx * 1.14 + sx * .02 * k, .16 + .15 * k, .038, .038), (20, 18, 34))
+    DY[0] = -.26
+    # the hanging arm (screen left): a round shoulder bulging out past the coat
+    c.shape(tube([(-1.32, 1.4), (-1.74, 2.3), (-1.32, 3.12)], .62, .52), NAVY, ink=.055, shade=0, cel=(-.14, .0, NAVY2))
+    c.line([(-1.96, 1.95), (-2.02, 2.35), (-1.9, 2.8)], .028, TRIM)
+    hand_open(c, 1.9, -.84, .84, (246, 236, 230))
+    DY[0] = 0.0; return c
 
 
-LOOKS = {'surgeon': surgeon}
+LOOKS = {'surgeon': surgeon, 'surgeon_fist': lambda: surgeon('fist')}
 if __name__ == '__main__':
     LOOKS[sys.argv[1]]().save(sys.argv[2])

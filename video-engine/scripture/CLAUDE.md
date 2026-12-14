@@ -52,6 +52,10 @@ Read `docs/motion-analysis.md` before writing shots. In short:
       breathing bob, weight shifts, nod beats; wobble lines, glints, ground rings. Acts are the shot acts (talk, point, raise,
       wave, cheer, laugh, shrug, cross, hips, fists, pocket, salute, punch, recoil, hop, charge, flex, nod, shock...), a new one
       every 0.6-1 s, chosen for the words. Motion capture stays only as an opt-in (`"mocap": 1`).
+    - **Characters are flat; only props are 3D** (user: "Who told you to make it 3d", "I said only the sword was 3d"). To match
+      the anime creator's drawing use `tools/crcard.py` (measured on their frames: round face, hard cel shadow, heavy lash
+      line, hat wider than the face, thick navy ink, no sticker border) and put swords and similar props in the scene as
+      3D models (`tools/blender/cr3d.py` shows the layering: card, prop in front, gripping fist card in front of the prop).
     - **Faces act**: heads are painted with no face; eyes, lids, pupils, brows and mouth are separate animated parts
       (`FACES`, `face_at()`). Every action carries an expression; faces swap in 2 frames; blinks are automatic.
     - **Motion is fluid**: every channel goes through a spring (overshoot, settle, head lag) with a pre-roll; a new action
