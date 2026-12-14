@@ -111,8 +111,43 @@ ARM_R, LEG_R, LINE = RIG.get('ARM_R', .062), RIG.get('LEG_R', .07), RIG.get('LIN
 def tube(name, r, mat, depth):
     cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r * U; cu.bevel_resolution = 6; cu.use_fill_caps = True
     sp = cu.splines.new('BEZIER'); sp.bezier_points.add(2); o = link(bpy.data.objects.new(name, cu)); o.data.materials.append(mat); o.parent = root; o.location = (0, -depth * U, 0); return o, sp
+def bez_pts(A, J, B, n=12):
+    """The limb's path: two cubic segments through the joint, end handles a third of the bone, a rounded bend at the joint."""
+    mn = min(math.dist(A, J), math.dist(J, B)) * .22; d = (B[0] - A[0], B[1] - A[1]); L_ = math.hypot(*d) or 1; d = (d[0] / L_, d[1] / L_)
+    segs = ((A, (A[0] + (J[0] - A[0]) * .33, A[1] + (J[1] - A[1]) * .33), (J[0] - d[0] * mn, J[1] - d[1] * mn), J),
+            (J, (J[0] + d[0] * mn, J[1] + d[1] * mn), (B[0] + (J[0] - B[0]) * .33, B[1] + (J[1] - B[1]) * .33), B))
+    out = []
+    for k, (p0, p1, p2, p3) in enumerate(segs):
+        for i in range(n + (1 if k else 0)):
+            t = i / n; u = 1 - t
+            if k and i == 0: continue
+            out.append(tuple(u ** 3 * p0[j] + 3 * u * u * t * p1[j] + 3 * u * t * t * p2[j] + t ** 3 * p3[j] for j in (0, 1)))
+    return out
+class Ribbon:
+    """A limb drawn FLAT (user: "i hate how the arms and legs are 3d"): a strip of colour along the path, tapering from r0 to
+    r1, round ends, and the same strip a line-width wider in ink just behind it. Rebuilt for every rendered frame."""
+    def __init__(self, name, r, mat, depth):
+        self.r0, self.r1 = (r, r) if isinstance(r, (int, float)) else tuple(r); self.depth = depth; self.path = {}; self.objs = []
+        for nm, m_, g, dz in ((name + '_line', FLATINK, LINE, -.012), (name, mat, 0, 0)):
+            me = bpy.data.meshes.new(nm); o = link(bpy.data.objects.new(nm, me)); me.materials.append(m_); o.parent = root; o.visible_shadow = False; self.objs.append((o, g, dz))
+    def key(self, A, J, B, f): self.path[f] = (A, J, B)
+    def build(self, f):
+        pts = bez_pts(*self.path[f]); n = len(pts)
+        for o, g, dz in self.objs:
+            Y = Vector((0, -(self.depth + dz) * U, 0)); vs, fs = [], []
+            for i, p in enumerate(pts):
+                q0, q1 = pts[max(0, i - 1)], pts[min(n - 1, i + 1)]; tx, ty = q1[0] - q0[0], q1[1] - q0[1]; tl = math.hypot(tx, ty) or 1; nx, ny = -ty / tl, tx / tl
+                w = self.r0 + (self.r1 - self.r0) * i / (n - 1) + g
+                vs += [M(p[0] + nx * w, p[1] + ny * w) + Y, M(p[0] - nx * w, p[1] - ny * w) + Y]
+                if i: fs.append((2 * i - 2, 2 * i, 2 * i + 1, 2 * i - 1))
+            for p, w in ((pts[0], self.r0 + g), (pts[-1], self.r1 + g)):          # round ends
+                c0 = len(vs); vs.append(M(*p) + Y); k = 20
+                for j in range(k): a_ = j / k * 2 * math.pi; vs.append(M(p[0] + math.cos(a_) * w, p[1] + math.sin(a_) * w) + Y)
+                fs += [(c0, c0 + 1 + j, c0 + 1 + (j + 1) % k) for j in range(k)]
+            me = o.data; me.clear_geometry(); me.from_pydata([tuple(v) for v in vs], [], fs); me.update()
+RIBBONS = []
 def limb(name, r, mat, depth):
-    f = tube(name, r, mat, depth); l = tube(name + '_line', r + LINE, FLATINK, depth - (2 * LINE + .01)); l[0].visible_shadow = False; return (f, l)      # the line just behind: shows only at the edges, stays in front of the body card
+    rb = Ribbon(name, r, mat, depth); RIBBONS.append(rb); return rb
 def disc(name, rx, ry, mat, depth, line=LINE):
     out = []
     for m_, g, dz in ((FLATINK, line, -.004), (mat, 0, 0)):
@@ -157,14 +192,14 @@ BEATS = [   # frame, hand targets, lean (deg, + leans right), squash, face
 if LOOK == 'surgeon':   # the room: calm, sword held upright at his side; the free hand rises palm up, a small orb, then the dome
     SW0, SW1 = (-1.12, FEET - .02), (-1.42, -2.45)                           # sword tip on the ground, the hilt up past the hat (his frame)
     def sword_x(y): return SW0[0] + (SW1[0] - SW0[0]) * (y - SW0[1]) / (SW1[1] - SW0[1])
-    GRIP = (sword_x(2.45) + .04, 2.45)
-    FREE = (1.08, 2.66)
+    GRIP = (sword_x(3.42) + .04, 3.42)      # low on the sword: the arm hangs nearly straight
+    FREE = (1.06, 3.46)
     REST = dict(hand={-1: GRIP, 1: FREE}, lean=0, squash=1, hop=0, tilt=0, face='cool'); TALK_ALT, LIDDED = 'cool', ('cool', 'smug', 'talk', 'focus')
     BEATS = [(0, dict()),
-             (20, dict(hand={1: (1.7, .55)}, lean=2, tilt=-3, face='focus')),
-             (34, dict(hand={1: (1.62, -.1)}, lean=2, tilt=-1, face='talk')),
-             (42, dict(hand={1: (1.58, -.35)}, lean=-3, tilt=4, face='focus', squash=1.03)),
-             (62, dict(hand={1: (1.62, -.2)}, lean=-1, tilt=6, face='smug')),
+             (20, dict(hand={1: (2.15, .85)}, lean=2, tilt=-3, face='focus')),
+             (34, dict(hand={1: (1.95, -.45)}, lean=2, tilt=-1, face='talk')),
+             (42, dict(hand={1: (1.9, -.75)}, lean=-3, tilt=4, face='focus', squash=1.03)),
+             (62, dict(hand={1: (1.95, -.6)}, lean=-1, tilt=6, face='smug')),
              (80, dict(hand={1: FREE}, lean=0, tilt=4, face='smug'))]
 def pose_at(f):
     """Each beat: 3 frames of anticipation the other way, a 5-frame snap with 8% overshoot, a settle."""
@@ -205,7 +240,7 @@ for f in range(1, NF + 1):
         S = body_pt(SHOULDER[s]); T = p['hand'][s]
         if p.get('wave') and s == 1: T = (T[0] + .2 * math.sin(f * .7), T[1])
         E, T = ik2(S, T, A1, A2, s)
-        (fo, fsp), (lo, lsp) = arms[s]; set_bezier(fsp, S, E, T, f); set_bezier(lsp, S, E, T, f)
+        arms[s].key(S, E, T, f)
         if isinstance(hands[s], dict):
             fd = (T[0] - E[0], T[1] - E[1]); phi = math.atan2(fd[0], fd[1]); use = 'fist' if (LOOK == 'surgeon' and s == -1) else 'open'
             for k, o in hands[s].items():
@@ -215,7 +250,7 @@ for f in range(1, NF + 1):
             for o in hands[s]: o.location = M(*T) + Vector((0, -o['d'], 0)); o.keyframe_insert('location', frame=f)
         H = body_pt(HIPJ[s]); Fp = (HIPJ[s][0] + s * .04, FEET)
         K, Fp = ik2(H, Fp, L1, L2, s)
-        (fo, fsp), (lo, lsp) = legs[s]; set_bezier(fsp, H, K, Fp, f); set_bezier(lsp, H, K, Fp, f)
+        legs[s].key(H, K, Fp, f)
         for o in feet[s]: o.location = M(Fp[0] + s * .1, Fp[1] - .06) + Vector((0, -o['d'], 0)); o.keyframe_insert('location', frame=f)
 
 # ---------------- props and powers
@@ -295,5 +330,6 @@ sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = .15; s
 frames = [int(x) for x in FR.split(',')] if ',' in FR or '-' not in FR else list(range(int(FR.split('-')[0]), int(FR.split('-')[1]) + 1))
 for f in frames:
     if os.path.exists(os.path.join(OUT, 'f%03d.png' % f)): continue
+    for rb in RIBBONS: rb.build(f)
     sc.frame_set(f); sc.render.filepath = os.path.join(OUT, 'f%03d.png' % f); bpy.ops.render.render(write_still=True); print('frame', f, flush=True)
 print('ALL DONE')

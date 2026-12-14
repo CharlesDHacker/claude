@@ -51,25 +51,34 @@ def blob(c, bx, by, rx, ry, seed):
 
 def head(out):
     c = Canvas(-1.4, 1.4, -1.3, 1.25)
-    hair = c.poly([(-1.12, -.7), (1.12, -.7), (1.16, .1), (1.06, .52), (.9, .66), (-.9, .66), (-1.06, .52), (-1.16, .1)], .06)
+    hair = c.poly([(-1.02, -.7), (1.02, -.7), (1.04, .1), (.96, .5), (.84, .62), (-.84, .62), (-.96, .5), (-1.04, .1)], .05)
     part(c, hair, HAIR, amt=.1, lite=.04)
-    face = sq(c, 0, .02, 1.0, .92, 2.3, taper=.1)
+    face = sq(c, 0, .06, .9, 1.0, 2.2, taper=.24)            # longer than wide, the jaw narrowing to the chin
     part(c, face, SKIN, ink=.02, light=(.6, -.7), amt=.13)
     for sx in (-1, 1):
         for dy in (.22, .4):
-            ring = c.ell(sx * 1.04, dy, .075, .085) * (1 - c.ell(sx * 1.04, dy, .042, .05)); c.put(c.grow(ring, .014), LINE_C); c.put(ring, GOLD)
-    gt = c.poly([(-.12, .86), (.14, .86), (.08, 1.08), (.0, 1.13), (-.07, 1.06)], .012); c.put(gt, HAIR)
-    for ex in (-.42, .42):                                                       # soft shadows under the eyes
-        c.put(ndi.gaussian_filter(c.stroke([(ex - .2, .3), (ex, .35), (ex + .2, .29)], .06, taper=True), .016 * K) * face * .55, mix(SKIN, (120, 96, 130), .45))
+            ring = c.ell(sx * .94, dy, .07, .08) * (1 - c.ell(sx * .94, dy, .04, .048)); c.put(c.grow(ring, .014), LINE_C); c.put(ring, GOLD)
+    gt = c.poly([(-.1, .96), (.12, .96), (.07, 1.18), (.01, 1.22), (-.05, 1.16)], .012); c.put(c.grow(gt, .012), LINE_C); c.put(gt, HAIR)
+    for sx, ex in ((-1, -.38), (1, .38)):                                        # his tired eyes: two dark lines under each, no blush
+        c.put(c.stroke([(ex - sx * .17, .24), (ex, .27), (ex + sx * .17, .21)], .022, taper=True) * face, mix(SKIN, (60, 50, 70), .55))
+        c.put(c.stroke([(ex - sx * .1, .31), (ex + sx * .02, .325), (ex + sx * .13, .29)], .016, taper=True) * face, mix(SKIN, (60, 50, 70), .4))
+    c.put(c.stroke([(.02, .3), (.06, .42), (-.02, .44)], .02, taper=True) * face, mix(SKIN, (80, 60, 70), .4))                 # the nose: one small stroke
     c.save(os.path.join(out, 'head'))
 
 
 def eye(c, cx, cy, sx, lid=1.0):
-    """His eye (crcard.eye3, measured on the zoomed frame): white sliver, grey iris under a bold black lash wing with flicks.
-    lid < 1 lowers the wing over the iris (heavier lids); lid 0 = shut (a curved wing only)."""
+    """A man's eye in Kael's drawing: a narrow almond, a grey iris half under a heavy straight upper lid line (no lash flicks,
+    no wing), a short lower line. lid < 1 lowers the lid; lid 0 = shut (one flat line)."""
     if lid <= 0:
-        c.put(c.stroke([(cx - sx * .26, cy + .02), (cx, cy + .07), (cx + sx * .3, cy - .01)], .07, .03), LINE_C)
-        c.put(c.stroke([(cx + sx * .27, cy), (cx + sx * .38, cy - .06)], .03, taper=True), LINE_C); return
+        c.put(c.stroke([(cx - sx * .22, cy + .03), (cx, cy + .05), (cx + sx * .24, cy + .02)], .045, .03), LINE_C); return
+    drop = (1 - lid) * .06
+    wh = c.poly(spline([(cx - sx * .22, cy + .02), (cx - sx * .05, cy - .05), (cx + sx * .2, cy - .04), (cx + sx * .25, cy + .02), (cx + sx * .05, cy + .07), (cx - sx * .22, cy + .02)], 6), .006)
+    c.put(wh, (220, 222, 230))
+    c.put(c.ell(cx + sx * .02, cy + .01, .085, .085) * wh, (108, 112, 132)); c.put(c.ell(cx + sx * .02, cy + .015, .042, .045) * wh, (24, 22, 36)); c.put(c.ell(cx + sx * .0 - .03, cy - .01, .016, .016) * wh, (236, 238, 248))
+    c.put(c.poly([(cx - sx * .3, cy - .3), (cx + sx * .34, cy - .3), (cx + sx * .3, cy - .03 + drop), (cx - sx * .26, cy - .01 + drop)], .006) * c.grow(wh, .03), SKIN)   # the heavy lid
+    c.put(c.stroke([(cx - sx * .24, cy + .01 + drop * .6), (cx - sx * .02, cy - .04 + drop), (cx + sx * .27, cy - .03 + drop * .8)], .05, .035), LINE_C)       # the upper lid line
+    c.put(c.stroke([(cx - sx * .12, cy + .075), (cx + sx * .12, cy + .065)], .016, taper=True), LINE_C)
+    return
     drop = (1 - lid) * .07
     wh = c.ell(cx + sx * .02, cy + .04, .24, .085, -sx * .1); c.put(wh, (214, 218, 232))
     iris = c.ell(cx + sx * .03, cy + .04, .11, .105) * c.grow(wh, .03); c.put(iris, (118, 124, 150)); c.put(c.ell(cx + sx * .03, cy + .045, .055, .058), (26, 24, 40))
@@ -84,18 +93,20 @@ def eye(c, cx, cy, sx, lid=1.0):
 
 
 FACES = {'cool': dict(lid=.55, mouth='flat'), 'smug': dict(lid=.5, mouth='smirk'), 'talk': dict(lid=.6, mouth='open'),
-         'grin': dict(lid=.45, mouth='grin'), 'blink': dict(lid=0, mouth='flat'), 'focus': dict(lid=.75, mouth='flat')}
+         'grin': dict(lid=.45, mouth='grin'), 'blink': dict(lid=0, mouth='flat'), 'focus': dict(lid=.75, mouth='flat', brow=.08)}
 def face(out, name, f):
     c = Canvas(-1.4, 1.4, -1.3, 1.25)
-    for sx, ex in ((-1, -.42), (1, .42)): eye(c, ex, .1, sx, f['lid'])
+    for sx, ex in ((-1, -.38), (1, .38)):
+        eye(c, ex, .1, sx, f['lid'])
+        c.put(c.stroke([(ex - sx * .16, -.11 + f.get('brow', .04)), (ex + sx * .22, -.17)], .065, .04), LINE_C)
     m = f['mouth']
-    if m == 'flat': c.put(c.stroke([(-.18, .6), (.02, .62), (.2, .58)], .05, .03), LINE_C)
-    elif m == 'smirk': c.put(c.stroke([(-.12, .56), (.02, .63), (.17, .6), (.32, .47)], .066, .03), LINE_C)    # one brush stroke, the right corner up
+    if m == 'flat': c.put(c.stroke([(-.16, .66), (.02, .665), (.18, .65)], .04, .028), LINE_C)
+    elif m == 'smirk': c.put(c.stroke([(-.14, .65), (.04, .68), (.2, .64), (.3, .56)], .045, .028), LINE_C)    # one brush stroke, the right corner up
     elif m == 'open':
-        mo = c.poly(spline([(-.16, .56), (0, .55), (.2, .52), (.14, .66), (0, .7), (-.13, .64), (-.16, .56)], 6), .01); c.put(c.grow(mo, .024), LINE_C); c.put(mo, (60, 26, 40))
+        mo = c.poly(spline([(-.14, .64), (0, .63), (.18, .61), (.12, .73), (0, .76), (-.11, .72), (-.14, .64)], 6), .01); c.put(c.grow(mo, .024), LINE_C); c.put(mo, (60, 26, 40))
     elif m == 'grin':
-        mo = c.poly(spline([(-.26, .52), (0, .56), (.32, .44), (.22, .64), (0, .72), (-.2, .64), (-.26, .52)], 6), .01); c.put(c.grow(mo, .024), LINE_C); c.put(mo, (60, 26, 40))
-        c.put(c.poly([(-.22, .53), (.3, .46), (.27, .54), (-.2, .6)], .005) * mo, (250, 248, 244))
+        mo = c.poly(spline([(-.22, .62), (0, .65), (.28, .55), (.2, .72), (0, .78), (-.17, .72), (-.22, .62)], 6), .01); c.put(c.grow(mo, .024), LINE_C); c.put(mo, (60, 26, 40))
+        c.put(c.poly([(-.2, .62), (.27, .56), (.25, .63), (-.18, .68)], .005) * mo, (250, 248, 244))
     c.save(os.path.join(out, 'face_' + name), relief=False)
 
 
@@ -117,7 +128,7 @@ def hat(out):
 
 def body(out):
     """Torso and coat front (depth 0) and the coat's back panel (its own card, behind the legs)."""
-    c = Canvas(-1.6, 1.6, .5, 4.2)
+    c = Canvas(-1.6, 1.6, .5, 4.75)
     torso = c.poly(spline([(-.98, 1.12), (-.7, .86), (0, .8), (.7, .86), (.98, 1.12), (1.0, 2.2), (.92, 3.02), (0, 3.06), (-.92, 3.02), (-1.0, 2.2), (-.98, 1.12)], 8), .03)
     part(c, torso, YEL, light=(.4, -.8))
     c.put(torso * c.poly([(-3, 0), (3, 0), (3, 1.22), (-3, 1.26)]), BLK)                                 # the turtleneck
@@ -129,15 +140,15 @@ def body(out):
     for sx in (-1, 1): c.put(c.ell(lx + sx * .06, ly - .045, .022, .032), BLK)
     c.put(c.stroke([(lx - .09, ly + .03), (lx, ly + .09), (lx + .09, ly + .03)], .032, taper=True), BLK)
     for sx in (-1, 1):                                                           # the open coat: a panel each side from the shoulder past the knee
-        pan = c.poly(spline([(sx * .42, .9), (sx * 1.0, .98), (sx * 1.16, 1.3), (sx * 1.2, 2.6), (sx * 1.28, 4.0), (sx * .5, 4.02), (sx * .46, 2.8), (sx * .4, 1.6), (sx * .42, .9)], 6), .04)
+        pan = c.poly(spline([(sx * .42, .9), (sx * 1.0, .98), (sx * 1.16, 1.3), (sx * 1.2, 2.6), (sx * 1.26, 4.55), (sx * .54, 4.58), (sx * .46, 2.8), (sx * .4, 1.6), (sx * .42, .9)], 6), .04)
         part(c, pan, NAVY, light=(-.3 * sx, -1), amt=.3, lite=.08)
-        c.put(c.stroke([(sx * .45, 1.0), (sx * .44, 2.6), (sx * .52, 3.98)], .026) * c.grow(pan, .01), TRIM)
-        c.put(c.stroke([(sx * .95, 2.3), (sx * 1.0, 3.2), (sx * 1.06, 3.95)], .018, taper=True) * pan, NAVY2)
+        c.put(c.stroke([(sx * .45, 1.0), (sx * .44, 2.6), (sx * .55, 4.54)], .026) * c.grow(pan, .01), TRIM)
+        c.put(c.stroke([(sx * .95, 2.3), (sx * 1.0, 3.4), (sx * 1.06, 4.5)], .018, taper=True) * pan, NAVY2)
         col = c.poly([(sx * .36, .7), (sx * .78, .8), (sx * .96, 1.12), (sx * .66, 1.06), (sx * .5, 1.5), (sx * .4, 1.04)], .01)      # the lapel, turned up by the jaw
         part(c, col, mix(NAVY, (255, 255, 255), .06), light=(.2 * sx, -1), amt=.25); c.put(c.stroke([(sx * .38, .74), (sx * .78, .83)], .024) * c.grow(col, .01), TRIM)
     c.save(os.path.join(out, 'body'))
-    b = Canvas(-1.6, 1.6, 2.0, 4.2)                                              # the coat's back panel, seen between the legs
-    back = b.poly([(-1.1, 2.3), (1.1, 2.3), (1.24, 4.0), (-1.24, 4.0)], .05); part(b, back, NAVY2, amt=.2, lite=.04)
+    b = Canvas(-1.6, 1.6, 2.0, 4.75)                                             # the coat's back panel, seen between the legs
+    back = b.poly([(-1.1, 2.3), (1.1, 2.3), (1.2, 4.55), (-1.2, 4.55)], .05); part(b, back, NAVY2, amt=.2, lite=.04)
     b.save(os.path.join(out, 'tails'))
 
 
@@ -165,7 +176,7 @@ if __name__ == '__main__':
     for nm, f in FACES.items(): face(out, nm, f)
     json.dump(dict(shirt=NAVY, pants=CREAM, skin=SKIN, look='surgeon'), open(os.path.join(out, 'colors.json'), 'w'))
     json.dump(dict(HIP=[0, 2.9], NECK=[0, .95], SHOULDER={'-1': [-.9, 1.3], '1': [.9, 1.3]}, HIPJ={'-1': [-.4, 2.85], '1': [.4, 2.85]},
-                   A=[.96, .9], L=[.86, .84], ARM_R=.21, LEG_R=.19, LINE=.026, FEET=4.62, TOP=-.93, HEIGHT=1.8, hands='cards',
-                   foot=[.32, .15], depth=dict(arm=.12, leg=-.12, tails=-.7, hat=.028, foot=.12)),
+                   A=[1.16, 1.08], L=[1.4, 1.34], ARM_R=[.2, .16], LEG_R=[.2, .15], LINE=.026, FEET=5.6, TOP=-.94, HEIGHT=1.9, hands='cards',
+                   foot=[.36, .14], flat_limbs=1, depth=dict(arm=.12, leg=-.12, tails=-.7, hat=.028, foot=.12)),
               open(os.path.join(out, 'rig.json'), 'w'))
     print('painted', out)

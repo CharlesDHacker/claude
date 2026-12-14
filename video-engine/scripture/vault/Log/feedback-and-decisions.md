@@ -330,6 +330,12 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   spotted hat with the bead band. It runs on the Rick machinery (`tools/rick/scene.py` reads the build's `rig.json`): a lit
   plank room, the sword as the only 3D prop, the room as a pale-blue dome bursting from the raised palm.
   Sheet: `docs/design/room_surgeon_kael_v1.jpg`. Name the anime creator "Kael" from now on.
+- **"He looks feminine i hate how the arms and legs are 3d and his overall body just looks short"**, **"So much errors here bro"**:
+  the lash flicks, round face and pink under-eye blush read female; the tube limbs read 3D; the legs were stubby. Now: a longer
+  face with a narrowing jaw, plain heavy-lidded eyes (straight lid line, no flicks), straight brows, two dark lines under each
+  eye, a nose stroke; limbs are FLAT drawn strips (`Ribbon` in `tools/rick/scene.py`: colour strip tapering to the wrist or
+  ankle, round ends, an ink strip just behind), never 3D tubes; long legs and arms, coat below the knee; resting arms hang
+  almost straight. Sheet: `docs/design/room_surgeon_kael_v2.jpg`.
 
 ## Standing decisions
 
