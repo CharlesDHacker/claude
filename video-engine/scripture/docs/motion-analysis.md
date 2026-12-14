@@ -97,3 +97,17 @@ fleet admiral 22-26 s) and `docs/ref/op10/creator_living_world.mp4` (lightning g
 - **Props are acted with** (the fleet admiral hangs up his coat), and floating or idle bodies keep a gentle bob.
 Implemented in `tools/blender/oldacts.py` (poses `tada`, `tadaup`, `clasp`, `palm`, `side`, `forehead`; acts of the same
 names plus `spin`) on top of the old engine's snap-and-hold timing.
+
+## The creator's coat (user: "look at the way his coat moves"), `creator_living_world.mp4` 17.5-22 s
+
+- The coat is its own layer over the body: two front panels hanging from the shoulders, open down the middle, and the
+  sleeves belong to the coat (same colour as the panels).
+- **It follows the arm.** When the arm snaps up, that side's panel is pulled up and out from the armpit: the outer edge
+  swings wide and the hem flares. On the first frame after the snap the coat is at its widest (overshoot), then it
+  narrows and settles over about 6-8 frames.
+- **It lags the body.** On a lean, a hop or a step the panels trail by a frame or two and swing past before settling.
+- **The cuff hangs.** With the forearm raised (hand to chin), a lighter-lined cuff flap hangs straight down from the
+  wrist and swings.
+- From a high camera the hem reads wider than the shoulders, so the coat has real depth in the scene.
+To build: coat panels and cuff flaps as separate spring-driven parts in the rig (pinned at the shoulder / wrist, target
+angle from the arm's lift, lag from body velocity, 10% overshoot, settle in 6-8 frames).
