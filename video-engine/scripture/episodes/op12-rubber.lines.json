@@ -1,0 +1,144 @@
+{
+ "title": "THE WEAKEST FRUIT WAS A GOD?!",
+ "subtitle": "The rubber awakening",
+ "source": "One Piece, Wano arc (ch. 1044-1049; anime ep. 1071-1076): the rubber fruit's real identity (Human-Human Fruit, Model: Nika) hidden by the World Government for 800 years and renamed; awakening on the Onigashima roof after his heart stops (drums of liberation); white hair and clothes, a ring of cloud; turns the ground to rubber, deflects the dragon's breath with it, grabs lightning, grows giant and uses the dragon as a jump rope (ch. 1045), cartoon eyes popping; after the form ends he shrivels like an old man.",
+ "voices": {
+  "nar": {
+   "name": "Clancy",
+   "voice_id": "FLpz0UhC9a7CIfUSBo6S"
+  }
+ },
+ "takes": {
+  "nar": "nar_a"
+ },
+ "lines": [
+  {
+   "id": "N01",
+   "who": "nar",
+   "say": "[excited] Luffy's fruit was called the weakest in the world. Then it woke up, and the whole world turned to rubber.",
+   "cap": [
+    "{y:His fruit}",
+    "was called {r:the weakest}",
+    "in the world.",
+    "Then it {y:woke up,}",
+    "and the {o:whole world}",
+    "{y:turned to rubber.}"
+   ]
+  },
+  {
+   "id": "N02",
+   "who": "nar",
+   "say": "For eight hundred years, the World Government hid its real name: the fruit of the Sun God, Nika.",
+   "cap": [
+    "For {o:eight hundred years,}",
+    "the {r:World Government}",
+    "{r:hid} its {y:real name:}",
+    "the fruit of",
+    "the {y:Sun God himself.}"
+   ]
+  },
+  {
+   "id": "N03",
+   "who": "nar",
+   "say": "They renamed it the Gum-Gum Fruit, so nobody would look twice.",
+   "cap": [
+    "They {r:renamed it}",
+    "the {y:Rubber-Rubber Fruit,}",
+    "so {o:nobody}",
+    "would {o:look twice.}"
+   ]
+  },
+  {
+   "id": "N04",
+   "who": "nar",
+   "say": "[serious] But on that rooftop, Luffy's heart stopped, and then it started beating like a drum.",
+   "cap": [
+    "But on {o:that rooftop,}",
+    "{y:his} {r:heart stopped,}",
+    "and then it started",
+    "{y:beating like a drum.}"
+   ]
+  },
+  {
+   "id": "N05",
+   "who": "nar",
+   "say": "[excited] His hair turned white, his clothes turned white, and a ring of cloud wrapped his neck.",
+   "cap": [
+    "His {y:hair turned white,}",
+    "his {y:clothes turned white,}",
+    "and a {o:ring of cloud}",
+    "{o:wrapped his neck.}"
+   ]
+  },
+  {
+   "id": "N06",
+   "who": "nar",
+   "say": "Now the rubber isn't just his body. He grabs the ground, and it stretches like a trampoline.",
+   "cap": [
+    "Now the {y:rubber}",
+    "isn't just {o:his body.}",
+    "He {y:grabs the ground,}",
+    "and it {o:stretches}",
+    "{o:like a trampoline.}"
+   ]
+  },
+  {
+   "id": "N07",
+   "who": "nar",
+   "say": "The dragon breathes fire, so Luffy peels the floor up like a rubber sheet and bounces it back.",
+   "cap": [
+    "{r:The dragon} {r:breathes fire,}",
+    "so {y:he} {y:peels the floor up}",
+    "like a {o:rubber sheet}",
+    "and {y:bounces it back.}"
+   ]
+  },
+  {
+   "id": "N08",
+   "who": "nar",
+   "say": "He grabs a bolt of lightning, and it bends like a rope.",
+   "cap": [
+    "He {y:grabs}",
+    "a {r:bolt of lightning,}",
+    "and it {o:bends like a rope.}"
+   ]
+  },
+  {
+   "id": "N09",
+   "who": "nar",
+   "say": "[laughs] He grows giant, swings the dragon like a jump rope, and makes Kaido's eyes pop out like an old cartoon.",
+   "cap": [
+    "He {y:grows giant,}",
+    "swings {r:the dragon}",
+    "{o:like a jump rope,}",
+    "and makes {r:his} {r:eyes pop out}",
+    "like an {y:old cartoon.}"
+   ]
+  },
+  {
+   "id": "N10",
+   "who": "nar",
+   "say": "[serious] But here's the catch: it burns his stamina so fast that when it ends, he shrivels up like an old man.",
+   "cap": [
+    "But {r:here's the catch:}",
+    "it {r:burns his stamina}",
+    "{r:so fast}",
+    "that when it ends,",
+    "he {o:shrivels up}",
+    "{o:like an old man.}"
+   ]
+  },
+  {
+   "id": "N11",
+   "who": "nar",
+   "say": "So the weakest fruit was never weak. It was hiding the funniest god in the world.",
+   "cap": [
+    "So the {r:weakest fruit}",
+    "was {y:never weak.}",
+    "It was hiding",
+    "the {y:funniest god}",
+    "{y:in the world.}"
+   ]
+  }
+ ]
+}
