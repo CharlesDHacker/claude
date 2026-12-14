@@ -144,7 +144,7 @@ def card(png, y):
     em = N('ShaderNodeEmission'); nt.links.new(im.outputs['Color'], em.inputs['Color']); tr = N('ShaderNodeBsdfTransparent'); mx = N('ShaderNodeMixShader')
     nt.links.new(im.outputs['Alpha'], mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], N('ShaderNodeOutputMaterial').inputs['Surface'])
     return obj('card', bm, m, 0, smooth=False)
-card(CARD, 0.0); card(FIST, -.3)
+card(CARD, 0.0); card(FIST, -.05)              # the fist sits between the body and the sword: the rod passes in front of it
 WHITE = cel('white', (240, 240, 250), (176, 178, 214), rim=0); GOLD = cel('gold', (246, 196, 44), (190, 130, 20), rim=0)
 # the sword, in 3D: a long black rod with white crosses, a gold cross guard, a fur tuft, a wrapped hilt, a red tassel
 A, B = Vector((-.98, -.15, -5.0)), Vector((-1.84, -.15, 3.3)); ax = (B - A).normalized(); G = A + ax * ((1.36 + 5.0) / ax.z); at = lambda t: A + ax * t
@@ -169,7 +169,7 @@ def tile(name, c1, c2, scale, mortar=.012):
     em = N('ShaderNodeEmission'); nt.links.new(br.outputs['Color'], em.inputs['Color']); nt.links.new(em.outputs[0], N('ShaderNodeOutputMaterial').inputs['Surface']); return m
 def plane(name, c, sx, sy, mat, rot=(0, 0, 0)):
     bm = bmesh.new(); vs = [bm.verts.new((x * sx, y * sy, 0)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; bm.faces.new(vs); o = obj(name, bm, mat, 0, smooth=False, loc=c); o.rotation_euler = rot; return o
-plane('wall', (0, 5.5, 3), 14, 9, tile('wall', (66, 146, 214), (26, 78, 150), 1.0), rot=(math.radians(90), 0, 0))
+plane('wall', (0, 5.5, 3), 14, 9, tile('wall', (52, 128, 200), (22, 70, 140), 1.0), rot=(math.radians(90), 0, 0))
 plane('band', (0, 5.45, -2.05), 14, .16, flat('band', (224, 238, 250)), rot=(math.radians(90), 0, 0))
 plane('wains', (0, 5.47, -3.8), 14, 1.6, tile('wains', (24, 72, 150), (14, 44, 104), 1.0), rot=(math.radians(90), 0, 0))
 plane('floor', (0, 0, -5.42), 14, 9, tile('floor', (40, 104, 176), (28, 80, 150), .8))
