@@ -359,6 +359,13 @@ Newest first. Add an entry whenever the user asks for or corrects something.
 - **"Mix both"** (Kael's sets or Rick's): real textures, sun and shadows from Rick, in Kael's colour: textures tinted vivid,
   deep blue fill, glowing practical lights (window, neon), and a finish of saturation, bloom and vignette
   (`tools/rick/grade.py`). `MOOD=mix` in `tools/rick/cutout_scene.py`; stills `docs/design/room_surgeon_mixed_set_v1.jpg`.
+- **"Now try making a new person"**: the poison warden for the next video, from the wiki's description (huge, mandrill-like face
+  with sharp teeth and a thick beard, devil horns over short black twintails, bat wings, black many-buttoned suit over a red
+  shirt, rope over the right shoulder, staff cap). One image from ElevenLabs (Gemini image model, 204 credits, prompt in
+  words only): `docs/ref/kael/warden_parts_sheet.jpg`. Cut and rigged with the same tools (`tools/rick/rigs/warden.json`:
+  pivots, arm scale .78 because the sheet drew the arms too big, arms in front over the drawn shoulder sockets). Stills:
+  `docs/design/warden_cutout_v1.jpg`. Lesson: described in words only, the style came out as a gritty detailed illustration,
+  not Kael's chunky soft look; the next sheet should pass the surgeon sheet as a style reference.
 
 ## Standing decisions
 
