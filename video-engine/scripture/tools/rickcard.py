@@ -925,7 +925,74 @@ def genius():
     g_place_head(img, hl)
     return img
 
-LOOKS = {'iceAdm': ice_admiral, 'magmaAdm': magma_admiral, 'marine': marine, 'fleetAdm': fleet_admiral, 'elder': elder, 'iceBack': ice_back, 'cloneShark': clone, 'cloneHawk': clone, 'cloneSnake': clone, 'cloneBear': clone, 'genius': genius}
+def warden():
+    """The poison warden (OP11) in the duel video's style (like the admirals): a huge man in a long black double-breasted
+    coat, bat wings, a tall turned-up collar, a maroon inner collar with yellow badges and a black tie, grey buttons, a brown
+    belt, a gold cord from his shoulder; head: black peaked cap with a gold winged badge, two big curved horns with white
+    stripes, black hair, pointed ears, a full black beard round the jaw, blue tear marks under the eyes. Limbs, hands and the
+    face's eyes, brows and mouth come from the rig (op09_render RIGS['warden'])."""
+    img = layer(); bx, top, hw = .06, .78, .86
+    COAT, COATL, MAROON, YEL, BUT, BELT, CORD = (38, 38, 54, 255), (64, 66, 92, 255), (132, 36, 62, 255), (240, 196, 56, 255), (150, 152, 168, 255), (122, 78, 42, 255), (222, 200, 128, 255)
+    WING = (44, 34, 62, 255)
+    for s_ in (-1, 1):            # bat wings behind everything: three scalloped points, two ribs
+        wing = spline([(bx + s_ * .5, top + .25), (bx + s_ * 1.3, top - .25), (bx + s_ * 2.15, top - .05), (bx + s_ * 2.3, top + .9), (bx + s_ * 2.0, top + .7),
+                       (bx + s_ * 1.85, top + 1.45), (bx + s_ * 1.55, top + 1.12), (bx + s_ * 1.3, top + 1.85), (bx + s_ * 1.02, top + 1.45), (bx + s_ * .62, top + 1.7)], n=12)
+        inked(img, wing, WING); shade(img, wing, .25, tone=(.72, .66, .84))
+        clip_paint(img, wing, lambda d, l, s_=s_: [d.line(spline([(bx + s_ * 1.25, top - .2), (bx + s_ * x_, top + y_)], n=4, closed=False), fill=(70, 58, 96, 255), width=int(.03 * R)) for x_, y_ in ((1.85, 1.4), (1.3, 1.8))])
+    for s_ in (-1, 1):            # the tall turned-up coat collar, standing behind the head
+        cp = spline([(bx + s_ * .3, top + .1), (bx + s_ * .62, top - .55), (bx + s_ * .98, top - .62), (bx + s_ * .95, top + .25), (bx + s_ * .6, top + .45)], n=10)
+        inked(img, cp, COAT); shade(img, cp, .12, tone=(.7, .66, .84))
+    g_legs(img, (30, 30, 44, 255), shoe=(20, 18, 26, 255), spread=1.15)
+    def det(d, l):
+        d.polygon(spline([(bx - .46, top - .05), (bx + .48, top - .05), (bx + .03, top + .78)], n=8), fill=MAROON)            # maroon inner collar
+        d.polygon(spline([(bx - .07, top + .05), (bx + .09, top + .05), (bx + .1, top + .62), (bx + .01, top + .74), (bx - .08, top + .62)], n=6), fill=(26, 24, 34, 255))   # black tie
+        for s_ in (-1, 1):
+            q = P(bx + s_ * .3, top + .16); d.rectangle([q[0] - .085 * R, q[1] - .085 * R, q[0] + .085 * R, q[1] + .085 * R], fill=YEL, outline=INK, width=int(.016 * R))
+            d.line([P(bx + s_ * .3, top + .1), P(bx + s_ * .3, top + .23)], fill=INK, width=int(.02 * R)); d.line([P(bx + s_ * .26, top + .14), P(bx + s_ * .34, top + .14)], fill=INK, width=int(.02 * R))
+            d.line(spline([(bx + s_ * .5, top - .04), (bx + s_ * .3, top + .5), (bx + s_ * .06, top + .82)], n=10, closed=False), fill=COATL, width=int(.04 * R))   # lapel edge
+        for k in range(5):        # two columns of grey buttons
+            for s_ in (-1, 1):
+                x_, y_ = P(bx + s_ * .3, top + 1.0 + k * .34); d.ellipse([x_ - .065 * R, y_ - .065 * R, x_ + .065 * R, y_ + .065 * R], fill=BUT, outline=INK, width=int(.014 * R))
+                d.ellipse([x_ - .03 * R, y_ - .035 * R, x_, y_ - .01 * R], fill=(214, 216, 228, 255))
+        by = top + 1.6; d.rectangle([P(bx - 1.2, by - .09), P(bx + 1.2, by + .09)], fill=BELT)                              # belt, buckle
+        for k in range(-5, 6): d.line([P(bx + k * .19, by - .09), P(bx + k * .19, by + .09)], fill=(84, 52, 28, 255), width=int(.02 * R))
+        bq = P(bx + .02, by); d.rectangle([bq[0] - .13 * R, bq[1] - .11 * R, bq[0] + .13 * R, bq[1] + .11 * R], fill=YEL, outline=INK, width=int(.018 * R))
+        d.rectangle([bq[0] - .06 * R, bq[1] - .04 * R, bq[0] + .06 * R, bq[1] + .04 * R], fill=BELT)
+        d.line([P(bx + .02, top + .82), P(bx + .02, by - .09)], fill=(22, 20, 30, 255), width=int(.02 * R)); d.line([P(bx + .02, by + .09), P(bx + .02, top + 2.8)], fill=(22, 20, 30, 255), width=int(.02 * R))
+        for k, dy in enumerate((0, .16)):   # the gold cord, looped twice from his right shoulder (screen left) across the chest
+            d.line(spline([(bx - .66, top + .18 + dy * .3), (bx - .5, top + .7 + dy), (bx - .2, top + .86 + dy), (bx - .1, top + .7 + dy * .5)], n=12, closed=False), fill=INK, width=int(.075 * R))
+            d.line(spline([(bx - .66, top + .18 + dy * .3), (bx - .5, top + .7 + dy), (bx - .2, top + .86 + dy), (bx - .1, top + .7 + dy * .5)], n=12, closed=False), fill=CORD, width=int(.045 * R))
+        for s_ in (-1, 1): d.line(spline([(bx + s_ * .7, top + 1.9), (bx + s_ * .74, top + 2.6), (bx + s_ * .78, top + 3.3)], n=8, closed=False), fill=(24, 24, 36, 255), width=int(.025 * R))   # coat folds
+        d.line([P(bx + .02, by + .09), P(bx + .02, top + 3.5)], fill=(22, 20, 30, 255), width=int(.02 * R))
+    g_body(img, COAT, bx=bx, top=top, bh=3.55, hw=hw, detail=det, tone=(.66, .64, .82))      # the long coat reaches his shins
+    SK = (230, 196, 150, 255); HAIR = (22, 20, 30, 255)
+    def back(hl):                 # black hair puffing out at the sides, and pointed ears
+        for s_ in (-1, 1):
+            inked(hl, blob(s_ * .9, -.05, .4, .62, ((4, .07, .3),)), HAIR, w=.04, heavy=(.02, .02))
+            ear = spline([(s_ * .92, -.05), (s_ * 1.45, -.42), (s_ * 1.18, .22), (s_ * .95, .3)], n=8); inked(hl, ear, SK, w=.05, heavy=(.02, .02)); shade(hl, ear, .08, tone=(.7, .58, .6))
+    def extra(hl, d, head):
+        beard = spline([(-1.0, .1), (-.78, .42), (-.48, .66), (-.22, .72), (0, .7), (.22, .72), (.48, .66), (.78, .42), (1.0, .1), (1.04, .62), (.82, 1.0), (.5, 1.2), (.22, 1.14), (0, 1.3), (-.22, 1.14), (-.5, 1.2), (-.82, 1.0), (-1.04, .62)], n=10)      # a band along the jaw, the mouth left clear
+        inked(hl, beard, HAIR, w=.05, heavy=(.02, .02))
+        clip_paint(hl, beard, lambda d_, l: [d_.line(spline([(x_, .82), (x_ + .04, 1.0), (x_, 1.14)], n=6, closed=False), fill=(48, 44, 62, 255), width=int(.025 * R)) for x_ in (-.55, -.3, .3, .55)])
+        for s_ in (-1, 1):        # blue tear marks under the eyes
+            drop = spline([(s_ * .27, .14), (s_ * .31, .28), (s_ * .29, .4), (s_ * .25, .4), (s_ * .23, .28)], n=6); inked(hl, drop, (110, 176, 232, 255), w=.03, heavy=(.01, .01))
+    def hat(hl):
+        for s_ in (-1, 1):        # horns curving up and out from the sides of the cap, white stripes at the base
+            horn = spline([(s_ * .8, -.62), (s_ * 1.2, -.62), (s_ * 1.68, -.82), (s_ * 2.02, -1.3), (s_ * 2.1, -1.88), (s_ * 1.84, -1.4), (s_ * 1.5, -1.08), (s_ * 1.0, -.98), (s_ * .78, -.95)], n=10)      # out to the side, then up
+            inked(hl, horn, (34, 32, 46, 255), w=.05, heavy=(.02, .02)); shade(hl, horn, .1, tone=(.72, .7, .86))
+            clip_paint(hl, horn, lambda d_, l, s_=s_: [d_.line([P(s_ * (1.08 + k * .2), -.5 - k * .06), P(s_ * (1.0 + k * .2), -1.12 - k * .08)], fill=(240, 240, 246, 255), width=int(.08 * R)) for k in range(3)])
+        crown = spline([(-.98, -.42), (-1.02, -.95), (-.62, -1.38), (.62, -1.38), (1.02, -.95), (.98, -.42)], n=10)
+        inked(hl, crown, (34, 34, 48, 255), w=.05, heavy=(.03, .03)); shade(hl, crown, .18, tone=(.7, .7, .86))
+        clip_paint(hl, crown, lambda d_, l: d_.line([P(-1.1, -.62), P(1.1, -.62)], fill=(214, 172, 60, 255), width=int(.04 * R)))
+        d_ = ImageDraw.Draw(hl)   # gold winged badge
+        for s_ in (-1, 1): inked(hl, spline([(s_ * .08, -.98), (s_ * .48, -1.08), (s_ * .38, -.95), (s_ * .1, -.9)], n=6), (240, 196, 56, 255), w=.03, heavy=(.01, .01))
+        disc(hl, 0, -.96, .11, (240, 196, 56, 255))
+        brim = blob(0, -.4, 1.1, .13, ((2, .03, 0),)); inked(hl, brim, (26, 26, 38, 255), w=.04, heavy=(.02, .03))
+    hl = g_head(img, SK, 'angry', back=back, face_extra=extra, hat=hat)
+    g_place_head(img, hl, HS=.8, DY=.22)
+    return img
+
+LOOKS = {'warden': warden, 'iceAdm': ice_admiral, 'magmaAdm': magma_admiral, 'marine': marine, 'fleetAdm': fleet_admiral, 'elder': elder, 'iceBack': ice_back, 'cloneShark': clone, 'cloneHawk': clone, 'cloneSnake': clone, 'cloneBear': clone, 'genius': genius}
 img = LOOKS[BASE]()
 if RIG and SIDE and BASE == 'marine': img = squeeze(img, .06, .6)
 def emit(NAME, img, KIND, GLOWP):

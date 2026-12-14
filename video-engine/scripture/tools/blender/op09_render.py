@@ -1221,6 +1221,8 @@ RIGS = {
  # the Rick's clips body with a skin tone, sleeves and pants (tools/crcard.py rick_base): his proportions, one dark-plum line, no sticker layers
  'rickBase': dict(cr=1, ink_w=.022, ink_col=LIN((27, 22, 34)), head_s=1.0, head_dy=0.0, dot_eyes=1, bx=.0, hw=.98, sh_y=1.12, fw=.32, hip_w=.36, hip_y=2.5, leg_len=1.2,
                   arm_len=1.08, arm_w=.36, leg_w=.32, hand_k=.42, foot_k=(.8, .55), sleeve=LIN((58, 104, 186)), leg=LIN((62, 66, 88)), skin=LIN((236, 192, 152)), shoe=LIN((30, 26, 36))),
+ 'warden': dict(bx=.06, hw=.86, sleeve=LIN((38, 38, 54)), leg=LIN((30, 30, 44)), skin=LIN((176, 190, 212)), shoe=LIN((20, 18, 26)), wide=1.35, hand_k=1.25,
+                cuffs=(((206, 208, 220), .9, 1.3, .22), ((140, 40, 66), .9, 1.3, 1.0))),   # OP11 poison warden: black sleeves, a maroon armband, grey cuffs, blue-grey hands
  'elder_wig': dict(bx=.06, hw=.68, sleeve=LIN((22, 20, 28)), leg=LIN((22, 20, 28)), skin=LIN((210, 150, 120)), shoe=LIN((20, 18, 24))),
 }
 def sm(x): x = min(1, max(0, x)); return x * x * (3 - 2 * x)
@@ -1354,7 +1356,7 @@ FACES = {
  'smug': dict(eo=.56, sl=0, by=.05, ba=-5, ms=.7, mo=0, mt=0, pw=1), 'sleep': dict(eo=.05, sl=0, by=0, ba=-5, ms=0, mo=.42, mt=0, pw=1),
  'sad': dict(eo=.7, sl=-8, by=.02, ba=-17, ms=-.7, mo=0, mt=0, pw=1),
 }
-DEFFACE = {'cloneShark': 'angry', 'cloneHawk': 'bored', 'cloneSnake': 'smug', 'cloneBear': 'neutral', 'genius': 'happy', 'iceAdm': 'bored', 'iceAdm_nap': 'sleep', 'magmaAdm': 'angry', 'fleetAdm': 'kind', 'marine': 'alert'}
+DEFFACE = {'warden': 'angry', 'cloneShark': 'angry', 'cloneHawk': 'bored', 'cloneSnake': 'smug', 'cloneBear': 'neutral', 'genius': 'happy', 'iceAdm': 'bored', 'iceAdm_nap': 'sleep', 'magmaAdm': 'angry', 'fleetAdm': 'kind', 'marine': 'alert'}
 def face_at(acts, t, default, seed):
     """Expression at time t. Acts set faces by themselves (a punch is rage -> shout, a hit is pain); ['face', t, name] sets one by hand.
     Faces swap in 2 frames (the creator's rule: no slow melts)."""
