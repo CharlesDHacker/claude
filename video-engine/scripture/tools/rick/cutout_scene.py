@@ -91,23 +91,30 @@ def card(name, parent, pivot, depth):
     return o
 root = link(bpy.data.objects.new('root', None))
 bodyP = empty('bodyP', root, Vector((0, 0, 0))); card('body', bodyP, FEET, 0)
-neck = empty('neck', bodyP, W(*RIG['head']['at'])); card('head', neck, RIG['head']['pivot'], .004)
+wingsP = None
+if 'wings' in RIG and os.path.exists(os.path.join(PARTS, 'wings.png')):         # wings behind the body, on their own pivot (a slow flap)
+    wingsP = empty('wingsP', bodyP, W(*RIG['wings']['at'])); card('wings', wingsP, RIG['wings']['pivot'], -.06)
+neck = empty('neck', bodyP, W(*RIG['head']['at']))
+# one head, or several complete heads (head_neutral, head_talk, head_shout, head_blink...) swapped frame to frame for expressions
+HEADS = {f[5:-4]: card(f[:-4], neck, RIG['head']['pivot'], .004) for f in sorted(os.listdir(PARTS)) if f.startswith('head_') and f.endswith('.png')}
+if not HEADS: HEADS = {'neutral': card('head', neck, RIG['head']['pivot'], .004)}
+ARMS = [k for k in ('arm_up', 'arm_fist', 'arm_l', 'arm_r') if k in RIG]
 shoulders = {}
-for nm in ('arm_up', 'arm_fist'): shoulders[nm] = empty(nm + '_sh', bodyP, W(*RIG[nm]['at'])); card(nm, shoulders[nm], RIG[nm]['pivot'], ARM_DEPTH)    # arms from behind the coat (or in front, over a drawn shoulder socket)
+for nm in ARMS: shoulders[nm] = empty(nm + '_sh', bodyP, W(*RIG[nm]['at'])); card(nm, shoulders[nm], RIG[nm]['pivot'], ARM_DEPTH)    # arms from behind the coat (or in front, over a drawn shoulder)
 
 # ---------------- acting: arm angles (degrees, + = counter-clockwise on screen), keyed beats with anticipation, overshoot, settle
-REST = CH.get('rest', {'arm_up': -130.0, 'arm_fist': -20.0})
+REST = CH.get('rest', {'arm_up': -130.0, 'arm_fist': -20.0} if 'arm_up' in RIG else {})
 BEATS = [tuple(b) for b in CH['beats']] if 'beats' in CH else [(0, dict()), (18, dict(arm_up=0.0, arm_fist=-24.0, lean=-1.5, tilt=-3)), (42, dict(arm_up=6.0, arm_fist=-28.0, lean=1.2, tilt=4, squash=1.012)),
          (64, dict(arm_up=2.0, arm_fist=-22.0, lean=.4, tilt=6))]
 def pose_at(f):
-    cur = dict(REST, lean=0.0, tilt=0.0, squash=1.0); prev = dict(cur)
+    cur = dict({a_: 0.0 for a_ in ARMS}, **REST, lean=0.0, tilt=0.0, squash=1.0, face=CH.get('face', 'neutral')); prev = dict(cur)
     for fb, b in BEATS:
         if f < fb - 4: break
         prev = dict(cur); tgt = dict(cur); tgt.update(b); t = (f - fb) / 7.0
         if t < 0: e = -.1 * math.sin(math.pi * (t + .57) / .57) if t > -.57 else 0           # anticipation: a small move the other way
         elif t < 1: e = 1 - (1 - t) ** 3 + .1 * math.sin(math.pi * t)                       # the move, overshooting
         else: e = 1 + .04 * math.exp(-(t - 1) * 1.4) * math.sin((t - 1) * 3.2)             # settle
-        cur = {k: prev[k] + (tgt[k] - prev[k]) * e for k in tgt}
+        cur = {k: (prev[k] + (tgt[k] - prev[k]) * e) if isinstance(tgt[k], (int, float)) else (tgt[k] if f >= fb else prev[k]) for k in tgt}      # numbers ease; the face swaps on the beat
     return cur
 def life(f):
     t = f + 52
@@ -121,7 +128,12 @@ for f in range(1, NF + 1):
     bodyP.rotation_euler[1] = math.radians(lean); bodyP.scale = (1 / math.sqrt(sq), 1, sq); bodyP.keyframe_insert('rotation_euler', frame=f); bodyP.keyframe_insert('scale', frame=f)
     neck.rotation_euler[1] = math.radians(-(p['tilt'] + lf['tilt']) - lean * .5); neck.keyframe_insert('rotation_euler', frame=f)
     for nm, o in shoulders.items():
-        ang = p[nm] + (lf['arm'] if nm == 'arm_fist' else lf['arm'] * .6); o.rotation_euler[1] = math.radians(-ang); o.keyframe_insert('rotation_euler', frame=f)
+        ang = p[nm] + (lf['arm'] if nm in ('arm_fist', 'arm_l') else -lf['arm'] * .6); o.rotation_euler[1] = math.radians(-ang); o.keyframe_insert('rotation_euler', frame=f)
+    fn = p['face'] if p['face'] in HEADS else sorted(HEADS)[0]
+    if fn == 'talk' and f % 6 < 3 and 'neutral' in HEADS: fn = 'neutral'                    # talking: the mouth opens and shuts
+    if 'blink' in HEADS and (f % 67) in (40, 41, 42) and fn in ('neutral', 'talk'): fn = 'blink'
+    for nm, o in HEADS.items(): o.scale = (1, 1, 1) if nm == fn else (0, 0, 0); o.keyframe_insert('scale', frame=f)
+    if wingsP: wingsP.scale = (1 + .035 * math.sin(2 * math.pi * f / 41) + .05 * (p['squash'] - 1) * 20, 1, 1 + .012 * math.sin(2 * math.pi * f / 41 + 1)); wingsP.keyframe_insert('scale', frame=f)
 
 # ---------------- the sword: a 3D prop in the fist (black lacquer scabbard with white crosses, gold cross guard, white fur tuft,
 # white-wrapped hilt with black diamonds, a red tassel), kept upright while the arm drifts
@@ -192,7 +204,8 @@ cam.data.dof.use_dof = True; cam.data.dof.focus_object = tg; cam.data.dof.apertu
 for f in range(1, NF + 1):
     e = 1 - (1 - min(1, f / 30)) ** 3; KF = CH.get('kick', 42); kick = .025 * math.exp(-(f - KF) / 4) * math.sin((f - KF) * 2.3) if f >= KF else 0
     back = 1.6 * (1 - (1 - min(1, max(0, (f - 42) / 14))) ** 3) if 'room' in PROPS else 0
-    cam.location = (.3 - .15 * e + .03 * math.sin(f / 40) + kick, -4.2 + 1.2 * e - back, 1.25 - .1 * e + kick); tg.location = (0, 0, CH.get('look_z', 1.02) + .02 * math.sin(f / 50))
+    CD = CH.get('cam_dist', 1.0)                                                           # a bigger character: the camera stands further back
+    cam.location = (.3 - .15 * e + .03 * math.sin(f / 40) + kick, (-4.2 + 1.2 * e) * CD - back, (1.25 - .1 * e) * CH.get('cam_z', 1.0) + kick); tg.location = (0, 0, CH.get('look_z', 1.02) + .02 * math.sin(f / 50))
     cam.keyframe_insert('location', frame=f); tg.keyframe_insert('location', frame=f)
 
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 4; sc.cycles.transparent_max_bounces = 32
