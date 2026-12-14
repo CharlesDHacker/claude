@@ -1219,8 +1219,8 @@ RIGS = {
  'surgeonCR': dict(cr=1, painted_face=1, bx=.09, hw=1.1, fw=.3, arm_w=1.6, leg_w=1.12, hand_k=1.45, flaps=(('L', -.88, 1.14), ('R', .88, 1.14)), sword3d='rod', sword_side=-1,
                    sleeve=LIN((28, 40, 112)), leg=LIN((236, 204, 156)), skin=LIN((242, 206, 164)), shoe=LIN((24, 22, 38))),
  # the Rick's clips body with a skin tone, sleeves and pants (tools/crcard.py rick_base): his proportions, one dark-plum line, no sticker layers
- 'rickBase': dict(cr=1, ink_w=.03, ink_col=LIN((27, 22, 34)), head_s=1.0, head_dy=0.0, bx=.08, hw=.57, fw=.27, hip_w=.26, hip_y=2.62, leg_len=1.14, arm_w=.66, leg_w=.68, hand_k=.72,
-                  sleeve=LIN((58, 104, 186)), leg=LIN((62, 66, 88)), skin=LIN((236, 192, 152)), shoe=LIN((30, 26, 36))),
+ 'rickBase': dict(cr=1, ink_w=.022, ink_col=LIN((27, 22, 34)), head_s=1.0, head_dy=0.0, dot_eyes=1, bx=.0, hw=.98, sh_y=1.12, fw=.32, hip_w=.36, hip_y=2.5, leg_len=1.2,
+                  arm_len=1.08, arm_w=.36, leg_w=.32, hand_k=.42, foot_k=(.8, .55), sleeve=LIN((58, 104, 186)), leg=LIN((62, 66, 88)), skin=LIN((236, 192, 152)), shoe=LIN((30, 26, 36))),
  'elder_wig': dict(bx=.06, hw=.68, sleeve=LIN((22, 20, 28)), leg=LIN((22, 20, 28)), skin=LIN((210, 150, 120)), shoe=LIN((20, 18, 24))),
 }
 def sm(x): x = min(1, max(0, x)); return x * x * (3 - 2 * x)
@@ -1453,7 +1453,7 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
     # far arm -1.5, body 0, head 1.5 (face parts up to 2.8), legs 3 / 4.5, feet 6 / 7.5, arms 9 / 10.5, hands 12 / 13.5, fists 15 / 16.5 (mm)
     aw, lw_ = R.get('arm_w', wide), R.get('leg_w', wide); hk = R.get('hand_k', 1.0)
     arms = {sd: limb('arm', sleeve, .16 * U * aw - .003, (-.0015 if (face and sd < 0) else (.009 if sd < 0 else .0105))) for sd in (-1, 1)}; legs = {sd: limb('leg', legm, .185 * U * lw_ - .003, (.003 if sd < 0 else .0045)) for sd in (-1, 1)}
-    hands = {sd: blobpart('hand', .2 * U * hk, .19 * U * hk, skin, (.012 if sd < 0 else .0135)) for sd in (-1, 1)}; feet = {sd: blobpart('foot', .34 * U * (1 + (lw_ - 1) * .7), .14 * U, shoe, (.006 if sd < 0 else .0075)) for sd in (-1, 1)}
+    hands = {sd: blobpart('hand', .2 * U * hk, .19 * U * hk, skin, (.012 if sd < 0 else .0135)) for sd in (-1, 1)}; fk = R.get('foot_k', (1.0, 1.0)); feet = {sd: blobpart('foot', .34 * U * (1 + (lw_ - 1) * .7) * fk[0], .14 * U * fk[1], shoe, (.006 if sd < 0 else .0075)) for sd in (-1, 1)}
     cuffs = {sd: [(blobpart('cuff', (.16 * U * wide - .003) * rm, (.16 * U * wide - .003) * rm, emit_mat('cuff', LIN(col_), em), (.0108 if sd < 0 else .0123)), k_) for (col_, em, rm, k_) in R.get('cuffs', ())] for sd in (-1, 1)}      # rolled sleeves and glowing armbands
     if not SIL and not CR: outline_card(body, body_look, hip, mx, 0, rimc); outline_card(head, head_look, neck, mx, .0015, rimc, head=True)
     flaps = []                                          # coat fronts: their own cards hung from the shoulders, swung by springs (the creator's coat follows the arm and lags the body)
@@ -1475,12 +1475,13 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
         for (ex_, ey_, e_) in eyes:
             FEM = R.get('fem'); ek = 1.1 if FEM else 1.0
             IR = R.get('iris'); ik = 1.35 if IR else 1.0
-            dsc = disc_obj('eye', .24 * su * ek, .21 * su * ek, white, inkm, head, .0006); pu = disc_obj('pupil', .1 * su * ek * ik, .11 * su * ek * ik, emit_mat('iris', LIN(IR), 1) if IR else inkm, inkm, head, .001)
+            DOT = R.get('dot_eyes')                   # Rick's eyes: two small black ovals, no white
+            dsc = disc_obj('eye', (.001 if DOT else .24) * su * ek, (.001 if DOT else .21) * su * ek, white, inkm, head, .0006); pu = disc_obj('pupil', (.075 if DOT else .1) * su * ek * ik, (.13 if DOT else .11) * su * ek * ik, emit_mat('iris', LIN(IR), 1) if IR else inkm, inkm, head, .001)
             if IR:    # star-shaped pupils, as the clone kids have
                 rs = .07 * su * ek; bm = bmesh.new(); vv = [bm.verts.new((math.cos(math.radians(90 + 36 * k)) * rs * (1 if k % 2 == 0 else .42), math.sin(math.radians(90 + 36 * k)) * rs * (1 if k % 2 == 0 else .42), 0)) for k in range(10)]; bm.faces.new(vv)
                 st_ = _mesh_obj('starpupil', bm, (0, 0, .0001), inkm); st_.parent = pu[1]; st_.visible_shadow = False
                 hl_ = disc_obj('irisglint', .025 * su, .025 * su, white, white, pu[1], .00015); [setattr(o_.location, 'x', -.035 * su) or setattr(o_.location, 'y', .035 * su) for o_ in hl_]
-            lid = rect_obj('lid', .52 * su * ek, .07 * su if FEM else .095 * su, inkm, head, .0012); br = rect_obj('brow', .44 * su if FEM else (.4 * su if IR else .54 * su), .05 * su if FEM else (.09 * su if IR else .12 * su), inkm, head, .0013)
+            lid = rect_obj('lid', (.001 if DOT else .52) * su * ek, .07 * su if FEM else (.001 if DOT else .095) * su, inkm, head, .0012); br = rect_obj('brow', .44 * su if FEM else (.4 * su if IR else (.26 * su if DOT else .54 * su)), .05 * su if FEM else (.09 * su if IR else (.045 * su if DOT else .12 * su)), inkm, head, .0013)
             if FEM:   # a feminine face: thin brows, lashes flicking out at the outer corner, blush, rose lips
                 sg = 1 if ex_ > 0 else -1
                 for (lx, ly, ang, ln_) in ((.27, .02, 35, .16), (.22, .06, 62, .12)): la = rect_obj('lash', ln_ * su, .04 * su, inkm, lid, .0001); la.location = (sg * lx * su, ly * su, .0001); la.rotation_euler[2] = math.radians(sg * ang)
@@ -1578,7 +1579,7 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
         nk = lean_pt(neck); head.location = ((nk[0] + c['hd'][0] * U) * mx, nk[1] + c['hd'][1] * U, .0015); head.rotation_euler[2] = (th * .6 - math.radians(c['tilt'])) * mx; head.keyframe_insert('location', frame=f); head.keyframe_insert('rotation_euler', frame=f)
         HS = {}
         for sd in (-1, 1):
-            S = lean_pt(M2(bx + sd * (hw - .1), 1.22)); T = M2(*c['h'][sd]); T = (T[0] + (nk[0] - neck[0]) * .5, T[1])
+            S = lean_pt(M2(bx + sd * (hw - .1), R.get('sh_y', 1.22))); T = M2(*c['h'][sd]); T = (T[0] + (nk[0] - neck[0]) * .5, T[1])
             E, T = ik2(S, T, A1, A2, lambda e, sd=sd: -e[1] * 1.0 + sd * e[0] * .6)            # elbow hangs down and out
             if MOV:                                                                             # captured arm, unless an act places this hand on purpose
                 nu, nv = m['arm'][sd]; Em = (S[0] + nu[0] * A1, S[1] + nu[1] * A1); Tm = (Em[0] + nv[0] * A2, Em[1] + nv[1] * A2)

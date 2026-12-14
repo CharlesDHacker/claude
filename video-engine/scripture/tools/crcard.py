@@ -407,28 +407,26 @@ def rig_parts(folder, outdir, name='surgeonCR'):
 
 def rick_base(outdir, name='rickBase', shirt=(58, 104, 186), pants=(62, 66, 88), skin=(236, 192, 152)):
     """The Rick's clips body, with a skin tone, sleeves and pants (user: "create ricks clips structure/body just with sleeves
-    pants and a skin tone"). Measurements from docs/ref/rick-style-short/characters.md, in head units (head radius = 1, origin
-    = head centre, y down): a hand-drawn oval head (ry 1.04, harmonic wobble), a narrow bean body from y .78, 2.05 tall,
-    half-width .62, set off-centre by +.08, with a black copy behind it so the line is thick on one side. The rig draws the
-    sleeves, pant legs, hands and shoes live and adds the acting face, so the head is painted without eyes or mouth."""
+    pants and a skin tone"). MEASURED on frames of the video the user sent (docs/ref/rick/, 324 s and 170 s), in head radii:
+    the head is a big near-circle (rx 1.03, ry .97) that sits ON the body with no neck; the body is a short egg, narrow at the
+    shoulders (half-width .68) and fattest low down (1.0 at y 2.1), from y .62 to 2.78, about as wide as the head and one head
+    tall; the limbs are thin and long, arms from high on the egg's sides, legs longer than the body; hands and feet are tiny.
+    The rig draws the sleeves, pant legs, hands and feet live and adds the face (two small black oval eyes, a simple mouth)."""
     INKR = (27, 22, 34); dk = lambda c_, k: tuple(int(v * k) for v in c_)
-    # ---- head: wobbly oval, light from the upper left, one soft shade crescent on the lower right
-    c = Card(); wob = ((4, .028, math.pi), (3, .02, math.pi / 2), (5, .006, .9)); pts = []
+    # ---- head: a near-circle with the faintest wobble, light from the upper left, one soft shade crescent low on the right
+    c = Card(); pts = []
     for i in range(160):
-        a = i / 160 * 2 * math.pi; k = 1 + sum(amp * math.cos(m * a + ph) for m, amp, ph in wob); pts.append((math.cos(a) * 1.0 * k, math.sin(a) * 1.04 * k))
-    head = poly(pts); c.put(grow(head, .065), INKR); c.shape(head, skin, ink=0, shade=.1, light=(-.6, -.7))
-    cres = ell(.42, .22, .75, .95) * head * (1 - ell(.18, .02, .78, .98)); c.put(ndi.gaussian_filter(cres, .1 * K) * .55 * head, dk(skin, .84))
-    for sx in (-1, 1): c.put(ndi.gaussian_filter(ell(sx * .5, .34, .2, .11), .05 * K) * .4 * head, (240, 138, 138))           # a touch of cheek
+        a = i / 160 * 2 * math.pi; k = 1 + .012 * math.cos(3 * a + 1.1) + .008 * math.cos(5 * a + .4); pts.append((math.cos(a) * 1.03 * k, math.sin(a) * .97 * k))
+    head = poly(pts); c.put(grow(head, .075), INKR); c.shape(head, skin, ink=0, shade=.08, light=(-.6, -.7))
+    cres = ell(.3, .2, .86, .86) * head * (1 - ell(.02, -.06, .9, .9)); c.put(ndi.gaussian_filter(cres, .08 * K) * .5 * head, dk(skin, .86))
     export_part(c, outdir, name + '_rig_head', ps=1.0, heady=0.0, relief=True)
-    # ---- body: the bean. Shirt on top, pants from the hips down, a belt line, two soft side shades, the black back-shape
-    c = Card(); bx, top, bot, hw = .08, .78, 2.83, .62
-    bean = poly([(bx - hw * .78, top), (bx + hw * .78, top), (bx + hw, top + .42), (bx + hw * .98, bot - .45), (bx + hw * .7, bot), (bx - hw * .7, bot), (bx - hw * .98, bot - .45), (bx - hw, top + .42)], .2)
-    back = np.roll(np.roll(grow(bean, .03), int(-.1 * K), axis=1), int(.04 * K), axis=0); c.put(back, INKR)
-    c.put(grow(bean, .055), INKR); c.shape(bean, shirt, ink=0, shade=.14, light=(-.6, -.7))
-    hips = poly([(-2, 2.42), (2, 2.38), (2, 4), (-2, 4)]) * bean; c.shape(hips, pants, ink=0, shade=.14, light=(-.6, -.7))
-    c.line([(bx - hw, 2.42), (bx, 2.44), (bx + hw, 2.38)], .05, dk(pants, .55)); c.put(ell(bx + .02, 2.41, .09, .07) * bean, (212, 172, 70))                # belt and buckle
-    for (sx_, op) in ((1, .3), (-1, .25)): c.put(ndi.gaussian_filter(ell(bx + sx_ * hw * .8, 1.9, .2, .9) * bean, .14 * K) * op * bean, INKR)
-    c.line([(bx - .28, .82), (bx, 1.02), (bx + .28, .82)], .04, dk(shirt, .6))                                                                                   # a collar V
+    # ---- body: the egg. Shirt, with the pants as a band round its fat bottom
+    c = Card()
+    egg = poly([(-.55, .78), (0, .72), (.55, .78), (.85, 1.1), (1.02, 1.6), (1.08, 2.05), (.98, 2.42), (.66, 2.64), (0, 2.7), (-.66, 2.64), (-.98, 2.42), (-1.08, 2.05), (-1.02, 1.6), (-.85, 1.1)], .16)
+    c.put(grow(egg, .07), INKR); c.shape(egg, shirt, ink=0, shade=.16, light=(-.6, -.7))
+    band = poly([(-2, 2.3), (0, 2.36), (2, 2.3), (2, 4), (-2, 4)]) * egg; c.shape(band, pants, ink=0, shade=.14, light=(-.6, -.7))
+    c.put(brush([(-1.05, 2.3), (0, 2.37), (1.05, 2.3)], .05, .03) * egg, dk(pants, .55))
+    c.put(ndi.gaussian_filter(ell(.62, 1.9, .3, .8) * egg, .12 * K) * .3 * egg, INKR)                                      # shade down the right side
     export_part(c, outdir, name + '_rig', ps=1.0, heady=0.0, relief=True)
 
 
