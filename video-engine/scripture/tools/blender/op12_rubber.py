@@ -59,10 +59,10 @@ def register(E):
         'pull_push':  ((1.2, -4.6, 1.2), (.9, -3.9, 1.3), (.7, 0, 1.2), (.7, 0, 1.4), 26),       # the grabbed ground at x ~ .7
         'peel_low':   ((-.4, -5.4, .7), (-.2, -4.6, .8), (0, -.6, 1.3), (0, -.6, 1.4), 24),
         'drum_push':  ((0, -3.4, 1.0), (0, -2.6, .95), (0, 0, .7), (0, 0, .7), 30),
-        'sky_up':     ((0, -9.0, .6), (0, -8.0, 1.1), (0, 0, 3.4), (0, 0, 3.6), 22),             # looking up at the giant
+        'sky_up':     ((0, -6.2, .7), (0, -5.3, 1.0), (0, 0, 2.5), (0, 0, 2.7), 24),             # looking up at the giant
         'sky_wide':   ((2.2, -12.5, 3.2), (1.6, -11.0, 3.4), (0, 0, 3.4), (0, 0, 3.4), 22),
     })
-    E['FX'].update(drums=fx_drums, bolt=fx_bolt, dragon=fx_dragon, steam=fx_steam, shine=fx_shine, popring=fx_popring)
+    E['FX'].update(drums=fx_drums, bolt=fx_bolt, dragon=fx_dragon, steam=fx_steam, shine=fx_shine, popring=fx_popring, capword=fx_capword)
 
 
 # ---------------------------------------------------------------- helpers
@@ -225,18 +225,18 @@ def set_cloudsky(sh, rnd, cam, nfr, ink):
 def fx_drums(fx, rnd, cam, nfr):
     """The heartbeat drums: on every beat two white rings burst out from his chest and a glow pulses (ba-dum, ba-dum)."""
     p = fx.split(':'); t0, t1, bpm = float(p[1]), float(p[2]), float(p[3]) if len(p) > 3 else 100
-    mat = emit_mat('drumring', (1, 1, 1), 4.0); glow = emit_mat('drumglow', (1, .96, .85), 3.0)
+    mat = emit_mat('drumring', (1, 1, 1), 2.0); glow = emit_mat('drumglow', (1, .96, .85), 3.0)
     beat = 60 / bpm; t = t0; k = 0
-    lt = bpy.data.lights.new('heart', 'POINT'); lt.color = (1, .95, .85); lo = bpy.data.objects.new('heart', lt); bpy.context.scene.collection.objects.link(lo); lo.location = (0, -.5, 1.3)
+    lt = bpy.data.lights.new('heart', 'POINT'); lt.color = (1, .95, .85); lo = bpy.data.objects.new('heart', lt); bpy.context.scene.collection.objects.link(lo); lo.location = (0, -.5, 1.0)
     for f in range(1, nfr + 1): lt.energy = 0; lt.keyframe_insert('energy', frame=f)
     while t < t1:
         for j, dt in enumerate((0, .2)):                     # ba ... dum
             tt = t + dt; f0 = fr(tt)
             if f0 > nfr: break
-            r = torus('drum', (0, -.2, 1.3), .3, .035, mat, (math.radians(90), 0, 0)); r.visible_shadow = False
+            r = torus('drum', (0, -.2, 1.0), .3, .03, mat, (math.radians(90), 0, 0)); r.visible_shadow = False
             r.scale = (.2, .2, .2); r.keyframe_insert('scale', frame=f0); r.scale = (6, 6, 6); r.keyframe_insert('scale', frame=f0 + 14)
             r.hide_render = True; r.keyframe_insert('hide_render', frame=max(1, f0 - 1)); r.hide_render = False; r.keyframe_insert('hide_render', frame=f0); r.hide_render = True; r.keyframe_insert('hide_render', frame=f0 + 15)
-            for ff, en in ((f0, 0), (f0 + 2, 900 if j == 0 else 600), (f0 + 9, 0)): lt.energy = en; lt.keyframe_insert('energy', frame=min(nfr, ff))
+            for ff, en in ((f0, 0), (f0 + 2, 160 if j == 0 else 100), (f0 + 9, 0)): lt.energy = en; lt.keyframe_insert('energy', frame=min(nfr, ff))
         t += beat; k += 1
 
 
@@ -279,17 +279,18 @@ def fx_dragon(fx, rnd, cam, nfr):
     him in a big jump-rope loop (front, down under his feet, behind, over his head) while its eyes pop."""
     p = fx.split(':'); t0 = float(p[1]); mode = p[2] if len(p) > 2 else 'fly'
     ink = bpy.data.materials.get('ink'); head, blue, belly = dragon_parts(ink); n = 16
-    body = tube_curve('dbody', [(0, 0, 0)] * n, .32, blue, ink); bel = tube_curve('dbelly', [(0, 0, 0)] * n, .2, belly)
+    R0 = .55 if mode == 'rope' else .45; body = tube_curve('dbody', [(0, 0, 0)] * n, R0, blue, ink); bel = tube_curve('dbelly', [(0, 0, 0)] * n, R0 * .6, belly)
+    head.scale = (1.6, 1.6, 1.6)
     for f in range(1, nfr + 1):
         t = (f - 1) / FPS; tt = max(0.0, t - t0)
         pts = []
         for k in range(n):
             a = k / (n - 1)
             if mode == 'rope':                                   # a loop round the hero's body (x ~ 0), spinning about the X axis
-                ph = tt * 5.5 + a * 2.0; R_ = 3.2 + .4 * math.sin(a * math.pi)
-                pts.append((-2.4 + 4.8 * a, -math.sin(ph) * R_ * .6, 3.4 + math.cos(ph) * R_))
+                ph = tt * 5.5 + a * 2.6; R_ = 4.4 + .5 * math.sin(a * math.pi)
+                pts.append((-3.6 + 7.2 * a, -math.sin(ph) * R_ * .7, 3.6 + math.cos(ph) * R_))
             else:                                                # S-curve flying left to right high in the sky
-                x = -9 + tt * 4.2 - a * 6; pts.append((x, 6 + 1.2 * math.sin(a * 6 + tt * 3), 5.5 + 1.0 * math.sin(a * 5 + tt * 2.5)))
+                x = -6 + tt * 3.6 - a * 7; pts.append((x, 3.2 + 1.0 * math.sin(a * 6 + tt * 3), 3.6 + .9 * math.sin(a * 5 + tt * 2.5)))
         for ob, dz in ((body, 0), (bel, -.12)):
             for pt, q in zip(ob.data.splines[0].points, pts): pt.co = (q[0], q[1] - .1 * (dz != 0), q[2] + dz, 1); pt.keyframe_insert('co', frame=f)
         hd = Vector(pts[-1]); dr = (hd - Vector(pts[-2])).normalized()
@@ -304,9 +305,9 @@ def fx_steam(fx, rnd, cam, nfr):
 
 def fx_shine(fx, rnd, cam, nfr):
     """The awakening's light: a white sun-burst behind the cast (rays turning slowly) and a bloom flash."""
-    t0 = float(fx.split(':')[1]); m = emit_mat('rays', (1, .98, .9), 3.5); root = bpy.data.objects.new('rays', None); bpy.context.scene.collection.objects.link(root); root.location = (0, 2.5, 2.0)
-    for k in range(14):
-        a = k / 14 * 2 * math.pi; bm = bmesh.new(); w = .16
+    t0 = float(fx.split(':')[1]); m = emit_mat('rays', (.78, .9, 1.0), .9); root = bpy.data.objects.new('rays', None); bpy.context.scene.collection.objects.link(root); root.location = (0, 2.5, 2.0)
+    for k in range(10):
+        a = k / 10 * 2 * math.pi; bm = bmesh.new(); w = .12
         vs = [bm.verts.new(v) for v in ((0, 0, 0), (math.cos(a - w) * 9, 0, math.sin(a - w) * 9), (math.cos(a + w) * 9, 0, math.sin(a + w) * 9))]; bm.faces.new(vs)
         o = _mesh_obj('ray', bm, (0, 0, 0), m); o.parent = root; o.visible_shadow = False
     root.rotation_euler = (0, 0, 0)
@@ -320,3 +321,43 @@ def fx_popring(fx, rnd, cam, nfr):
     t0 = float(fx.split(':')[1]); m = emit_mat('popring', (1, 1, 1), 3.0)
     r = torus('popring', (0, 0, .03), .4, .04, m); r.visible_shadow = False
     for ff, s_ in ((max(1, fr(t0) - 1), 0.0), (fr(t0), .3), (fr(t0) + 10, 4.0), (fr(t0) + 11, 0.0)): r.scale = (s_, s_, s_ * .4); r.keyframe_insert('scale', frame=ff)
+
+
+FONT = __import__('os').path.join(__import__('os').path.dirname(__file__), '..', '..', 'fonts', 'nunito-900.ttf')
+
+
+def fx_capword(fx, rnd, cam, nfr):
+    """A caption word as a real rubber object in the scene (the fourth-wall gag): it pops in where the burned-in caption sits,
+    then gets grabbed. 'capword:t0:t1:mode:x:z:WORD'. mode 'stretch': pulled sideways like taffy to the right, wobbling, then
+    let go so it snaps back and jiggles; 'bounce': a slab he lands on, sagging like a trampoline at each beat; 'squish': squashed
+    flat and popping back. The word's own burned-in caption is dropped for those frames (tools/op12_capgrab.py)."""
+    p = fx.split(':'); t0, t1, mode, x, z, word = float(p[1]), float(p[2]), p[3], float(p[4]), float(p[5]), ':'.join(p[6:])
+    cu = bpy.data.curves.new('capword', 'FONT'); cu.body = word; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.extrude = .04; cu.bevel_depth = .01; cu.size = .36
+    try: cu.font = bpy.data.fonts.load(__import__('os').path.abspath(FONT), check_existing=True)
+    except Exception: pass
+    o = bpy.data.objects.new('capword', cu); bpy.context.scene.collection.objects.link(o)
+    yel = rubber_mat('capyel', (1.0, .8, .08), .8, .12, rim=.15); o.data.materials.append(yel)
+    ink = bpy.data.materials.get('ink')
+    if ink: o.data.materials.append(ink); sm = o.modifiers.new('ink', 'SOLIDIFY'); sm.thickness = .045; sm.use_flip_normals = True; sm.material_offset = 1; sm.offset = 1
+    o.rotation_euler = (math.radians(90), 0, 0); o.location = (x, -1.2, z); o.visible_shadow = False
+    for f in range(1, nfr + 1):
+        t = (f - 1) / FPS
+        if t < t0 - .1 or t > t1 + .9: o.scale = (0, 0, 0)
+        else:
+            pop = min(1.0, max(0.0, (t - t0 + .1) / .1)); pop = pop * (1 + .25 * math.sin(pop * math.pi))
+            sx = sz = 1.0
+            if mode == 'stretch':
+                u = 0 if t < t0 + .15 else min(1.0, (t - t0 - .15) / .35)
+                hold = 1.0 if t <= t1 else 0.0
+                k = (1 - (1 - u) ** 3) * hold
+                sx = 1 + 1.8 * k + .08 * math.sin(t * 30) * k; sz = 1 - .45 * k
+                if t > t1: sx = 1 + 2.4 * spring_curve(t, t1, 4.5, 4.0); sz = 1 - .3 * spring_curve(t, t1, 4.5, 4.0)
+                o.location.x = x + .9 * (sx - 1) * .5
+            elif mode == 'bounce':
+                k = sum(spring_curve(t, b, 3.5, 4.0) for b in [t0 + .15 + j * .55 for j in range(8)] if b < t1)
+                sz = 1 - .45 * k; sx = 1 + .25 * k; o.location.z = z - .12 * k
+            elif mode == 'squish':
+                k = spring_curve(t, t0 + .2, 4.0, 3.5); sz = 1 - .6 * max(0, k); sx = 1 + .5 * max(0, k)
+            out = 1.0 if t <= t1 + .5 else max(0.0, 1 - (t - t1 - .5) / .3)
+            o.scale = (sx * pop * out, pop * out, sz * pop * out)
+        o.keyframe_insert('scale', frame=f); o.keyframe_insert('location', frame=f)

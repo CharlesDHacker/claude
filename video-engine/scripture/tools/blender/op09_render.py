@@ -1262,14 +1262,27 @@ def quad_obj(name, look, mat, pivot, parent, z, mx=1, pad=0):
     if mx < 0:
         for v in me.vertices: v.co.x = -v.co.x
     o = bpy.data.objects.new(name, me); o.data.materials.append(mat); bpy.context.scene.collection.objects.link(o); o.parent = parent; o.location = (px * mx, py, z); o.visible_shadow = False; return o
+def cartoon_env(t, t0, rise, hold, fall, over=.18):
+    """0 before t0; snaps up to 1 with an overshoot, holds, snaps back with a rubber wobble."""
+    if t < t0: return 0.0
+    u = t - t0
+    if u < rise: x = u / rise; return 1 + over * math.sin(x * math.pi) - (1 - x) ** 3      # overshoots past 1 on the way up
+    if u < rise + hold: return 1.0 + .06 * math.sin((u - rise) * 18) * math.exp(-(u - rise) * 6)
+    v = u - rise - hold
+    if v < fall: x = v / fall; return (1 - x * x) * (1 - .1 * math.sin(x * 12))
+    return -.12 * math.exp(-(v - fall) * 5) * math.sin((v - fall) * 22)                   # rings out after it snaps back
+def act_env(acts, name, t, rise, hold, fall):
+    """Sum of cartoon envelopes for every act called name: [name, t0, (duration)]."""
+    return sum(cartoon_env(t, a[1], rise, (a[2] if len(a) > 2 and isinstance(a[2], (int, float)) else hold), fall) for a in acts if a[0] == name)
 def acting(R, acts, t, seed, quiet=False):
     """Acting channels at time t (seconds into the shot) from a list of acts [name, t0, args...]. Units: painter head units.
     Raw targets only: toon() runs them through springs, so every change overshoots a little and settles (fluid, never a snap-and-freeze)."""
     bx, hw = R['bx'], R['hw']; sx = {-1: bx - (hw - .1), 1: bx + (hw - .1)}; SD = R.get('side', False)   # SD: profile, facing +x
     c = dict(lean=1.7 * math.sin(t * 2.1 + seed) + .7 * math.sin(t * 5.3 + seed * 2), tilt=2.6 * math.sin(t * 2.6 + seed * 3) + 1.0 * math.sin(t * 6.1 + seed), hop=0.0, dx=0.0, squash=1 + .02 * math.sin(t * 3.3 + seed),
              hd=[0.0, .014 * math.sin(t * 8.9 + seed)], h={-1: [sx[-1] - .16 + .03 * math.sin(t * 2.3 + seed), 2.72 + .03 * math.sin(t * 3 + seed)], 1: [sx[1] + .16 + .03 * math.sin(t * 2.7 + seed), 2.72 + .03 * math.sin(t * 3.4 + seed)]},
-             f={-1: [bx - R.get('fw', .32) + .02, 5.1], 1: [bx + R.get('fw', .32) + .02, 5.1]}, flip=1.0, own={-1: 0.0, 1: 0.0}, legown=0.0)
+             f={-1: [bx - R.get('fw', .32) + .02, 5.1], 1: [bx + R.get('fw', .32) + .02, 5.1]}, flip=1.0, own={-1: 0.0, 1: 0.0}, legown=0.0, puff=1.0)
     if quiet: c['lean'] = c['tilt'] = 0.0; c['squash'] = 1.0                                     # motion capture supplies the idle life
+    c['puff'] = 1 + .55 * act_env(acts, 'inflate', t, .3, .9, .25)      # blown up like a balloon, then deflated with a wobble
     if R.get('jelly') and not quiet:     # the awakened form never holds still: a rubbery bounce, wobble and sway all the time
         c['squash'] += .06 * math.sin(t * 7.6 + seed); c['tilt'] += 6 * math.sin(t * 4.3 + seed); c['lean'] += 3 * math.sin(t * 3.1 + seed * 2); c['hop'] += .04 * abs(math.sin(t * 5.4 + seed))
     if SD: c['h'] = {-1: [bx - .1, 2.7 + .03 * math.sin(t * 3 + seed)], 1: [bx + .16, 2.72 + .03 * math.sin(t * 3.4 + seed)]}; c['f'] = {-1: [bx - .3, 5.1], 1: [bx + .34, 5.1]}      # arms hang straight, a fighting stance
@@ -1591,7 +1604,7 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
         if MOV:                                                                                 # the capture: body lean, head, hips dropping into bent knees, feet planted
             m = MOV.at(t, bool(face)); c['lean'] += m['lean']; c['tilt'] += m['tilt']; c['hop'] += LEGM * m['drop']; c['dx'] += max(-.3, min(.3, LEGM * m['plant']))
         if pw: q = min(1, max(0, (t - pw[0]) / pw[1])); tv.outputs[0].default_value = -.02 + tmax * (1 - (1 - q) ** 2); tv.outputs[0].keyframe_insert('default_value', frame=f)
-        sq = c['squash']; pl.location = (x0 + c['dx'] * (face or 1), y0, .01 + c['hop'] - cdef.get('sink', 0)); pl.scale = (s_ * c['flip'] / math.sqrt(sq), s_ * sq, s_); pl.keyframe_insert('location', frame=f); pl.keyframe_insert('scale', frame=f)      # sink: sitting on a toilet, standing in a tub
+        sq = c['squash']; pl.location = (x0 + c['dx'] * (face or 1), y0, .01 + c['hop'] - cdef.get('sink', 0)); pf = c.get('puff', 1.0); pl.scale = (s_ * c['flip'] / math.sqrt(sq) * pf, s_ * sq * pf, s_ * pf); pl.keyframe_insert('location', frame=f); pl.keyframe_insert('scale', frame=f)      # sink: sitting on a toilet, standing in a tub
         tw.location = (x0 + c['dx'] * (face or 1), y0, .01 + c['hop']); tw.scale = (s_, s_, s_); tw.keyframe_insert('location', frame=f)
         th = -math.radians(c['lean']); ct, st = math.cos(th), math.sin(th)
         def lean_pt(p):  dx_, dy_ = p[0] - hip[0], p[1] - hip[1]; return (hip[0] + dx_ * ct - dy_ * st, hip[1] + dx_ * st + dy_ * ct)
@@ -1608,6 +1621,14 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
                 a_, b_ = o_['Q'][0 if sd < 0 else 1]; rt = lambda v: (v[0] * ct - v[1] * st, v[0] * st + v[1] * ct)
                 u_ = rt((math.sin(a_) * sd, -math.cos(a_))); v_ = rt((math.sin(a_ + b_) * sd, -math.cos(a_ + b_)))
                 E = (S[0] + u_[0] * A1, S[1] + u_[1] * A1); T = (E[0] + v_[0] * A2, E[1] + v_[1] * A2)
+            for a_s in acts:                                                                    # ['gstretch', t0, side, reach, (dy)]: a rubber arm shooting out
+                if a_s[0] == 'gstretch' and len(a_s) > 2 and a_s[2] * mx == sd:
+                    w_s = cartoon_env(t, a_s[1], .1, .3, .22, .12)
+                    if w_s:
+                        reach = (a_s[3] if len(a_s) > 3 else 3.0) * (A1 + A2); dy_ = (a_s[4] if len(a_s) > 4 else 0) * U
+                        Tg = (S[0] + sd * reach, S[1] + dy_); Tn = (T[0] + (Tg[0] - T[0]) * w_s, T[1] + (Tg[1] - T[1]) * w_s)
+                        sag = .12 * U * math.sin(min(1, w_s) * math.pi) * (1 if t - a_s[1] > .3 else -1)
+                        E = ((S[0] + Tn[0]) / 2, (S[1] + Tn[1]) / 2 + sag); T = Tn
             HANDS[(f, sd)] = T
             S, E, T = XM(S), XM(E), XM(T)
             setlimb(arms[sd][1], S, E, T, f, arms[sd][2])
@@ -1636,10 +1657,14 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
             fc = face_at(facts, t, dface, seed); op = max(.05, fc['eo'])
             for E_ in FR['eyes']:
                 cx_, cy_ = E_['c']; e_ = E_['e'] * mx
-                for o in E_['dsc']: o.location.x, o.location.y = cx_, cy_; o.scale = (1, op, 1); o.keyframe_insert('scale', frame=f)
-                for o in E_['pu']: o.location.x, o.location.y = cx_ + fc['lx'] * .05 * su * mx + (.03 * su * mx if face else 0), cy_ + fc['ly'] * .04 * su - .02 * su * op; o.scale = (fc['pw'], fc['pw'] * min(1, op * 1.4), 1); o.keyframe_insert('location', frame=f); o.keyframe_insert('scale', frame=f)
+                pv = max(0.0, act_env(acts, 'pop', t, .1, .8, .2))                       # cartoon eyes: shoot out of the head on springs, huge
+                ox_, oy_, gk = e_ * .22 * su * pv, .32 * su * pv, 1 + 2.3 * pv; op_ = op if pv < .05 else 1.0
+                for o in E_['dsc']: o.location.x, o.location.y = cx_ + ox_, cy_ + oy_; o.location.z = .0006 + .01 * pv; o.scale = (gk, op_ * gk, 1); o.keyframe_insert('scale', frame=f); o.keyframe_insert('location', frame=f)
+                for o in E_['pu']: o.location.x, o.location.y = cx_ + fc['lx'] * .05 * su * mx + (.03 * su * mx if face else 0), cy_ + fc['ly'] * .04 * su - .02 * su * op + oy_; o.location.x += ox_; o.location.z = .001 + .0102 * pv; o.scale = (fc['pw'] * (1 + 1.6 * pv), fc['pw'] * (1 + 1.6 * pv) * min(1, op * 1.4), 1); o.keyframe_insert('location', frame=f); o.keyframe_insert('scale', frame=f)
                 lid = E_['lid']; lid.location.x, lid.location.y = cx_, cy_ + .168 * su * op - .01 * su; lid.rotation_euler[2] = math.radians(fc['sl']) * e_; lid.keyframe_insert('location', frame=f); lid.keyframe_insert('rotation_euler', frame=f)
                 br = E_['br']; br.location.x, br.location.y = cx_, E_['by'] + fc['by'] * su + (.05 * su if (dface == 'smug' and E_['e'] > 0) else 0); br.rotation_euler[2] = math.radians(fc['ba']) * e_; br.keyframe_insert('location', frame=f); br.keyframe_insert('rotation_euler', frame=f)
+            jd = max(0.0, act_env(acts, 'jaw', t, .12, .8, .25)) + .7 * max(0.0, act_env(acts, 'pop', t, .1, .8, .2))   # jaw drops to the floor
+            if jd > .02: fc = dict(fc, mo=max(fc['mo'], 1.0 + 2.2 * jd), mt=0)
             mcx, mcy = FR['mc']; mw_ = FR['mw']; opened = fc['mo'] > .08; teeth = fc['mt'] > .5
             for i_, pt in enumerate(FR['line'][1].points): u_ = i_ / 4 * 2 - 1; pt.co = (u_ * mw_ / 2, fc['ms'] * .11 * su * (u_ * u_ - .5), 0, 1); pt.keyframe_insert('co', frame=f)
             ln = FR['line'][0]; ln.location = (mcx, mcy, .0008); ln.scale = (0, 0, 0) if (opened or teeth) else (1, 1, 1); ln.keyframe_insert('scale', frame=f)
