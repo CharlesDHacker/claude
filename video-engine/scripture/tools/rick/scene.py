@@ -51,7 +51,9 @@ def card_mat(png):
     if os.path.exists(npng):
         ni = N('ShaderNodeTexImage'); ni.image = bpy.data.images.load(npng); ni.image.colorspace_settings.name = 'Non-Color'; ni.extension = 'CLIP'; nm = N('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = .35; L(ni.outputs['Color'], nm.inputs['Color']); L(nm.outputs[0], bs.inputs['Normal'])
     em = N('ShaderNodeEmission'); L(im.outputs['Color'], em.inputs['Color']); em.inputs['Strength'].default_value = .62
-    ad = N('ShaderNodeAddShader'); L(bs.outputs[0], ad.inputs[0]); L(em.outputs[0], ad.inputs[1])
+    if RIG.get('painted'):     # parts that carry their own painted shading (tools/rick/canvas_paint.js): mostly the painting, a little scene light
+        em.inputs['Strength'].default_value = 1.0; ad = N('ShaderNodeMixShader'); ad.inputs[0].default_value = .82; L(bs.outputs[0], ad.inputs[1]); L(em.outputs[0], ad.inputs[2])
+    else: ad = N('ShaderNodeAddShader'); L(bs.outputs[0], ad.inputs[0]); L(em.outputs[0], ad.inputs[1])
     mr = N('ShaderNodeMapRange'); mr.inputs['From Min'].default_value, mr.inputs['From Max'].default_value = .35, .65; L(im.outputs['Alpha'], mr.inputs['Value'])
     tr = N('ShaderNodeBsdfTransparent'); mx = N('ShaderNodeMixShader'); L(mr.outputs[0], mx.inputs[0]); L(tr.outputs[0], mx.inputs[1]); L(ad.outputs[0], mx.inputs[2])
     L(mx.outputs[0], N('ShaderNodeOutputMaterial').inputs['Surface']); return m

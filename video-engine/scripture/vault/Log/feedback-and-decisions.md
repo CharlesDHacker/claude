@@ -336,6 +336,14 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   eye, a nose stroke; limbs are FLAT drawn strips (`Ribbon` in `tools/rick/scene.py`: colour strip tapering to the wrist or
   ankle, round ends, an ink strip just behind), never 3D tubes; long legs and arms, coat below the knee; resting arms hang
   almost straight. Sheet: `docs/design/room_surgeon_kael_v2.jpg`.
+- **Asked whether I could draw and animate the characters instead**, then passed on a rendering brief from Gemini: smooth
+  bezier paths, multi-stop gradient fills, soft blurred shadows clipped inside shapes, a thick outer silhouette with thin
+  inner lines, layered eyes. Built `tools/rick/canvas_paint.js`: the parts painted with real HTML5 Canvas 2D in headless
+  Chromium, saved as the same part files, so the rig and scene use them unchanged (`rig.json` `painted`: the card shows its
+  own shading with a little scene light). Kept the user's own calls where the brief disagreed: the tall build (the brief asked
+  for a chibi head at 45% of the height) and flat limbs (the brief asked for rounded shaded limbs). Still:
+  `docs/design/room_surgeon_canvas_v1.png`. A fully drawn approach (one outline per frame, tweened between key poses) is
+  offered as the next test.
 
 ## Standing decisions
 
