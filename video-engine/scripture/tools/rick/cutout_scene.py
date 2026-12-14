@@ -96,8 +96,9 @@ if 'wings' in RIG and os.path.exists(os.path.join(PARTS, 'wings.png')):         
     wingsP = empty('wingsP', bodyP, W(*RIG['wings']['at'])); card('wings', wingsP, RIG['wings']['pivot'], -.06)
 neck = empty('neck', bodyP, W(*RIG['head']['at']))
 # one head, or several complete heads (head_neutral, head_talk, head_shout, head_blink...) swapped frame to frame for expressions
-HEADS = {f[5:-4]: card(f[:-4], neck, RIG['head']['pivot'], .004) for f in sorted(os.listdir(PARTS)) if f.startswith('head_') and f.endswith('.png')}
-if not HEADS: HEADS = {'neutral': card('head', neck, RIG['head']['pivot'], .004)}
+HD = CH.get('head_depth', .004)
+HEADS = {f[5:-4]: card(f[:-4], neck, RIG['head']['pivot'], HD) for f in sorted(os.listdir(PARTS)) if f.startswith('head_') and f.endswith('.png')}
+if not HEADS: HEADS = {'neutral': card('head', neck, RIG['head']['pivot'], HD)}
 ARMS = [k for k in ('arm_up', 'arm_fist', 'arm_l', 'arm_r') if k in RIG]
 shoulders = {}
 for nm in ARMS: shoulders[nm] = empty(nm + '_sh', bodyP, W(*RIG[nm]['at'])); card(nm, shoulders[nm], RIG[nm]['pivot'], ARM_DEPTH)    # arms from behind the coat (or in front, over a drawn shoulder)
