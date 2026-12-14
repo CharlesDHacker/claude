@@ -1229,7 +1229,7 @@ RIGS = {
  'warden': dict(bx=.06, hw=.86, sleeve=LIN((38, 38, 54)), leg=LIN((30, 30, 44)), skin=LIN((176, 190, 212)), shoe=LIN((20, 18, 26)), wide=1.35, hand_k=1.25,
                 cuffs=(((206, 208, 220), .9, 1.3, .22), ((140, 40, 66), .9, 1.3, 1.0))),   # OP11 poison warden: black sleeves, a maroon armband, grey cuffs, blue-grey hands
  'rubberKid': dict(brow_w=0.34, mouth_w=.52,  leg_len=.8, bx=.06, hw=.72, sleeve=LIN((240, 196, 150)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.36, hip_w=.44, fw=.5),   # OP12 rubber hero: bare arms and shins, sandals
- 'rubberWhite': dict(brow_w=0.34, grin_smile=1, facemap={'neutral': 'grin', 'kind': 'grin', 'happy': 'grin', 'smug': 'grin', 'bored': 'grin', 'alert': 'grin', 'angry': 'grin', 'sad': 'grin'}, mouth_w=.66,  leg_len=.8, bx=.06, hw=.72, sleeve=LIN((240, 196, 150)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.36, hip_w=.44, fw=.5, ringeye=(226, 40, 70), jelly=1),        # the awakened form: white sleeves with a puffy cloud cuff
+ 'rubberWhite': dict(brow_w=0.34, grin_smile=1, eye_rx=.22, eye_ry=.15, lid_w=.56, lid_h=.13, lower_lid=1, facemap={'neutral': 'grin', 'kind': 'grin', 'happy': 'grin', 'smug': 'grin', 'bored': 'grin', 'alert': 'grin', 'angry': 'grin', 'sad': 'grin'}, mouth_w=.66,  leg_len=.8, bx=.06, hw=.72, sleeve=LIN((240, 196, 150)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.36, hip_w=.44, fw=.5, ringeye=(226, 40, 70), jelly=1),        # the awakened form: white sleeves with a puffy cloud cuff
  'rubberOld': dict(brow_w=0.32,  leg_len=.8, bx=.06, hw=.6, hip_w=.38, fw=.42, sleeve=LIN((222, 186, 156)), leg=LIN((222, 186, 156)), skin=LIN((222, 186, 156)), shoe=LIN((150, 108, 66)), hip_y=3.36, arm_len=.92),
  'dragonEmp': dict(brow_w=0.4, bx=.06, hw=1.12, hip_y=3.95, leg_len=.55, sleeve=LIN((214, 166, 128)), sleeve_r=LIN((196, 62, 44)), leg=LIN((74, 84, 78)), skin=LIN((214, 166, 128)), shoe=LIN((20, 18, 24)), wide=1.6, hand_k=1.4, hip_w=.5, fw=.55, sh_y=1.0,
                 cuffs=(((24, 22, 30), .9, 1.35, .2), ((210, 180, 60), 1.1, 1.0, .27))),      # the dragon emperor: bare arms (the left in red scale tattoo), black spiked wristbands with a gold edge
@@ -1404,7 +1404,7 @@ FACES = {
  'shock': dict(eo=1.32, sl=0, by=.17, ba=-10, ms=0, mo=.75, mt=0, pw=.55), 'pain': dict(eo=.1, sl=9, by=-.06, ba=25, ms=0, mo=0, mt=1, pw=1),
  'smug': dict(eo=.56, sl=0, by=.05, ba=-5, ms=.7, mo=0, mt=0, pw=1), 'sleep': dict(eo=.05, sl=0, by=0, ba=-5, ms=0, mo=.42, mt=0, pw=1),
  'sad': dict(eo=.7, sl=-8, by=.02, ba=-17, ms=-.7, mo=0, mt=0, pw=1),
- 'grin': dict(eo=1.18, sl=0, by=.12, ba=-6, ms=1.0, mo=.7, mt=1, pw=.85),     # the awakened form's wide toothy grin
+ 'grin': dict(eo=.62, sl=-4, by=.06, ba=-8, ms=1.0, mo=.7, mt=1, pw=1.25),     # the awakened form's wide toothy grin
 }
 DEFFACE = {'rubberKid': 'happy', 'rubberWhite': 'grin', 'rubberOld': 'bored', 'dragonEmp': 'angry', 'warden': 'angry', 'surgeon': 'smug', 'cloneShark': 'angry', 'cloneHawk': 'bored', 'cloneSnake': 'smug', 'cloneBear': 'neutral', 'genius': 'happy', 'iceAdm': 'bored', 'iceAdm_nap': 'sleep', 'magmaAdm': 'angry', 'fleetAdm': 'kind', 'marine': 'alert'}
 def face_at(acts, t, default, seed):
@@ -1531,20 +1531,22 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
             FEM = R.get('fem'); ek = 1.1 if FEM else 1.0
             IR = R.get('iris'); ik = 1.35 if IR else 1.0
             DOT = R.get('dot_eyes')                   # Rick's eyes: two small black ovals, no white
-            dsc = disc_obj('eye', (.001 if DOT else .24) * su * ek, (.001 if DOT else .21) * su * ek, white, inkm, head, .0006); pu = disc_obj('pupil', (.075 if DOT else .1) * su * ek * ik, (.13 if DOT else .11) * su * ek * ik, emit_mat('iris', LIN(IR), 1) if IR else inkm, inkm, head, .001)
+            dsc = disc_obj('eye', (.001 if DOT else R.get('eye_rx', .24)) * su * ek, (.001 if DOT else R.get('eye_ry', .21)) * su * ek, white, inkm, head, .0006); pu = disc_obj('pupil', (.075 if DOT else .1) * su * ek * ik, (.13 if DOT else .11) * su * ek * ik, emit_mat('iris', LIN(IR), 1) if IR else inkm, inkm, head, .001)
             if IR:    # star-shaped pupils, as the clone kids have
                 rs = .07 * su * ek; bm = bmesh.new(); vv = [bm.verts.new((math.cos(math.radians(90 + 36 * k)) * rs * (1 if k % 2 == 0 else .42), math.sin(math.radians(90 + 36 * k)) * rs * (1 if k % 2 == 0 else .42), 0)) for k in range(10)]; bm.faces.new(vv)
                 st_ = _mesh_obj('starpupil', bm, (0, 0, .0001), inkm); st_.parent = pu[1]; st_.visible_shadow = False
                 hl_ = disc_obj('irisglint', .025 * su, .025 * su, white, white, pu[1], .00015); [setattr(o_.location, 'x', -.035 * su) or setattr(o_.location, 'y', .035 * su) for o_ in hl_]
-            lid = rect_obj('lid', (.001 if DOT else .52) * su * ek, .07 * su if FEM else (.001 if DOT else .095) * su, inkm, head, .0012); br = rect_obj('brow', .44 * su if FEM else (.4 * su if IR else (.26 * su if DOT else R.get('brow_w', .54) * su)), .05 * su if FEM else (.09 * su if IR else (.045 * su if DOT else .12 * su)), inkm, head, .0013)
+            lid = rect_obj('lid', (.001 if DOT else R.get('lid_w', .52)) * su * ek, .07 * su if FEM else (.001 if DOT else R.get('lid_h', .095)) * su, inkm, head, .0012); br = rect_obj('brow', .44 * su if FEM else (.4 * su if IR else (.26 * su if DOT else R.get('brow_w', .54) * su)), .05 * su if FEM else (.09 * su if IR else (.045 * su if DOT else .12 * su)), inkm, head, .0013)
             if FEM:   # a feminine face: thin brows, lashes flicking out at the outer corner, blush, rose lips
                 sg = 1 if ex_ > 0 else -1
                 for (lx, ly, ang, ln_) in ((.27, .02, 35, .16), (.22, .06, 62, .12)): la = rect_obj('lash', ln_ * su, .04 * su, inkm, lid, .0001); la.location = (sg * lx * su, ly * su, .0001); la.rotation_euler[2] = math.radians(sg * ang)
                 for o_ in disc_obj('blush', .15 * su, .07 * su, emit_mat('blush', (.95, .45, .5), .9), emit_mat('blush', (.95, .45, .5), .9), head, .0005): o_.location.x, o_.location.y = HP(ex_ + sg * .05, ey_ + .3)
             if R.get('ringeye'):      # red ring irises with a dark core and a glint (the awakened form)
                 for o_ in pu: o_.data.materials[0] = emit_mat('ringred', LIN(R['ringeye']), 1.0) if o_ is pu[1] else inkm
-                disc_obj('ringcore', .032 * su, .036 * su, inkm, inkm, pu[1], .0003); disc_obj('ringin', .052 * su, .056 * su, white, inkm, pu[1], .0002)
+                disc_obj('ringcore', .066 * su, .072 * su, inkm, inkm, pu[1], .0003)      # a big dark pupil inside a thin red ring (friendly, not wild)
                 for o_ in disc_obj('ringglint', .022 * su, .022 * su, white, white, pu[1], .0005): o_.location.x, o_.location.y = -.03 * su, .035 * su
+            if R.get('lower_lid'):    # Kael's eye: a thin line under the eye as well as the heavy upper lid
+                ll = rect_obj('lowlid', R.get('eye_rx', .24) * 1.7 * su, .024 * su, inkm, head, .0011); ll.location.x, ll.location.y = HP(ex_, ey_ + R.get('eye_ry', .21) * .95)
             FR['eyes'].append(dict(c=HP(ex_, ey_), e=e_, dsc=dsc, pu=pu, lid=lid, br=br, by=HP(ex_, ey_ - .37)[1]))
         mxp, myp, mw = FR['mouth']; FR['mc'] = HP(mxp, myp); FR['mw'] = mw * su
         if R.get('fem'): FR['mw'] = mw * su * .7
