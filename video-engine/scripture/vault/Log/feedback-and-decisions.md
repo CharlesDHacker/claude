@@ -344,6 +344,15 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   for a chibi head at 45% of the height) and flat limbs (the brief asked for rounded shaded limbs). Still:
   `docs/design/room_surgeon_canvas_v1.png`. A fully drawn approach (one outline per frame, tweened between key poses) is
   offered as the next test.
+- **"His head shape is off anaylze the other creators one and get that head shape a 1:1"** (measured: Kael's face is wide with
+  a broad rounded bottom, wider than tall below the hat band; ours was a long narrow oval), then the user sent a parts sheet
+  Gemini drew in Kael's style: **"Gemini was able to easily recreate that style"**. Decision: an image model draws the art,
+  Claude cuts, rigs, lights, animates and adds the effects. `docs/ref/kael/surgeon_parts_sheet.jpg` (head with hat, two arms
+  with hands, body, sword, on green) -> `tools/rick/cutout_parts.py` (green key, despill, parts, pivots) ->
+  `tools/rick/cutout_scene.py` (cut-out rig: body hinged at the feet, head on the neck, arms rotating from behind the coat's
+  shoulders with anticipation, overshoot and settle; the 3D sword kept upright in the fist; the room dome from the raised
+  palm; the Rick world and camera). Stills: `docs/design/room_surgeon_cutout_v1.jpg`. The sheet has one face, so faces
+  need drawn variants (blink, talk, smirk) from the same source.
 
 ## Standing decisions
 
