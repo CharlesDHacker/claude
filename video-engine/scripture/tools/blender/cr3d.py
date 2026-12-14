@@ -192,7 +192,7 @@ room.rotation_euler = (math.radians(-4), math.radians(5), math.radians(-13))    
 plane('floor', (0, 0, -5.42), 16, 12, tile('floor', (30, 86, 158), (20, 64, 132), .8))
 gl = plane('glow', (1.3, 4.2, 1.6), 4.2, 4.2, soft('glow', (170, 220, 255), .7, 4.2), rot=(math.radians(90), 0, 0))
 for (bx, bz, br, ba) in ((2.6, 3.4, .42, .5), (1.6, 4.1, .3, .4), (3.3, 2.5, .26, .45), (-.6, 4.4, .22, .3)): plane('bokeh', (bx, 4.0, bz), br, br, soft('bokeh', (200, 232, 255), ba, br), rot=(math.radians(90), 0, 0))
-plane('vignette', (0, 3.6, -.2), 9, 12, soft('vig', (4, 14, 44), .8, 9.5, invert=True), rot=(math.radians(90), 0, 0))
+plane('vignette', (0, 3.6, -.2), 9, 12, soft('vig', (4, 14, 44), .9, 6.4, invert=True), rot=(math.radians(90), 0, 0))
 # ---------------- camera and render
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam; tg = bpy.data.objects.new('tg', None); sc.collection.objects.link(tg)
 c = cam.constraints.new('TRACK_TO'); c.target = tg; c.track_axis = 'TRACK_NEGATIVE_Z'; c.up_axis = 'UP_Y'

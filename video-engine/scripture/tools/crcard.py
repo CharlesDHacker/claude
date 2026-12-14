@@ -229,8 +229,12 @@ def traced(folder):
     import cv2
     R_ = np.load(os.path.join(folder, 'regions.npz')); tr = json.load(open(os.path.join(folder, 'trace.json'))); PL = json.load(open(os.path.join(folder, 'body_polys.json')))
     fcx, fcy = tr['face']; un = tr['unit']; sc = K / un; M = np.float32([[sc, 0, -X0 * K - fcx * sc], [0, sc, -Y0 * K - fcy * sc]])
+    RR = {k: R_[k] for k in R_.files}
+    if 'features' in PL and 'chin' in PL['features']:        # the jaw: the traced face misses its shaded chin, so take the smooth outer hull down to the chin point
+        cs, _ = cv2.findContours(RR['face'], cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE); pts = np.vstack([c_.reshape(-1, 2) for c_ in cs] + [np.array([[PL['features']['chin'][0] + int(dx * un), PL['features']['chin'][1] + int(dy * un)] for dx, dy in ((0, .1), (-.3, .07), (.3, .06), (-.55, -.03), (.55, -.05))])])
+        hull = cv2.convexHull(pts.astype(np.int32)); fm = np.zeros_like(RR['face']); cv2.fillPoly(fm, [hull], 255); RR['face'] = fm
     def reg(name, soft=2.0, tidy=0):
-        src = R_[name]
+        src = RR[name]
         if tidy:                                     # close gaps and shave bumps first: a traced edge is ragged, their line is one clean curve
             ke = lambda k: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)); src = cv2.morphologyEx(cv2.morphologyEx(src, cv2.MORPH_CLOSE, ke(tidy)), cv2.MORPH_OPEN, ke(int(tidy * .75) | 1))
         m = cv2.warpAffine(src.astype(np.float32) / 255, M, (W, H), flags=cv2.INTER_LINEAR); m = cv2.GaussianBlur(m, (0, 0), soft * sc); return (m > .5).astype(np.float32)
@@ -269,7 +273,7 @@ def traced(folder):
         rgb, a = turned(layer)
         if clip is not None: a = a * clip
         c.rgb = c.rgb * (1 - a[..., None]) + rgb * a[..., None]; c.a = np.maximum(c.a, a)
-    face0 = reg('face', 9, tidy=61); hat0 = reg('hat', 8, tidy=41)
+    face0 = reg('face', 9, tidy=61); hat0 = reg('hat', 8, tidy=41) * poly([(-3, -3), (1.52, -3), (1.52, 3), (-3, 3)])
     hd = np.maximum(grow(face0, .13), hat0); hd = (cv2.GaussianBlur(hd, (0, 0), .05 * K) > .5).astype(np.float32)      # hair: one clean dark mass hugging the face and hat
     c.shape(hd, BLK, ink=T, shade=0)
     face = reg('face', 9, tidy=61); c.shape(face, SKIN, ink=.016, shade=.12, light=(.6, -.6))
@@ -280,7 +284,7 @@ def traced(folder):
     mx_, my_ = loc(*FT['mouth'])
     f.put(brush([(mx_ - .2, my_ + .02), (mx_ - .07, my_ + .08), (mx_ + .08, my_ + .06), (mx_ + .22, my_ - .1)], .066), INK)
     gx_, gy_ = loc(*FT['chin']); f.put(poly([(gx_ - .08, gy_ - .1), (gx_ + .08, gy_ - .1), (gx_ + .035, gy_ + .06), (gx_ - .035, gy_ + .06)], .01), BLK)
-    stamp(f, grow(face, .035))
+    stamp(f, grow(face, .1) * hd)                                                        # the goatee sits on the chin line itself
     lim = poly([(-3, -3), (1.52, -3), (1.52, 3), (-3, 3)])
     rope0 = spline([U(*p_) for p_ in PL['rope']], 12)
     above = poly([(rope0[0][0] - .4, -3)] + [(rope0[0][0] - .4, rope0[0][1] + .08)] + [(x_, y_ + .08) for x_, y_ in rope0] + [(rope0[-1][0] + .3, rope0[-1][1] + .08), (rope0[-1][0] + .3, -3)])
