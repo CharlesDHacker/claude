@@ -34,6 +34,10 @@ def register(E):
                                  sun=(1, .98, .9), key=(1.0, .94, .84), kdir=(.3, -.6, -.75), ken=1.35, fill=(.72, .84, 1.0))
     E['SKYG']['toonday'] = ((0, (.7, .86, 1.0)), (.1, (.3, .6, 1.0)), (.35, (.08, .32, .86)), (.8, (.03, .14, .5)))
     E['RIMS']['toonday'] = E['LIN']((255, 250, 236))
+    E['SKIES']['moonnight'] = dict(h=(.36, .44, .9), z=(.02, .04, .2), mid=((.12, (.2, .28, .74)),), cloud=((1, 1, 1), (.86, .88, 1.0), (1, 1, 1)),      # the creator's Gear-5 roof: navy night, moon, white clouds
+                                   sun=(.9, .94, 1.0), key=(1.0, .9, .78), kdir=(.3, -.6, -.75), ken=1.45, fill=(.46, .52, 1.0))
+    E['SKYG']['moonnight'] = ((0, (.42, .5, .95)), (.1, (.22, .32, .82)), (.35, (.07, .12, .48)), (.8, (.02, .04, .2)))
+    E['RIMS']['moonnight'] = E['LIN']((236, 240, 255))
     E['SKIES']['firenight'] = dict(h=(.5, .14, .2), z=(.03, .02, .08), mid=((.15, (.4, .1, .22)),), cloud=((.3, .12, .2), (.2, .08, .16), (.26, .1, .2)),
                                    sun=(1, .5, .3), key=(1.0, .55, .32), kdir=(-.35, -.5, -.78), ken=2.0, fill=(.4, .36, .9))
     E['SKYG']['firenight'] = ((0, (1.0, .42, .18)), (.08, (.72, .16, .2)), (.3, (.24, .06, .2)), (.8, (.03, .02, .08)))
@@ -42,7 +46,7 @@ def register(E):
                               sun=(1, 1, 1), key=(.9, .9, 1.0), kdir=(.2, -.6, -.75), ken=1.4, fill=(.5, .5, .9))
     E['SKYG']['void'] = ((0, (.05, .02, .08)), (.5, (.01, .0, .03)), (1, (0, 0, 0)))
     E['RIMS']['void'] = E['LIN']((220, 220, 255))
-    E['SETS'].update(skullroof=(set_skullroof, 'firenight'), rubberroof=(set_rubberroof, 'toonday'), drumdark=(set_drumdark, 'void'),
+    E['SETS'].update(skullroof=(set_skullroof, 'firenight'), rubberroof=(set_rubberroof, 'moonnight'), drumdark=(set_drumdark, 'void'),
                      cloudsky=(set_cloudsky, 'toonday'))
     E['MOOD']['skullroof'] = dict(lift=(.95, .96, 1.06), gamma=(1.0, 1.0, 1.02), gain=(1.1, .98, .92), haze=(.5, .16, .2), haze_k=.35, mist=(6, 40),
                                   sat=1.25, contrast=14, vig=.55, bloom=.9)
@@ -51,6 +55,8 @@ def register(E):
     E['MOOD']['drumdark'] = dict(lift=(1.0, 1.0, 1.04), gamma=(1.0, 1.0, 1.0), gain=(1.0, 1.0, 1.04), haze=(.0, .0, .02), haze_k=.0, mist=(8, 60),
                                  sat=1.1, contrast=10, vig=.7, bloom=1.0)
     E['MOOD']['cloudsky'] = dict(E['MOOD']['rubberroof'])
+    E['MOOD']['rubberroof'] = dict(lift=(.98, 1.0, 1.06), gamma=(1.0, 1.0, 1.02), gain=(1.06, 1.02, 1.0), haze=(.2, .26, .7), haze_k=.12, mist=(12, 80),
+                                   sat=1.3, contrast=14, vig=.6, bloom=.6)
     E['CAMS'].update({
         'roof_push':  ((.3, -3.0, 1.3), (.15, -2.5, 1.3), (0, 0, 1.2), (0, 0, 1.22), 28),            # he fills about 60% of the frame's height
         'roof_close': ((.25, -3.1, .95), (.1, -2.6, 1.0), (0, 0, 1.45), (0, 0, 1.5), 30),        # low hero close-up: he fills the frame like the warden shots
@@ -61,6 +67,8 @@ def register(E):
         'drum_push':  ((0, -3.4, 1.0), (0, -2.6, .95), (0, 0, .7), (0, 0, .7), 30),
         'sky_up':     ((0, -6.2, .7), (0, -5.3, 1.0), (0, 0, 2.5), (0, 0, 2.7), 24),             # looking up at the giant
         'sky_wide':   ((2.2, -12.5, 3.2), (1.6, -11.0, 3.4), (0, 0, 3.4), (0, 0, 3.4), 22),
+        'dragon_cam': ((1.3, -5.0, 1.0), (1.0, -4.4, 1.25), (.1, 1.0, 2.3), (.1, 1.0, 2.45), 24),          # low, looking up past him at the dragon overhead
+        'rope_cam':   ((.7, -8.8, 1.9), (.4, -8.2, 2.2), (.15, 0, 3.0), (.15, 0, 3.05), 24),          # the giant and his jump rope fill the frame
     })
     E['FX'].update(drums=fx_drums, bolt=fx_bolt, dragon=fx_dragon, steam=fx_steam, shine=fx_shine, popring=fx_popring, capword=fx_capword, speedlines=fx_speedlines)
 
@@ -223,9 +231,32 @@ def set_skullroof(sh, rnd, cam, nfr, ink):
 def set_rubberroof(sh, rnd, cam, nfr, ink):
     jig = roof_dressing(rnd, ink, False); g = rubber_ground(sh, ink, False, nfr)
     puffs(rnd, cam, 9, ((-16, 16), (16, 30), (4, 12)), (1.8, 3.4), (1, 1, 1), .75, .4, nfr, ink)          # big white cartoon clouds
+    mo = ball('moon', (-9, 60, 26), 5.0, emit_mat('moon', (1.0, .97, .86), 2.2)); mo.visible_shadow = False                  # the big moon
+    motes(rnd, (.85, .9, 1.0), 1.6, 70, ((-8, 8), (-1, 14), (.3, 7)), (.2, .6), nfr, radius=.018)                          # sparkles drifting in the air
+    if opt(sh, 'stamina'): stamina_meter(sh, cam, nfr)
     if opt(sh, 'peel') is not None: peel(ink, float(opt(sh, 'peel')), nfr)      # a sheet of floor whips up behind him and the dragon's fire bounces off it
     for o in jig: jiggle(o, tlist(opt(sh, 'jig')) + [t[0] if isinstance(t, list) else t for t in tlist(opt(sh, 'ripple'))], nfr)
     if opt(sh, 'shine') is not None: fx_shine('shine:%s' % opt(sh, 'shine'), rnd, cam, nfr)
+
+
+def stamina_meter(sh, cam, nfr):
+    """The creator's stamina gag: a battery meter (five cells) above him that drains cell by cell, the last one flashing red.
+    'stamina': [t0, t1] drain window. A HUD on the camera, flat and self-lit."""
+    t0, t1 = [float(v) for v in opt(sh, 'stamina')]; ink = emit_mat('hudink', (.03, .02, .06), 1); root = bpy.data.objects.new('stamina', None)
+    bpy.context.scene.collection.objects.link(root); root.parent = cam; root.location = (0, .66, -1.4); root.scale = (.8, .8, 1)
+    plane('hudback', (0, 0, 0), .78, .17, ink).parent = root; plane('hudrim', (0, 0, -.001), .82, .21, emit_mat('hudrim', (1, 1, 1), 1)).parent = root
+    bm = bmesh.new(); bm.faces.new([bm.verts.new((x * .05 - .31, y * .06, .001)) for x, y in ((.3, 1), (-.6, -.1), (0, -.1), (-.3, -1), (.6, .15), (0, .15))])     # a lightning-bolt badge
+    _mesh_obj('hudbolt', bm, (0, 0, 0), emit_mat('hudbolt', (1.0, .9, .3), 1.3)).parent = root
+    cells = []
+    for k in range(5):
+        c = plane('cell', (-.19 + k * .11, 0, .001), .09, .11, emit_mat('cell%d' % k, (1.0, .8, .12), 1.2)); c.parent = root; cells.append(c)
+    last = plane('cellred', (-.19, 0, .0015), .09, .11, emit_mat('cellred', (1.0, .15, .15), 1.6)); last.parent = root
+    for f in range(1, nfr + 1):
+        t = (f - 1) / FPS; left = 5 - 5 * max(0.0, min(1.0, (t - t0) / max(.1, t1 - t0)))
+        for k, c in enumerate(cells):
+            s_ = 1.0 if k < math.ceil(left - 1e-6) else 0.0; c.scale = (s_, s_, 1); c.keyframe_insert('scale', frame=f)
+        r_ = 1.0 if (0 < left < 1.2 and int(t * 8) % 2 == 0) else 0.0                 # the last cell turns red and blinks
+        last.scale = (r_, r_, 1); last.keyframe_insert('scale', frame=f)
 
 
 def set_drumdark(sh, rnd, cam, nfr, ink):
@@ -277,82 +308,107 @@ def fx_bolt(fx, rnd, cam, nfr):
     for ff, en in ((1, 0), (fr(t0), 0), (fr(t0) + 1, 4000), (fr(t0) + 6, 600), (fr(t0) + 14, 150)): fl.energy = en; fl.keyframe_insert('energy', frame=max(1, ff))
 
 
-def dragon_parts(ink):
-    """The blue eastern dragon's head, built to read as a dragon at a glance (the first one was a blue ball on a tube): a long
-    upper jaw and a hinged lower jaw open on a red mouth with white fangs, a cream chin and throat, heavy brows over yellow
-    slit-pupil eyes, two long branching cream horns, a cream mane fanned behind the skull, a beard, two long whiskers."""
-    blue, blued = toon_mat('dragon', (.1, .36, .95), .4), toon_mat('dragond', (.04, .14, .55), .35)
-    cream, red, white = toon_mat('dbelly', (1.0, .9, .6), .75), toon_mat('dmouth', (.85, .1, .14), .5), toon_mat('dtooth', (1, 1, .96), .8)      # strongly self-lit: plain toon cream went grey-olive under the blue sky
-    eye, pup = emit_mat('deye', (1.0, .85, .15), 1.6), flat_mat('dpup', (.02, .02, .03))
-    head = bpy.data.objects.new('dhead', None); bpy.context.scene.collection.objects.link(head)
-    def part(o, hull=.025):
-        o.parent = head
-        if hull: inkhull(o, ink, hull)
-        return o
-    sk = part(ball('skull', (0, 0, .05), .62, blue)); sk.scale = (1.0, 1.25, .85)
-    up = part(ball('upperjaw', (0, -.95, .0), .46, blue)); up.scale = (.85, 1.75, .5)
-    nz = part(ball('nose', (0, -1.7, .1), .22, blue), .015); nz.scale = (1.2, .8, .7)
-    lo = part(ball('lowerjaw', (0, -.8, -.42), .38, cream)); lo.scale = (.78, 1.6, .38); lo.rotation_euler = (math.radians(-16), 0, 0)
-    mo = part(ball('mouth', (0, -.85, -.2), .34, red), 0); mo.scale = (.7, 1.5, .36); mo.rotation_euler = (math.radians(-8), 0, 0)
-    for s_ in (-1, 1):
-        for k in range(4):         # fangs along both jaws
-            f_ = part(cone((s_ * (.3 - k * .035), -.55 - k * .3, -.12), .07, .22, white, 6), 0); f_.rotation_euler = (math.radians(180), 0, 0)
-            g_ = part(cone((s_ * (.26 - k * .03), -.5 - k * .3, -.5 - k * .06), .06, .18, white, 6), 0)
-        br = part(box('brow', (s_ * .34, -.42, .44), (.42, .5, .14), blued), .012); br.rotation_euler = (math.radians(18), math.radians(s_ * 22), math.radians(s_ * 12))
-        ey = part(ball('deye', (s_ * .4, -.55, .28), .15, eye), .01); pu = part(box('dpupil', (s_ * .46, -.68, .28), (.03, .06, .2), pup), 0)
-        h1 = tube_curve('dhorn', [(s_ * .32, .25, .45), (s_ * .55, .7, .95), (s_ * .62, 1.25, 1.5), (s_ * .5, 1.8, 2.1)], .1, cream, ink); h1.parent = head
-        h2 = tube_curve('dhornb', [(s_ * .58, .9, 1.15), (s_ * .95, 1.1, 1.5), (s_ * 1.15, 1.45, 1.75)], .07, cream, ink); h2.parent = head
-        for k_, pt in enumerate(h1.data.splines[0].points): pt.radius = 1.2 - .28 * k_
-        wh = tube_curve('whisker', [(s_ * .34, -1.55, -.02), (s_ * 1.0, -1.9, .2), (s_ * 1.7, -1.5, .75), (s_ * 2.2, -1.7, 1.3), (s_ * 2.5, -1.2, 1.7)], .045, cream, ink); wh.parent = head
-        for k in range(4):         # the mane fanned out behind the skull
-            mn = part(cone((s_ * (.25 + k * .2), .55 + k * .08, .1 + k * .14), .2, .95, cream, 6), .012); mn.rotation_euler = (math.radians(-62 - k * 6), math.radians(s_ * (20 + k * 16)), 0)
-    for k in range(3): bd = part(cone(((k - 1) * .16, -.35 + k * .0, -.72), .1, .5, cream, 6), .01); bd.rotation_euler = (math.radians(200), 0, math.radians((k - 1) * 14))
-    return head, blue, cream
+CARDDIR = __import__('os').path.abspath(__import__('os').path.join(__import__('os').path.dirname(__file__), '..', '..', 'build', 'rickshot'))
+
+
+def art_mat(name, fn, strength=1.0, repeat=False):
+    """A painted card's material: the image's own flat colours, self-lit (drawn art must not pick up scene shading), alpha cut-out."""
+    m = bpy.data.materials.get(name)
+    if m: return m
+    m = bpy.data.materials.new(name); nt = nodes(m)
+    tex = N(nt, 'ShaderNodeTexImage'); tex.image = bpy.data.images.load(__import__('os').path.join(CARDDIR, fn), check_existing=True); tex.extension = 'REPEAT' if repeat else 'CLIP'
+    em = N(nt, 'ShaderNodeEmission'); em.inputs['Strength'].default_value = strength; L(nt, tex.outputs['Color'], em.inputs['Color'])
+    tr = N(nt, 'ShaderNodeBsdfTransparent'); mx_ = N(nt, 'ShaderNodeMixShader'); L(nt, tex.outputs['Alpha'], mx_.inputs[0]); L(nt, tr.outputs[0], mx_.inputs[1]); L(nt, em.outputs[0], mx_.inputs[2])
+    finish(nt, mx_.outputs[0]); return m
+
+
+def art_card(name, fn, ppm, origin_px, parent, z, strength=1.0):
+    """A painted image as a flat card in its parent's XY plane: ppm pixels per metre, origin_px (from the top left) at the pivot."""
+    m = art_mat('art_' + fn, fn, strength); w, h = m.node_tree.nodes['Image Texture'].image.size; ox, oy = origin_px; k = 1.0 / ppm
+    bm = bmesh.new(); uv = bm.loops.layers.uv.new('uv')
+    vs = [bm.verts.new(v) for v in ((-ox * k, -(h - oy) * k, 0), ((w - ox) * k, -(h - oy) * k, 0), ((w - ox) * k, oy * k, 0), (-ox * k, oy * k, 0))]
+    f = bm.faces.new(vs)
+    for lp, t in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): lp[uv].uv = t
+    piv = bpy.data.objects.new(name, None); bpy.context.scene.collection.objects.link(piv); piv.parent = parent; piv.location = (0, 0, z)
+    o = _mesh_obj(name + '_card', bm, (0, 0, 0), m); o.parent = piv; o.visible_shadow = False
+    return piv
 
 
 def fx_dragon(fx, rnd, cam, nfr):
-    """The dragon: a long tapering blue body with a cream belly, a ridge of gold spikes along its back and two clawed arms,
-    led by its head. 'fly' weaves across the sky behind the cast; 'rope' is swung round the giant hero in a jump-rope loop."""
+    """The dragon, drawn flat like the cast (painted by tools/op12_dragon_card.py from the user's reference): a scaled blue
+    body with a gold belly and a black flame mane laid along a ribbon, the painted head at its front, claws gripping flame
+    clouds underneath. 'dragon:t0:fly' snakes in from the right, rears up over the hero and breathes fire at him;
+    'dragon:t0:rope' is the giant hero's jump rope: held near both ends, its middle swung round him, in front going down and
+    behind going up, in time with his hops. (History: a glowing tube, then a 3D model the user called bad.)"""
+    js = __import__('json'); os_ = __import__('os')
     p = fx.split(':'); t0 = float(p[1]); mode = p[2] if len(p) > 2 else 'fly'
-    ink = bpy.data.materials.get('ink'); head, blue, cream = dragon_parts(ink); n = 22
-    R0 = .5 if mode == 'rope' else .42; HS = 1.45 if mode == 'rope' else 1.25; head.scale = (HS, HS, HS)
-    body = tube_curve('dbody', [(0, 0, 0)] * n, R0, blue, ink, res=6); bel = tube_curve('dbelly', [(0, 0, 0)] * n, R0 * .72, cream, None, res=5)
-    for ob in (body, bel):
-        for k, pt in enumerate(ob.data.splines[0].points): pt.radius = .22 + .78 * math.sin(min(1.0, (k / (n - 1)) * 1.15) * math.pi / 2) ** .8      # thin tail, thick toward the head
-    gold = toon_mat('dspike', (1.0, .74, .1), .75); NS = 16
-    spikes = [cone((0, 0, 0), R0 * .42, R0 * 1.1, gold, 5) for _ in range(NS)]
-    for sp_ in spikes: inkhull(sp_, ink, .012); sp_.rotation_mode = 'QUATERNION'
-    arms = []
-    for s_ in (-1, 1):
-        ar = bpy.data.objects.new('darm', None); bpy.context.scene.collection.objects.link(ar); ar.rotation_mode = 'QUATERNION'
-        up_ = cyl('darm_u', (s_ * R0 * 1.3, 0, -R0 * .5), R0 * .28, R0 * 1.3, blue, 8, (0, math.radians(s_ * 60), 0)); up_.parent = ar; inkhull(up_, ink, .012)
-        for k in range(3): cl = cone((s_ * R0 * 1.95, (k - 1) * R0 * .3, -R0 * 1.0), R0 * .12, R0 * .5, cream, 5); cl.rotation_euler = (math.radians(180), 0, 0); cl.parent = ar
-        arms.append(ar)
+    hj = js.load(open(os_.path.join(CARDDIR, 'dragon_head.json'))); bj = js.load(open(os_.path.join(CARDDIR, 'dragon_body.json'))); cj = js.load(open(os_.path.join(CARDDIR, 'dragon_claw.json')))
+    WB = .78 if mode == 'fly' else .44; band = bj['y1'] - bj['y0']; ppm = band / WB; mid = (bj['y0'] + bj['y1']) / 2
+    up_k, dn_k = mid / band, (bj['h'] - mid) / band; tile = bj['w'] / ppm; sg = 1 if mode == 'fly' else -1; Y0 = 3.2 if mode == 'fly' else 0.0
+    root = bpy.data.objects.new('dragon', None); bpy.context.scene.collection.objects.link(root); root.rotation_euler = (math.radians(90), 0, 0); root.location = (0, Y0, 0)
+    n = 110; LEN = 13.0 if mode == 'fly' else 9.5
+    def taper(a): return .16 + .84 * (1 - a ** 1.7)                  # a = 0 at the neck, 1 at the tail tip
+    def centre(t, a):
+        """The spine at fraction a (0 neck, 1 tail) at time t, in the root's flat plane (x right, y up)."""
+        tt = max(0.0, t - t0)
+        if mode == 'fly':
+            uh = 7.6 * (1 - (1 - min(1.0, tt / 1.0)) ** 3) + .22 * tt; u = uh - a * LEN
+            back = uh - u                                        # metres behind the head: the body climbs away into the sky in S-curves, the head dips at the hero
+            return (9.4 - u, 3.2 + .3 * back + .75 * math.sin(back * .95 - tt * 1.6) * min(1.0, back / 1.6) + .08 * math.sin(tt * 5 + u * .9))
+        ph = 2 * math.pi * (tt - .44) / .55 + math.pi; b = 1 - a * 1.1          # b: 1 at his right fist (the neck) .. 0 at his left fist .. -.1 the tail tip hanging past it
+        sw = math.sin(math.pi * max(0.0, min(1.0, b)))
+        return (2.0 * (2 * b - 1), 2.9 + 3.0 * sw * math.cos(ph - .55 * sw) + min(0.0, b) * 7 + .1 * math.sin(tt * 9 + b * 7) * (1 - sw))
+    def spine(t):
+        C = [centre(t, i / (n - 1)) for i in range(n)]; out = []
+        for i, (x, y) in enumerate(C):
+            ax, ay = C[max(0, i - 1)]; bx_, by_ = C[min(n - 1, i + 1)]; dx, dy = bx_ - ax, by_ - ay; d = math.hypot(dx, dy) or 1e-9
+            out.append((x, y, dx / d, dy / d))
+        return out
+    def ribbon(t):
+        vs = []
+        for i, (x, y, tx, ty) in enumerate(spine(t)):
+            k = taper(i / (n - 1)) * WB; nx, ny = -ty * sg, tx * sg
+            vs += [(x + nx * k * up_k, y + ny * k * up_k, 0), (x - nx * k * dn_k, y - ny * k * dn_k, 0)]
+        return vs
+    v0 = ribbon(0.0); bm = bmesh.new(); uv = bm.loops.layers.uv.new('uv'); bv = [bm.verts.new(v) for v in v0]
+    for i in range(n - 1):
+        f = bm.faces.new((bv[2 * i + 1], bv[2 * i + 3], bv[2 * i + 2], bv[2 * i])); u0, u1 = i / (n - 1) * LEN / tile, (i + 1) / (n - 1) * LEN / tile
+        for lp, tc in zip(f.loops, ((u0, 0), (u1, 0), (u1, 1), (u0, 1))): lp[uv].uv = tc
+    body = _mesh_obj('dragon_body', bm, (0, 0, 0), art_mat('art_dragon_body', 'dragon_body.png', 1.0, repeat=True)); body.parent = root; body.visible_shadow = False
+    body.shape_key_add(name='basis', from_mix=False)
+    hppm = hj['neck_h'] / WB * .92; head = art_card('dragon_head', 'dragon_head.png', hppm, (hj['neck_x'] - 40, hj['neck_y']), root, .03); head.scale = (sg, 1, 1)
+    claws = [(art_card('dragon_claw%d' % k, 'dragon_claw.png', ppm * 1.15, (cj['top_x'], cj['top_y']), root, z_), a_) for k, (a_, z_) in enumerate(((.17, .015), (.22, -.015), (.62, -.016)) if mode == 'fly' else ())]
+    flames = [(art_card('dragon_flame%d' % k, 'dragon_flame.png', ppm * 1.0, (350, 230), root, -.03 - .004 * k), a_) for k, a_ in enumerate((.42, .82))] if mode == 'fly' else []
     for f in range(1, nfr + 1):
-        t = (f - 1) / FPS; tt = max(0.0, t - t0); pts = []
-        for k in range(n):
-            a = k / (n - 1)
-            if mode == 'rope':      # a loop round the hero (x ~ 0), spinning about the X axis: in front, under his feet, behind, over his head
-                ph = tt * 5.5 + a * 2.6; R_ = 4.4 + .5 * math.sin(a * math.pi)
-                pts.append((-3.6 + 7.2 * a, -math.sin(ph) * R_ * .7, 3.6 + math.cos(ph) * R_))
-            else:                   # head (a = 1) first, weaving left to right behind the cast
-                x = -2.4 + tt * 2.6 + (a - 1) * 7.0; pts.append((x, 3.6 + .7 * math.sin(a * 6.5 + tt * 3), 2.7 + .6 * math.sin(a * 5.5 + tt * 2.6)))
-        V = [Vector(q) for q in pts]
-        for pt, q in zip(body.data.splines[0].points, V): pt.co = (*q, 1); pt.keyframe_insert('co', frame=f)
-        for k, (pt, q) in enumerate(zip(bel.data.splines[0].points, V)):
-            tg = (V[min(n - 1, k + 1)] - V[max(0, k - 1)]).normalized(); side = tg.cross(Vector((0, -1, 0))); dn = Vector((0, 0, -1)) if side.length < .1 else tg.cross(side.normalized())
-            if dn.z > 0: dn = -dn
-            rk = body.data.splines[0].points[k].radius; q2 = q + dn * R0 * .34 * rk + Vector((0, -R0 * .12 * rk, 0)); pt.co = (*q2, 1); pt.keyframe_insert('co', frame=f)
-        for j, sp_ in enumerate(spikes):
-            u = .12 + .8 * j / (NS - 1); kf = u * (n - 1); k0 = int(kf); q = V[k0].lerp(V[min(n - 1, k0 + 1)], kf - k0)
-            tg = (V[min(n - 1, k0 + 1)] - V[k0]).normalized(); upv = Vector((0, 0, 1)) - tg * tg.z
-            upv = upv.normalized() if upv.length > .05 else Vector((0, -1, 0)); rk = .22 + .78 * math.sin(min(1.0, u * 1.15) * math.pi / 2) ** .8
-            sp_.location = q + upv * R0 * rk * 1.05; sp_.rotation_quaternion = upv.to_track_quat('Z', 'Y'); sp_.scale = (rk, rk, rk)
-            sp_.keyframe_insert('location', frame=f); sp_.keyframe_insert('rotation_quaternion', frame=f)
-        hd = V[-1]; dr = (V[-1] - V[-2]).normalized()
-        head.location = hd + dr * R0 * .6; head.rotation_euler = dr.to_track_quat('-Y', 'Z').to_euler(); head.keyframe_insert('location', frame=f); head.keyframe_insert('rotation_euler', frame=f)
-        ka = int(.74 * (n - 1)); ta = (V[ka + 1] - V[ka]).normalized()
-        for ar in arms: ar.location = V[ka]; ar.rotation_quaternion = ta.to_track_quat('-Y', 'Z'); ar.keyframe_insert('location', frame=f); ar.keyframe_insert('rotation_quaternion', frame=f)
+        t = (f - 1) / FPS; tt = max(0.0, t - t0); kb = body.shape_key_add(name='f%d' % f, from_mix=False)
+        for d_, v in zip(kb.data, ribbon(t)): d_.co = v
+        for ff, val in ((f - 1, 0.0), (f, 1.0), (f + 1, 0.0)): kb.value = val; kb.keyframe_insert('value', frame=ff)
+        S = spine(t); x, y, tx, ty = S[0]
+        ang = math.atan2(ty * sg, tx * sg) * .8
+        if mode == 'rope': ang = -(math.radians(58) + .16 * math.sin(tt * 23))          # held by the neck: the head sticks up out of his fist and rattles
+        head.location = (x, y, .03); head.rotation_euler = (0, 0, ang * sg); head.keyframe_insert('location', frame=f); head.keyframe_insert('rotation_euler', frame=f)
+        for k, (cl, a_) in enumerate(claws):
+            i = int(a_ * (n - 1)); x, y, tx, ty = S[i]; kk = taper(a_) * WB
+            cl.location = (x + ty * sg * kk * .2, y - tx * sg * kk * .2, cl.location.z); cl.scale = (sg * taper(a_), taper(a_), 1)
+            cl.rotation_euler = (0, 0, (math.atan2(ty * sg, tx * sg) * .6 + .22 * math.sin(tt * 7 + k * 2)) * sg + (math.pi if (mode == 'rope' and tx * sg < 0) else 0))
+            cl.keyframe_insert('location', frame=f); cl.keyframe_insert('rotation_euler', frame=f); cl.keyframe_insert('scale', frame=f)
+        for k, (fl, a_) in enumerate(flames):
+            i = int(a_ * (n - 1)); x, y, tx, ty = S[i]; pu = 1 + .12 * math.sin(tt * 11 + k * 3)
+            fl.location = (x, y - WB * taper(a_) * .75, fl.location.z); fl.scale = (pu * (1 if k % 2 else -1), pu, 1); fl.keyframe_insert('location', frame=f); fl.keyframe_insert('scale', frame=f)
+        if mode == 'rope':
+            ph = 2 * math.pi * (tt - .44) / .55 + math.pi; root.location = (0, Y0 - 1.1 * math.sin(ph), 0); root.keyframe_insert('location', frame=f)
+    if mode == 'fly':                                                # the fire breath: glowing blobs from the mouth down at the hero, with an orange light
+        hot = [emit_mat('breath%d' % k, c, 4.0) for k, c in enumerate(((1.0, .5, .08), (1.0, .8, .2), (1.0, .3, .05)))]; rs = random.Random(8); tf = t0 + 1.12
+        x, y, tx, ty = spine(tf + .1)[0]; mouth = Vector((x - 3.3 * WB, Y0 - .1, y - .25 * WB)); tgt = Vector((.5, .3, .7))
+        broot = bpy.data.objects.new('breathroot', None); bpy.context.scene.collection.objects.link(broot)
+        for k in range(22):
+            ts = tf + k * .035; q = art_card('breath', 'dragon_flame.png', 700, (350, 230), broot, 0); q.rotation_euler = (math.radians(90), 0, rs.uniform(-.4, .4)); q.location = mouth
+            off = Vector((rs.uniform(-.5, .5), 0, rs.uniform(-.4, .4)))
+            for tq, loc, sc_ in ((ts - .01, mouth, 0.0), (ts, mouth, .8), (ts + .5, tgt + off, 2.6), (ts + .56, tgt + off, 3.0)):
+                q.location = loc; q.scale = (sc_ * (1 if k % 2 else -1), sc_, sc_); q.keyframe_insert('location', frame=fr(tq)); q.keyframe_insert('scale', frame=fr(tq))
+        lt = bpy.data.lights.new('breathlight', 'POINT'); lt.color = (1.0, .55, .2); lt.shadow_soft_size = .8; lo = bpy.data.objects.new('breathlight', lt); bpy.context.scene.collection.objects.link(lo); lo.location = (.6, -.6, 2.4)
+        for f in range(1, nfr + 1):
+            t = (f - 1) / FPS; lt.energy = 900 * max(0.0, min(1.0, (t - tf) / .25)) * (.8 + .2 * math.sin(t * 40)); lt.keyframe_insert('energy', frame=f)
 
 
 def fx_steam(fx, rnd, cam, nfr):

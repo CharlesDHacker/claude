@@ -1229,7 +1229,7 @@ RIGS = {
  'warden': dict(bx=.06, hw=.86, sleeve=LIN((38, 38, 54)), leg=LIN((30, 30, 44)), skin=LIN((176, 190, 212)), shoe=LIN((20, 18, 26)), wide=1.35, hand_k=1.25,
                 cuffs=(((206, 208, 220), .9, 1.3, .22), ((140, 40, 66), .9, 1.3, 1.0))),   # OP11 poison warden: black sleeves, a maroon armband, grey cuffs, blue-grey hands
  'rubberKid': dict(kael_eyes=1, lid_k=.12, eye_dx=.33, arc_eyes=1, grin_smile=1, mouth_w=.62, facemap={'happy': 'grin', 'kind': 'grin'}, arm_w=1.12, leg_w=1.2, hand_k=1.12,  leg_len=.68, bx=.06, hw=.72, sleeve=LIN((240, 196, 150)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.72, hip_w=.44, fw=.5),   # OP12 rubber hero: bare arms and shins, sandals
- 'rubberWhite': dict(arc_eyes=1, grin_smile=1, kael_eyes=1, lid_k=.12, eye_dx=.33, ringeye=(214, 48, 66), short_sleeve=1, cuffs=(((252, 252, 255), .9, 1.14, .96),), arm_w=1.12, leg_w=1.2, hand_k=1.12, facemap={'neutral': 'grin', 'kind': 'grin', 'alert': 'grin', 'bored': 'grin', 'sad': 'grin', 'angry': 'grin', 'happy': 'grin', 'smug': 'grin'}, mouth_w=.66,  leg_len=.68, bx=.06, hw=.72, sleeve=LIN((250, 250, 254)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.72, hip_w=.44, fw=.5, jelly=1),        # the awakened form: white sleeves with a puffy cloud cuff
+ 'rubberWhite': dict(arc_eyes=1, grin_smile=1, kael_eyes=1, lid_k=.12, eye_dx=.33, ringeye=(214, 48, 66), short_sleeve=1, cuffs=(((252, 252, 255), .9, 1.14, .96),), arm_w=1.12, leg_w=1.2, hand_k=1.12, facemap={'neutral': 'grin', 'kind': 'grin', 'happy': 'grin', 'bored': 'cocky', 'angry': 'effort', 'rage': 'effort', 'alert': 'wow'}, mouth_w=.66,  leg_len=.68, bx=.06, hw=.72, sleeve=LIN((250, 250, 254)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.72, hip_w=.44, fw=.5, jelly=1, hose=1, shorts=((252, 252, 255), .62, 1.55, (222, 214, 252))),        # the awakened form: white sleeves with a puffy cloud cuff
  'rubberOld': dict(brow_w=0.26, brow_h=.07,  leg_len=.8, bx=.06, hw=.6, hip_w=.38, fw=.42, sleeve=LIN((222, 186, 156)), leg=LIN((222, 186, 156)), skin=LIN((222, 186, 156)), shoe=LIN((150, 108, 66)), hip_y=3.36, arm_len=.92),
  'dragonEmp': dict(brow_w=0.4, bx=.06, hw=1.12, hip_y=3.95, leg_len=.55, sleeve=LIN((214, 166, 128)), sleeve_r=LIN((196, 62, 44)), leg=LIN((74, 84, 78)), skin=LIN((214, 166, 128)), shoe=LIN((20, 18, 24)), wide=1.6, hand_k=1.4, hip_w=.5, fw=.55, sh_y=1.0,
                 cuffs=(((24, 22, 30), .9, 1.35, .2), ((210, 180, 60), 1.1, 1.0, .27))),      # the dragon emperor: bare arms (the left in red scale tattoo), black spiked wristbands with a gold edge
@@ -1381,10 +1381,10 @@ def acting(R, acts, t, seed, quiet=False):
         elif k == 'exit' and tt > 0: c['dx'] += g[0] * 8 * min(1.5, tt / .7) ** 2
         elif k == 'turn' and tt > 0: c['flip'] = max(.08, abs(1 - 2 * min(1, tt / .17)))
     return c
-def setlimb(sp, a, j, b, f, ext=None):
+def setlimb(sp, a, j, b, f, ext=None, r=.22):
     """Two straight bones with a small rounded corner at the joint (a quadratic fillet), keyed on frame f.
     ext: for each spline, how far past both end points it runs (an outline tube is longer than its fill, so cut ends get a line)."""
-    r = .22; p0 = (j[0] + (a[0] - j[0]) * r, j[1] + (a[1] - j[1]) * r); p1 = (j[0] + (b[0] - j[0]) * r, j[1] + (b[1] - j[1]) * r); pts = [a]
+    p0 = (j[0] + (a[0] - j[0]) * r, j[1] + (a[1] - j[1]) * r); p1 = (j[0] + (b[0] - j[0]) * r, j[1] + (b[1] - j[1]) * r); pts = [a]
     for k in range(5): t = k / 4; pts.append(((1 - t) ** 2 * p0[0] + 2 * t * (1 - t) * j[0] + t * t * p1[0], (1 - t) ** 2 * p0[1] + 2 * t * (1 - t) * j[1] + t * t * p1[1]))
     pts.append(b)
     da = math.hypot(a[0] - j[0], a[1] - j[1]) or 1e-6; db = math.hypot(b[0] - j[0], b[1] - j[1]) or 1e-6
@@ -1404,6 +1404,9 @@ FACES = {
  'shock': dict(eo=1.32, sl=0, by=.17, ba=-10, ms=0, mo=.75, mt=0, pw=.55), 'pain': dict(eo=.1, sl=9, by=-.06, ba=25, ms=0, mo=0, mt=1, pw=1),
  'smug': dict(eo=.56, sl=0, by=.05, ba=-5, ms=.7, mo=0, mt=0, pw=1), 'sleep': dict(eo=.05, sl=0, by=0, ba=-5, ms=0, mo=.42, mt=0, pw=1),
  'sad': dict(eo=.7, sl=-8, by=.02, ba=-17, ms=-.7, mo=0, mt=0, pw=1),
+ 'effort': dict(eo=.74, sl=8, by=-.05, ba=17, ms=.3, mo=0, mt=1, pw=1.0),       # straining: brows down, eyes narrowed, teeth gritted
+ 'wow': dict(eo=1.28, sl=0, by=.16, ba=-8, ms=.4, mo=.6, mt=0, pw=.75),          # delighted surprise: eyes wide, small pupils, mouth open
+ 'cocky': dict(eo=.6, sl=6, by=-.02, ba=10, ms=.9, mo=0, mt=0, pw=1.0),          # a low-lidded smirk before he shows off
  'grin': dict(eo=1.0, sl=0, by=.06, ba=-5, ms=1.0, mo=.75, mt=1, pw=1.3),     # eyes squeezed into joy arcs over the big open grin     # the awakened form's wide toothy grin
 }
 DEFFACE = {'rubberKid': 'happy', 'rubberWhite': 'grin', 'rubberOld': 'bored', 'dragonEmp': 'angry', 'warden': 'angry', 'surgeon': 'smug', 'cloneShark': 'angry', 'cloneHawk': 'bored', 'cloneSnake': 'smug', 'cloneBear': 'neutral', 'genius': 'happy', 'iceAdm': 'bored', 'iceAdm_nap': 'sleep', 'magmaAdm': 'angry', 'fleetAdm': 'kind', 'marine': 'alert'}
@@ -1524,6 +1527,9 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
     arms = {sd: limb('arm', sleeve_r if sd > 0 else sleeve, .16 * U * aw - .003, (-.0015 if (face and sd < 0) else (.009 if sd < 0 else .0105))) for sd in (-1, 1)}; legs = {sd: limb('leg', legm, .185 * U * lw_ - .003, (.003 if sd < 0 else .0045) * (-1 if R.get('legs_behind') else 1)) for sd in (-1, 1)}      # legs_behind: shorts / coat hem cover the tops of the legs
     hands = {sd: blobpart('hand', .2 * U * hk, .19 * U * hk, skin, (.012 if sd < 0 else .0135)) for sd in (-1, 1)}; fk = R.get('foot_k', (1.0, 1.0)); feet = {sd: blobpart('foot', .34 * U * (1 + (lw_ - 1) * .7) * fk[0], .14 * U * fk[1], shoe, (.006 if sd < 0 else .0075)) for sd in (-1, 1)}
     fore = {sd: limb('fore', limb_mat(R['skin'], ink), .16 * U * aw - .003, (.009 if sd < 0 else .0105) + .0002) for sd in (-1, 1)} if R.get('short_sleeve') else None      # bare forearms below a short sleeve
+    shorts = R.get('shorts')            # (colour, length as a share of the thigh, width vs the leg, hem colour): a shorts leg that follows each thigh
+    sleg = {sd: limb('sleg', limb_mat(LIN(shorts[0]), ink), .185 * U * lw_ * shorts[2], (.0052 if sd < 0 else .0058)) for sd in (-1, 1)} if shorts else None
+    shem = {sd: blobpart('shem', .185 * U * lw_ * shorts[2] * 1.12, .085 * U, emit_mat('shem', LIN(shorts[3]), .95), (.0054 if sd < 0 else .006)) for sd in (-1, 1)} if shorts else None
     cuffs = {sd: [(blobpart('cuff', (.16 * U * wide - .003) * rm, (.16 * U * wide - .003) * rm, emit_mat('cuff', LIN(col_), em), (.0108 if sd < 0 else .0123)), k_) for (col_, em, rm, k_) in R.get('cuffs', ())] for sd in (-1, 1)}      # rolled sleeves and glowing armbands
     if not SIL and not CR: outline_card(body, body_look, hip, mx, 0, rimc); outline_card(head, head_look, neck, mx, .0015, rimc, head=True)
     flaps = []                                          # coat fronts: their own cards hung from the shoulders, swung by springs (the creator's coat follows the arm and lags the body)
@@ -1601,6 +1607,11 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
             dshape('gb', mw * su * .62, .3 * su, inkm, 0); dshape('gr', mw * su * .55, .25 * su, emit_mat('mouthred', (.62, .08, .14), .95), .0001)
             dshape('gt', mw * su * .55, .07 * su, white, .0002, top=.055, dip=.04)
             tq = disc_obj('tongue', mw * su * .26, .09 * su, emit_mat('tongue', (.95, .42, .5), .95), inkm, tg, .0002); [setattr(o_.location, 'y', -.16 * su) for o_ in tq]
+            gg = bpy.data.objects.new('grit', None); sc.collection.objects.link(gg); gg.parent = head; gg.location = (*FR['mc'], .0009); FR['grit'] = gg      # clenched teeth for effort and pain (the grin is for joy)
+            for nm_, sx_, sy_, mat_, z_, tp_ in (('gtb', mw * su * .6, .2 * su, inkm, 0, .075), ('gtw', mw * su * .53, .13 * su, white, .0001, .05)):      # the same D mouth as the grin, clamped nearly shut: a wide strip of teeth
+                o_ = dshape(nm_, sx_, sy_, mat_, z_, top=tp_, dip=.035); o_.parent = gg
+            for k_ in (-2, -1, 0, 1, 2): rect_obj('gtl', .014 * su, .15 * su, inkm, gg, .0002).location = (k_ * mw * su * .2, -.02 * su, .0002)
+            rect_obj('gtm', mw * su * 1.0, .012 * su, inkm, gg, .0003).location.y = -.03 * su
         else:
             rect_obj('tb', mw * su * 1.2, .22 * su, inkm, tg, 0); rect_obj('tw', mw * su * 1.06, .14 * su, white, tg, .0001)
             for k_ in (-1, 0, 1): rect_obj('tl', .018 * su, .14 * su, inkm, tg, .0002).location.x = k_ * mw * su * .27
@@ -1669,6 +1680,8 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
     for f in range(-11, nfr + 1):                       # 12 frames of pre-roll so the springs are already alive on frame 1
         t = (f - 1) / FPS; c = acting(R, pacts, t, seed, quiet=MOV is not None)
         if SP is None: SP = {}
+        TN = max(-1.0, min(1.0, sum(a[2] * max(0.0, min(1.0, (t - (a[1] - .1)) / .14)) * max(0.0, min(1.0, 1 - (t - (a[3] if len(a) > 3 else 9e9)) / .16)) for a in acts if a[0] == 'turnto')))
+        TN = spring('tn', TN, .4, .5); c['lean'] += 7 * TN; c['hd'][0] += .12 * TN          # ['turnto', t0, dir, t1]: he faces what he is acting on (head and features slide that way, body leans in)
         for sd in (-1, 1):
             c['h'][sd] = [spring(('hx', sd), c['h'][sd][0]), spring(('hy', sd), c['h'][sd][1])]
             c['f'][sd] = [spring(('fx', sd), c['f'][sd][0], .55, .4), spring(('fy', sd), c['f'][sd][1], .55, .4)]
@@ -1721,8 +1734,10 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
                         E = ((S[0] + Tn[0]) / 2 + sd * .05 * U, (S[1] + Tn[1]) / 2 - .04 * U); T = Tn
             HANDS[(f, sd)] = T
             S, E, T = XM(S), XM(E), XM(T)
-            setlimb(arms[sd][1], S, E, T, f, arms[sd][2])
-            if fore: Es = (E[0] + (S[0] - E[0]) * .12, E[1] + (S[1] - E[1]) * .12); setlimb(fore[sd][1], Es, E, T, f, fore[sd][2])
+            hr_ = .48 if R.get('hose') else .22                                                 # hose: the elbow is one long curve (rubber-hose arms), not a corner
+            if R.get('hose'): bow_ = .1 * U * sd * mx * (1 + .4 * math.sin(t * 5 + sd)); E = (E[0] + bow_, E[1] - abs(bow_) * .5)          # a loose rubbery bow even when the arm is straight
+            setlimb(arms[sd][1], S, E, T, f, arms[sd][2], hr_)
+            if fore: Es = (E[0] + (S[0] - E[0]) * .12, E[1] + (S[1] - E[1]) * .12); setlimb(fore[sd][1], Es, E, T, f, fore[sd][2], hr_)
             show_hand = sd not in props
             for o in hands[sd]: o.location.x, o.location.y = T[0] + o['ox'], T[1] + o['oy']; o.scale = (1, 1, 1) if show_hand else (0, 0, 0); o.keyframe_insert('location', frame=f)
             for (objs, k_) in cuffs[sd]:
@@ -1737,6 +1752,10 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
                 lu, lw = m['leg'][sd]; Km = (Hh[0] + lu[0] * L1, Hh[1] + lu[1] * L1); Fm = (Km[0] + lw[0] * L2, Km[1] + lw[1] * L2); K, F = lerp2(Km, K, c['legown']), lerp2(Fm, F, c['legown'])
             Hh, K, F = XM(Hh), XM(K), XM(F)
             setlimb(legs[sd][1], Hh, K, F, f, legs[sd][2])
+            if sleg:                                                                            # the shorts leg rides the thigh, so bent knees take the shorts with them
+                kk = shorts[1]; Hs = (Hh[0] + (Hh[0] - K[0]) * .18, Hh[1] + (Hh[1] - K[1]) * .18); Bs = (Hh[0] + (K[0] - Hh[0]) * kk, Hh[1] + (K[1] - Hh[1]) * kk)
+                setlimb(sleg[sd][1], Hs, ((Hs[0] + Bs[0]) / 2, (Hs[1] + Bs[1]) / 2), Bs, f, sleg[sd][2]); ang_ = math.atan2(K[1] - Hh[1], K[0] - Hh[0]) + math.pi / 2
+                for o in shem[sd]: o.location.x, o.location.y = Bs[0] + o['ox'], Bs[1] + o['oy']; o.rotation_euler[2] = ang_; o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_euler', frame=f)
             for o in feet[sd]: o.location.x, o.location.y = F[0] + (mx * .16 * U if face else sd * .1 * U) + o['ox'], F[1] + .03 + o['oy']; o.keyframe_insert('location', frame=f)
         for fo, piv, fsd in flaps:                                                              # coat fronts: pulled up and out by a raised arm, lagging the body, overshooting, settling
             S_, T_ = HS[fsd * mx] if (fsd * mx) in HS else HS[fsd]; rise = max(0.0, min(1.0, (T_[1] - S_[1]) / (1.3 * U) + .15)); out_ = max(0.0, min(1.0, abs(T_[0] - S_[0]) / (1.2 * U)))
@@ -1745,9 +1764,9 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
             ang = spring(('flap', fsd), tgt, .2, .78); pv = lean_pt(piv); fo.location = (pv[0] * mx, pv[1], .0009); fo.rotation_euler[2] = (th + ang) * mx
             fo.keyframe_insert('location', frame=f); fo.keyframe_insert('rotation_euler', frame=f)
         if FR:                                                                                  # pose the face
-            fc = face_at(facts, t, dface, seed); op = max(.05, fc['eo'])
+            fc = face_at(facts, t, dface, seed); op = max(.05, fc['eo']); tsh = TN * .12 * su * mx; fc['lx'] += .9 * TN
             for E_ in FR['eyes']:
-                cx_, cy_ = E_['c']; e_ = E_['e'] * mx
+                cx_, cy_ = E_['c']; e_ = E_['e'] * mx; cx_ += tsh - (.035 * su * mx * TN if e_ * TN * mx > 0 else 0)
                 pv = max(0.0, act_env(acts, 'pop', t, .1, .8, .2))                       # cartoon eyes: shoot out of the head on springs, huge
                 ox_, oy_, gk = e_ * .22 * su * pv, .32 * su * pv, 1 + 2.3 * pv; op_ = op if pv < .05 else 1.0
                 for o in E_['dsc']: o.location.x, o.location.y = cx_ + ox_, cy_ + oy_; o.location.z = .0006 + .01 * pv; o.scale = (gk, op_ * gk, 1); o.keyframe_insert('scale', frame=f); o.keyframe_insert('location', frame=f)
@@ -1761,11 +1780,14 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
                 br = E_['br']; br.location.x, br.location.y = cx_, E_['by'] + fc['by'] * su + (.05 * su if (dface == 'smug' and E_['e'] > 0) else 0); br.rotation_euler[2] = math.radians(fc['ba']) * e_; br.keyframe_insert('location', frame=f); br.keyframe_insert('rotation_euler', frame=f)
             jd = max(0.0, act_env(acts, 'jaw', t, .12, .8, .25)) + .7 * max(0.0, act_env(acts, 'pop', t, .1, .8, .2))   # jaw drops to the floor
             if jd > .02: fc = dict(fc, mo=max(fc['mo'], 1.0 + 2.2 * jd), mt=0)
-            mcx, mcy = FR['mc']; mw_ = FR['mw']; opened = fc['mo'] > .08; teeth = fc['mt'] > .5
+            mcx, mcy = FR['mc']; mcx += tsh * .9; mw_ = FR['mw']; opened = fc['mo'] > .08; teeth = fc['mt'] > .5
             for i_, pt in enumerate(FR['line'][1].points): u_ = i_ / 4 * 2 - 1; pt.co = (u_ * mw_ / 2, fc['ms'] * .11 * su * (u_ * u_ - .5), 0, 1); pt.keyframe_insert('co', frame=f)
             ln = FR['line'][0]; ln.location = (mcx, mcy, .0008); ln.scale = (0, 0, 0) if (opened or teeth) else (1, 1, 1); ln.keyframe_insert('scale', frame=f)
             for o in FR['open']: o.location.x, o.location.y = mcx, mcy - .03 * su; o.scale = (.8 + .25 * fc['mo'], fc['mo'], 1) if (opened and not teeth) else (0, 0, 0); o.keyframe_insert('scale', frame=f)
-            FR['teeth'].scale = (1, 1, 1) if teeth else (0, 0, 0); FR['teeth'].keyframe_insert('scale', frame=f)
+            grit = teeth and FR.get('grit') is not None and fc['ms'] < .7
+            FR['teeth'].scale = (1, 1, 1) if (teeth and not grit) else (0, 0, 0); FR['teeth'].keyframe_insert('scale', frame=f)
+            if FR.get('grit') is not None: g_ = FR['grit']; g_.scale = (1, 1, 1) if grit else (0, 0, 0); g_.location.x = FR['mc'][0] + tsh * .9; g_.keyframe_insert('scale', frame=f); g_.keyframe_insert('location', frame=f)
+            FR.setdefault('tx0', FR['teeth'].location.x); FR['teeth'].location.x = FR['tx0'] + tsh * .9; FR['teeth'].keyframe_insert('location', frame=f)
     if OLD: old_fx(OLD, pl, curve, inkm, HANDS, bx, nfr)
     if MAG and pw:
         for sd in (-1, 1):

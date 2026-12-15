@@ -12,8 +12,9 @@ if ! grep -q RENDERDONE build/op11_render.log; then
     sleep 2; pgrep -f "jpgwatch.py build/op11" >/dev/null || nohup python3 build/jpgwatch.py build/op11_frames build/op11_jpg build/op11_render.log > build/op11_jpg.log 2>&1 &
   fi
 fi
-if ! grep -q RENDERDONE build/op12_render.log; then
-  if ! pgrep -f "op09_render.py -- build/op12.timed.json build/op12_frames" >/dev/null && ! pgrep -f op12_chain >/dev/null; then pkill -f "jpgwatch.py build/op12" 2>/dev/null; conv op12; nohup build/op12_chain.sh >/dev/null 2>&1 & fi
-  sleep 1; if grep -q RENDERDONE build/op11_render.log && ! pgrep -f "jpgwatch.py build/op12" >/dev/null; then nohup python3 build/jpgwatch.py build/op12_frames build/op12_jpg build/op12_render.log > build/op12_jpg.log 2>&1 & fi
+if ! grep -q RENDERDONE build/op12_render.log; then      # OP12 pass 3 (op12_chain2.sh: two renders side by side, frames with a JPEG are skipped)
+  if ! pgrep -f "op09_render.py -- build/op12.timed.json build/op12_frames" >/dev/null && ! pgrep -f op12_chain2 >/dev/null; then
+    pkill -f "jpgwatch.py build/op12" 2>/dev/null; conv op12; nohup build/op12_chain2.sh >/dev/null 2>&1 &
+  fi
 fi
-sleep 2; pgrep -fa "op09_render.py --|jpgwatch|op12_chain" | cut -c1-90
+sleep 2; pgrep -fa "op09_render.py --|jpgwatch|op12_chain2" | cut -c1-90

@@ -84,7 +84,7 @@ for i, sh in enumerate(shots):
         if k in sh: sh[k] = res(sh[k], base)
     for k in ("melt", "bars", "shake", "paper", "w1", "w2", "w3", "bite", "bin", "drain", "pour", "rumble", "wilt", "handle", "pot"):   # set options (OP11 sets): seconds from the shot start
         if k in sh: sh[k] = at(sh[k], base)
-    for k in ("ripple", "pull", "peel", "jig", "shine"):   # OP12 rubber-world options (numbers, "@N05.1" strings, or lists of them)
+    for k in ("ripple", "pull", "peel", "jig", "shine", "stamina"):   # OP12 rubber-world options (numbers, "@N05.1" strings, or lists of them)
         if k in sh: sh[k] = res(sh[k], base)
     if "fx" in sh:   # "@N05.1+0.2" tokens inside effect strings ("bolt:@N08.1") resolve to seconds from the shot start
         sh["fx"] = [re.sub(r"@[A-Za-z]+\d+[A-Za-z]?\.\d+(?:[+-][\d.]+)?", lambda m: str(at(m.group(0), base)), f) for f in sh["fx"]]

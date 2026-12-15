@@ -395,6 +395,15 @@ Newest first. Add an entry whenever the user asks for or corrects something.
 - "I really want his powers to be all creative": fourth-wall gags, such as grabbing a caption word and stretching it.
 - Check a face close-up before sending any character: eyes, brows and hairline are what the user looks at first.
 
+## 2026-12-15: OP12 dragon, acting and the creator's own white-form video
+- "Those red black and yellow things in the background what's their use?": background props that only read as coloured dots are removed.
+- "That dragon model looks bad": the 3D dragon is gone. Monsters are drawn flat like the cast (`tools/op12_dragon_card.py`: painted head, scaled body tile laid along a ribbon, claws and flame clouds), from the user's reference (blue scales, gold belly, black flame mane, branching horns, whiskers).
+- "if the floor like lifts up he should be pulling it, most the rubberization comes from actions or something he interacts": world deformation is always caused by his hands or feet (`grip` act on the lifted ground, ripples on landings).
+- "When he does that he should actually face that direction": `turnto` act (head, features and lean turn toward what he acts on).
+- "And utilize facial expressions": new faces `effort` (gritted teeth), `wow`, `cocky`; the white form no longer grins through everything; every beat gets a face.
+- The user sent the creator's own video on this topic (notes: `docs/ref/op12/creator-white-form-video.md`) and asked to study its camera angles, effects and animation. Taken: moonlit navy roof, stamina battery gag, whip-blur cuts between places (`tools/whipcut.py`), rubber-hose curved arms (`hose`).
+- "when he bends his legs his shorts should follow too": `shorts` rig option, a shorts leg on each thigh that swings with the knee.
+
 ## Standing decisions
 
 - Final MP4s under 100 MB, -14 LUFS.
