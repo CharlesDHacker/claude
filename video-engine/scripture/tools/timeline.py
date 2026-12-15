@@ -89,7 +89,7 @@ for i, sh in enumerate(shots):
     if "fx" in sh:   # "@N05.1+0.2" tokens inside effect strings ("bolt:@N08.1") resolve to seconds from the shot start
         sh["fx"] = [re.sub(r"@[A-Za-z]+\d+[A-Za-z]?\.\d+(?:[+-][\d.]+)?", lambda m: str(at(m.group(0), base)), f) for f in sh["fx"]]
     for c in sh.get("cast", []):   # act start times given as "@N05.1" resolve too ("@word" ones are left for the renderer)
-        c["acts"] = [[a[0], at(a[1], base)] + a[2:] if len(a) > 1 else a for a in c.get("acts", [])]
+        c["acts"] = [[a[0], at(a[1], base)] + [at(v, base) for v in a[2:]] if len(a) > 1 else a for a in c.get("acts", [])]      # any later "@N05.1" value (a grip's release time) resolves too
     for k in ("shakeAt", "labelAt", "kicks", "flashes", "impacts"):
         if k in sh: sh[k] = [at(v, base) for v in sh[k]] if isinstance(sh[k], list) else at(sh[k], base)
     if "pops" in sh:  # {"L13": [x, y, rot, size?, text?, delay? ("@L13.2" or seconds)]}; "L21:2" = a second pop on L21

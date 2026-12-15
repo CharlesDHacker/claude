@@ -1711,6 +1711,14 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
                         Tg = (S[0] + sd * reach, S[1] + dy_); Tn = (T[0] + (Tg[0] - T[0]) * w_s, T[1] + (Tg[1] - T[1]) * w_s)
                         sag = .12 * U * math.sin(min(1, w_s) * math.pi) * (1 if t - a_s[1] > .3 else -1)
                         E = ((S[0] + Tn[0]) / 2, (S[1] + Tn[1]) / 2 + sag); T = Tn
+            for a_g in acts:                                                                    # ['grip', t0, side, t1, x_world, z_from, z_to, rise]: a rubber arm reaches a world point, grabs it and hauls it up
+                if a_g[0] == 'grip' and len(a_g) > 6 and a_g[2] * mx == sd:
+                    g0, g1, gx, gz0, gz1 = a_g[1], a_g[3], a_g[4], a_g[5], a_g[6]; rise_ = a_g[7] if len(a_g) > 7 else .3
+                    w_g = max(0.0, min(1.0, (t - (g0 - .22)) / .16)) * max(0.0, min(1.0, 1 - (t - g1) / .12))
+                    if w_g > 0:
+                        u_g = max(0.0, min(1.0, (t - g0) / rise_)); zz = gz0 + (gz1 - gz0) * (1 - (1 - u_g) ** 3) + (.05 * (gz1 - gz0) * math.sin((t - g0) * 9) if t > g0 + rise_ else 0)
+                        Tg = ((gx - x0 - c['dx']) / s_, (zz - c['hop']) / s_); Tn = (T[0] + (Tg[0] - T[0]) * w_g, T[1] + (Tg[1] - T[1]) * w_g)
+                        E = ((S[0] + Tn[0]) / 2 + sd * .05 * U, (S[1] + Tn[1]) / 2 - .04 * U); T = Tn
             HANDS[(f, sd)] = T
             S, E, T = XM(S), XM(E), XM(T)
             setlimb(arms[sd][1], S, E, T, f, arms[sd][2])
