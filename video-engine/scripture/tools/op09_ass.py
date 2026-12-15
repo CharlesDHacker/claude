@@ -21,7 +21,9 @@ for sh, nxt in zip(D['shots'], D['shots'][1:] + [dict(t0=D['total'])]):
         ev.append(f"Dialogue: 1,{ts(a_)},{ts(b_)},Label,,0,0,0,,{{\\fscx50\\fscy50\\t(0,110,\\fscx100\\fscy100)}}{sh['label'][2]}")
     if 'title' in sh:
         a = sh['t0'] + sh['title'][0]; b = min(a + sh['title'][1], D['total'])
-        ev.append(f"Dialogue: 1,{ts(a)},{ts(b)},Title,,0,0,0,,{{\\fscx60\\fscy60\\t(0,120,\\fscx100\\fscy100)\\frz-4}}{title}")
+        TS = L.get('title_style', {})      # per-episode title size and top margin (a close-up needs a smaller title above the head)
+        fs_ = ('\\fs%d' % TS['fs']) if 'fs' in TS else ''
+        ev.append(f"Dialogue: 1,{ts(a)},{ts(b)},Title,,0,0,{TS.get('marginv', 0)},,{{{fs_}\\fscx60\\fscy60\\t(0,120,\\fscx100\\fscy100)\\frz-4}}{title}")
 open(sys.argv[2], 'w').write(f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080

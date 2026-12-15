@@ -1701,7 +1701,7 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
                 E = (S[0] + u_[0] * A1, S[1] + u_[1] * A1); T = (E[0] + v_[0] * A2, E[1] + v_[1] * A2)
             for a_s in acts:                                                                    # ['gstretch', t0, side, reach, (dy)]: a rubber arm shooting out
                 if a_s[0] == 'gstretch' and len(a_s) > 2 and a_s[2] * mx == sd:
-                    w_s = cartoon_env(t, a_s[1], .1, .3, .22, .12)
+                    w_s = cartoon_env(t, a_s[1], .1, a_s[5] if len(a_s) > 5 else .3, .22, .12)      # optional 6th value: how long the arm stays out
                     if w_s:
                         reach = (a_s[3] if len(a_s) > 3 else 3.0) * (A1 + A2); dy_ = (a_s[4] if len(a_s) > 4 else 0) * U
                         Tg = (S[0] + sd * reach, S[1] + dy_); Tn = (T[0] + (Tg[0] - T[0]) * w_s, T[1] + (Tg[1] - T[1]) * w_s)

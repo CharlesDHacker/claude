@@ -140,5 +140,9 @@
     "{y:in the world.}"
    ]
   }
- ]
+ ],
+ "title_style": {
+  "fs": 88,
+  "marginv": 170
+ }
 }
