@@ -150,32 +150,30 @@ def opt(sh, k, d=None): return sh.get(k, d)
 
 # ---------------------------------------------------------------- the castle roof
 def roof_dressing(rnd, ink, night):
-    """The roof of the skull-island castle: long rows of curved tiles running away, a ridge with two gold fish ornaments,
-    paper lanterns, the skull dome behind, smoke and embers at night."""
+    """The roof of the skull-island castle, kept to things that read at a glance: tile rows running away on both slopes, the
+    ridge, and one landmark set off to the right behind the cast: the giant horned skull (cranium, two eye sockets, a nose
+    hole, a row of teeth, two huge curved horns). No lanterns or ornaments: small bright props behind the cast only read as
+    coloured dots. The skull is stone-lavender by day so the hero's white hair never sits on a white shape."""
     TILE = (.2, .22, .34) if night else (.34, .38, .62)
     tiles = [rubber_mat('tile%d%d' % (night, k), c, .7) for k, c in enumerate((TILE, tuple(v * .82 for v in TILE)))]
-    for j in range(16):                                    # tile rows on the far slopes, both sides of the stage
+    for j in range(16):
         for s_ in (-1, 1):
-            x0 = s_ * (3.0 + j * .32)
-            o = cyl('tilerow', (x0, 8, -.2 - j * .12), .14, 18, tiles[j % 2], 14, (math.radians(90), 0, 0)); inkhull(o, ink, .012)
+            o = cyl('tilerow', (s_ * (3.0 + j * .32), 8, -.2 - j * .12), .14, 18, tiles[j % 2], 14, (math.radians(90), 0, 0)); inkhull(o, ink, .012)
     ridge = box('ridge', (0, 10.5, .5), (18, .7, .5), tiles[0]); inkhull(ridge, ink, .02)
-    gold = rubber_mat('gold%d' % night, (1.0, .74, .16), 1.0, .45)
-    jig = []
-    for s_ in (-1, 1):                                     # the two gold fish ornaments on the ridge ends: body, tail up, fins
-        root = bpy.data.objects.new('fish', None); bpy.context.scene.collection.objects.link(root); root.location = (s_ * 5.2, 10.5, .8)
-        b = ball('fishbody', (0, 0, .55), .55, gold); b.scale = (.6, .6, 1.2); b.parent = root; inkhull(b, ink, .03)
-        tl = cone((0, 0, 1.4), .45, .6, gold, 8); tl.parent = root; tl.rotation_euler = (0, math.radians(s_ * 20), 0); inkhull(tl, ink, .03)
-        for e_ in (-1, 1): ey = ball('fisheye', (e_ * .28, -.4, .75), .12, flat_mat('fe', (1, 1, 1))); ey.parent = root
-        jig.append(root)
-    pal = [rubber_mat('lantern%d' % k, c, .9, .9) for k, c in enumerate(((1.0, .3, .2), (1.0, .7, .2)))]
-    for k, x in enumerate((-3.4, -2.1, 2.2, 3.6)):          # paper lanterns on strings
-        root = bpy.data.objects.new('lantern', None); bpy.context.scene.collection.objects.link(root); root.location = (x, 3.2 + (k % 2) * 1.2, 3.4)
-        ln = ball('lant', (0, 0, -.7), .32, pal[k % 2]); ln.scale = (1, 1, 1.3); ln.parent = root; inkhull(ln, ink, .02)
-        st = cyl('string', (0, 0, -.2), .01, .8, flat_mat('str', (.1, .08, .1)), 6); st.parent = root
-        jig.append(root)
-    dome = ball('skulldome', (0, 26, 2), 7.5, rubber_mat('dome%d' % night, (.82, .78, .72) if not night else (.36, .3, .34), .5)); dome.scale = (1.2, 1, .8); inkhull(dome, ink, .05)
-    for s_ in (-1, 1): ey = ball('socket', (s_ * 2.6, 19.5, 4.2), 1.6, flat_mat('sock', (.04, .03, .05))); ey.scale = (1, .3, 1.15)
-    return jig
+    bone = toon_mat('skullbone%d' % night, (.3, .26, .36) if night else (.62, .6, .78), .3); dark = flat_mat('skulldark', (.03, .02, .05), .9)
+    horn = toon_mat('skullhorn%d' % night, (.5, .42, .3) if night else (.95, .86, .62), .3); tooth = toon_mat('skulltooth%d' % night, (.42, .38, .44) if night else (.9, .9, .96), .3)
+    SX, SY, SZ = 7.0, 24.0, 3.2
+    cr = ball('cranium', (SX, SY, SZ), 5.0, bone); cr.scale = (1.08, .9, 1.0); inkhull(cr, ink, .06)
+    jw = ball('skulljaw', (SX, SY - .6, SZ - 3.6), 3.5, bone); jw.scale = (1.0, .85, .8); inkhull(jw, ink, .05)
+    for e_ in (-1, 1):
+        so = ball('socket', (SX + e_ * 1.95, SY - 4.05, SZ + .5), 1.35, dark); so.scale = (1.0, .3, 1.12)
+        if night: em = ball('socketglow', (SX + e_ * 1.95, SY - 4.3, SZ + .4), .35, emit_mat('socketglow', (1.0, .5, .15), 3.0))
+        hpts = [(SX + e_ * 4.3, SY, SZ + 2.2), (SX + e_ * 7.2, SY, SZ + 2.6), (SX + e_ * 8.9, SY, SZ + 5.2), (SX + e_ * 8.4, SY, SZ + 8.2), (SX + e_ * 7.2, SY, SZ + 10.0)]
+        hc = tube_curve('skullhorn', hpts, 1.0, horn, ink)
+        for k_, pt in enumerate(hc.data.splines[0].points): pt.radius = 1.15 - .2 * k_
+    ns = cone((SX, SY - 4.3, SZ - 1.3), .55, .9, dark, 3); ns.rotation_euler = (0, 0, math.radians(180))
+    for k in range(7): t_ = box('skulltooth', (SX - 1.8 + k * .6, SY - 3.4, SZ - 3.1), (.5, .5, .9), tooth); inkhull(t_, ink, .02)
+    return []
 
 
 def rubber_ground(sh, ink, night, nfr):
@@ -263,41 +261,81 @@ def fx_bolt(fx, rnd, cam, nfr):
 
 
 def dragon_parts(ink):
-    """The blue eastern dragon as a rubbery 3D prop (flat toon blue, a cream belly stripe, ink hull) with a cel-shaded head."""
-    blue, belly, horn, red = toon_mat('dragon', (.1, .3, .85), .3), toon_mat('belly', (.98, .88, .62), .3), toon_mat('dhorn', (.98, .94, .82), .3), toon_mat('dmouth', (.8, .12, .16), .3)      # plain toon colours (the glossy rubber shader bloomed into a cyan glare on the dragon)
+    """The blue eastern dragon's head, built to read as a dragon at a glance (the first one was a blue ball on a tube): a long
+    upper jaw and a hinged lower jaw open on a red mouth with white fangs, a cream chin and throat, heavy brows over yellow
+    slit-pupil eyes, two long branching cream horns, a cream mane fanned behind the skull, a beard, two long whiskers."""
+    blue, blued = toon_mat('dragon', (.1, .36, .95), .4), toon_mat('dragond', (.04, .14, .55), .35)
+    cream, red, white = toon_mat('dbelly', (1.0, .9, .6), .75), toon_mat('dmouth', (.85, .1, .14), .5), toon_mat('dtooth', (1, 1, .96), .8)      # strongly self-lit: plain toon cream went grey-olive under the blue sky
+    eye, pup = emit_mat('deye', (1.0, .85, .15), 1.6), flat_mat('dpup', (.02, .02, .03))
     head = bpy.data.objects.new('dhead', None); bpy.context.scene.collection.objects.link(head)
-    sk = ball('skull', (0, 0, 0), .55, blue); sk.scale = (1.0, 1.5, .8); sk.parent = head; inkhull(sk, ink, .03)
-    sn = ball('snout', (0, -.7, -.08), .4, blue); sn.scale = (.9, 1.2, .6); sn.parent = head; inkhull(sn, ink, .03)
-    jw = ball('jaw', (0, -.55, -.32), .3, red); jw.scale = (.8, 1.2, .4); jw.parent = head
+    def part(o, hull=.025):
+        o.parent = head
+        if hull: inkhull(o, ink, hull)
+        return o
+    sk = part(ball('skull', (0, 0, .05), .62, blue)); sk.scale = (1.0, 1.25, .85)
+    up = part(ball('upperjaw', (0, -.95, .0), .46, blue)); up.scale = (.85, 1.75, .5)
+    nz = part(ball('nose', (0, -1.7, .1), .22, blue), .015); nz.scale = (1.2, .8, .7)
+    lo = part(ball('lowerjaw', (0, -.8, -.42), .38, cream)); lo.scale = (.78, 1.6, .38); lo.rotation_euler = (math.radians(-16), 0, 0)
+    mo = part(ball('mouth', (0, -.85, -.2), .34, red), 0); mo.scale = (.7, 1.5, .36); mo.rotation_euler = (math.radians(-8), 0, 0)
     for s_ in (-1, 1):
-        hn = cone((s_ * .3, .45, .45), .09, .9, horn, 8); hn.rotation_euler = (math.radians(-55), math.radians(s_ * 18), 0); hn.parent = head; inkhull(hn, ink, .015)
-        ey = ball('deye', (s_ * .36, -.45, .22), .15, flat_mat('dew', (1, 1, .9))); ey.parent = head
-        pu = ball('dpu', (s_ * .38, -.57, .24), .07, flat_mat('dpu', (.02, .02, .03))); pu.parent = head
-        wh = tube_curve('whisker', [(s_ * .3, -1.0, -.1), (s_ * .9, -1.3, .1), (s_ * 1.4, -1.2, .5), (s_ * 1.7, -1.4, .9)], .025, belly); wh.parent = head
-    return head, blue, belly
+        for k in range(4):         # fangs along both jaws
+            f_ = part(cone((s_ * (.3 - k * .035), -.55 - k * .3, -.12), .07, .22, white, 6), 0); f_.rotation_euler = (math.radians(180), 0, 0)
+            g_ = part(cone((s_ * (.26 - k * .03), -.5 - k * .3, -.5 - k * .06), .06, .18, white, 6), 0)
+        br = part(box('brow', (s_ * .34, -.42, .44), (.42, .5, .14), blued), .012); br.rotation_euler = (math.radians(18), math.radians(s_ * 22), math.radians(s_ * 12))
+        ey = part(ball('deye', (s_ * .4, -.55, .28), .15, eye), .01); pu = part(box('dpupil', (s_ * .46, -.68, .28), (.03, .06, .2), pup), 0)
+        h1 = tube_curve('dhorn', [(s_ * .32, .25, .45), (s_ * .55, .7, .95), (s_ * .62, 1.25, 1.5), (s_ * .5, 1.8, 2.1)], .1, cream, ink); h1.parent = head
+        h2 = tube_curve('dhornb', [(s_ * .58, .9, 1.15), (s_ * .95, 1.1, 1.5), (s_ * 1.15, 1.45, 1.75)], .07, cream, ink); h2.parent = head
+        for k_, pt in enumerate(h1.data.splines[0].points): pt.radius = 1.2 - .28 * k_
+        wh = tube_curve('whisker', [(s_ * .34, -1.55, -.02), (s_ * 1.0, -1.9, .2), (s_ * 1.7, -1.5, .75), (s_ * 2.2, -1.7, 1.3), (s_ * 2.5, -1.2, 1.7)], .045, cream, ink); wh.parent = head
+        for k in range(4):         # the mane fanned out behind the skull
+            mn = part(cone((s_ * (.25 + k * .2), .55 + k * .08, .1 + k * .14), .2, .95, cream, 6), .012); mn.rotation_euler = (math.radians(-62 - k * 6), math.radians(s_ * (20 + k * 16)), 0)
+    for k in range(3): bd = part(cone(((k - 1) * .16, -.35 + k * .0, -.72), .1, .5, cream, 6), .01); bd.rotation_euler = (math.radians(200), 0, math.radians((k - 1) * 14))
+    return head, blue, cream
 
 
 def fx_dragon(fx, rnd, cam, nfr):
-    """The dragon: 'fly' coils across the sky behind the cast; 'rope' is grabbed by its tail by the giant and swung round
-    him in a big jump-rope loop (front, down under his feet, behind, over his head) while its eyes pop."""
+    """The dragon: a long tapering blue body with a cream belly, a ridge of gold spikes along its back and two clawed arms,
+    led by its head. 'fly' weaves across the sky behind the cast; 'rope' is swung round the giant hero in a jump-rope loop."""
     p = fx.split(':'); t0 = float(p[1]); mode = p[2] if len(p) > 2 else 'fly'
-    ink = bpy.data.materials.get('ink'); head, blue, belly = dragon_parts(ink); n = 16
-    R0 = .55 if mode == 'rope' else .45; body = tube_curve('dbody', [(0, 0, 0)] * n, R0, blue, ink); bel = tube_curve('dbelly', [(0, 0, 0)] * n, R0 * .6, belly)
-    head.scale = (1.6, 1.6, 1.6)
+    ink = bpy.data.materials.get('ink'); head, blue, cream = dragon_parts(ink); n = 22
+    R0 = .5 if mode == 'rope' else .42; HS = 1.45 if mode == 'rope' else 1.25; head.scale = (HS, HS, HS)
+    body = tube_curve('dbody', [(0, 0, 0)] * n, R0, blue, ink, res=6); bel = tube_curve('dbelly', [(0, 0, 0)] * n, R0 * .72, cream, None, res=5)
+    for ob in (body, bel):
+        for k, pt in enumerate(ob.data.splines[0].points): pt.radius = .22 + .78 * math.sin(min(1.0, (k / (n - 1)) * 1.15) * math.pi / 2) ** .8      # thin tail, thick toward the head
+    gold = toon_mat('dspike', (1.0, .74, .1), .75); NS = 16
+    spikes = [cone((0, 0, 0), R0 * .42, R0 * 1.1, gold, 5) for _ in range(NS)]
+    for sp_ in spikes: inkhull(sp_, ink, .012); sp_.rotation_mode = 'QUATERNION'
+    arms = []
+    for s_ in (-1, 1):
+        ar = bpy.data.objects.new('darm', None); bpy.context.scene.collection.objects.link(ar); ar.rotation_mode = 'QUATERNION'
+        up_ = cyl('darm_u', (s_ * R0 * 1.3, 0, -R0 * .5), R0 * .28, R0 * 1.3, blue, 8, (0, math.radians(s_ * 60), 0)); up_.parent = ar; inkhull(up_, ink, .012)
+        for k in range(3): cl = cone((s_ * R0 * 1.95, (k - 1) * R0 * .3, -R0 * 1.0), R0 * .12, R0 * .5, cream, 5); cl.rotation_euler = (math.radians(180), 0, 0); cl.parent = ar
+        arms.append(ar)
     for f in range(1, nfr + 1):
-        t = (f - 1) / FPS; tt = max(0.0, t - t0)
-        pts = []
+        t = (f - 1) / FPS; tt = max(0.0, t - t0); pts = []
         for k in range(n):
             a = k / (n - 1)
-            if mode == 'rope':                                   # a loop round the hero's body (x ~ 0), spinning about the X axis
+            if mode == 'rope':      # a loop round the hero (x ~ 0), spinning about the X axis: in front, under his feet, behind, over his head
                 ph = tt * 5.5 + a * 2.6; R_ = 4.4 + .5 * math.sin(a * math.pi)
                 pts.append((-3.6 + 7.2 * a, -math.sin(ph) * R_ * .7, 3.6 + math.cos(ph) * R_))
-            else:                                                # S-curve flying left to right high in the sky
-                x = -2.6 + tt * 2.6 + (a - 1) * 6.5; pts.append((x, 3.4 + .8 * math.sin(a * 6 + tt * 3), 2.75 + .55 * math.sin(a * 5 + tt * 2.5)))      # the head (a = 1) leads, low enough to stay in frame
-        for ob, dz in ((body, 0), (bel, -.12)):
-            for pt, q in zip(ob.data.splines[0].points, pts): pt.co = (q[0], q[1] - .1 * (dz != 0), q[2] + dz, 1); pt.keyframe_insert('co', frame=f)
-        hd = Vector(pts[-1]); dr = (hd - Vector(pts[-2])).normalized()
-        head.location = hd + dr * .4; head.rotation_euler = dr.to_track_quat('-Y', 'Z').to_euler(); head.keyframe_insert('location', frame=f); head.keyframe_insert('rotation_euler', frame=f)
+            else:                   # head (a = 1) first, weaving left to right behind the cast
+                x = -2.4 + tt * 2.6 + (a - 1) * 7.0; pts.append((x, 3.6 + .7 * math.sin(a * 6.5 + tt * 3), 2.7 + .6 * math.sin(a * 5.5 + tt * 2.6)))
+        V = [Vector(q) for q in pts]
+        for pt, q in zip(body.data.splines[0].points, V): pt.co = (*q, 1); pt.keyframe_insert('co', frame=f)
+        for k, (pt, q) in enumerate(zip(bel.data.splines[0].points, V)):
+            tg = (V[min(n - 1, k + 1)] - V[max(0, k - 1)]).normalized(); side = tg.cross(Vector((0, -1, 0))); dn = Vector((0, 0, -1)) if side.length < .1 else tg.cross(side.normalized())
+            if dn.z > 0: dn = -dn
+            rk = body.data.splines[0].points[k].radius; q2 = q + dn * R0 * .34 * rk + Vector((0, -R0 * .12 * rk, 0)); pt.co = (*q2, 1); pt.keyframe_insert('co', frame=f)
+        for j, sp_ in enumerate(spikes):
+            u = .12 + .8 * j / (NS - 1); kf = u * (n - 1); k0 = int(kf); q = V[k0].lerp(V[min(n - 1, k0 + 1)], kf - k0)
+            tg = (V[min(n - 1, k0 + 1)] - V[k0]).normalized(); upv = Vector((0, 0, 1)) - tg * tg.z
+            upv = upv.normalized() if upv.length > .05 else Vector((0, -1, 0)); rk = .22 + .78 * math.sin(min(1.0, u * 1.15) * math.pi / 2) ** .8
+            sp_.location = q + upv * R0 * rk * 1.05; sp_.rotation_quaternion = upv.to_track_quat('Z', 'Y'); sp_.scale = (rk, rk, rk)
+            sp_.keyframe_insert('location', frame=f); sp_.keyframe_insert('rotation_quaternion', frame=f)
+        hd = V[-1]; dr = (V[-1] - V[-2]).normalized()
+        head.location = hd + dr * R0 * .6; head.rotation_euler = dr.to_track_quat('-Y', 'Z').to_euler(); head.keyframe_insert('location', frame=f); head.keyframe_insert('rotation_euler', frame=f)
+        ka = int(.74 * (n - 1)); ta = (V[ka + 1] - V[ka]).normalized()
+        for ar in arms: ar.location = V[ka]; ar.rotation_quaternion = ta.to_track_quat('-Y', 'Z'); ar.keyframe_insert('location', frame=f); ar.keyframe_insert('rotation_quaternion', frame=f)
 
 
 def fx_steam(fx, rnd, cam, nfr):
