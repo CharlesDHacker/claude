@@ -57,7 +57,7 @@ def register(E):
         'roof_low':   ((-.7, -3.2, .4), (-.45, -2.7, .5), (0, .3, 1.5), (0, .3, 1.6), 24),      # low hero push: the ground fills the bottom of frame
         'roof_wide':  ((1.4, -7.2, 2.6), (.9, -6.4, 2.3), (0, .8, 1.3), (0, .8, 1.3), 26),
         'pull_push':  ((1.0, -3.7, 1.2), (.8, -3.2, 1.3), (.3, 0, 1.2), (.3, 0, 1.35), 26),       # the grabbed ground at x ~ .7
-        'peel_low':   ((-.3, -4.5, .7), (-.15, -3.9, .8), (0, -.6, 1.25), (0, -.6, 1.3), 24),
+        'peel_low':   ((-.5, -3.9, .75), (-.3, -3.4, .85), (0, .3, 1.45), (0, .3, 1.55), 24),      # low, looking up past him at the wall of floor behind
         'drum_push':  ((0, -3.4, 1.0), (0, -2.6, .95), (0, 0, .7), (0, 0, .7), 30),
         'sky_up':     ((0, -6.2, .7), (0, -5.3, 1.0), (0, 0, 2.5), (0, 0, 2.7), 24),             # looking up at the giant
         'sky_wide':   ((2.2, -12.5, 3.2), (1.6, -11.0, 3.4), (0, 0, 3.4), (0, 0, 3.4), 22),
@@ -133,16 +133,35 @@ def pull(obj, t0, t1, x, y, height, nfr, radius=1.6):
     return m
 
 
-def peel(sheet, pivot_y, t0, nfr, deg=-120):
-    """A slab of rubber floor peeled up into a curved shield (bent round its back edge), wobbling as it lands upright."""
-    org = bpy.data.objects.new('peel_axis', None); bpy.context.scene.collection.objects.link(org); org.location = (0, pivot_y, 0)
-    org.rotation_euler = (0, math.radians(90), 0)          # bend around the world X axis
-    m = sheet.modifiers.new('peel', 'SIMPLE_DEFORM'); m.deform_method = 'BEND'; m.origin = org; m.deform_axis = 'X'
+def peel(ink, t0, nfr, hinge_y=.95, w=3.4, d=2.3, fire=True):
+    """A sheet of the rubber floor peeled up into a wall behind him (between him and the dragon): it hinges on its near edge,
+    whips up past upright, wobbles and settles leaning back, with waves running through it. The dragon's fire arrives as a
+    stream of glowing blobs, splashes on the far side and bounces back into the sky. (The first version bent a slab with
+    SimpleDeform in front of the lens: it never lifted, and a shield in front would have hidden him anyway.)"""
+    bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=40, y_segments=30, size=.5)
+    for v in bm.verts: v.co.x *= w; v.co.y = (v.co.y + .5) * d          # the sheet lies from the hinge (local y = 0) away from the camera
+    sheet = _mesh_obj('peelsheet', bm, (0, hinge_y, .03), rubber_mat('peelsheet', (.5, .56, .95), .8, .35), smooth=True)
+    so = sheet.modifiers.new('thick', 'SOLIDIFY'); so.thickness = .07
+    wv = sheet.modifiers.new('wob', 'WAVE'); wv.use_x = False; wv.use_y = True; wv.use_cyclic = True; wv.height = .09; wv.width = .9; wv.speed = .09; wv.time_offset = fr(t0); wv.narrowness = 1.3
+    inkhull(sheet, ink, .02)
     for f in range(1, nfr + 1):
         t = (f - 1) / FPS
         if t < t0: a = 0
-        else: u = min(1, (t - t0) / .3); a = deg * (1 - (1 - u) ** 2) + deg * .12 * spring_curve(t, t0 + .3, 3.5, 3.5)
-        m.angle = math.radians(a); m.keyframe_insert('angle', frame=f)
+        else: u = min(1, (t - t0) / .28); a = 78 * (1 - (1 - u) ** 2) + 22 * spring_curve(t, t0 + .28, 2.6, 3.2)
+        sheet.rotation_euler = (math.radians(a), 0, 0); sheet.keyframe_insert('rotation_euler', frame=f)
+    if not fire: return sheet
+    hot = [emit_mat('fireball%d' % k, c, 4.0) for k, c in enumerate(((1.0, .5, .08), (1.0, .8, .2), (1.0, .3, .05)))]
+    rs = random.Random(5); src, hit = Vector((2.6, 10.0, 5.2)), Vector((0, hinge_y + 1.15, 2.0))      # the fire lands on the FAR side of the wall: it shows over the top and round the edges, never in front of him
+    lt = bpy.data.lights.new('firelight', 'POINT'); lt.color = (1.0, .55, .2); lt.shadow_soft_size = .8; lo = bpy.data.objects.new('firelight', lt); bpy.context.scene.collection.objects.link(lo); lo.location = (0, hinge_y + 1.2, 2.2)
+    for k in range(26):
+        ts = t0 + .45 + k * .055; q = ball('fireball', tuple(src), rs.uniform(.22, .42), hot[k % 3]); q.visible_shadow = False
+        off = Vector((rs.uniform(-.9, .9), 0, rs.uniform(-.5, .7))); out = Vector((rs.uniform(-3.5, 3.5), 9.0 + rs.uniform(-1, 2), 7.5 + rs.uniform(-1, 2)))
+        for tt, loc, sc_ in ((ts - .01, src, 0.0), (ts, src, 1.0), (ts + .3, hit + off, 1.5), (ts + .36, hit + off + Vector((0, .25, .1)), 2.1), (ts + .95, out, .9), (ts + 1.0, out, 0.0)):
+            q.location = loc; q.scale = (sc_, sc_, sc_); q.keyframe_insert('location', frame=fr(tt)); q.keyframe_insert('scale', frame=fr(tt))
+    for f in range(1, nfr + 1):
+        t = (f - 1) / FPS; on = max(0.0, min(1.0, (t - t0 - .6) / .2)) * max(0.0, min(1.0, (t0 + 2.6 - t) / .4))
+        lt.energy = 1500 * on * (.8 + .2 * math.sin(t * 40)); lt.keyframe_insert('energy', frame=f)
+    return sheet
 
 
 def opt(sh, k, d=None): return sh.get(k, d)
@@ -204,9 +223,7 @@ def set_skullroof(sh, rnd, cam, nfr, ink):
 def set_rubberroof(sh, rnd, cam, nfr, ink):
     jig = roof_dressing(rnd, ink, False); g = rubber_ground(sh, ink, False, nfr)
     puffs(rnd, cam, 9, ((-16, 16), (16, 30), (4, 12)), (1.8, 3.4), (1, 1, 1), .75, .4, nfr, ink)          # big white cartoon clouds
-    if opt(sh, 'peel') is not None:                           # a slab of floor in front of the cast peels up into a shield
-        slab = grid('slab', 2.6, 1.4, 52, 28, (0, -1.4, .02), rubber_mat('slab', (.5, .54, .86), .8, .3)); inkhull(slab, ink, .02)
-        peel(slab, -.7, float(opt(sh, 'peel')), nfr)
+    if opt(sh, 'peel') is not None: peel(ink, float(opt(sh, 'peel')), nfr)      # a sheet of floor whips up behind him and the dragon's fire bounces off it
     for o in jig: jiggle(o, tlist(opt(sh, 'jig')) + [t[0] if isinstance(t, list) else t for t in tlist(opt(sh, 'ripple'))], nfr)
     if opt(sh, 'shine') is not None: fx_shine('shine:%s' % opt(sh, 'shine'), rnd, cam, nfr)
 
