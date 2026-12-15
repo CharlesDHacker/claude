@@ -185,4 +185,25 @@ def flame_card():
     c = Canvas(700, 520); flame(c, 350, 300, 1.3); out, _ = c.save('dragon_flame.png'); print('flame', out.size)
 
 
-os.makedirs(OUT, exist_ok=True); head(); body(); claw(); flame_card()
+def soul():
+    """The heart-stop gag: his little ghost (white, see-through, a wavy tail, sleepy happy eyes, the straw hat, a halo and stubby
+    wings) that floats out of him. Canvas 600 x 560, its centre at (300, 260)."""
+    c = Canvas(600, 560); P = c.P; GH, GHD = (250, 252, 255, 225), (206, 214, 250, 225)
+    for s_ in (-1, 1):                                   # stubby wings
+        w = c.spline([(300 + s_ * 120, 250), (300 + s_ * 230, 170), (300 + s_ * 270, 220), (300 + s_ * 240, 260), (300 + s_ * 262, 300), (300 + s_ * 200, 320), (300 + s_ * 130, 300)], 8)
+        c.inked(w, (255, 255, 255, 235), 5); c.clip(Image.new('L', (c.W, c.H), 0) if False else c.inked(w, (255, 255, 255, 235), 5), lambda d, s_=s_: [d.line([P(300 + s_ * 150, 260 + k * 18), P(300 + s_ * (220 - k * 10), 220 + k * 30)], fill=GHD, width=int(4 * SS)) for k in range(3)])
+    body_ = c.spline([(300, 90), (400, 130), (430, 260), (420, 380), (440, 470), (395, 440), (360, 500), (320, 450), (280, 510), (245, 445), (205, 495), (180, 420), (172, 300), (200, 140)], 10)
+    m = c.inked(body_, GH, 6); c.clip(m, lambda d: d.polygon(c.spline([(390, 120), (470, 300), (450, 520), (350, 520), (400, 330)], 6), fill=GHD))
+    for s_ in (-1, 1): c.clip(m, lambda d, s_=s_: d.arc([P(300 + s_ * 52 - 26, 222), P(300 + s_ * 52 + 26, 262)], 200, 340, fill=INK, width=int(7 * SS)))   # happy closed eyes
+    c.clip(m, lambda d: d.arc([P(270, 268), P(330, 312)], 20, 160, fill=INK, width=int(7 * SS)))                                                   # a sleepy smile
+    for s_ in (-1, 1): c.clip(m, lambda d, s_=s_: d.ellipse([P(300 + s_ * 92 - 18, 280), P(300 + s_ * 92 + 18, 300)], fill=(255, 176, 190, 200)))     # cheeks
+    brim = c.spline([(170, 128), (300, 104), (430, 128), (420, 150), (300, 138), (180, 150)], 8); crown = c.spline([(225, 128), (240, 60), (300, 48), (360, 60), (375, 128)], 8)
+    c.inked(crown, (246, 214, 96, 255), 6); c.clip(c.inked(crown, (246, 214, 96, 255), 6), lambda d: d.rectangle([P(220, 104), P(380, 126)], fill=(210, 40, 44, 255))); c.inked(brim, (246, 214, 96, 255), 6)
+    halo = c.spline([(300 + 92 * math.cos(a), 26 + 20 * math.sin(a)) for a in [k / 16 * 2 * math.pi for k in range(16)]], 4)
+    ImageDraw.Draw(c.img).line(halo + [halo[0]], fill=(255, 220, 70, 255), width=int(14 * SS), joint='curve')
+    out, _ = c.save('soul.png', crop=False); print('soul', out.size)
+
+
+os.makedirs(OUT, exist_ok=True)
+if len(sys.argv) > 2: [globals()[n]() for n in sys.argv[2:]]
+else: head(); body(); claw(); flame_card(); soul()

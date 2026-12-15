@@ -33,6 +33,21 @@ def jelly(im, evs):
     X = np.clip(xx + sx, 0, W - 1).astype(np.int32); Y = np.clip(yy + sy, 0, H - 1).astype(np.int32)
     return Image.fromarray(A[Y, X].astype(np.uint8))
 
+iris = {}                                  # the old-cartoon ending: a black circle closes on his face, holds a beat, snaps shut
+for sh in SH:
+    if sh.get('iris'):
+        t, cx, cy = sh['iris']; f0 = round((sh['t0'] + t) * FPS)
+        for k in range(int(2.5 * FPS)): iris[f0 + k] = (k / FPS, cx, cy)
+
+def irisout(im, u, cx, cy):
+    W, H = im.size; R0 = math.hypot(W, H)
+    if u < .55: r = R0 + (170 - R0) * (1 - (1 - u / .55) ** 2)
+    elif u < .9: r = 170 + 8 * math.sin((u - .55) * 30)
+    else: r = max(0.0, 170 * (1 - (u - .9) / .15))
+    from PIL import ImageDraw
+    m = Image.new('L', (W, H), 0); ImageDraw.Draw(m).ellipse([cx * W - r, cy * H - r, cx * W + r, cy * H + r], fill=255)
+    return Image.composite(im, Image.new('RGB', (W, H), (0, 0, 0)), m)
+
 def whip(im, w, d):
     W, H = im.size; n = 14; span = int(W * .16 * w); acc = None
     for k in range(n):
@@ -46,10 +61,11 @@ for f in sorted(os.listdir(IN)):
     if not f.endswith('.jpg'): continue
     n = int(f[1:6]); src, dst = os.path.join(IN, f), os.path.join(OUT, f)
     if os.path.exists(dst): os.remove(dst)
-    if n in amt or n in jel:
+    if n in amt or n in jel or n in iris:
         im = Image.open(src).convert('RGB')
         if n in jel: im = jelly(im, jel[n])
         if n in amt: im = whip(im, *amt[n])
+        if n in iris: im = irisout(im, *iris[n])
         im.save(dst, quality=94); done += 1
     else: os.link(src, dst)
 print('whipped', done, 'frames at', len(amt) // 6, 'cuts')

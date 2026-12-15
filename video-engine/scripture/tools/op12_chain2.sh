@@ -4,5 +4,5 @@ cd /home/user/claude/video-engine/scripture
 mkdir -p build/op12_frames; : > build/op12_render.log
 nohup python3 build/jpgwatch.py build/op12_frames build/op12_jpg build/op12_render.log > build/op12_jpg.log 2>&1 &
 R() { OP09_DONEJPG=build/op12_jpg OP09_FAST=1 PYTHONPATH=build/pybpy python3 tools/blender/op09_render.py -- build/op12.timed.json build/op12_frames 75 16 $1 > build/op12_render_$2.log 2>&1; }
-R 0-11 a & R 12-19 b & wait
+R 0-10 a & R 11-19 b & wait
 echo RENDERDONE >> build/op12_render.log

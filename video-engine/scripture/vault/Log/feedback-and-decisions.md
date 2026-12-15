@@ -411,6 +411,18 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   he plays with the video itself (grabs and stretches the caption word, stomps the WEAKEST word, the whole picture squashes
   like rubber on big landings (`screen` shot option, `tools/whipcut.py`), captions land with a rubber squash and stretch
   (`cap_style: rubber`), he wrings the stamina battery like a towel until the energy drips out).
+- "Yknow how you inflate a balloon let go and it like zips around add that" and "add looney tunes level stuff": classic
+  cartoon gags with cartoon sound, every one tied to a narration line:
+  - balloon zip (`zip` act: inflated, let go, two full spins in the picture plane while flailing and deflating, a cloud
+    trail that wraps round his neck as the "ring of cloud", `zipcloud` fx);
+  - his soul with a halo and wings floats out when his heart stops and is yanked back like a rubber band (`soul` fx);
+  - a hammerspace mallet pancakes the word WEAKEST (`mallet` fx, capword `squish` now flattens at the hit and stays flat);
+  - an iris-out ending (`iris` shot option, `tools/whipcut.py`);
+  - synthesized cartoon sound effects, no credits (`tools/cartoon_sfx.py`: slide-whistle deflate, boing, bonk, pop, harp,
+    twang, whoosh, awooga, creak, squeak, zap), placed per shot with `sfx`.
+- Engine notes from this round: acts other than the KEEP list never reached `acting()` when the old engine drives the pose
+  (the earlier `inflate` never showed); keys that round to the same frame overwrite each other (start invisible keys
+  .06 s early).
 
 ## Standing decisions
 

@@ -1295,6 +1295,10 @@ def cartoon_env(t, t0, rise, hold, fall, over=.18):
     v = u - rise - hold
     if v < fall: x = v / fall; return (1 - x * x) * (1 - .1 * math.sin(x * 12))
     return -.12 * math.exp(-(v - fall) * 5) * math.sin((v - fall) * 22)                   # rings out after it snaps back
+def zip_path(u):
+    """A let-go balloon's flight (metres, relative to where he stood): loops left and right, up and around, landing back on the spot."""
+    u = max(0.0, min(1.0, u)); e = math.sin(math.pi * u)
+    return .95 * math.sin(2 * math.pi * 1.5 * u) * (1 - .25 * u), e * (.9 + .25 * math.sin(2 * math.pi * 2.5 * u))
 def act_env(acts, name, t, rise, hold, fall):
     """Sum of cartoon envelopes for every act called name: [name, t0, (duration)]."""
     return sum(cartoon_env(t, a[1], rise, (a[2] if len(a) > 2 and isinstance(a[2], (int, float)) else hold), fall) for a in acts if a[0] == name)
@@ -1304,9 +1308,18 @@ def acting(R, acts, t, seed, quiet=False):
     bx, hw = R['bx'], R['hw']; sx = {-1: bx - (hw - .1), 1: bx + (hw - .1)}; SD = R.get('side', False)   # SD: profile, facing +x
     c = dict(lean=1.7 * math.sin(t * 2.1 + seed) + .7 * math.sin(t * 5.3 + seed * 2), tilt=2.6 * math.sin(t * 2.6 + seed * 3) + 1.0 * math.sin(t * 6.1 + seed), hop=0.0, dx=0.0, squash=1 + .02 * math.sin(t * 3.3 + seed),
              hd=[0.0, .014 * math.sin(t * 8.9 + seed)], h={-1: [sx[-1] - .16 + .03 * math.sin(t * 2.3 + seed), 2.72 + .03 * math.sin(t * 3 + seed)], 1: [sx[1] + .16 + .03 * math.sin(t * 2.7 + seed), 2.72 + .03 * math.sin(t * 3.4 + seed)]},
-             f={-1: [bx - R.get('fw', .32) + .02, 5.1], 1: [bx + R.get('fw', .32) + .02, 5.1]}, flip=1.0, own={-1: 0.0, 1: 0.0}, legown=0.0, puff=1.0)
+             f={-1: [bx - R.get('fw', .32) + .02, 5.1], 1: [bx + R.get('fw', .32) + .02, 5.1]}, flip=1.0, own={-1: 0.0, 1: 0.0}, legown=0.0, puff=1.0, roll=0.0)
     if quiet: c['lean'] = c['tilt'] = 0.0; c['squash'] = 1.0                                     # motion capture supplies the idle life
-    c['puff'] = 1 + .55 * act_env(acts, 'inflate', t, .3, .9, .25)      # blown up like a balloon, then deflated with a wobble
+    c['puff'] = 1 + .32 * act_env(acts, 'inflate', t, .3, .9, .25)      # blown up like a balloon, then deflated with a wobble
+    for a in acts:            # ['zip', t0, dur]: let go like a balloon, he zips round the sky spinning, flailing and deflating, then lands
+        if a[0] == 'zip' and a[1] - .05 <= t <= a[1] + a[2] + .6:
+            u = (t - a[1]) / a[2]
+            if u <= 1:
+                px, pz = zip_path(u); c['dx'] += px; c['hop'] += pz; c['puff'] = max(c['puff'], 1 + .3 * (1 - u) ** .7 * (1 + .06 * math.sin(t * 55)))
+                c['roll'] = 2 * math.pi * 2 * (u * u * (3 - 2 * u)); c['lean'] += 20 * math.sin(t * 19); c['tilt'] += 25 * math.sin(t * 31)      # two full spins, fast in the middle
+                for sd in (-1, 1): c['h'][sd][0] += sd * .5 + .25 * math.sin(t * 27 + sd); c['h'][sd][1] -= .9 + .5 * math.sin(t * 23 + sd * 2)     # arms flapping up
+                for sd in (-1, 1): c['f'][sd][1] -= .5 + .4 * math.sin(t * 21 + sd)                                                               # legs kicking
+            else: c['squash'] *= 1 - .22 * math.exp(-7 * (u - 1) * a[2]) * math.cos(30 * (u - 1) * a[2])                                         # lands with a squash and a wobble
     if R.get('jelly') and not quiet:     # the awakened form never holds still: a rubbery bounce, wobble and sway all the time
         c['squash'] += .06 * math.sin(t * 7.6 + seed); c['tilt'] += 6 * math.sin(t * 4.3 + seed); c['lean'] += 3 * math.sin(t * 3.1 + seed * 2); c['hop'] += .04 * abs(math.sin(t * 5.4 + seed))
     if SD: c['h'] = {-1: [bx - .1, 2.7 + .03 * math.sin(t * 3 + seed)], 1: [bx + .16, 2.72 + .03 * math.sin(t * 3.4 + seed)]}; c['f'] = {-1: [bx - .3, 5.1], 1: [bx + .34, 5.1]}      # arms hang straight, a fighting stance
@@ -1470,7 +1483,7 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
     sc = bpy.context.scene; look = cdef['look']; R = RIGS[look.replace('_nap', '')]; MAG = look == 'magmaAdm'; s_ = cdef.get('s', 1)
     head_look = 'iceAdm_naprig_head' if look == 'iceAdm_nap' else look + '_rig_head'; body_look = look.replace('_nap', '') + '_rig'; face = cdef.get('face', 0)
     if face: body_look = look + '_siderig'; head_look = body_look + '_head'; R = dict(R, hw=.36, fw=.13, side=True)      # side profile: narrow body, limbs from the middle; acts are authored facing right
-    pl = bpy.data.objects.new('toon_' + look, None); sc.collection.objects.link(pl); pl.constraints.new('COPY_ROTATION').target = cam
+    pl = bpy.data.objects.new('toon_' + look, None); sc.collection.objects.link(pl); cr_ = pl.constraints.new('COPY_ROTATION'); cr_.target = cam; cr_.mix_mode = 'BEFORE'      # BEFORE: the card's own Z rotation rolls it in the picture plane (the balloon spin)
     bm_, tv = card_mat(body_look, MAG); hm_, _ = card_mat(head_look, False); SIL = bool(cdef.get('sil'))
     if SIL: bm_ = sil_mat(body_look); hm_ = sil_mat(head_look)
     hip = M2(R['bx'], 2.96); neck = M2(0, 1.02); bx, hw = R['bx'], R['hw']
@@ -1660,7 +1673,7 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
     SP = None                                           # spring state: every channel chases its target, overshoots a little and settles
     MOV = MR.Mo(acts, dface, seed, nfr / FPS) if cdef.get('mocap') else None                        # real captured motion (opt-in; the user preferred the old acting)
     OLD = None if (MOV or cdef.get('procedural') or look == 'iceAdm_nap') else OA.Old(acts, dface, seed, nfr / FPS)   # the old engine's poses, snaps and life
-    KEEP = ('headshake', 'turn', 'walk', 'snore', 'shiver', 'enter', 'exit', 'shake')
+    KEEP = ('headshake', 'turn', 'walk', 'snore', 'shiver', 'enter', 'exit', 'shake', 'zip', 'inflate')      # acting() handles these on top of the old engine's poses
     pacts = [a for a in acts if a[0] not in MR.ACTMAP] if MOV else ([a for a in acts if a[0] in KEEP] if OLD else acts); LEGM = L1 + L2; lerp2 = lambda a, b, w: (a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w)
     facts = acts
     if OLD:                                             # faces follow the old expression track (sampled at 24 fps), mouths still flap on talk and laugh
@@ -1700,7 +1713,7 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
         if MOV:                                                                                 # the capture: body lean, head, hips dropping into bent knees, feet planted
             m = MOV.at(t, bool(face)); c['lean'] += m['lean']; c['tilt'] += m['tilt']; c['hop'] += LEGM * m['drop']; c['dx'] += max(-.3, min(.3, LEGM * m['plant']))
         if pw: q = min(1, max(0, (t - pw[0]) / pw[1])); tv.outputs[0].default_value = -.02 + tmax * (1 - (1 - q) ** 2); tv.outputs[0].keyframe_insert('default_value', frame=f)
-        sq = c['squash']; pl.location = (x0 + c['dx'] * (face or 1), y0, .01 + c['hop'] - cdef.get('sink', 0)); pf = c.get('puff', 1.0); pl.scale = (s_ * c['flip'] / math.sqrt(sq) * pf, s_ * sq * pf, s_ * pf); pl.keyframe_insert('location', frame=f); pl.keyframe_insert('scale', frame=f)      # sink: sitting on a toilet, standing in a tub
+        sq = c['squash']; rl_ = c.get('roll', 0.0); hr_ = 1.15 * s_; pl.location = (x0 + c['dx'] * (face or 1) + hr_ * math.sin(rl_), y0, .01 + c['hop'] - cdef.get('sink', 0) + hr_ * (1 - math.cos(rl_))); pl.rotation_euler = (0, 0, rl_); pl.keyframe_insert('rotation_euler', frame=f); pf = c.get('puff', 1.0); pl.scale = (s_ * c['flip'] / math.sqrt(sq) * pf, s_ * sq * pf, s_ * pf); pl.keyframe_insert('location', frame=f); pl.keyframe_insert('scale', frame=f)      # sink: sitting on a toilet, standing in a tub
         tw.location = (x0 + c['dx'] * (face or 1), y0, .01 + c['hop']); tw.scale = (s_, s_, s_); tw.keyframe_insert('location', frame=f)
         th = -math.radians(c['lean']); ct, st = math.cos(th), math.sin(th)
         def lean_pt(p):  dx_, dy_ = p[0] - hip[0], p[1] - hip[1]; return (hip[0] + dx_ * ct - dy_ * st, hip[1] + dx_ * st + dy_ * ct)

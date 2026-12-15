@@ -23,7 +23,7 @@ import bpy, bmesh, math, random
 from mathutils import Vector
 
 NEED = ('box', 'cyl', 'ball', 'plane', 'tube_curve', 'torus', '_mesh_obj', 'toon_mat', 'flat_mat', 'emit_mat', 'inkhull', 'puffs', 'motes',
-        'FPS', 'LIN', 'nodes', 'N', 'L', 'mth', 'maprange', 'mixrgb', 'mixsh', 'addsh', 'emission', 'finish', 'vivid', '_TM', 'cone')
+        'FPS', 'LIN', 'zip_path', 'nodes', 'N', 'L', 'mth', 'maprange', 'mixrgb', 'mixsh', 'addsh', 'emission', 'finish', 'vivid', '_TM', 'cone')
 G = {}          # per-shot handles: the rubber ground, the jiggly props
 
 
@@ -70,7 +70,7 @@ def register(E):
         'dragon_cam': ((1.3, -5.0, 1.0), (1.0, -4.4, 1.25), (.1, 1.0, 2.3), (.1, 1.0, 2.45), 24),          # low, looking up past him at the dragon overhead
         'rope_cam':   ((.7, -8.8, 1.9), (.4, -8.2, 2.2), (.15, 0, 3.0), (.15, 0, 3.05), 24),          # the giant and his jump rope fill the frame
     })
-    E['FX'].update(drums=fx_drums, bolt=fx_bolt, dragon=fx_dragon, steam=fx_steam, shine=fx_shine, popring=fx_popring, capword=fx_capword, speedlines=fx_speedlines)
+    E['FX'].update(zipcloud=fx_zipcloud, soul=fx_soul, mallet=fx_mallet, drums=fx_drums, bolt=fx_bolt, dragon=fx_dragon, steam=fx_steam, shine=fx_shine, popring=fx_popring, capword=fx_capword, speedlines=fx_speedlines)
 
 
 # ---------------------------------------------------------------- helpers
@@ -430,6 +430,67 @@ def fx_dragon(fx, rnd, cam, nfr):
             t = (f - 1) / FPS; lt.energy = 900 * max(0.0, min(1.0, (t - tf) / .25)) * (.8 + .2 * math.sin(t * 40)); lt.keyframe_insert('energy', frame=f)
 
 
+def fx_zipcloud(fx, rnd, cam, nfr):
+    """The balloon gag's cloud: 'zipcloud:t0:dur:x0:s'. While he zips round the sky (the 'zip' act, same path) he trails puffs
+    of white cloud that bloom and fade; as he lands the last of it wraps round his neck as the ring of cloud and stays."""
+    p = fx.split(':'); t0, dur, x0, s_ = float(p[1]), float(p[2]), float(p[3]), float(p[4]); ink = bpy.data.materials.get('ink')
+    m = toon_mat('zipcloud', (1, 1, 1), .75); rs = random.Random(12); tt = t0
+    while tt < t0 + dur - .1:
+        u = (tt - t0) / dur; px, pz = zip_path(u); pos = Vector((x0 + px + rs.uniform(-.06, .06), .12, pz + 1.05 * s_ + rs.uniform(-.06, .06)))
+        q = ball('zippuff', tuple(pos), rs.uniform(.1, .17) * s_, m); inkhull(q, ink, .012); q.visible_shadow = False
+        for tq, sc_ in ((tt - .06, 0.0), (tt, .6), (tt + .2, 1.3), (tt + .75, .9), (tt + 1.0, 0.0)):
+            q.scale = (sc_, sc_, sc_ * .8); q.keyframe_insert('scale', frame=fr(tq))
+        tt += .045
+    NZ = 1.6 * s_; R = .42 * s_
+    for k in range(14):                       # the ring: puffs land one after another round his neck, front ones over his collar
+        a = 2 * math.pi * k / 14 - math.pi / 2; ta = t0 + dur - .2 + k * .025
+        q = ball('ringpuff', (x0 + R * math.cos(a), .42 * s_ * math.sin(a), NZ + .06 * s_ * math.sin(a)), rs.uniform(.13, .17) * s_, m); inkhull(q, ink, .012); q.visible_shadow = False
+        for tq, sc_ in ((ta - .06, 0.0), (ta, 1.35), (ta + .12, .9), (ta + .2, 1.0)):
+            q.scale = (sc_, sc_, sc_ * .75); q.keyframe_insert('scale', frame=fr(tq))
+
+
+def fx_soul(fx, rnd, cam, nfr):
+    """'soul:t0:tback:x:z': his heart stops and his little ghost (tools/op12_dragon_card.py paints it) floats up out of his chest,
+    wobbling, harp-style; at tback it is yanked back down like a rubber band (stretched tall) and snaps into him."""
+    p = fx.split(':'); t0, tb, x, z = float(p[1]), float(p[2]), float(p[3]), float(p[4])
+    root = bpy.data.objects.new('soulroot', None); bpy.context.scene.collection.objects.link(root); root.rotation_euler = (math.radians(90), 0, 0)
+    g = art_card('soul', 'soul.png', 560, (300, 260), root, 0, .95)
+    for f in range(1, nfr + 1):
+        t = (f - 1) / FPS
+        if t < t0: sc_, zz, xx, sy = 0.0, z, x, 1.0
+        elif t < tb:
+            u = t - t0; sc_ = min(1.0, u / .25); zz = z + 1.45 * (1 - math.exp(-2.2 * u)) + .05 * math.sin(u * 5); xx = x + .16 * math.sin(u * 3.4); sy = 1 + .06 * math.sin(u * 7)
+        else:
+            u = min(1.0, (t - tb) / .14); sc_ = 1.0 if u < 1 else 0.0; zz = z + 1.45 * (1 - u ** 2); xx = x; sy = 1 + 1.1 * u
+        g.location = (xx, zz, .32); g.scale = (sc_ / max(.6, sy ** .5), sc_ * sy, 1); g.keyframe_insert('location', frame=f); g.keyframe_insert('scale', frame=f)
+
+
+def fx_mallet(fx, rnd, cam, nfr):
+    """The hammerspace mallet: 'mallet:tin:thit:tout:px:pz'. A huge cartoon mallet pops into his hands out of nowhere (a puff),
+    winds back over his head, whips down onto the caption word at thit, bounces, and vanishes in a puff at tout. It pivots at
+    his hands (px, pz), which the shot's grip acts hold there."""
+    p = fx.split(':'); tin, thit, tout, px, pz = (float(v) for v in p[1:6]); ink = bpy.data.materials.get('ink')
+    wood, head_c, band = toon_mat('mallwood', (.78, .5, .26), .3), toon_mat('mallhead', (.92, .66, .38), .3), toon_mat('mallband', (.42, .24, .12), .25)
+    piv = bpy.data.objects.new('mallet', None); bpy.context.scene.collection.objects.link(piv); piv.location = (px, -.36, pz)
+    L = 1.0; h = cyl('mallh', (0, 0, L / 2), .045, L, wood, 12); h.parent = piv; inkhull(h, ink, .012)
+    hd = cyl('mallhd', (0, 0, L + .02), .26, .62, head_c, 20, (0, math.radians(90), 0)); hd.parent = piv; inkhull(hd, ink, .02)
+    for sx in (-.24, .24): b_ = cyl('mallb', (sx, 0, L + .02), .27, .06, band, 20, (0, math.radians(90), 0)); b_.parent = piv
+    def ang(t):                                          # degrees from straight up, positive swings toward +x (down onto the word)
+        if t < thit - .45: return -25 + 4 * math.sin(t * 9)
+        if t < thit - .12: return -25 - 30 * min(1.0, (t - (thit - .45)) / .25)      # the wind-up
+        if t < thit: return -55 + (176 + 55) * ((t - (thit - .12)) / .12) ** 2        # the whip down
+        return 176 - 22 * math.exp(-6 * (t - thit)) * abs(math.sin(14 * (t - thit)))   # the bounce off the word
+    poof = toon_mat('poof', (1, 1, 1), .8)
+    for tp in (tin, tout):
+        for k in range(6):
+            q = ball('poof', (px + rnd.uniform(-.35, .35), -.4, pz + .6 + rnd.uniform(-.3, .3)), rnd.uniform(.1, .18), poof); inkhull(q, ink, .01); q.visible_shadow = False
+            for tq, sc_ in ((tp - .06, 0.0), (tp, 1.4), (tp + .25, .8), (tp + .4, 0.0)): q.scale = (sc_, sc_, sc_); q.keyframe_insert('scale', frame=fr(tq))
+    for f in range(1, nfr + 1):
+        t = (f - 1) / FPS; on = 1.0 if tin <= t <= tout else 0.0; pop = on * min(1.0, (t - tin) / .1) * (1 + .3 * math.sin(min(1.0, (t - tin) / .1) * math.pi)) if on else 0.0
+        piv.rotation_euler = (0, math.radians(ang(t)), 0); piv.scale = (pop, pop, pop * (1 - .15 * math.exp(-8 * max(0.0, t - thit)) * (t > thit)))
+        piv.keyframe_insert('rotation_euler', frame=f); piv.keyframe_insert('scale', frame=f)
+
+
 def fx_steam(fx, rnd, cam, nfr):
     """Steam pouring off him as the power runs out (he shrivels): white puffs rising and growing."""
     t0 = float(fx.split(':')[1])
@@ -489,8 +550,9 @@ def fx_capword(fx, rnd, cam, nfr):
             elif mode == 'bounce':
                 k = sum(spring_curve(t, b, 3.5, 4.0) for b in [t0 + .15 + j * .55 for j in range(8)] if b < t1)
                 sz = 1 - .45 * k; sx = 1 + .25 * k; o.location.z = z - .12 * k
-            elif mode == 'squish':
-                k = spring_curve(t, t0 + .2, 4.0, 3.5); sz = 1 - .6 * max(0, k); sx = 1 + .5 * max(0, k)
+            elif mode == 'squish':                 # bonked flat at t1 - .8: a pancake that wobbles, then peels back up at the end
+                ti = t1 - .8; k = 0.0 if t < ti else (.82 - .12 * math.exp(-5 * (t - ti)) * math.cos(26 * (t - ti)))
+                sz = 1 - k; sx = 1 + .65 * k; o.location.z = z - .06 * k
             out = 1.0 if t <= t1 + .5 else max(0.0, 1 - (t - t1 - .5) / .3)
             o.scale = (sx * pop * out, pop * out, sz * pop * out)
         o.keyframe_insert('scale', frame=f); o.keyframe_insert('location', frame=f)
