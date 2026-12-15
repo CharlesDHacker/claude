@@ -1127,6 +1127,9 @@ def rubber_kid(white=False, old=False):
         crotch = [(bx + .3, top + 2.58), (bx + .06, top + 2.44), (bx - .06, top + 2.44), (bx - .3, top + 2.58)]
     shape = spline([(bx, top - .04)] + [(bx + hw * x_, top + y_) for x_, y_ in R_] + crotch
                    + [(bx - hw * x_, top + y_) for x_, y_ in reversed(R_)], n=10)
+    if not white and not old:                  # the straw hat hangs on his back by its cord: the brim shows past both shoulders behind him
+        STRAW = (246, 206, 92, 255); brimb = blob(bx + .1, top + .3, 1.22, .36, ((2, .03, 0),), rot=-.1); inked(img, brimb, STRAW, w=.045, heavy=(.02, .03))
+        clip_paint(img, brimb, lambda d_, l: [d_.line([P(bx + x_, top - .1), P(bx + x_ * 1.05, top + .3)], fill=(196, 150, 52, 255), width=int(.02 * R)) for x_ in (-1.05, 1.15)])
     inked(img, shape, TOP_, w=.055, heavy=(.1, .04)); clip_paint(img, shape, det); shade(img, shape, .3, tone=(.8, .74, .96) if white else (.64, .56, .74))
     def back(hl):
         if white:                               # the straw hat hanging behind his head (brim and crown peeking out)
@@ -1145,20 +1148,25 @@ def rubber_kid(white=False, old=False):
             for k, (x_, y_, r_) in enumerate(((-1.2, -1.0, .22), (-.45, -1.75, .24), (.5, -1.8, .24), (1.25, -1.05, .22), (0, -1.3, .18))):
                 clip_paint(hairl, mass, lambda d_, l, x_=x_, y_=y_, r_=r_, k=k: d_.line(spline([(x_ + r_ * math.cos(t_ * .6 + k) * (1 - t_ / 17), y_ + r_ * math.sin(t_ * .6 + k) * (1 - t_ / 17)) for t_ in range(17)], n=3, closed=False), fill=LAVD, width=int(.03 * R)))
             if RIG: HAIRL[0] = hairl
-        else:                                   # shaggy hair sticking out under the hat: one jagged shape each side and at the nape
-            for s_ in (-1, 1):
-                pts = [(s_ * .7, -.6)]
-                for k in range(4): pts += [(s_ * (1.3 + .06 * (k % 2)), -.48 + k * .26), (s_ * .98, -.36 + k * .26)]
-                pts += [(s_ * .7, .4)]; sh_ = spline(pts, n=4); inked(hl, sh_, HAIR, w=.04, heavy=(.02, .02))
-                clip_paint(hl, sh_, lambda d_, l, s_=s_: [d_.line([P(s_ * .95, -.45 + k * .26), P(s_ * 1.18, -.42 + k * .27)], fill=(70, 80, 134, 255), width=int(.022 * R)) for k in range(4)])
+        else:                                   # the donut-guy video's mop (op01): a round mass of black spikes radiating all round the head, no hat on it
+            pts = []; NS = 12
+            for k in range(NS + 1):
+                a = math.radians(196 + 148 * k / NS); r_out = 1.42 + .1 * ((k * 5) % 3) + (.1 if k in (4, 7) else 0); r_in = 1.1
+                pts += [(math.cos(a) * r_in * 1.04, -.12 + math.sin(a) * r_in), (math.cos(a + .1) * r_out * 1.06, -.12 + math.sin(a + .1) * r_out)]
+            for s_ in (1, -1):                  # the mop runs down past the ears in two more spikes each side
+                side = [(s_ * 1.22, .05), (s_ * 1.5, .22), (s_ * 1.16, .3), (s_ * 1.34, .55), (s_ * 1.0, .5)]
+                pts = (pts + side) if s_ > 0 else ([(x, y) for x, y in reversed(side)] + pts)
+            mop = spline(pts, n=2); inked(hl, mop, HAIR, w=.05, heavy=(.03, .04))
+            clip_paint(hl, mop, lambda d_, l: [d_.line([P(math.cos(math.radians(a)) * 1.15, -.12 + math.sin(math.radians(a)) * 1.15), P(math.cos(math.radians(a + 3)) * 1.42, -.12 + math.sin(math.radians(a + 3)) * 1.42)], fill=(62, 70, 128, 255), width=int(.026 * R)) for a in range(208, 340, 16)])
     def front(d, l):
         if white: pass                          # the white hair's fringe is painted over the head instead (hair_cap), so no head outline shows through it
         else:
-            d.polygon(spline([(-1.2, -1.2), (1.2, -1.2), (1.2, -.3), (0, -.36), (-1.2, -.3)], n=4), fill=(222, 170, 130, 255))     # the hat's shadow
-            pts = [(-1.15, -1.3), (1.15, -1.3), (1.12, -.3)]
-            for k in range(7): x_ = .92 - k * .3; pts += [(x_ - .08, -.5 - .05 * (k % 2)), (x_ - .2, -.2 - .1 * ((k + 1) % 2))]
-            pts += [(-1.12, -.32)]; d.polygon(spline(pts, n=4), fill=HAIR)
-            for k in range(6): x_ = .75 - k * .3; d.line([P(x_, -.46), P(x_ - .08, -.26)], fill=(70, 80, 134, 255), width=int(.022 * R))
+            d.polygon(spline([(-1.2, -1.3), (1.2, -1.3), (1.2, -.12), (0, -.2), (-1.2, -.12)], n=4), fill=(214, 160, 120, 255))     # the fringe's shadow on his forehead
+            pts = [(-1.2, -1.4), (1.2, -1.4), (1.16, -.1)]                  # the fringe: big uneven spikes pointing down and out over the forehead
+            for k, (x_, y_) in enumerate(((.86, -.02), (.55, -.22), (.27, .02), (-.02, -.26), (-.3, -.04), (-.58, -.2), (-.86, .02))):
+                pts += [(x_ + .1, -.46 - .08 * (k % 2)), (x_, y_)]
+            pts += [(-1.16, -.42), (-1.2, -.1)]; d.polygon(spline(pts, n=2), fill=HAIR)
+            for x_ in (.68, .4, .12, -.16, -.44, -.72): d.line([P(x_ + .06, -.62), P(x_, -.34)], fill=(62, 70, 128, 255), width=int(.024 * R))
     def extra(hl, d, head):
         if not white and not old:
             d.line(spline([(-.46, .25), (-.32, .3), (-.18, .27)], n=6, closed=False), fill=(150, 70, 64, 255), width=int(.03 * R))
@@ -1186,7 +1194,7 @@ def rubber_kid(white=False, old=False):
         for k, (x_, y_, r_) in enumerate(((-.55, -1.05, .17), (.15, -1.2, .19), (.8, -.95, .16))):
             d_.line(spline([(x_ + r_ * math.cos(t_ * .6 + k) * (1 - t_ / 17), y_ + r_ * math.sin(t_ * .6 + k) * (1 - t_ / 17)) for t_ in range(17)], n=3, closed=False), fill=LAVD, width=int(.026 * R))
     hshape = blob(0, .06, .88, 1.08, ((4, .05, math.pi), (2, .05, 0))) if old else None
-    hl = g_head(img, SK, 'kind', back=back, front=front, face_extra=extra, hat=hair_cap if white else straw_hat(), shape=hshape)
+    hl = g_head(img, SK, 'kind', back=back, front=front, face_extra=extra, hat=hair_cap if white else (straw_hat() if old else None), shape=hshape)
     g_place_head(img, hl, HS=.84, DY=.2)
     if RIG and white:                           # the white smoke band: up from behind both hips, round behind his head, scalloped like cloud, lavender underneath
         sm = layer(); cxs, cys = bx, top + .55
