@@ -2018,6 +2018,7 @@ for i in rng:
     if not todo: continue
     sc = build(i, sh, nfr)
     for f in todo:
+        if ONLY != 'still' and not stale(os.path.join(OUT, 'f%05d.png' % (g0 + f - 1))): continue      # another worker finished it meanwhile
         sc.frame_set(f)
         if os.environ.get('OP09_HIDE'):         # debug: hide objects by name prefix, and render only a window of the frame
             for ob in sc.objects:
