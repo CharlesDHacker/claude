@@ -37,8 +37,29 @@ aliases: ["THE WEAKEST FRUIT WAS A GOD?!"]
 
 ## Production notes
 
-- **In progress.** Plan and gimmick list: `docs/op12-plan.md`. Rubber world (ripple, trampoline pull, peeled floor, jiggle, lightning rope, dragon jump rope, drums, steam, speed lines, caption-word gag): `tools/blender/op12_rubber.py`.
-- **Cast:** the hero (normal, white form, shrivelled) and the dragon emperor, built like the warden card. The white form went through many rounds: two-legged shorts, legs under the cuffs, flowing hair card, front hair as locks, drawn almond eyes with red irises, joy arcs when laughing, open grin, white short sleeves, a constant rubbery bounce.
-- **Audio:** one narration take (Clancy, 54.3 s, 1,018 credits); hype music bed at 128 BPM.
+- **Delivered** 2026-12-15 23:25 UTC: `videos/op12-rubber.mp4`, 58.2 s, 1080x1920, 24 fps, 43.8 MB, -14.2 LUFS, no black
+  frames (only the iris-out at the end). Plan: `docs/op12-plan.md`; world and gags: `tools/blender/op12_rubber.py`;
+  final assembly: `tools/op12_finish.sh`.
+- **Look:** the roof is the creator's moonlit navy night (`moonnight` sky, moon, sparkles); the giant shots stay on a day
+  cloud floor. Studied the creator's own video on this topic (`docs/ref/op12/creator-white-form-video.md`).
+- **Cast:** the hero (base, white form, shrivelled) and the dragon emperor, built like the warden card. White form: Kael-style
+  eyes, joy arcs, open grin, clenched-teeth effort face, wow and cocky faces; he turns to face what he works on (`turnto`);
+  rubber-hose arms (`hose`); the body card paints only the seat of the shorts, two shorts legs follow the thighs and tuck
+  under a separate sash card (`shorts`, `_rig_sash`).
+- **Dragon:** drawn flat from the user's reference (`tools/op12_dragon_card.py`: painted head, scaled body tile along a ribbon,
+  claws on flame clouds, drawn fire breath); the 3D model was rejected.
+- **Gags (Looney level, each on its narration line):** caption word WEAKEST grabbed and stretched, then pancaked by a
+  hammerspace mallet; his soul floats out when his heart stops and snaps back; balloon zip with a cloud trail that becomes
+  the neck ring; trampoline roof he grabs and pulls; floor peeled up to bat the fire back; lightning skipping rope; dragon
+  jump rope; the emperor's eyes pop out; stamina battery wrung like a towel; whole-picture rubber squash on big landings;
+  rubber captions; iris-out ending.
+- **Post:** `tools/whipcut.py` (whip-blur cuts at 12 place changes, rubber screen, iris), `tools/cartoon_sfx.py` (21
+  synthesized cartoon sound effects, no credits), `tools/op09_ass.py` (rubber captions; a word hides from the caption while
+  it is a 3D object).
+- **Fixes on the way:** acts outside the KEEP list never reached `acting()` (inflate/zip); keys that round to one frame
+  overwrote each other; coplanar eye discs z-fought into grey goggles on eye pops; a comment once swallowed the scale and
+  keyframe calls (third time this pattern bit: never put code after a `#` on a joined line).
+- **Render:** pass 3 took about 8.5 h on two workers (about 2.5 frames a minute together), plus a 13 s low-res gag preview.
+- **Audio:** one narration take (1,018 credits); hype music bed at 128 BPM; sound effects laid in `build/op12.mixfx.wav`.
 
 Related: [series index](INDEX.md), [previous: op11-toilet](op11-toilet.md), [pipeline](../../Pipeline/pipeline-overview.md)
