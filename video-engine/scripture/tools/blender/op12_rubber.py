@@ -52,12 +52,12 @@ def register(E):
                                  sat=1.1, contrast=10, vig=.7, bloom=1.0)
     E['MOOD']['cloudsky'] = dict(E['MOOD']['rubberroof'])
     E['CAMS'].update({
-        'roof_push':  ((.4, -4.6, 1.5), (.2, -3.7, 1.45), (0, .2, 1.4), (0, .2, 1.4), 28),
+        'roof_push':  ((.3, -3.0, 1.3), (.15, -2.5, 1.3), (0, 0, 1.2), (0, 0, 1.22), 28),            # he fills about 60% of the frame's height
         'roof_close': ((.25, -3.1, .95), (.1, -2.6, 1.0), (0, 0, 1.45), (0, 0, 1.5), 30),        # low hero close-up: he fills the frame like the warden shots
-        'roof_low':   ((-.9, -4.2, .45), (-.6, -3.5, .55), (0, .5, 1.6), (0, .5, 1.7), 24),      # low hero push: the ground fills the bottom of frame
+        'roof_low':   ((-.7, -3.2, .4), (-.45, -2.7, .5), (0, .3, 1.5), (0, .3, 1.6), 24),      # low hero push: the ground fills the bottom of frame
         'roof_wide':  ((1.4, -7.2, 2.6), (.9, -6.4, 2.3), (0, .8, 1.3), (0, .8, 1.3), 26),
-        'pull_push':  ((1.2, -4.6, 1.2), (.9, -3.9, 1.3), (.7, 0, 1.2), (.7, 0, 1.4), 26),       # the grabbed ground at x ~ .7
-        'peel_low':   ((-.4, -5.4, .7), (-.2, -4.6, .8), (0, -.6, 1.3), (0, -.6, 1.4), 24),
+        'pull_push':  ((1.0, -3.7, 1.2), (.8, -3.2, 1.3), (.3, 0, 1.2), (.3, 0, 1.35), 26),       # the grabbed ground at x ~ .7
+        'peel_low':   ((-.3, -4.5, .7), (-.15, -3.9, .8), (0, -.6, 1.25), (0, -.6, 1.3), 24),
         'drum_push':  ((0, -3.4, 1.0), (0, -2.6, .95), (0, 0, .7), (0, 0, .7), 30),
         'sky_up':     ((0, -6.2, .7), (0, -5.3, 1.0), (0, 0, 2.5), (0, 0, 2.7), 24),             # looking up at the giant
         'sky_wide':   ((2.2, -12.5, 3.2), (1.6, -11.0, 3.4), (0, 0, 3.4), (0, 0, 3.4), 22),
@@ -242,9 +242,9 @@ def fx_drums(fx, rnd, cam, nfr):
 
 def fx_bolt(fx, rnd, cam, nfr):
     """A lightning bolt: a zigzag of white-hot light strikes, then is grabbed and bends into a soft rubber rope that swings."""
-    t0 = float(fx.split(':')[1]); core = emit_mat('boltcore', (1, 1, .92), 9.0); halo = emit_mat('bolthalo', (1, .9, .3), 3.0)
+    t0 = float(fx.split(':')[1]); core = emit_mat('boltcore', (1, 1, .92), 4.0); halo = emit_mat('bolthalo', (1, .9, .3), 1.6)
     n = 12; zig = [(.55 + (.22 if k % 2 else -.22) * (0 if k in (0, n - 1) else 1), -.3, 6.5 - k * .5) for k in range(n)]
-    o = tube_curve('bolt', zig, .05, core); h = tube_curve('bolthalo', zig, .11, halo); h.visible_shadow = o.visible_shadow = False
+    o = tube_curve('bolt', zig, .04, core); h = tube_curve('bolthalo', zig, .07, halo); h.visible_shadow = o.visible_shadow = False
     for ob in (o, h):
         pts = ob.data.splines[0].points
         for f in range(1, nfr + 1):
@@ -252,7 +252,7 @@ def fx_bolt(fx, rnd, cam, nfr):
             for k, pt in enumerate(pts):
                 zx, zy, zz = zig[k]; a = k / (n - 1)                                  # rope: a hanging loop held at both ends, swinging
                 sw = .25 * math.sin((t - t0) * 6) * u
-                rx, ry, rz = .55 - .9 + 1.8 * a, -.3 + sw * math.sin(a * math.pi), 2.2 - 1.6 * math.sin(a * math.pi) * (1 - .15 * math.sin((t - t0) * 9))
+                rx, ry, rz = .55 - .9 + 1.8 * a, -.45 + sw * math.sin(a * math.pi), .95 - .72 * math.sin(a * math.pi) * (1 - .15 * math.sin((t - t0) * 9))      # held at hand height, sagging to his shins: never across his face
                 pt.co = (zx + (rx - zx) * u, zy + (ry - zy) * u, zz + (rz - zz) * u, 1); pt.keyframe_insert('co', frame=f)
         ob.hide_render = True; ob.keyframe_insert('hide_render', frame=1); ob.hide_render = False; ob.keyframe_insert('hide_render', frame=fr(t0))
     fl = bpy.data.lights.new('flash', 'POINT'); fl.color = (1, .95, .7); fo = bpy.data.objects.new('flash', fl); bpy.context.scene.collection.objects.link(fo); fo.location = (.5, -1, 3)
@@ -332,14 +332,14 @@ def fx_capword(fx, rnd, cam, nfr):
     let go so it snaps back and jiggles; 'bounce': a slab he lands on, sagging like a trampoline at each beat; 'squish': squashed
     flat and popping back. The word's own burned-in caption is dropped for those frames (tools/op12_capgrab.py)."""
     p = fx.split(':'); t0, t1, mode, x, z, word = float(p[1]), float(p[2]), p[3], float(p[4]), float(p[5]), ':'.join(p[6:])
-    cu = bpy.data.curves.new('capword', 'FONT'); cu.body = word; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.extrude = .04; cu.bevel_depth = .01; cu.size = .36
+    cu = bpy.data.curves.new('capword', 'FONT'); cu.body = word; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.extrude = .03; cu.bevel_depth = .008; cu.size = .23
     try: cu.font = bpy.data.fonts.load(__import__('os').path.abspath(FONT), check_existing=True)
     except Exception: pass
     o = bpy.data.objects.new('capword', cu); bpy.context.scene.collection.objects.link(o)
-    yel = rubber_mat('capyel', (1.0, .8, .08), .8, .12, rim=.15); o.data.materials.append(yel)
-    ink = bpy.data.materials.get('ink')
-    if ink: o.data.materials.append(ink); sm = o.modifiers.new('ink', 'SOLIDIFY'); sm.thickness = .045; sm.use_flip_normals = True; sm.material_offset = 1; sm.offset = 1
-    o.rotation_euler = (math.radians(90), 0, 0); o.location = (x, -1.2, z); o.visible_shadow = False
+    yel = emit_mat('capyel', (1.0, .74, .05), .95); o.data.materials.append(yel)      # flat self-lit yellow, just under the bloom threshold
+    cu2 = cu.copy(); cu2.extrude = 0; cu2.bevel_depth = .024; cu2.materials.clear(); cu2.materials.append(emit_mat('capink', (.03, .02, .05), 1))      # a fatter dark copy behind the word is its outline
+    o2 = bpy.data.objects.new('capword_ink', cu2); bpy.context.scene.collection.objects.link(o2); o2.parent = o; o2.location = (0, 0, -.045); o2.visible_shadow = False
+    o.rotation_euler = (math.radians(90), 0, 0); o.location = (x, -.3, z); o.visible_shadow = False
     for f in range(1, nfr + 1):
         t = (f - 1) / FPS
         if t < t0 - .1 or t > t1 + .9: o.scale = (0, 0, 0)
@@ -350,9 +350,9 @@ def fx_capword(fx, rnd, cam, nfr):
                 u = 0 if t < t0 + .15 else min(1.0, (t - t0 - .15) / .35)
                 hold = 1.0 if t <= t1 else 0.0
                 k = (1 - (1 - u) ** 3) * hold
-                sx = 1 + 1.8 * k + .08 * math.sin(t * 30) * k; sz = 1 - .45 * k
-                if t > t1: sx = 1 + 2.4 * spring_curve(t, t1, 4.5, 4.0); sz = 1 - .3 * spring_curve(t, t1, 4.5, 4.0)
-                o.location.x = x + .9 * (sx - 1) * .5
+                sx = 1 + .95 * k + .06 * math.sin(t * 30) * k; sz = 1 - .4 * k
+                if t > t1: sx = 1 + 1.2 * spring_curve(t, t1, 4.5, 4.0); sz = 1 - .3 * spring_curve(t, t1, 4.5, 4.0)
+                o.location.x = x
             elif mode == 'bounce':
                 k = sum(spring_curve(t, b, 3.5, 4.0) for b in [t0 + .15 + j * .55 for j in range(8)] if b < t1)
                 sz = 1 - .45 * k; sx = 1 + .25 * k; o.location.z = z - .12 * k
