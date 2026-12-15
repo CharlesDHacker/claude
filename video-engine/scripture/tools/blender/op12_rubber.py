@@ -116,18 +116,21 @@ def ripple(obj, t0, x=0.0, y=0.0, amp=.12, speed=.11, width=.9, life=60, nfr=1):
 
 
 def pull(obj, t0, t1, x, y, height, nfr, radius=1.6):
-    """The ground grabbed and stretched up like a trampoline: a hook rises with his hand, holds, then lets go and the rubber rings."""
-    e = bpy.data.objects.new('grab', None); bpy.context.scene.collection.objects.link(e); e.location = (x, y, 0)
-    vg = obj.vertex_groups.new(name='all'); vg.add(list(range(len(obj.data.vertices))), 1.0, 'REPLACE')
-    h = obj.modifiers.new('pull', 'HOOK'); h.object = e; h.vertex_group = 'all'; h.falloff_type = 'SMOOTH'; h.falloff_radius = radius; h.strength = 1.0
-    h.center = (x - obj.location.x, y - obj.location.y, 0)
+    """The ground grabbed and stretched up like a trampoline: a rounded peak rises under his hand, holds with a wobble, then
+    lets go and the rubber rings. (A vertex group with a smooth falloff round the grab point, pushed up by a Displace modifier
+    whose strength is keyed; the Hook modifier first used here never moved the mesh.)"""
+    vg = obj.vertex_groups.new(name='pull'); lx, ly = x - obj.location.x, y - obj.location.y
+    for v in obj.data.vertices:
+        d = math.hypot(v.co.x - lx, v.co.y - ly) / radius
+        if d < 1: vg.add([v.index], (1 - d * d) ** 2, 'REPLACE')
+    m = obj.modifiers.new('pull', 'DISPLACE'); m.direction = 'Z'; m.vertex_group = 'pull'; m.mid_level = 0.0
     for f in range(1, nfr + 1):
         t = (f - 1) / FPS
         if t < t0: z = 0
         elif t < t1: u = min(1, (t - t0) / .35); z = height * (1 - (1 - u) ** 3) + .04 * math.sin((t - t0) * 9) * height
         else: z = height * spring_curve(t, t1, 3.2, 3.0)
-        e.location.z = z; e.keyframe_insert('location', frame=f)
-    return e
+        m.strength = z; m.keyframe_insert('strength', frame=f)
+    return m
 
 
 def peel(sheet, pivot_y, t0, nfr, deg=-120):
@@ -182,7 +185,7 @@ def rubber_ground(sh, ink, night, nfr):
         t, x, y, a = (r_ + [0, 0, .12][len(r_) - 1:]) if isinstance(r_, list) else (r_, 0, 0, .12)
         ripple(g, t, x, y, a, nfr=nfr)
     p = opt(sh, 'pull')
-    if p: pull(g, p[0], p[1], p[2] if len(p) > 2 else .7, -1.0, p[3] if len(p) > 3 else 1.4, nfr)
+    if p: pull(g, p[0], p[1], p[2] if len(p) > 2 else .7, .1, p[3] if len(p) > 3 else 1.4, nfr, radius=1.0)      # beside him at his own depth, not a hill in front of the lens
     G['ground'] = g
     lines = rubber_mat('tilelines%d' % night, tuple(v * .72 for v in col), .3, .2)      # tile seams painted as raised strips that ride the waves
     for j in range(9):
@@ -261,7 +264,7 @@ def fx_bolt(fx, rnd, cam, nfr):
 
 def dragon_parts(ink):
     """The blue eastern dragon as a rubbery 3D prop (flat toon blue, a cream belly stripe, ink hull) with a cel-shaded head."""
-    blue, belly, horn, red = rubber_mat('dragon', (.24, .46, .95), .9), rubber_mat('belly', (.98, .9, .7), .6), rubber_mat('dhorn', (.98, .94, .82), .7), rubber_mat('dmouth', (.8, .12, .16), .5)
+    blue, belly, horn, red = toon_mat('dragon', (.1, .3, .85), .3), toon_mat('belly', (.98, .88, .62), .3), toon_mat('dhorn', (.98, .94, .82), .3), toon_mat('dmouth', (.8, .12, .16), .3)      # plain toon colours (the glossy rubber shader bloomed into a cyan glare on the dragon)
     head = bpy.data.objects.new('dhead', None); bpy.context.scene.collection.objects.link(head)
     sk = ball('skull', (0, 0, 0), .55, blue); sk.scale = (1.0, 1.5, .8); sk.parent = head; inkhull(sk, ink, .03)
     sn = ball('snout', (0, -.7, -.08), .4, blue); sn.scale = (.9, 1.2, .6); sn.parent = head; inkhull(sn, ink, .03)
@@ -290,7 +293,7 @@ def fx_dragon(fx, rnd, cam, nfr):
                 ph = tt * 5.5 + a * 2.6; R_ = 4.4 + .5 * math.sin(a * math.pi)
                 pts.append((-3.6 + 7.2 * a, -math.sin(ph) * R_ * .7, 3.6 + math.cos(ph) * R_))
             else:                                                # S-curve flying left to right high in the sky
-                x = -6 + tt * 3.6 - a * 7; pts.append((x, 3.2 + 1.0 * math.sin(a * 6 + tt * 3), 3.6 + .9 * math.sin(a * 5 + tt * 2.5)))
+                x = -2.6 + tt * 2.6 + (a - 1) * 6.5; pts.append((x, 3.4 + .8 * math.sin(a * 6 + tt * 3), 2.75 + .55 * math.sin(a * 5 + tt * 2.5)))      # the head (a = 1) leads, low enough to stay in frame
         for ob, dz in ((body, 0), (bel, -.12)):
             for pt, q in zip(ob.data.splines[0].points, pts): pt.co = (q[0], q[1] - .1 * (dz != 0), q[2] + dz, 1); pt.keyframe_insert('co', frame=f)
         hd = Vector(pts[-1]); dr = (hd - Vector(pts[-2])).normalized()
