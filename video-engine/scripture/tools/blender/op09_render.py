@@ -1228,8 +1228,8 @@ RIGS = {
                  cuffs=(((44, 60, 150), .9, 1.3, .12),)),   # OP11 the surgeon: navy coat sleeves, cream trousers, his long sword
  'warden': dict(bx=.06, hw=.86, sleeve=LIN((38, 38, 54)), leg=LIN((30, 30, 44)), skin=LIN((176, 190, 212)), shoe=LIN((20, 18, 26)), wide=1.35, hand_k=1.25,
                 cuffs=(((206, 208, 220), .9, 1.3, .22), ((140, 40, 66), .9, 1.3, 1.0))),   # OP11 poison warden: black sleeves, a maroon armband, grey cuffs, blue-grey hands
- 'rubberKid': dict(brow_w=0.28, brow_h=.08, mouth_w=.52,  leg_len=.8, bx=.06, hw=.72, sleeve=LIN((240, 196, 150)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.36, hip_w=.44, fw=.5),   # OP12 rubber hero: bare arms and shins, sandals
- 'rubberWhite': dict(arc_eyes=1, grin_smile=1, kael_eyes=1, lid_k=.12, eye_dx=.33, ringeye=(214, 48, 66), short_sleeve=1, cuffs=(((252, 252, 255), .9, 1.25, .95),), facemap={'neutral': 'grin', 'kind': 'grin', 'alert': 'grin', 'bored': 'grin', 'sad': 'grin', 'angry': 'grin', 'happy': 'grin', 'smug': 'grin'}, mouth_w=.66,  leg_len=.8, bx=.06, hw=.72, sleeve=LIN((250, 250, 254)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.36, hip_w=.44, fw=.5, jelly=1),        # the awakened form: white sleeves with a puffy cloud cuff
+ 'rubberKid': dict(kael_eyes=1, lid_k=.12, eye_dx=.33, arc_eyes=1, grin_smile=1, mouth_w=.62, facemap={'happy': 'grin', 'kind': 'grin'}, arm_w=1.12, leg_w=1.2, hand_k=1.12,  leg_len=.68, bx=.06, hw=.72, sleeve=LIN((240, 196, 150)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.72, hip_w=.44, fw=.5),   # OP12 rubber hero: bare arms and shins, sandals
+ 'rubberWhite': dict(arc_eyes=1, grin_smile=1, kael_eyes=1, lid_k=.12, eye_dx=.33, ringeye=(214, 48, 66), short_sleeve=1, cuffs=(((252, 252, 255), .9, 1.14, .96),), arm_w=1.12, leg_w=1.2, hand_k=1.12, facemap={'neutral': 'grin', 'kind': 'grin', 'alert': 'grin', 'bored': 'grin', 'sad': 'grin', 'angry': 'grin', 'happy': 'grin', 'smug': 'grin'}, mouth_w=.66,  leg_len=.68, bx=.06, hw=.72, sleeve=LIN((250, 250, 254)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.72, hip_w=.44, fw=.5, jelly=1),        # the awakened form: white sleeves with a puffy cloud cuff
  'rubberOld': dict(brow_w=0.26, brow_h=.07,  leg_len=.8, bx=.06, hw=.6, hip_w=.38, fw=.42, sleeve=LIN((222, 186, 156)), leg=LIN((222, 186, 156)), skin=LIN((222, 186, 156)), shoe=LIN((150, 108, 66)), hip_y=3.36, arm_len=.92),
  'dragonEmp': dict(brow_w=0.4, bx=.06, hw=1.12, hip_y=3.95, leg_len=.55, sleeve=LIN((214, 166, 128)), sleeve_r=LIN((196, 62, 44)), leg=LIN((74, 84, 78)), skin=LIN((214, 166, 128)), shoe=LIN((20, 18, 24)), wide=1.6, hand_k=1.4, hip_w=.5, fw=.55, sh_y=1.0,
                 cuffs=(((24, 22, 30), .9, 1.35, .2), ((210, 180, 60), 1.1, 1.0, .27))),      # the dragon emperor: bare arms (the left in red scale tattoo), black spiked wristbands with a gold edge
@@ -1262,7 +1262,7 @@ def quad_obj(name, look, mat, pivot, parent, z, mx=1, pad=0):
     if mx < 0:
         for v in me.vertices: v.co.x = -v.co.x
     o = bpy.data.objects.new(name, me); o.data.materials.append(mat); bpy.context.scene.collection.objects.link(o); o.parent = parent; o.location = (px * mx, py, z); o.visible_shadow = False; return o
-def hair_card(look, mat, pivot, head, nfr, mx=1, nx=14, ny=14, amp=.06):
+def hair_card(look, mat, pivot, head, nfr, mx=1, nx=14, ny=14, amp=.06, z=-.0006, pin=True, speed=1.1):
     """Flowing hair (the white form): the hair card as a dense grid behind the head, parented to it, rippled sideways by a
     noise displacement whose texture scrolls upward, so the curls flicker and flow like white flames; the scalp end stays put."""
     meta = json.load(open(os.path.join(CARD, look + '.json'))); mpp = U / meta['R']; w, h, fx, fy = meta['w'] * mpp, meta['h'] * mpp, meta['feet_x'] * mpp, meta['feet_y'] * mpp
@@ -1277,14 +1277,14 @@ def hair_card(look, mat, pivot, head, nfr, mx=1, nx=14, ny=14, amp=.06):
         for li in poly.loop_indices: v = me.vertices[me.loops[li].vertex_index].co; uv.data[li].uv = ((v.x - x0) / (x1 - x0), (v.y - y0) / (y1 - y0))
     if mx < 0:
         for v in me.vertices: v.co.x = -v.co.x
-    o = bpy.data.objects.new('hair', me); o.data.materials.append(mat); bpy.context.scene.collection.objects.link(o); o.parent = head; o.location = (0, 0, -.0006); o.visible_shadow = False
+    o = bpy.data.objects.new('hair', me); o.data.materials.append(mat); bpy.context.scene.collection.objects.link(o); o.parent = head; o.location = (0, 0, z); o.visible_shadow = False
     vg = o.vertex_groups.new(name='flow'); top = max(v.co.y for v in me.vertices); base = top - (top - min(v.co.y for v in me.vertices)) * .62
-    for v in me.vertices: vg.add([v.index], max(0.0, min(1.0, (v.co.y - base) / (top - base))) ** 1.3, 'REPLACE')
+    for v in me.vertices: vg.add([v.index], (max(0.0, min(1.0, (v.co.y - base) / (top - base))) ** 1.3) if pin else 1.0, 'REPLACE')
     em = bpy.data.objects.new('hairflow', None); bpy.context.scene.collection.objects.link(em)
     tex = bpy.data.textures.new('hairflow', 'CLOUDS'); tex.noise_scale = .9; tex.noise_depth = 1
     for ax, k in (('X', 1.0), ('Y', .45)):
         d = o.modifiers.new('flow' + ax, 'DISPLACE'); d.texture = tex; d.texture_coords = 'OBJECT'; d.texture_coords_object = em; d.direction = ax; d.vertex_group = 'flow'; d.mid_level = .5; d.strength = amp * U * k * 9
-    for f in range(1, nfr + 1, 2): em.location = (0, 0, (f - 1) / FPS * 1.1); em.keyframe_insert('location', frame=f)
+    for f in range(1, nfr + 1, 2): em.location = (0, 0, (f - 1) / FPS * speed); em.keyframe_insert('location', frame=f)
     return o
 def cartoon_env(t, t0, rise, hold, fall, over=.18):
     """0 before t0; snaps up to 1 with an overshoot, holds, snaps back with a rubber wobble."""
@@ -1475,6 +1475,8 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
     body = quad_obj('body', body_look, bm_, hip, pl, 0, mx); head = quad_obj('head', head_look, hm_, neck, pl, .0015, mx)
     if os.path.exists(os.path.join(CARD, look + '_rig_hair.json')) and not face:      # flowing hair card behind the head
         hair_card(look + '_rig_hair', card_mat(look + '_rig_hair', False)[0], neck, head, nfr, mx)
+    if os.path.exists(os.path.join(CARD, look + '_rig_smoke.json')) and not face and not SIL:   # the smoke band floating behind him, always drifting
+        hair_card(look + '_rig_smoke', card_mat(look + '_rig_smoke', False)[0], (0, 0), pl, nfr, mx, nx=22, ny=22, amp=.045, z=-.004, pin=False, speed=.7)
     tw = quad_obj('twin', body_look, bm_, (0, 0), None, 0); tw.visible_shadow = True; tw.rotation_euler = (math.radians(90), 0, -math.atan2(-key_dir.x, -key_dir.y))
     for k in ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_volume_scatter'): setattr(tw, k, False)
     sleeve, legm, skin, shoe = limb_mat(R['sleeve'], ink), limb_mat(R['leg'], ink), emit_mat('skin', R['skin'], .9), emit_mat('shoe', R['shoe'], .8); inkm = emit_mat('inkflat', PINK if not SIL else INKC[:3], 1)
@@ -1554,6 +1556,8 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
                 for o_ in dsc: o_.data = poly_obj('tmp', almond(.02 * su if o_ is dsc[0] else 0), inkm if o_ is dsc[0] else white, head, 0).data
                 for o_ in [x for x in bpy.data.objects if x.name.startswith('tmp')]: bpy.data.objects.remove(o_)
                 for o_ in pu: o_.scale = (1, 1, 1)
+                if not R.get('ringeye'):
+                    for o_ in disc_obj('eyeglint', .03 * su, .03 * su, white, white, pu[1], .0005): o_.location.x, o_.location.y = -.035 * su, .045 * su
             if IR:    # star-shaped pupils, as the clone kids have
                 rs = .07 * su * ek; bm = bmesh.new(); vv = [bm.verts.new((math.cos(math.radians(90 + 36 * k)) * rs * (1 if k % 2 == 0 else .42), math.sin(math.radians(90 + 36 * k)) * rs * (1 if k % 2 == 0 else .42), 0)) for k in range(10)]; bm.faces.new(vv)
                 st_ = _mesh_obj('starpupil', bm, (0, 0, .0001), inkm); st_.parent = pu[1]; st_.visible_shadow = False

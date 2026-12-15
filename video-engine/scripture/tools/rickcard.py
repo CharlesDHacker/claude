@@ -1039,7 +1039,7 @@ def surgeon():
     g_place_head(img, hl)
     return img
 
-def straw_hat(low=-.46, tilt=0.0):
+def straw_hat(low=-.56, tilt=0.0):
     """The straw hat: a low yellow dome, a red band, a wide brim with a few straw strokes."""
     def f(hl):
         STRAW, STRAWD, RED = (246, 206, 92, 255), (196, 150, 52, 255), (204, 36, 44, 255)
@@ -1068,7 +1068,7 @@ def rubber_kid(white=False, old=False):
     SASH, SASHD = ((150, 100, 204, 255), (104, 66, 160, 255)) if white else ((250, 204, 56, 255), (204, 152, 30, 255))
     SH_, SHD = (WH, LAV) if white else (((84, 102, 158, 255), (58, 72, 120, 255)) if old else ((48, 94, 200, 255), (28, 60, 146, 255)))
     HAIR = WH if white else ((204, 204, 212, 255) if old else (22, 20, 32, 255)); GOLD = (242, 198, 64, 255)
-    bh = 2.62
+    bh = 3.0                                    # knee-length shorts: less bare leg, a sturdier figure
     if white:                                   # the sash tail flies out from his left hip (screen right), behind the body
         tail = spline([(bx + .55, top + 1.48), (bx + 1.1, top + 1.5), (bx + 1.6, top + 1.7), (bx + 2.1, top + 1.72), (bx + 2.5, top + 1.95), (bx + 2.2, top + 2.12), (bx + 2.45, top + 2.4), (bx + 1.95, top + 2.42), (bx + 1.5, top + 2.2), (bx + 1.0, top + 2.15), (bx + .6, top + 1.95)], n=10)
         inked(img, tail, SASH); shade(img, tail, .3, tone=(.7, .62, .86))
@@ -1120,20 +1120,25 @@ def rubber_kid(white=False, old=False):
         if not white:                           # the yellow sash's short tail hanging from the knot
             d.polygon(spline([(bx + .5, top + 1.78), (bx + .68, top + 1.78), (bx + .72, top + 2.25), (bx + .56, top + 2.3)], n=6), fill=SASH)
             d.line([P(bx + .6, top + 1.84), P(bx + .64, top + 2.22)], fill=SASHD, width=int(.02 * R))
-    shape = spline([(bx, top - .04), (bx + hw * .8, top + .02), (bx + hw * 1.0, top + .5), (bx + hw * 1.02, top + 1.3), (bx + hw * 1.08, top + 1.85), (bx + hw * 1.18, top + bh - .1), (bx + hw * 1.1, top + bh + .02),
-                    (bx + .16, top + bh + .02), (bx + .05, top + bh - .52), (bx - .05, top + bh - .52), (bx - .16, top + bh + .02), (bx - hw * 1.1, top + bh + .02), (bx - hw * 1.18, top + bh - .1), (bx - hw * 1.08, top + 1.85), (bx - hw * 1.02, top + 1.3), (bx - hw * 1.0, top + .5), (bx - hw * .8, top + .02)], n=10)
+    R_ = [(.92, -.02), (1.1, .3), (1.04, .9), (.9, 1.42), (1.0, 1.86), (1.24, bh - .12), (1.16, bh + .02)]      # right side, top to hem: shoulder, chest, waist, hip, shorts flaring to the hem
+    shape = spline([(bx, top - .04)] + [(bx + hw * x_, top + y_) for x_, y_ in R_] + [(bx + .17, top + bh + .02), (bx + .05, top + bh - .55), (bx - .05, top + bh - .55), (bx - .17, top + bh + .02)]
+                   + [(bx - hw * x_, top + y_) for x_, y_ in reversed(R_)], n=10)
     inked(img, shape, TOP_, w=.055, heavy=(.1, .04)); clip_paint(img, shape, det); shade(img, shape, .3, tone=(.8, .74, .96) if white else (.64, .56, .74))
     def back(hl):
         if white:                               # the straw hat hanging behind his head (brim and crown peeking out)
             hairl = layer() if RIG else hl                      # rig: the hair is its own card so the scene can make it flow
             # the hair: ONE big mass of flame curls, its edge a run of rounded tongues that curl up and outward
-            pts = []
-            for k in range(23):
-                a_ = math.pi * (1.0 + 1.0 * k / 22); r_ = 1.75 + .5 * math.sin(k * 1.9) ** 2 + .6 * (1 - abs(k - 11) / 11)
-                pts.append((math.cos(a_) * r_ * 1.05, -.2 + math.sin(a_) * r_ * 1.12))
-            pts = [(-.9, .75), (-1.45, .5)] + pts + [(1.45, .5), (.9, .75)]
-            mass = spline(pts, n=8); inked(hairl, mass, HAIR, w=.055, heavy=(.03, .03)); shade(hairl, mass, .13, tone=(.8, .75, .98))
-            for k, (x_, y_, r_) in enumerate(((-.95, -.95, .26), (-.35, -1.45, .28), (.32, -1.5, .3), (.92, -1.05, .26), (-1.2, -.3, .2), (1.2, -.35, .2), (0, -1.05, .22), (-.65, -1.25, .18), (.62, -1.3, .18))):
+            pts = []; TG = 7; creases = []
+            for k in range(TG):
+                a_ = math.pi * (1.03 + .94 * (k + .5) / TG); da = math.pi * .94 / TG / 2; side = -1 if k < TG / 2 - .5 else (1 if k > TG / 2 - .5 else 0)
+                r0 = 1.78; r1 = 2.02 + .3 * (1 - abs(k - (TG - 1) / 2) / ((TG - 1) / 2)) + .1 * (k % 2); hook = -side * .12 + (.04 if k % 2 else -.04)
+                XY = lambda a, r: (math.cos(a) * r * 1.06, -.2 + math.sin(a) * r * 1.12)
+                pts += [XY(a_ - da * .98, r0), XY(a_ - da * .8 + hook * .2, r0 + (r1 - r0) * .55), XY(a_ - da * .3 + hook * .7, r1 - .06), XY(a_ + hook * 1.05, r1), XY(a_ + da * .35 + hook * .95, r1 - .2), XY(a_ + da * .7 + hook * .5, r0 + (r1 - r0) * .45)]
+                creases.append((XY(a_ - da * .2, r0 - .25), XY(a_ + hook * .5, r0 + (r1 - r0) * .45), XY(a_ + hook * .95, r1 - .25)))
+            pts = [(-.9, .78), (-1.5, .5)] + pts + [(1.5, .5), (.9, .78)]
+            mass = spline(pts, n=7); inked(hairl, mass, HAIR, w=.055, heavy=(.03, .03)); shade(hairl, mass, .12, tone=(.8, .75, .98))
+            for cr in creases: clip_paint(hairl, mass, lambda d_, l, cr=cr: d_.line(spline(list(cr), n=8, closed=False), fill=LAV, width=int(.035 * R)))
+            for k, (x_, y_, r_) in enumerate(((-1.2, -1.0, .22), (-.45, -1.75, .24), (.5, -1.8, .24), (1.25, -1.05, .22), (0, -1.3, .18))):
                 clip_paint(hairl, mass, lambda d_, l, x_=x_, y_=y_, r_=r_, k=k: d_.line(spline([(x_ + r_ * math.cos(t_ * .6 + k) * (1 - t_ / 17), y_ + r_ * math.sin(t_ * .6 + k) * (1 - t_ / 17)) for t_ in range(17)], n=3, closed=False), fill=LAVD, width=int(.03 * R)))
             if RIG: HAIRL[0] = hairl
         else:                                   # shaggy hair sticking out under the hat: one jagged shape each side and at the nape
@@ -1145,11 +1150,11 @@ def rubber_kid(white=False, old=False):
     def front(d, l):
         if white: pass                          # the white hair's fringe is painted over the head instead (hair_cap), so no head outline shows through it
         else:
-            d.polygon(spline([(-1.2, -1.2), (1.2, -1.2), (1.2, -.3), (0, -.36), (-1.2, -.3)], n=4), fill=(196, 140, 112, 255))     # the hat's shadow
+            d.polygon(spline([(-1.2, -1.2), (1.2, -1.2), (1.2, -.3), (0, -.36), (-1.2, -.3)], n=4), fill=(222, 170, 130, 255))     # the hat's shadow
             pts = [(-1.15, -1.3), (1.15, -1.3), (1.12, -.3)]
-            for k in range(7): x_ = .92 - k * .3; pts += [(x_ - .08, -.4 - .05 * (k % 2)), (x_ - .2, .02 - .12 * ((k + 1) % 2))]
+            for k in range(7): x_ = .92 - k * .3; pts += [(x_ - .08, -.5 - .05 * (k % 2)), (x_ - .2, -.2 - .1 * ((k + 1) % 2))]
             pts += [(-1.12, -.32)]; d.polygon(spline(pts, n=4), fill=HAIR)
-            for k in range(6): x_ = .75 - k * .3; d.line([P(x_, -.36), P(x_ - .08, -.1)], fill=(70, 80, 134, 255), width=int(.022 * R))
+            for k in range(6): x_ = .75 - k * .3; d.line([P(x_, -.46), P(x_ - .08, -.26)], fill=(70, 80, 134, 255), width=int(.022 * R))
     def extra(hl, d, head):
         if not white and not old:
             d.line(spline([(-.46, .25), (-.32, .3), (-.18, .27)], n=6, closed=False), fill=(150, 70, 64, 255), width=int(.03 * R))
@@ -1179,6 +1184,21 @@ def rubber_kid(white=False, old=False):
     hshape = blob(0, .06, .88, 1.08, ((4, .05, math.pi), (2, .05, 0))) if old else None
     hl = g_head(img, SK, 'kind', back=back, front=front, face_extra=extra, hat=hair_cap if white else straw_hat(), shape=hshape)
     g_place_head(img, hl, HS=.84, DY=.2)
+    if RIG and white:                           # the white smoke band: up from behind both hips, round behind his head, scalloped like cloud, lavender underneath
+        sm = layer(); cxs, cys = bx, top + .55
+        def band(u, g=0.0):
+            a_ = math.pi * (.02 + .96 * u); rr = 2.5; cx, cy = cxs - math.cos(a_) * rr * 1.0, cys - math.sin(a_) * rr * 1.08; nx, ny = -math.cos(a_), -math.sin(a_)
+            w = (.03 + .24 * math.sin(u * math.pi) ** .6) * (1 + .38 * abs(math.sin(u * 26)) + .08 * math.sin(u * 11)) + g
+            return (cx + nx * w, cy + ny * w * 1.05), (cx - nx * w * .75, cy - ny * w * .75)
+        for g, col in ((.05, (222, 214, 248, 255)), (0, (253, 253, 255, 255))):
+            P2 = [band(k / 80, g) for k in range(81)]; poly = [P(*q[0]) for q in P2] + [P(*q[1]) for q in reversed(P2)]
+            if g: inked(sm, poly, col, w=.04, heavy=(.02, .02))
+            else: fill(sm, [P(*band(k / 80)[0]) for k in range(81)] + [P(*((band(k / 80)[0][0] * .25 + band(k / 80)[1][0] * .75), (band(k / 80)[0][1] * .25 + band(k / 80)[1][1] * .75) + .0)) for k in range(80, -1, -1)], col)
+        dsm = ImageDraw.Draw(sm)
+        for k in range(11):
+            (ox, oy), (ix, iy) = band(.08 + k * .084); cx, cy, r_ = ox * .6 + ix * .4, oy * .6 + iy * .4, .11
+            dsm.line(spline([(cx + r_ * math.cos(t_ * .62 + k) * (1 - t_ / 15), cy + r_ * math.sin(t_ * .62 + k) * (1 - t_ / 15)) for t_ in range(15)], n=3, closed=False), fill=(176, 164, 226, 255), width=int(.022 * R))
+        # EXTRA['smoke'] = sm      (tried: behind the hair it merged into one white blob; the smoke is a scene effect instead)
     if RIG and white and HAIRL[0] is not None:   # the hair card, scaled and placed exactly like the head
         HS_, DY_ = .84, .2; h2 = HAIRL[0].resize((int(W * HS_), int(H * HS_)), Image.LANCZOS); out = layer(); out.alpha_composite(h2, (int(CX - CX * HS_), int(CY - CY * HS_ + DY_ * R))); EXTRA['hair'] = out
     return img
