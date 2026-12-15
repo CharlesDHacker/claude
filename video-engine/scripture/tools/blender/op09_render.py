@@ -1784,8 +1784,9 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
                 cx_, cy_ = E_['c']; e_ = E_['e'] * mx; cx_ += tsh - (.035 * su * mx * TN if e_ * TN * mx > 0 else 0)
                 pv = max(0.0, act_env(acts, 'pop', t, .1, .8, .2))                       # cartoon eyes: shoot out of the head on springs, huge
                 ox_, oy_, gk = e_ * .22 * su * pv, .32 * su * pv, 1 + 2.3 * pv; op_ = op if pv < .05 else 1.0
-                for o in E_['dsc']: o.location.x, o.location.y = cx_ + ox_, cy_ + oy_; o.location.z = .0006 + .01 * pv; o.scale = (gk, op_ * gk, 1); o.keyframe_insert('scale', frame=f); o.keyframe_insert('location', frame=f)
-                for o in E_['pu']: o.location.x, o.location.y = cx_ + fc['lx'] * .05 * su * mx + (.03 * su * mx if face else 0), cy_ + fc['ly'] * .04 * su - .02 * su * op + oy_; o.location.x += ox_; o.location.z = .001 + .0102 * pv; o.scale = (fc['pw'] * (1 + 1.6 * pv), fc['pw'] * (1 + 1.6 * pv) * min(1, op * 1.4), 1); o.keyframe_insert('location', frame=f); o.keyframe_insert('scale', frame=f)
+                for k_o, o in enumerate(E_['dsc']):         # ink and white keep their own depth (coplanar they z-fight into grey streaks)
+                    o.location.x, o.location.y = cx_ + ox_, cy_ + oy_; o.location.z = .0006 + .0002 * k_o + .01 * pv; o.scale = (gk, op_ * gk, 1); o.keyframe_insert('scale', frame=f); o.keyframe_insert('location', frame=f)
+                for o in E_['pu']: o.location.x, o.location.y = cx_ + fc['lx'] * .05 * su * mx + (.03 * su * mx if face else 0), cy_ + fc['ly'] * .04 * su - .02 * su * op + oy_; o.location.x += ox_; o.location.z = .001 + .0002 * E_['pu'].index(o) + .0102 * pv; o.scale = (fc['pw'] * (1 + 1.6 * pv), fc['pw'] * (1 + 1.6 * pv) * min(1, op * 1.4), 1); o.keyframe_insert('location', frame=f); o.keyframe_insert('scale', frame=f)
                 if E_.get('arc') is not None:
                     shut = op < .3; E_['arc'].scale = (1, 1, 1) if shut else (0, 0, 0); E_['arc'].keyframe_insert('scale', frame=f)
                     for o in E_['pu'] + E_['dsc']: o.scale = (0, 0, 0) if shut else o.scale; o.keyframe_insert('scale', frame=f)
