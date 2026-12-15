@@ -441,7 +441,7 @@ def fx_zipcloud(fx, rnd, cam, nfr):
         for tq, sc_ in ((tt - .06, 0.0), (tt, .6), (tt + .2, 1.3), (tt + .75, .9), (tt + 1.0, 0.0)):
             q.scale = (sc_, sc_, sc_ * .8); q.keyframe_insert('scale', frame=fr(tq))
         tt += .045
-    NZ = 1.6 * s_; R = .42 * s_
+    NZ = 1.47 * s_; R = .44 * s_
     for k in range(14):                       # the ring: puffs land one after another round his neck, front ones over his collar
         a = 2 * math.pi * k / 14 - math.pi / 2; ta = t0 + dur - .2 + k * .025
         q = ball('ringpuff', (x0 + R * math.cos(a), .42 * s_ * math.sin(a), NZ + .06 * s_ * math.sin(a)), rs.uniform(.13, .17) * s_, m); inkhull(q, ink, .012); q.visible_shadow = False

@@ -11,11 +11,25 @@ def body(text):
         out += '{\\c' + COL[key] + '&}' + b.upper()
     return out.strip()
 ev = []
+GRAB = []                       # OP12: a caption word that is in the scene as a 3D object ('capword' fx) is hidden from the burned caption meanwhile
+for sh in D['shots']:
+    for fx in sh.get('fx', []) or []:
+        if fx.startswith('capword:'):
+            p = fx.split(':'); GRAB.append((sh['t0'] + float(p[1]) - .1, sh['t0'] + float(p[2]) + .9, ':'.join(p[6:]).upper()))
+def pieces(c):
+    """Split a caption at the grab windows: [(t0, t1, words to hide)]."""
+    cuts = sorted({c['t0'], c['t1']} | {x for a, b, w in GRAB for x in (a, b) if c['t0'] < x < c['t1']})
+    return [(a, b, [w for g0, g1, w in GRAB if g0 < b and g1 > a]) for a, b in zip(cuts, cuts[1:])]
+def hide(txt, words):
+    for w in words: txt = re.sub(re.escape(w), lambda m: '{\\alpha&HFF&}' + m.group(0) + '{\\alpha&H00&}', txt)
+    return txt
 for l in D['lines']:
-    for c in l['caps']:
-        pop = ('\\fscx150\\fscy55\\t(0,70,\\fscx82\\fscy124)\\t(70,140,\\fscx110\\fscy92)\\t(140,220,\\fscx100\\fscy100)' if L.get('cap_style') == 'rubber'      # rubber captions: they land squashed, spring tall, settle
+    for c0 in l['caps']:
+      for pa, pb, words in pieces(c0):
+        c = dict(c0, t0=pa, t1=pb, first=(pa == c0['t0']))
+        pop = '' if not c['first'] else ('\\fscx150\\fscy55\\t(0,70,\\fscx82\\fscy124)\\t(70,140,\\fscx110\\fscy92)\\t(140,220,\\fscx100\\fscy100)' if L.get('cap_style') == 'rubber'      # rubber captions: they land squashed, spring tall, settle
                else '\\fscx80\\fscy80\\t(0,90,\\fscx100\\fscy100)')
-        ev.append(f"Dialogue: 0,{ts(c['t0'])},{ts(c['t1'])},Cap,,0,0,0,,{{{pop}}}{body(c['text'])}")
+        ev.append(f"Dialogue: 0,{ts(c['t0'])},{ts(c['t1'])},Cap,,0,0,0,,{{{pop}}}{hide(body(c['text']), words)}")
 title = L['title'].replace('?!', '?!')
 for sh, nxt in zip(D['shots'], D['shots'][1:] + [dict(t0=D['total'])]):
     if 'label' in sh:
