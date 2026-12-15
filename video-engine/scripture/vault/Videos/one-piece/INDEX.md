@@ -20,6 +20,8 @@ Anime explainers in the reference creator's style, single narrator.
 | [op08-free](op08-free.md) | HE WAS FREE?! | in-progress |  |
 | [op09-duel](op09-duel.md) | A JOB INTERVIEW?! | in-progress |  |
 | [op10-clones](op10-clones.md) | GROWN AS KIDS?! | in-progress |  |
+| [op11-toilet](op11-toilet.md) | 10 HOURS ON THE TOILET?! | in-progress |  |
+| [op12-rubber](op12-rubber.md) | THE WEAKEST FRUIT WAS A GOD?! | in-progress |  |
 
 Read an episode note for its script, cast, sets, files and production notes.
 

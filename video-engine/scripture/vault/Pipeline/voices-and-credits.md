@@ -22,5 +22,8 @@ tags: [pipeline, voice, elevenlabs]
 | OP09 narration take (210 words, 65.4 s) | 1,183 | 4,231 left |
 | OP09 island add-on take (56 words, 17.4 s) | 310 | 3,921 left |
 | OP10 narration take (192 words, 59.2 s) | 1,119 | 2,802 left |
+| Image tests for the warden (rejected) | about 200 | about 2,600 left |
+| OP11 narration take (205 words, 61.7 s) | 1,149 | 1,449 left |
+| OP12 narration take (175 words, 54.3 s) | 1,018 | about 430 left (resets about January 10) |
 
 Related: [narration rules](narration-rules.md), [environment limits](../Log/environment-limits.md)

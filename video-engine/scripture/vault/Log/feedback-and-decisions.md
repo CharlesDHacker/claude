@@ -388,6 +388,13 @@ Newest first. Add an entry whenever the user asks for or corrects something.
 - The first 29 s of OP11 (warden, surgeon, fruit stage, tub, prison, dinner) got "This is good keep it up". Keep this look for the rest of the video and the next ones.
 - The user wants speed: no test animations before a full render once the storyboard is right, and a partial preview while the rest renders.
 
+## 2026-12-14/15: OP12 rubber awakening, character rounds
+- "you gotta try hard on this one. Rubber surfaces, bouncy texture, mimic how it is in the show": the world itself turns to rubber (ripples, trampoline stretch, peeled floor, jiggle).
+- First cast pass rejected ("Wtf is that bro", "Our video on the warden mogs that so hard in terms of design", "Thats awful holy"): loose puffs and separate pieces. Fix: build it like the warden, one outline with the details inside, and judge it lit in the scene.
+- White form notes, in order: shorts must sit on properly (legs come out under the cuffs, never drawn over the shorts); no outline across his head; show his feet; the dragon emperor is far larger (about 2.5x) and light tan, not dark; hair must move; a different pose each time, not one pose; "It should really look like a cartoon"; "not every character needs a unibrow" (two separate brows); "He looks expressionless" (big grin by default); ring eyes "make him look psychotic"; use Kael's eyes; "I dont want it to be dots"; front hair "should fit into his hair" (no cap shape); give him sleeves.
+- "I really want his powers to be all creative": fourth-wall gags, such as grabbing a caption word and stretching it.
+- Check a face close-up before sending any character: eyes, brows and hairline are what the user looks at first.
+
 ## Standing decisions
 
 - Final MP4s under 100 MB, -14 LUFS.

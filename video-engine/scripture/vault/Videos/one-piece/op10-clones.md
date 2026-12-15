@@ -42,4 +42,4 @@ aliases: ["GROWN AS KIDS?!"]
 - **Render:** two workers, then a fix-up pass re-rendered the 9 shots done before the 3D sword landed. **Encode:** 51 MB.
 - **Voice:** one ElevenLabs take, 1,119 credits.
 
-Related: [series index](INDEX.md), [previous: op09-duel](op09-duel.md), [pipeline](../../Pipeline/pipeline-overview.md)
+Related: [series index](INDEX.md), [previous: op09-duel](op09-duel.md), [next: op11-toilet](op11-toilet.md), [pipeline](../../Pipeline/pipeline-overview.md)
