@@ -403,6 +403,14 @@ Newest first. Add an entry whenever the user asks for or corrects something.
 - "And utilize facial expressions": new faces `effort` (gritted teeth), `wow`, `cocky`; the white form no longer grins through everything; every beat gets a face.
 - The user sent the creator's own video on this topic (notes: `docs/ref/op12/creator-white-form-video.md`) and asked to study its camera angles, effects and animation. Taken: moonlit navy roof, stamina battery gag, whip-blur cuts between places (`tools/whipcut.py`), rubber-hose curved arms (`hose`).
 - "when he bends his legs his shorts should follow too": `shorts` rig option, a shorts leg on each thigh that swings with the knee.
+- Follow-up (screenshot of the shorts breaking into boxes on bent knees): the white body card now paints only the seat of the
+  shorts; the hip joints moved up into the seat (hip_y 3.0, leg_len .99) and two wide shorts legs (`shorts`, width 1.8) carry
+  the rest; the sash is its own card in front (`_rig_sash`) so the shorts legs tuck under it with no seam.
+- "eyes dont have to copy theirs": no eye pops on him and a milder `wow` face; his eyes stay the Kael-style ones.
+- "I want our video to be more creative than theirs": study the creator for craft, then go further with our own gags. Ours:
+  he plays with the video itself (grabs and stretches the caption word, stomps the WEAKEST word, the whole picture squashes
+  like rubber on big landings (`screen` shot option, `tools/whipcut.py`), captions land with a rubber squash and stretch
+  (`cap_style: rubber`), he wrings the stamina battery like a towel until the energy drips out).
 
 ## Standing decisions
 

@@ -141,7 +141,7 @@
    ]
   }
  ],
- "title_style": {
+ "cap_style": "rubber", "title_style": {
   "fs": 88,
   "marginv": 170
  }

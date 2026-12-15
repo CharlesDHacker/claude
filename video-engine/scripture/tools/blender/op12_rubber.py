@@ -164,7 +164,7 @@ def peel(ink, t0, nfr, hinge_y=.95, w=3.4, d=2.3, fire=True):
     for k in range(26):
         ts = t0 + .45 + k * .055; q = ball('fireball', tuple(src), rs.uniform(.22, .42), hot[k % 3]); q.visible_shadow = False
         off = Vector((rs.uniform(-.9, .9), 0, rs.uniform(-.5, .7))); out = Vector((rs.uniform(-3.5, 3.5), 9.0 + rs.uniform(-1, 2), 7.5 + rs.uniform(-1, 2)))
-        for tt, loc, sc_ in ((ts - .01, src, 0.0), (ts, src, 1.0), (ts + .3, hit + off, 1.5), (ts + .36, hit + off + Vector((0, .25, .1)), 2.1), (ts + .95, out, .9), (ts + 1.0, out, 0.0)):
+        for tt, loc, sc_ in ((ts - .06, src, 0.0), (ts, src, 1.0), (ts + .3, hit + off, 1.5), (ts + .36, hit + off + Vector((0, .25, .1)), 2.1), (ts + .95, out, .9), (ts + 1.0, out, 0.0)):
             q.location = loc; q.scale = (sc_, sc_, sc_); q.keyframe_insert('location', frame=fr(tt)); q.keyframe_insert('scale', frame=fr(tt))
     for f in range(1, nfr + 1):
         t = (f - 1) / FPS; on = max(0.0, min(1.0, (t - t0 - .6) / .2)) * max(0.0, min(1.0, (t0 + 2.6 - t) / .4))
@@ -240,10 +240,16 @@ def set_rubberroof(sh, rnd, cam, nfr, ink):
 
 
 def stamina_meter(sh, cam, nfr):
-    """The creator's stamina gag: a battery meter (five cells) above him that drains cell by cell, the last one flashing red.
-    'stamina': [t0, t1] drain window. A HUD on the camera, flat and self-lit."""
-    t0, t1 = [float(v) for v in opt(sh, 'stamina')]; ink = emit_mat('hudink', (.03, .02, .06), 1); root = bpy.data.objects.new('stamina', None)
-    bpy.context.scene.collection.objects.link(root); root.parent = cam; root.location = (0, .66, -1.4); root.scale = (.8, .8, 1)
+    """The stamina battery (five cells) draining cell by cell, the last one blinking red. 'stamina': [t0, t1] hangs it on the
+    camera as a HUD; [t0, t1, x, z, w0, w1] hangs it in the world above him so he can grab it: between w0 and w1 he wrings it
+    like a wet towel (it twists, squashes, and yellow drops of energy squeeze out and fall) and the cells drain faster."""
+    st = [float(v) for v in opt(sh, 'stamina')]; t0, t1 = st[0], st[1]; world = len(st) >= 6
+    ink = emit_mat('hudink', (.03, .02, .06), 1); root = bpy.data.objects.new('stamina', None); bpy.context.scene.collection.objects.link(root)
+    if world: root.location = (st[2], -.3, st[3]); root.rotation_euler = (math.radians(90), 0, 0); root.scale = (1.15, 1.15, 1)
+    else: root.parent = cam; root.location = (0, .66, -1.4); root.scale = (.8, .8, 1)
+    halves = []
+    for s_ in (-1, 1):                         # two halves so it can twist in opposite directions when wrung
+        hv = bpy.data.objects.new('stamhalf', None); bpy.context.scene.collection.objects.link(hv); hv.parent = root; halves.append((hv, s_))
     plane('hudback', (0, 0, 0), .78, .17, ink).parent = root; plane('hudrim', (0, 0, -.001), .82, .21, emit_mat('hudrim', (1, 1, 1), 1)).parent = root
     bm = bmesh.new(); bm.faces.new([bm.verts.new((x * .05 - .31, y * .06, .001)) for x, y in ((.3, 1), (-.6, -.1), (0, -.1), (-.3, -1), (.6, .15), (0, .15))])     # a lightning-bolt badge
     _mesh_obj('hudbolt', bm, (0, 0, 0), emit_mat('hudbolt', (1.0, .9, .3), 1.3)).parent = root
@@ -251,12 +257,25 @@ def stamina_meter(sh, cam, nfr):
     for k in range(5):
         c = plane('cell', (-.19 + k * .11, 0, .001), .09, .11, emit_mat('cell%d' % k, (1.0, .8, .12), 1.2)); c.parent = root; cells.append(c)
     last = plane('cellred', (-.19, 0, .0015), .09, .11, emit_mat('cellred', (1.0, .15, .15), 1.6)); last.parent = root
+    w0, w1 = (st[4], st[5]) if world else (9e9, 9e9)
     for f in range(1, nfr + 1):
         t = (f - 1) / FPS; left = 5 - 5 * max(0.0, min(1.0, (t - t0) / max(.1, t1 - t0)))
         for k, c in enumerate(cells):
             s_ = 1.0 if k < math.ceil(left - 1e-6) else 0.0; c.scale = (s_, s_, 1); c.keyframe_insert('scale', frame=f)
         r_ = 1.0 if (0 < left < 1.2 and int(t * 8) % 2 == 0) else 0.0                 # the last cell turns red and blinks
         last.scale = (r_, r_, 1); last.keyframe_insert('scale', frame=f)
+        if world:
+            pop = min(1.0, max(0.0, (t - (t0 - 1.2)) / .15)); pop *= 1 + .3 * math.sin(min(1.0, pop) * math.pi)      # it pops into view a little before the drain
+            wr = max(0.0, min(1.0, (t - w0) / .2)) * max(0.0, min(1.0, (w1 - t) / .12))
+            tw = wr * (.35 * math.sin((t - w0) * 18))                                                         # wringing: a fast back-and-forth twist
+            root.scale = (1.15 * pop * (1 - .28 * wr), 1.15 * pop * (1 + .35 * wr + .15 * tw), 1); root.rotation_euler = (math.radians(90), tw * .5, 0)
+            root.keyframe_insert('scale', frame=f); root.keyframe_insert('rotation_euler', frame=f)
+    if world:                                  # drops of energy squeezed out, falling to the roof
+        dm = emit_mat('stamdrop', (1.0, .82, .15), 2.2); rs = random.Random(16)
+        for k in range(10):
+            ts = w0 + .15 + k * (w1 - w0 - .2) / 10; x = st[2] + rs.uniform(-.35, .35); q = ball('stamdrop', (x, -.3, st[3] - .1), .045, dm); q.visible_shadow = False
+            for tq, z, sc_ in ((ts - .06, st[3] - .1, 0.0), (ts, st[3] - .1, 1.0), (ts + .35, max(.3, st[3] - 1.0), 1.0), (ts + .65, .05, 1.3), (ts + .7, .05, 0.0)):
+                q.location = (x, -.3, z); q.scale = (sc_, sc_, sc_ * 1.4); q.keyframe_insert('location', frame=fr(tq)); q.keyframe_insert('scale', frame=fr(tq))
 
 
 def set_drumdark(sh, rnd, cam, nfr, ink):
@@ -404,7 +423,7 @@ def fx_dragon(fx, rnd, cam, nfr):
         for k in range(22):
             ts = tf + k * .035; q = art_card('breath', 'dragon_flame.png', 700, (350, 230), broot, 0); q.rotation_euler = (math.radians(90), 0, rs.uniform(-.4, .4)); q.location = mouth
             off = Vector((rs.uniform(-.5, .5), 0, rs.uniform(-.4, .4)))
-            for tq, loc, sc_ in ((ts - .01, mouth, 0.0), (ts, mouth, .8), (ts + .5, tgt + off, 2.6), (ts + .56, tgt + off, 3.0)):
+            for tq, loc, sc_ in ((ts - .06, mouth, 0.0), (ts, mouth, .8), (ts + .5, tgt + off, 2.6), (ts + .56, tgt + off, 3.0)):
                 q.location = loc; q.scale = (sc_ * (1 if k % 2 else -1), sc_, sc_); q.keyframe_insert('location', frame=fr(tq)); q.keyframe_insert('scale', frame=fr(tq))
         lt = bpy.data.lights.new('breathlight', 'POINT'); lt.color = (1.0, .55, .2); lt.shadow_soft_size = .8; lo = bpy.data.objects.new('breathlight', lt); bpy.context.scene.collection.objects.link(lo); lo.location = (.6, -.6, 2.4)
         for f in range(1, nfr + 1):

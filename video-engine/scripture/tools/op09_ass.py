@@ -13,7 +13,9 @@ def body(text):
 ev = []
 for l in D['lines']:
     for c in l['caps']:
-        ev.append(f"Dialogue: 0,{ts(c['t0'])},{ts(c['t1'])},Cap,,0,0,0,,{{\\fscx80\\fscy80\\t(0,90,\\fscx100\\fscy100)}}{body(c['text'])}")
+        pop = ('\\fscx150\\fscy55\\t(0,70,\\fscx82\\fscy124)\\t(70,140,\\fscx110\\fscy92)\\t(140,220,\\fscx100\\fscy100)' if L.get('cap_style') == 'rubber'      # rubber captions: they land squashed, spring tall, settle
+               else '\\fscx80\\fscy80\\t(0,90,\\fscx100\\fscy100)')
+        ev.append(f"Dialogue: 0,{ts(c['t0'])},{ts(c['t1'])},Cap,,0,0,0,,{{{pop}}}{body(c['text'])}")
 title = L['title'].replace('?!', '?!')
 for sh, nxt in zip(D['shots'], D['shots'][1:] + [dict(t0=D['total'])]):
     if 'label' in sh:

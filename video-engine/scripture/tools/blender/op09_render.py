@@ -1229,7 +1229,7 @@ RIGS = {
  'warden': dict(bx=.06, hw=.86, sleeve=LIN((38, 38, 54)), leg=LIN((30, 30, 44)), skin=LIN((176, 190, 212)), shoe=LIN((20, 18, 26)), wide=1.35, hand_k=1.25,
                 cuffs=(((206, 208, 220), .9, 1.3, .22), ((140, 40, 66), .9, 1.3, 1.0))),   # OP11 poison warden: black sleeves, a maroon armband, grey cuffs, blue-grey hands
  'rubberKid': dict(kael_eyes=1, lid_k=.12, eye_dx=.33, arc_eyes=1, grin_smile=1, mouth_w=.62, facemap={'happy': 'grin', 'kind': 'grin'}, arm_w=1.12, leg_w=1.2, hand_k=1.12,  leg_len=.68, bx=.06, hw=.72, sleeve=LIN((240, 196, 150)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.72, hip_w=.44, fw=.5),   # OP12 rubber hero: bare arms and shins, sandals
- 'rubberWhite': dict(arc_eyes=1, grin_smile=1, kael_eyes=1, lid_k=.12, eye_dx=.33, ringeye=(214, 48, 66), short_sleeve=1, cuffs=(((252, 252, 255), .9, 1.14, .96),), arm_w=1.12, leg_w=1.2, hand_k=1.12, facemap={'neutral': 'grin', 'kind': 'grin', 'happy': 'grin', 'bored': 'cocky', 'angry': 'effort', 'rage': 'effort', 'alert': 'wow'}, mouth_w=.66,  leg_len=.68, bx=.06, hw=.72, sleeve=LIN((250, 250, 254)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.72, hip_w=.44, fw=.5, jelly=1, hose=1, shorts=((252, 252, 255), .62, 1.55, (222, 214, 252))),        # the awakened form: white sleeves with a puffy cloud cuff
+ 'rubberWhite': dict(arc_eyes=1, grin_smile=1, kael_eyes=1, lid_k=.12, eye_dx=.33, ringeye=(214, 48, 66), short_sleeve=1, cuffs=(((252, 252, 255), .9, 1.14, .96),), arm_w=1.12, leg_w=1.2, hand_k=1.12, facemap={'neutral': 'grin', 'kind': 'grin', 'happy': 'grin', 'bored': 'cocky', 'angry': 'effort', 'rage': 'effort', 'alert': 'wow'}, mouth_w=.66,  leg_len=.99, bx=.06, hw=.72, sleeve=LIN((250, 250, 254)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.0, hip_w=.4, fw=.5, jelly=1, hose=1, shorts=((252, 252, 255), .72, 1.8, (222, 214, 252))),        # the awakened form: white sleeves with a puffy cloud cuff
  'rubberOld': dict(brow_w=0.26, brow_h=.07,  leg_len=.8, bx=.06, hw=.6, hip_w=.38, fw=.42, sleeve=LIN((222, 186, 156)), leg=LIN((222, 186, 156)), skin=LIN((222, 186, 156)), shoe=LIN((150, 108, 66)), hip_y=3.36, arm_len=.92),
  'dragonEmp': dict(brow_w=0.4, bx=.06, hw=1.12, hip_y=3.95, leg_len=.55, sleeve=LIN((214, 166, 128)), sleeve_r=LIN((196, 62, 44)), leg=LIN((74, 84, 78)), skin=LIN((214, 166, 128)), shoe=LIN((20, 18, 24)), wide=1.6, hand_k=1.4, hip_w=.5, fw=.55, sh_y=1.0,
                 cuffs=(((24, 22, 30), .9, 1.35, .2), ((210, 180, 60), 1.1, 1.0, .27))),      # the dragon emperor: bare arms (the left in red scale tattoo), black spiked wristbands with a gold edge
@@ -1405,7 +1405,7 @@ FACES = {
  'smug': dict(eo=.56, sl=0, by=.05, ba=-5, ms=.7, mo=0, mt=0, pw=1), 'sleep': dict(eo=.05, sl=0, by=0, ba=-5, ms=0, mo=.42, mt=0, pw=1),
  'sad': dict(eo=.7, sl=-8, by=.02, ba=-17, ms=-.7, mo=0, mt=0, pw=1),
  'effort': dict(eo=.74, sl=8, by=-.05, ba=17, ms=.3, mo=0, mt=1, pw=1.0),       # straining: brows down, eyes narrowed, teeth gritted
- 'wow': dict(eo=1.28, sl=0, by=.16, ba=-8, ms=.4, mo=.6, mt=0, pw=.75),          # delighted surprise: eyes wide, small pupils, mouth open
+ 'wow': dict(eo=1.06, sl=0, by=.13, ba=-7, ms=.5, mo=.55, mt=0, pw=1.0),          # delighted surprise: eyes wide, small pupils, mouth open
  'cocky': dict(eo=.6, sl=6, by=-.02, ba=10, ms=.9, mo=0, mt=0, pw=1.0),          # a low-lidded smirk before he shows off
  'grin': dict(eo=1.0, sl=0, by=.06, ba=-5, ms=1.0, mo=.75, mt=1, pw=1.3),     # eyes squeezed into joy arcs over the big open grin     # the awakened form's wide toothy grin
 }
@@ -1476,6 +1476,7 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
     hip = M2(R['bx'], 2.96); neck = M2(0, 1.02); bx, hw = R['bx'], R['hw']
     mx = -1 if face < 0 else 1; XM = lambda q: (q[0] * mx, q[1])
     body = quad_obj('body', body_look, bm_, hip, pl, 0, mx); head = quad_obj('head', head_look, hm_, neck, pl, .0015, mx)
+    sash = quad_obj('sash', body_look + '_sash', card_mat(body_look + '_sash', False)[0], hip, pl, .0068, mx) if (R.get('shorts') and os.path.exists(os.path.join(CARD, body_look + '_sash.json'))) else None      # in front of the shorts legs
     if os.path.exists(os.path.join(CARD, look + '_rig_hair.json')) and not face:      # flowing hair card behind the head
         hair_card(look + '_rig_hair', card_mat(look + '_rig_hair', False)[0], neck, head, nfr, mx)
     if os.path.exists(os.path.join(CARD, look + '_rig_smoke.json')) and not face and not SIL:   # the smoke band floating behind him, always drifting
@@ -1704,6 +1705,7 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
         th = -math.radians(c['lean']); ct, st = math.cos(th), math.sin(th)
         def lean_pt(p):  dx_, dy_ = p[0] - hip[0], p[1] - hip[1]; return (hip[0] + dx_ * ct - dy_ * st, hip[1] + dx_ * st + dy_ * ct)
         body.rotation_euler[2] = th * mx; body.keyframe_insert('rotation_euler', frame=f)
+        if sash is not None: sash.rotation_euler[2] = th * mx; sash.keyframe_insert('rotation_euler', frame=f)
         nk = lean_pt(neck); head.location = ((nk[0] + c['hd'][0] * U) * mx, nk[1] + c['hd'][1] * U, .0015); head.rotation_euler[2] = (th * .6 - math.radians(c['tilt'])) * mx; head.keyframe_insert('location', frame=f); head.keyframe_insert('rotation_euler', frame=f)
         HS = {}
         for sd in (-1, 1):
