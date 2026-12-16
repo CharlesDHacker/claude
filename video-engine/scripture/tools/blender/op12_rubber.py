@@ -69,6 +69,9 @@ def register(E):
         'sky_wide':   ((2.2, -12.5, 3.2), (1.6, -11.0, 3.4), (0, 0, 3.4), (0, 0, 3.4), 22),
         'dragon_cam': ((1.3, -5.0, 1.0), (1.0, -4.4, 1.25), (.1, 1.0, 2.3), (.1, 1.0, 2.45), 24),          # low, looking up past him at the dragon overhead
         'rope_cam':   ((.7, -8.8, 1.9), (.4, -8.2, 2.2), (.15, 0, 3.0), (.15, 0, 3.05), 24),          # the giant and his jump rope fill the frame
+        'giant_up':   ((.3, -10.5, .5), (.15, -9.4, .7), (0, 0, 3.9), (0, 0, 4.1), 24),          # the whole giant, looking up from his feet
+        'face_cu':    ((.18, -2.35, 1.9), (.06, -1.95, 1.92), (0, 0, 1.86), (0, 0, 1.88), 30),       # the face fills the frame: reactions
+        'roof_high':  ((.9, -2.9, 4.4), (.6, -2.5, 4.0), (0, .1, .9), (0, .1, 1.0), 24),          # from above: the bounce, the roof around him
     })
     E['FX'].update(zipcloud=fx_zipcloud, soul=fx_soul, mallet=fx_mallet, drums=fx_drums, bolt=fx_bolt, dragon=fx_dragon, steam=fx_steam, shine=fx_shine, popring=fx_popring, capword=fx_capword, speedlines=fx_speedlines)
 

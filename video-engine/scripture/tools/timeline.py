@@ -84,7 +84,7 @@ for i, sh in enumerate(shots):
         if k in sh: sh[k] = res(sh[k], base)
     for k in ("melt", "bars", "shake", "paper", "w1", "w2", "w3", "bite", "bin", "drain", "pour", "rumble", "wilt", "handle", "pot"):   # set options (OP11 sets): seconds from the shot start
         if k in sh: sh[k] = at(sh[k], base)
-    for k in ("ripple", "pull", "peel", "jig", "shine", "stamina", "screen", "sfx"):   # OP12 rubber-world options (numbers, "@N05.1" strings, or lists of them)
+    for k in ("ripple", "pull", "peel", "jig", "shine", "stamina", "screen", "sfx", "pause", "oldtoon", "lowbatt", "iris"):   # OP12 rubber-world options (numbers, "@N05.1" strings, or lists of them)
         if k in sh: sh[k] = res(sh[k], base)
     if "fx" in sh:   # "@N05.1+0.2" tokens inside effect strings ("bolt:@N08.1") resolve to seconds from the shot start
         sh["fx"] = [re.sub(r"@[A-Za-z]+\d+[A-Za-z]?\.\d+(?:[+-][\d.]+)?", lambda m: str(at(m.group(0), base)), f) for f in sh["fx"]]
@@ -103,6 +103,7 @@ for i, sh in enumerate(shots):
         sh["pops"] = pl
 ti = S.get("title"); title = dict(text=ti["text"], sub=ti["sub"], t0=0.15, t1=byid[ti["until"]]["t1"] + .3) if ti else None
 EPX = {k: S[k] for k in ("look", "bloom", "bloomT", "grade", "drawn", "lively", "chunky", "endCard") if k in S}  # episode-level render settings pass through
+if "sfx_global" in S: EPX["sfx_global"] = S["sfx_global"]   # episode-wide sound cues in seconds (tools/cartoon_sfx.py)
 json.dump(dict(total=round(total, 3), title=title, lines=L, shots=shots, loop=S.get("loop", False), **EPX), open(out_p, "w"), indent=0)
 v = np.zeros(int((total + 1) * SR))
 for t0, y in clips: a = int(t0 * SR); v[a:a + len(y)] += y

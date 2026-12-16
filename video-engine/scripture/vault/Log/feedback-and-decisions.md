@@ -432,6 +432,29 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   patterns: "<Name> overworld.png", "<Name> battle.gif", "<Name> artwork Nendoroid.png", "<Name> tarot.png").
   Ask the user only for angles or scenes the wiki lacks. First used for UT01 (docs/ref/ut01/).
 
+## 2026-12-16: OP12 v1 rejected, v2 remake
+- "This is bad lots of stuff need work... His base hair design is awful... This was bare minimum to the quality and goofiness I
+  actually wanted. Kaels video mogs ours to death. The sound in our video sucks too. Just improve everything only the dragons
+  design was good." Follow-ups: "See how we can have our video outperform kaels", "We dont need to copy their gimmicks we need
+  to make it better", "His legs overlap his shorts", "the skin tone of the arms should match the face".
+- Characters: both hero forms get a bigger chibi head (chin on the collar), a light face shadow (the old one read as a beard),
+  big eyes (`eye_k`), a tall open grin (`grin_h`), a `joy` face (joy-arc eyes over the grin) for laughs; the white form's front
+  locks are their own card in front of the face, so no outline draws a helmet rim across the hair. Rig face parts now match
+  the head art's scale (they were drawn at 0.72 on 0.84 art). Limb skin warmed to render the same tone as the face.
+- Sound: real recorded CC0 effects (`audio/sfx4`, sources in its SOURCES.md) replace the synthesized ones; a CC0 track cut to the
+  story (`tools/op12_music.py`): drops on the hook and the awakening, tape-stops on "heart stopped" and "shrivels", heartbeat
+  drums in the silence, the track's break on "grows giant" so the beat slams back on "swings the dragon".
+- Pacing: 34 shots (v1: 20), a cut about every 1.7 s, new close-up, high and giant cameras.
+- Our own screen gags (post, `tools/whipcut.py`): the video pauses when his heart stops and each heartbeat thumps the frozen
+  frame; "like an old cartoon" turns into a scratchy 1930s rubber-hose film; "burns his stamina" makes the video itself run
+  low (pixelates, drains, low-battery icon); the ending iris-out is yanked back open like rubber.
+
+## 2026-12-16: UT01 design direction
+- Two code-painted designs of the game's fish knight were rejected ("Wow that design is horrible", "Jesus Christ that's even
+  worse"). Decision: we do not paint well-known franchise characters ourselves; the series gets an original host (the
+  Lorekeeper, `tools/rick/chars/lorekeeper.js`) and story beats use generic silhouettes and props, names only in the narration.
+- The note in `docs/ref/ut01/design-brief.md` about the eyepatch side is wrong (see the official art in that folder).
+
 ## Standing decisions
 
 - Final MP4s under 100 MB, -14 LUFS.

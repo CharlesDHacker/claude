@@ -1,22 +1,1882 @@
-{"start": 0.35, "lead": 0.3, "tail": 1.8, "shots": [
-{"at": "N01", "set": "skullroof", "cam": "roof_push", "title": [0.1, 1.9], "jig": [0.4], "cast": [{"look": "rubberKid", "x": 0, "s": 1.0, "acts": [["shrug", 0.1], ["face", 0.1, "smug"], ["fists", "@N01.1"], ["face", "@N01.1", "effort"], ["gstretch", "@N01.1+0.25", 1, 1.5, -0.62, 1.25], ["gstretch", "@N01.1+0.25", -1, 1.5, -0.62, 1.25], ["face", "@N01.2+0.5", "happy"], ["laugh", "@N01.2+0.5"]]}], "fx": ["capword:@N01.1+0.1:@N01.2+0.4:stretch:0.0:1.0:WEAKEST"], "sfx": [["@N01.1+0.25", "creak", -10], ["@N01.2+0.4", "twang", -7]]},
-{"at": "N01", "atc": "@N01.3", "set": "rubberroof", "cam": "roof_low", "screen": [["@N01.4", 0.11]], "ripple": [["@N01.4", 0, -0.4, 0.16], ["@N01.5", 0, -0.4, 0.12]], "jig": ["@N01.4", "@N01.5"], "cast": [{"look": "rubberWhite", "x": 0, "s": 1.0, "acts": [["cheer", 0.0], ["drop", "@N01.4-0.3"], ["tadaup", "@N01.5"], ["spin", "@N01.5+0.5"]]}], "fx": ["shine:0.05", "popring:@N01.4", "speedlines:@N01.4-0.3:@N01.5+1.0"], "sfx": [["@N01.4", "boing", -6]]},
-{"at": "N02", "set": "elders", "cam": "wide_push", "cast": [{"look": "elder_blond", "sil": true, "x": -1.3, "y": 0.5, "acts": [["hips", 0.0], ["headshake", "@N02.2", 0.7]]}, {"look": "elder_robe", "sil": true, "x": -0.65, "y": 0.25, "acts": [["cross", 0.0], ["nod", "@N02.1", 0.6]]}, {"look": "elder_stache", "sil": true, "x": 0, "y": 0, "acts": [["fists", 0.2, 1.0], ["point", "@N02.2", 1]]}, {"look": "elder_tall", "sil": true, "x": 0.65, "y": 0.25, "s": 1.08, "acts": [["pocket", 0.0], ["nod", "@N02.2", 0.6]]}, {"look": "elder_wig", "sil": true, "x": 1.3, "y": 0.5, "acts": [["point", "@N02.1", -1], ["headshake", "@N02.2+0.3", 0.5]]}]},
-{"at": "N02", "atc": "@N02.3", "set": "cloudsky", "cam": "sky_up", "cast": [{"look": "rubberWhite", "x": 0, "s": 2.3, "acts": [["flex", 0.1], ["face", 0, "happy"], ["laugh", "@N02.4"]]}], "fx": ["shine:0.0"]},
-{"at": "N03", "set": "fruit", "cam": "fruit_push", "bin": "@N03.2", "cast": []},
-{"at": "N04", "set": "skullroof", "cam": "roof_push", "cast": [{"look": "rubberKid", "x": 0, "s": 1.0, "acts": [["slump", 0.1], ["face", 0, "sleep"], ["hop", "@N04.2-0.12"]]}], "fx": ["drums:@N04.1:@N04.1+0.4:60", "soul:@N04.1+0.15:@N04.2-0.22:0:1.3"], "sfx": [["@N04.1+0.15", "harp", -8], ["@N04.2-0.22", "twang", -6]]},
-{"at": "N04", "atc": "@N04.2", "set": "drumdark", "cam": "drum_push", "cast": [{"look": "rubberKid", "x": 0, "s": 1.0, "acts": [["slump", 0.0], ["strain", "@N04.3"], ["face", 0, "sleep"]]}], "fx": ["drums:0.1:6:126"]},
-{"at": "N05", "set": "rubberroof", "cam": "roof_push", "jig": [0.3], "cast": [{"look": "rubberWhite", "x": 0, "s": 1.0, "acts": [["face", 0, "wow"], ["spin", "@N05.1"], ["face", "@N05.1+0.5", "grin"], ["inflate", "@N05.2-0.6", 0.4], ["face", "@N05.2-0.6", "effort"], ["zip", "@N05.2-0.05", 1.25], ["face", "@N05.2-0.05", "wow"], ["face", "@N05.2+1.25", "grin"], ["laugh", "@N05.2+1.3"]]}], "fx": ["shine:0.0", "zipcloud:@N05.2-0.05:1.25:0:1.0"], "sfx": [["@N05.2-0.6", "blow", -8], ["@N05.2-0.05", "deflate", -5], ["@N05.2+1.2", "boing", -6], ["@N05.1", "whoosh", -10]]},
-{"at": "N06", "set": "rubberroof", "cam": "roof_push", "ripple": [["@N06.1", 0, -0.3, 0.12]], "cast": [{"look": "rubberWhite", "x": 0, "s": 1.0, "acts": [["hips", 0.0], ["face", 0, "smug"], ["turnto", 0.3, -1, 1.0], ["face", 0.3, "effort"], ["gstretch", 0.35, -1, 2.6, 0.3], ["turnto", "@N06.1-0.05", 1, "@N06.1+0.5"], ["gstretch", "@N06.1", 1, 2.6, 0.2], ["hop", "@N06.1+0.5"], ["face", "@N06.1+0.5", "grin"]]}]},
-{"at": "N06", "atc": "@N06.2", "set": "rubberroof", "cam": "pull_push", "screen": [["@N06.4+0.3", 0.13]], "pull": ["@N06.2+0.25", "@N06.4+0.3", 0.8, 1.35], "ripple": [["@N06.4+0.3", 0.8, 0.1, 0.16]], "jig": ["@N06.4+0.3"], "cast": [{"look": "rubberWhite", "x": -0.5, "s": 0.95, "acts": [["face", 0, "cocky"], ["turnto", "@N06.2+0.05", 1, "@N06.4+0.3"], ["face", "@N06.2+0.25", "effort"], ["grip", "@N06.2+0.25", 1, "@N06.4+0.3", 0.8, 0.05, 1.3, 0.35], ["face", "@N06.4+0.3", "wow"], ["cheer", "@N06.4+0.45"], ["hop", "@N06.4+0.45"], ["face", "@N06.4+0.7", "grin"], ["laugh", "@N06.4+0.7"]]}], "fx": ["speedlines:@N06.4+0.3:@N06.4+1.2"], "sfx": [["@N06.4+0.3", "boing", -5]]},
-{"at": "N07", "set": "rubberroof", "cam": "dragon_cam", "jig": [0.5], "cast": [{"look": "rubberWhite", "x": -0.6, "s": 0.9, "acts": [["turnto", 0.15, 1, 9], ["shock", 0.2], ["face", 0.2, "shock"], ["fists", 1.1], ["face", 1.1, "effort"]]}], "fx": ["dragon:0:fly"]},
-{"at": "N07", "atc": "@N07.1", "set": "rubberroof", "cam": "peel_low", "screen": [["@N07.3", 0.08]], "peel": "@N07.1+0.15", "jig": ["@N07.3"], "cast": [{"look": "rubberWhite", "x": 0, "y": 0, "s": 1.0, "acts": [["face", 0, "effort"], ["look", 0, 0, 1], ["grip", "@N07.1+0.15", 1, "@N07.3", 1.15, 0.35, 2.25, 0.28], ["grip", "@N07.1+0.15", -1, "@N07.3", -1.15, 0.35, 2.25, 0.28], ["face", "@N07.3", "grin"], ["cheer", "@N07.3+0.1"], ["hop", "@N07.3+0.1"], ["laugh", "@N07.3+0.3"]]}], "fx": ["speedlines:@N07.1+0.15:@N07.2"], "sfx": [["@N07.3", "boing", -8]]},
-{"at": "N08", "set": "rubberroof", "cam": "roof_push", "cast": [{"look": "rubberWhite", "x": -0.3, "s": 1.0, "acts": [["face", 0, "cocky"], ["cheer", "@N08.1"], ["face", "@N08.1-0.2", "wow"], ["hop", "@N08.2+0.2"], ["face", "@N08.2+0.1", "grin"], ["laugh", "@N08.2+0.2"], ["hop", "@N08.2+0.75"]]}], "fx": ["bolt:@N08.1-0.25"], "sfx": [["@N08.1", "zap", -10]]},
-{"at": "N09", "set": "cloudsky", "cam": "sky_up", "cast": [{"look": "rubberWhite", "x": 0, "s": 3.0, "acts": [["tadaup", 0.1], ["face", 0, "grin"], ["flex", 0.9], ["face", 0.9, "smug"]]}], "fx": ["shine:0.0", "speedlines:0.0:1.0"]},
-{"at": "N09", "atc": "@N09.1", "set": "cloudsky", "cam": "rope_cam", "cast": [{"look": "rubberWhite", "x": 0, "s": 2.6, "acts": [["face", 0, "grin"], ["grip", 0.0, 1, 9, 2.0, 2.9, 2.9, 0.2], ["grip", 0.0, -1, 9, -2.0, 2.9, 2.9, 0.2], ["hop", 0.3], ["hop", 0.85], ["hop", 1.4], ["hop", 1.95], ["laugh", 0.2]]}], "fx": ["dragon:0:rope"]},
-{"at": "N09", "atc": "@N09.3", "set": "rubberroof", "cam": "roof_close", "cast": [{"look": "dragonEmp", "x": 0, "s": 0.82, "acts": [["shock", 0.0], ["pop", "@N09.3+0.1", 1.1]]}], "sfx": [["@N09.3+0.1", "awooga", -6]]},
-{"at": "N10", "set": "rubberroof", "cam": "roof_push", "stamina": ["@N10.1", "@N10.3", 0, 1.28, "@N10.1+0.05", "@N10.2"], "cast": [{"look": "rubberWhite", "x": 0, "s": 1.0, "acts": [["hips", 0.0], ["face", 0, "smug"], ["look", 0.2, 0, 1], ["face", "@N10.1-0.25", "effort"], ["grip", "@N10.1-0.1", 1, "@N10.2", 0.46, 1.28, 1.4, 0.2], ["grip", "@N10.1-0.1", -1, "@N10.2", -0.46, 1.28, 1.16, 0.2], ["face", "@N10.1+0.6", "pain"], ["stagger", "@N10.2"], ["face", "@N10.2", "sad"]]}], "sfx": [["@N10.1+0.1", "squeak", -10]]},
-{"at": "N10", "atc": "@N10.3", "set": "skullroof", "cam": "roof_close", "cast": [{"look": "rubberOld", "x": 0, "s": 0.95, "acts": [["slump", 0.0], ["face", 0, "bored"], ["headshake", "@N10.5", 0.8]]}], "fx": ["steam:0.05"], "sfx": [[0.05, "deflate", -9]]},
-{"at": "N11", "set": "rubberroof", "cam": "roof_push", "screen": [["@N11.1", 0.12]], "jig": ["@N11.1"], "cast": [{"look": "rubberWhite", "x": -0.3, "s": 1.0, "acts": [["face", 0, "cocky"], ["look", 0, 0, -1], ["grip", 0.3, 1, 2.2, -0.02, 1.5, 1.5, 0.15], ["grip", 0.3, -1, 2.2, -0.12, 1.5, 1.5, 0.15], ["face", "@N11.1-0.45", "effort"], ["drop", "@N11.1-0.2"], ["face", "@N11.1+0.15", "grin"], ["laugh", "@N11.1+0.2"]]}], "fx": ["capword:0.15:@N11.1+0.8:squish:0.0:0.32:WEAKEST", "popring:@N11.1", "mallet:0.3:@N11.1:2.2:-0.07:1.5"], "sfx": [[0.3, "pop", -8], ["@N11.1-0.15", "whoosh", -8], ["@N11.1", "bonk", -3], [2.2, "pop", -10]]},
-{"at": "N11", "atc": "@N11.2", "set": "cloudsky", "cam": "sky_up", "cast": [{"look": "rubberWhite", "x": 0, "s": 2.3, "acts": [["wave", 0.0, 1], ["face", 0, "smug"], ["spin", "@N11.3"], ["face", "@N11.3", "wow"], ["tadaup", "@N11.4"], ["face", "@N11.4", "grin"], ["laugh", "@N11.4+0.2"]]}], "fx": ["shine:0.0", "speedlines:@N11.3:@N11.4+0.8"], "iris": [3.3, 0.475, 0.315], "sfx": [["@N11.3", "whoosh", -10], ["@N11.4", "boing", -8]]}
-]}
+{
+ "start": 0.35,
+ "lead": 0.3,
+ "tail": 1.8,
+ "shots": [
+  {
+   "at": "N01",
+   "set": "skullroof",
+   "cam": "face_cu",
+   "title": [
+    0.1,
+    1.9
+   ],
+   "cast": [
+    {
+     "look": "rubberKid",
+     "x": 0,
+     "s": 1.0,
+     "acts": [
+      [
+       "face",
+       0,
+       "cocky"
+      ],
+      [
+       "shrug",
+       0.15
+      ],
+      [
+       "nod",
+       0.6,
+       0.4
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "at": "N01",
+   "atc": "@N01.1",
+   "set": "skullroof",
+   "cam": "roof_push",
+   "jig": [
+    0.3
+   ],
+   "cast": [
+    {
+     "look": "rubberKid",
+     "x": 0,
+     "s": 1.0,
+     "acts": [
+      [
+       "face",
+       0,
+       "effort"
+      ],
+      [
+       "fists",
+       0.0
+      ],
+      [
+       "gstretch",
+       0.1,
+       1,
+       1.5,
+       -0.62,
+       1.25
+      ],
+      [
+       "gstretch",
+       0.1,
+       -1,
+       1.5,
+       -0.62,
+       1.25
+      ],
+      [
+       "face",
+       "@N01.2+0.3",
+       "joy"
+      ],
+      [
+       "laugh",
+       "@N01.2+0.3"
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    "capword:0.0:@N01.2+0.35:stretch:0.0:1.0:WEAKEST"
+   ],
+   "sfx": [
+    [
+     0.1,
+     "rubber_stretch",
+     -8
+    ],
+    [
+     "@N01.2+0.3",
+     "rubber_wop",
+     -9
+    ]
+   ]
+  },
+  {
+   "at": "N01",
+   "atc": "@N01.3",
+   "set": "rubberroof",
+   "cam": "roof_low",
+   "cast": [
+    {
+     "look": "rubberWhite",
+     "x": 0,
+     "s": 1.0,
+     "acts": [
+      [
+       "face",
+       0,
+       "wow"
+      ],
+      [
+       "tadaup",
+       0.0
+      ],
+      [
+       "face",
+       0.45,
+       "joy"
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    "shine:0.0",
+    "speedlines:0.0:0.8"
+   ],
+   "sfx": [
+    [
+     0.0,
+     "slidewhistle_up",
+     -8
+    ],
+    [
+     0.3,
+     "wink_sparkle",
+     -12
+    ]
+   ]
+  },
+  {
+   "at": "N01",
+   "atc": "@N01.4",
+   "set": "rubberroof",
+   "cam": "roof_wide",
+   "screen": [
+    [
+     "@N01.5",
+     0.12
+    ]
+   ],
+   "ripple": [
+    [
+     "@N01.5",
+     0,
+     -0.4,
+     0.16
+    ]
+   ],
+   "jig": [
+    "@N01.5"
+   ],
+   "cast": [
+    {
+     "look": "rubberWhite",
+     "x": 0,
+     "s": 1.0,
+     "acts": [
+      [
+       "face",
+       0,
+       "cocky"
+      ],
+      [
+       "hop",
+       0.1
+      ],
+      [
+       "drop",
+       "@N01.5-0.3"
+      ],
+      [
+       "face",
+       "@N01.5",
+       "joy"
+      ],
+      [
+       "cheer",
+       "@N01.5+0.1"
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    "popring:@N01.5"
+   ],
+   "sfx": [
+    [
+     "@N01.5",
+     "boing_spring",
+     -5
+    ],
+    [
+     "@N01.5",
+     "impact_medium",
+     -10
+    ]
+   ]
+  },
+  {
+   "at": "N02",
+   "set": "elders",
+   "cam": "wide_push",
+   "cast": [
+    {
+     "look": "elder_blond",
+     "x": -1.3,
+     "s": 1.0,
+     "acts": [
+      [
+       "hips",
+       0.0
+      ],
+      [
+       "headshake",
+       "@N02.1",
+       0.7
+      ]
+     ],
+     "y": 0.5,
+     "sil": true
+    },
+    {
+     "look": "elder_robe",
+     "x": -0.65,
+     "s": 1.0,
+     "acts": [
+      [
+       "cross",
+       0.0
+      ],
+      [
+       "nod",
+       "@N02.1",
+       0.6
+      ]
+     ],
+     "y": 0.25,
+     "sil": true
+    },
+    {
+     "look": "elder_stache",
+     "x": 0,
+     "s": 1.0,
+     "acts": [
+      [
+       "fists",
+       0.2,
+       1.0
+      ],
+      [
+       "point",
+       "@N02.1",
+       1
+      ]
+     ],
+     "y": 0,
+     "sil": true
+    },
+    {
+     "look": "elder_tall",
+     "x": 0.65,
+     "s": 1.08,
+     "acts": [
+      [
+       "pocket",
+       0.0
+      ],
+      [
+       "nod",
+       "@N02.1",
+       0.6
+      ]
+     ],
+     "y": 0.25,
+     "sil": true
+    },
+    {
+     "look": "elder_wig",
+     "x": 1.3,
+     "s": 1.0,
+     "acts": [
+      [
+       "point",
+       "@N02.1",
+       -1
+      ],
+      [
+       "headshake",
+       "@N02.1+0.3",
+       0.5
+      ]
+     ],
+     "y": 0.5,
+     "sil": true
+    }
+   ],
+   "sfx": [
+    [
+     0.0,
+     "gong",
+     -14
+    ]
+   ]
+  },
+  {
+   "at": "N02",
+   "atc": "@N02.2",
+   "set": "fruit",
+   "cam": "fruit_push",
+   "cast": [],
+   "sfx": [
+    [
+     0.2,
+     "squeak_wood",
+     -12
+    ]
+   ]
+  },
+  {
+   "at": "N02",
+   "atc": "@N02.3",
+   "set": "cloudsky",
+   "cam": "sky_wide",
+   "cast": [
+    {
+     "look": "rubberWhite",
+     "x": 0,
+     "s": 2.3,
+     "acts": [
+      [
+       "face",
+       0,
+       "grin"
+      ],
+      [
+       "flex",
+       0.1
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    "shine:0.0"
+   ],
+   "sfx": [
+    [
+     0.0,
+     "harp_gliss",
+     -10
+    ]
+   ]
+  },
+  {
+   "at": "N02",
+   "atc": "@N02.4",
+   "set": "cloudsky",
+   "cam": "giant_up",
+   "cast": [
+    {
+     "look": "rubberWhite",
+     "x": 0,
+     "s": 2.3,
+     "acts": [
+      [
+       "face",
+       0,
+       "joy"
+      ],
+      [
+       "laugh",
+       0.1
+      ],
+      [
+       "tadaup",
+       0.9
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    "shine:0.0"
+   ]
+  },
+  {
+   "at": "N03",
+   "set": "fruit",
+   "cam": "fruit_push",
+   "bin": "@N03.1+0.45",
+   "cast": [],
+   "sfx": [
+    [
+     "@N03.1+0.45",
+     "record_scratch",
+     -12
+    ],
+    [
+     "@N03.1+0.6",
+     "pop",
+     -10
+    ]
+   ]
+  },
+  {
+   "at": "N03",
+   "atc": "@N03.2",
+   "set": "skullroof",
+   "cam": "roof_push",
+   "cast": [
+    {
+     "look": "rubberKid",
+     "x": 0,
+     "s": 1.0,
+     "acts": [
+      [
+       "face",
+       0,
+       "cocky"
+      ],
+      [
+       "pocket",
+       0.0
+      ],
+      [
+       "look",
+       0.15,
+       -1,
+       0
+      ],
+      [
+       "look",
+       "@N03.3",
+       1,
+       0
+      ],
+      [
+       "face",
+       "@N03.3",
+       "wow"
+      ],
+      [
+       "shock",
+       "@N03.3+0.05"
+      ],
+      [
+       "look",
+       "@N03.3+0.45",
+       0,
+       0
+      ],
+      [
+       "face",
+       "@N03.3+0.45",
+       "joy"
+      ],
+      [
+       "shrug",
+       "@N03.3+0.5"
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "@N03.3",
+     "swish",
+     -10
+    ],
+    [
+     "@N03.3+0.05",
+     "cartoon_popup",
+     -10
+    ]
+   ]
+  },
+  {
+   "at": "N04",
+   "set": "skullroof",
+   "cam": "roof_wide",
+   "cast": [
+    {
+     "look": "rubberKid",
+     "x": 0,
+     "s": 1.0,
+     "acts": [
+      [
+       "face",
+       0,
+       "happy"
+      ],
+      [
+       "hips",
+       0.0
+      ],
+      [
+       "laugh",
+       0.3
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "at": "N04",
+   "atc": "@N04.1",
+   "set": "skullroof",
+   "cam": "roof_close",
+   "cast": [
+    {
+     "look": "rubberKid",
+     "x": 0,
+     "s": 1.0,
+     "acts": [
+      [
+       "face",
+       0,
+       "shock"
+      ],
+      [
+       "shock",
+       0.05
+      ],
+      [
+       "face",
+       0.35,
+       "sleep"
+      ],
+      [
+       "slump",
+       0.35
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    "soul:0.45:1.5:0:1.3"
+   ],
+   "pause": [
+    0.7,
+    "@N04.2",
+    [
+     1.04,
+     1.36,
+     "@N04.2-0.12"
+    ]
+   ]
+  },
+  {
+   "at": "N04",
+   "atc": "@N04.2",
+   "set": "drumdark",
+   "cam": "drum_push",
+   "cast": [
+    {
+     "look": "rubberKid",
+     "x": 0,
+     "s": 1.0,
+     "acts": [
+      [
+       "slump",
+       0.0
+      ],
+      [
+       "face",
+       0,
+       "sleep"
+      ],
+      [
+       "strain",
+       "@N04.3"
+      ],
+      [
+       "face",
+       "@N04.3",
+       "effort"
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    "drums:@N04.3:6:126"
+   ],
+   "screen": [
+    [
+     "@N04.3",
+     0.07
+    ]
+   ]
+  },
+  {
+   "at": "N05",
+   "set": "rubberroof",
+   "cam": "face_cu",
+   "screen": [
+    [
+     0.0,
+     0.12
+    ]
+   ],
+   "cast": [
+    {
+     "look": "rubberWhite",
+     "x": 0,
+     "s": 1.0,
+     "acts": [
+      [
+       "face",
+       0,
+       "wow"
+      ],
+      [
+       "face",
+       0.5,
+       "joy"
+      ],
+      [
+       "laugh",
+       0.55
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    "shine:0.0",
+    "speedlines:0.0:0.6"
+   ],
+   "atc": "@N05.0"
+  },
+  {
+   "at": "N05",
+   "atc": "@N05.1",
+   "set": "rubberroof",
+   "cam": "roof_push",
+   "cast": [
+    {
+     "look": "rubberWhite",
+     "x": 0,
+     "s": 1.0,
+     "acts": [
+      [
+       "face",
+       0,
+       "grin"
+      ],
+      [
+       "spin",
+       0.05
+      ],
+      [
+       "face",
+       0.6,
+       "cocky"
+      ],
+      [
+       "flex",
+       0.65
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    "speedlines:0.0:0.7"
+   ],
+   "sfx": [
+    [
+     0.05,
+     "spin_whirr",
+     -9
+    ]
+   ]
+  },
+  {
+   "at": "N05",
+   "atc": "@N05.2",
+   "set": "rubberroof",
+   "cam": "roof_push",
+   "jig": [
+    0.3
+   ],
+   "cast": [
+    {
+     "look": "rubberWhite",
+     "x": 0,
+     "s": 1.0,
+     "acts": [
+      [
+       "face",
+       0,
+       "effort"
+      ],
+      [
+       "inflate",
+       -0.05,
+       0.4
+      ],
+      [
+       "zip",
+       0.4,
+       1.25
+      ],
+      [
+       "face",
+       0.4,
+       "wow"
+      ],
+      [
+       "face",
+       1.65,
+       "joy"
+      ],
+      [
+       "laugh",
+       1.7
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    "zipcloud:0.4:1.25:0:1.0"
+   ],
+   "sfx": [
+    [
+     -0.05,
+     "balloon_inflate",
+     -8
+    ],
+    [
+     0.4,
+     "slidewhistle_flutter_drop",
+     -5
+    ],
+    [
+     1.6,
+     "boing_spring",
+     -6
+    ]
+   ]
+  },
+  {
+   "at": "N06",
+   "set": "rubberroof",
+   "cam": "roof_close",
+   "cast": [
+    {
+     "look": "rubberWhite",
+     "x": 0,
+     "s": 1.0,
+     "acts": [
+      [
+       "face",
+       0,
+       "cocky"
+      ],
+      [
+       "hips",
+       0.0
+      ],
+      [
+       "look",
+       0.6,
+       0,
+       1
+      ],
+      [
+       "face",
+       "@N06.1",
+       "wow"
+      ],
+      [
+       "point",
+       "@N06.1+0.1",
+       1
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "@N06.1+0.1",
+     "squeak_pop",
+     -12
+    ]
+   ]
+  },
+  {
+   "at": "N06",
+   "atc": "@N06.2",
+   "set": "rubberroof",
+   "cam": "pull_push",
+   "screen": [
+    [
+     "@N06.4+0.3",
+     0.13
+    ]
+   ],
+   "pull": [
+    0.25,
+    "@N06.4+0.3",
+    0.8,
+    1.35
+   ],
+   "ripple": [
+    [
+     "@N06.4+0.3",
+     0.8,
+     0.1,
+     0.16
+    ]
+   ],
+   "jig": [
+    "@N06.4+0.3"
+   ],
+   "cast": [
+    {
+     "look": "rubberWhite",
+     "x": -0.5,
+     "s": 0.95,
+     "acts": [
+      [
+       "face",
+       0,
+       "cocky"
+      ],
+      [
+       "turnto",
+       0.05,
+       1,
+       "@N06.4+0.3"
+      ],
+      [
+       "face",
+       0.25,
+       "effort"
+      ],
+      [
+       "grip",
+       0.25,
+       1,
+       "@N06.4+0.3",
+       0.8,
+       0.05,
+       1.3,
+       0.35
+      ],
+      [
+       "face",
+       "@N06.4+0.3",
+       "wow"
+      ],
+      [
+       "cheer",
+       "@N06.4+0.4"
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     0.3,
+     "rubber_stretch",
+     -7
+    ],
+    [
+     "@N06.3",
+     "grow_creak",
+     -10
+    ],
+    [
+     "@N06.4+0.3",
+     "boing_spring",
+     -4
+    ]
+   ]
+  },
+  {
+   "at": "N06",
+   "atc": "@N06.4+0.55",
+   "set": "rubberroof",
+   "cam": "roof_high",
+   "ripple": [
+    [
+     0.1,
+     0,
+     0,
+     0.14
+    ]
+   ],
+   "cast": [
+    {
+     "look": "rubberWhite",
+     "x": 0,
+     "s": 1.0,
+     "acts": [
+      [
+       "face",
+       0,
+       "joy"
+      ],
+      [
+       "hop",
+       0.0
+      ],
+      [
+       "laugh",
+       0.1
+      ],
+      [
+       "hop",
+       0.5
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    "speedlines:0.0:0.5"
+   ],
+   "sfx": [
+    [
+     0.0,
+     "bounce_rubberball",
+     -8
+    ],
+    [
+     0.5,
+     "jump_cartoon",
+     -10
+    ]
+   ]
+  },
+  {
+   "at": "N07",
+   "set": "rubberroof",
+   "cam": "dragon_cam",
+   "jig": [
+    0.5
+   ],
+   "cast": [
+    {
+     "look": "rubberWhite",
+     "x": -0.6,
+     "s": 0.9,
+     "acts": [
+      [
+       "turnto",
+       0.15,
+       1,
+       9
+      ],
+      [
+       "shock",
+       0.2
+      ],
+      [
+       "face",
+       0.2,
+       "shock"
+      ],
+      [
+       "fists",
+       1.1
+      ],
+      [
+       "face",
+       1.1,
+       "effort"
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    "dragon:0:fly"
+   ],
+   "sfx": [
+    [
+     0.1,
+     "dragon_roar_1",
+     -8
+    ],
+    [
+     0.6,
+     "fire_breath_2",
+     -6
+    ]
+   ]
+  },
+  {
+   "at": "N07",
+   "atc": "@N07.1",
+   "set": "rubberroof",
+   "cam": "peel_low",
+   "screen": [
+    [
+     "@N07.3",
+     0.09
+    ]
+   ],
+   "peel": 0.15,
+   "jig": [
+    "@N07.3"
+   ],
+   "cast": [
+    {
+     "look": "rubberWhite",
+     "x": 0,
+     "s": 1.0,
+     "acts": [
+      [
+       "face",
+       0,
+       "effort"
+      ],
+      [
+       "look",
+       0,
+       0,
+       1
+      ],
+      [
+       "grip",
+       0.15,
+       1,
+       "@N07.3",
+       1.15,
+       0.35,
+       2.25,
+       0.28
+      ],
+      [
+       "grip",
+       0.15,
+       -1,
+       "@N07.3",
+       -1.15,
+       0.35,
+       2.25,
+       0.28
+      ],
+      [
+       "face",
+       "@N07.3",
+       "joy"
+      ],
+      [
+       "cheer",
+       "@N07.3+0.1"
+      ],
+      [
+       "hop",
+       "@N07.3+0.1"
+      ],
+      [
+       "laugh",
+       "@N07.3+0.3"
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    "speedlines:0.15:@N07.2"
+   ],
+   "sfx": [
+    [
+     0.15,
+     "rubber_stretch",
+     -6
+    ],
+    [
+     "@N07.3",
+     "boing_spring",
+     -5
+    ],
+    [
+     "@N07.3+0.1",
+     "whoosh_fast",
+     -8
+    ]
+   ]
+  },
+  {
+   "at": "N08",
+   "set": "rubberroof",
+   "cam": "roof_push",
+   "cast": [
+    {
+     "look": "rubberWhite",
+     "x": -0.3,
+     "s": 1.0,
+     "acts": [
+      [
+       "face",
+       0,
+       "cocky"
+      ],
+      [
+       "cheer",
+       "@N08.1"
+      ],
+      [
+       "face",
+       "@N08.1-0.2",
+       "wow"
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    "bolt:@N08.1-0.25"
+   ],
+   "sfx": [
+    [
+     "@N08.1-0.25",
+     "thunder_crack",
+     -6
+    ]
+   ]
+  },
+  {
+   "at": "N08",
+   "atc": "@N08.2",
+   "set": "rubberroof",
+   "cam": "roof_low",
+   "cast": [
+    {
+     "look": "rubberWhite",
+     "x": -0.3,
+     "s": 1.0,
+     "acts": [
+      [
+       "face",
+       0,
+       "joy"
+      ],
+      [
+       "cheer",
+       0.0
+      ],
+      [
+       "hop",
+       0.2
+      ],
+      [
+       "laugh",
+       0.25
+      ],
+      [
+       "hop",
+       0.75
+      ],
+      [
+       "hop",
+       1.3
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    "bolt:-0.6"
+   ],
+   "sfx": [
+    [
+     0.2,
+     "spring_1",
+     -10
+    ],
+    [
+     0.75,
+     "spring_2",
+     -10
+    ],
+    [
+     1.3,
+     "spring_1",
+     -10
+    ]
+   ]
+  },
+  {
+   "at": "N09",
+   "set": "cloudsky",
+   "cam": "giant_up",
+   "cast": [
+    {
+     "look": "rubberWhite",
+     "x": 0,
+     "s": 3.0,
+     "acts": [
+      [
+       "tadaup",
+       0.1
+      ],
+      [
+       "face",
+       0,
+       "joy"
+      ],
+      [
+       "flex",
+       0.6
+      ],
+      [
+       "face",
+       0.6,
+       "cocky"
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    "shine:0.0",
+    "speedlines:0.0:0.9"
+   ],
+   "sfx": [
+    [
+     0.05,
+     "grow_creak",
+     -6
+    ],
+    [
+     0.1,
+     "slidewhistle_up",
+     -9
+    ]
+   ]
+  },
+  {
+   "at": "N09",
+   "atc": "@N09.1",
+   "set": "cloudsky",
+   "cam": "rope_cam",
+   "cast": [
+    {
+     "look": "rubberWhite",
+     "x": 0,
+     "s": 2.6,
+     "acts": [
+      [
+       "face",
+       0,
+       "joy"
+      ],
+      [
+       "grip",
+       0.0,
+       1,
+       9,
+       2.0,
+       2.9,
+       2.9,
+       0.2
+      ],
+      [
+       "grip",
+       0.0,
+       -1,
+       9,
+       -2.0,
+       2.9,
+       2.9,
+       0.2
+      ],
+      [
+       "hop",
+       0.3
+      ],
+      [
+       "hop",
+       0.85
+      ],
+      [
+       "hop",
+       1.4
+      ],
+      [
+       "laugh",
+       0.2
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    "dragon:0:rope"
+   ],
+   "sfx": [
+    [
+     0.3,
+     "whoosh_medium",
+     -9
+    ],
+    [
+     0.85,
+     "whoosh_medium",
+     -9
+    ],
+    [
+     1.4,
+     "whoosh_medium",
+     -9
+    ]
+   ]
+  },
+  {
+   "at": "N09",
+   "atc": "@N09.3",
+   "set": "rubberroof",
+   "cam": "roof_close",
+   "cast": [
+    {
+     "look": "dragonEmp",
+     "x": 0,
+     "s": 0.82,
+     "acts": [
+      [
+       "shock",
+       0.0
+      ],
+      [
+       "pop",
+       "@N09.3+0.1",
+       1.1
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     "@N09.3+0.1",
+     "awooga",
+     -6
+    ],
+    [
+     "@N09.3+0.15",
+     "cartoon_popup",
+     -8
+    ]
+   ]
+  },
+  {
+   "at": "N09",
+   "atc": "@N09.4",
+   "set": "rubberroof",
+   "cam": "roof_push",
+   "oldtoon": [
+    0.0,
+    1.65
+   ],
+   "cast": [
+    {
+     "look": "rubberWhite",
+     "x": 0,
+     "s": 1.0,
+     "acts": [
+      [
+       "face",
+       0,
+       "joy"
+      ],
+      [
+       "laugh",
+       0.0
+      ],
+      [
+       "hop",
+       0.35
+      ],
+      [
+       "wave",
+       0.8,
+       1
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     0.0,
+     "record_scratch",
+     -14
+    ],
+    [
+     0.3,
+     "slidewhistle_updown",
+     -10
+    ]
+   ]
+  },
+  {
+   "at": "N10",
+   "set": "rubberroof",
+   "cam": "face_cu",
+   "cast": [
+    {
+     "look": "rubberWhite",
+     "x": 0,
+     "s": 1.0,
+     "acts": [
+      [
+       "face",
+       0,
+       "joy"
+      ],
+      [
+       "face",
+       "@N10.0+0.1",
+       "shock"
+      ],
+      [
+       "shock",
+       "@N10.0+0.1"
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     0.05,
+     "record_scratch",
+     -8
+    ]
+   ]
+  },
+  {
+   "at": "N10",
+   "atc": "@N10.1",
+   "set": "rubberroof",
+   "cam": "roof_push",
+   "stamina": [
+    0.0,
+    "@N10.3",
+    0,
+    1.28,
+    0.05,
+    "@N10.2"
+   ],
+   "lowbatt": [
+    0.3,
+    "@N10.3",
+    0.0,
+    0.55
+   ],
+   "cast": [
+    {
+     "look": "rubberWhite",
+     "x": 0,
+     "s": 1.0,
+     "acts": [
+      [
+       "hips",
+       0.0
+      ],
+      [
+       "face",
+       0,
+       "effort"
+      ],
+      [
+       "grip",
+       -0.1,
+       1,
+       "@N10.2",
+       0.46,
+       1.28,
+       1.4,
+       0.2
+      ],
+      [
+       "grip",
+       -0.1,
+       -1,
+       "@N10.2",
+       -0.46,
+       1.28,
+       1.16,
+       0.2
+      ],
+      [
+       "face",
+       0.6,
+       "pain"
+      ],
+      [
+       "stagger",
+       "@N10.2"
+      ],
+      [
+       "face",
+       "@N10.2",
+       "sad"
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     0.1,
+     "squeak_pop",
+     -10
+    ]
+   ]
+  },
+  {
+   "at": "N10",
+   "atc": "@N10.3",
+   "set": "rubberroof",
+   "cam": "roof_close",
+   "lowbatt": [
+    0.0,
+    "@N10.4",
+    0.55,
+    0.95
+   ],
+   "cast": [
+    {
+     "look": "rubberWhite",
+     "x": 0,
+     "s": 1.0,
+     "acts": [
+      [
+       "face",
+       0,
+       "sad"
+      ],
+      [
+       "stagger",
+       0.0
+      ],
+      [
+       "slump",
+       0.4
+      ]
+     ]
+    }
+   ],
+   "sfx": [
+    [
+     0.0,
+     "power_down",
+     -9
+    ]
+   ]
+  },
+  {
+   "at": "N10",
+   "atc": "@N10.4",
+   "set": "skullroof",
+   "cam": "roof_close",
+   "cast": [
+    {
+     "look": "rubberOld",
+     "x": 0,
+     "s": 0.95,
+     "acts": [
+      [
+       "slump",
+       0.0
+      ],
+      [
+       "face",
+       0,
+       "bored"
+      ],
+      [
+       "headshake",
+       "@N10.5",
+       0.8
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    "steam:0.05"
+   ],
+   "sfx": [
+    [
+     0.05,
+     "shrink",
+     -8
+    ],
+    [
+     0.1,
+     "poof",
+     -10
+    ]
+   ]
+  },
+  {
+   "at": "N11",
+   "set": "rubberroof",
+   "cam": "roof_push",
+   "screen": [
+    [
+     "@N11.1",
+     0.12
+    ]
+   ],
+   "jig": [
+    "@N11.1"
+   ],
+   "cast": [
+    {
+     "look": "rubberWhite",
+     "x": -0.3,
+     "s": 1.0,
+     "acts": [
+      [
+       "face",
+       0,
+       "cocky"
+      ],
+      [
+       "look",
+       0,
+       0,
+       -1
+      ],
+      [
+       "grip",
+       0.3,
+       1,
+       2.2,
+       -0.02,
+       1.5,
+       1.5,
+       0.15
+      ],
+      [
+       "grip",
+       0.3,
+       -1,
+       2.2,
+       -0.12,
+       1.5,
+       1.5,
+       0.15
+      ],
+      [
+       "face",
+       "@N11.1-0.45",
+       "effort"
+      ],
+      [
+       "drop",
+       "@N11.1-0.2"
+      ],
+      [
+       "face",
+       "@N11.1+0.15",
+       "joy"
+      ],
+      [
+       "laugh",
+       "@N11.1+0.2"
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    "capword:0.15:@N11.1+0.8:squish:0.0:0.32:WEAKEST",
+    "popring:@N11.1",
+    "mallet:0.3:@N11.1:2.2:-0.07:1.5"
+   ],
+   "sfx": [
+    [
+     0.3,
+     "cartoon_popup",
+     -8
+    ],
+    [
+     "@N11.1-0.15",
+     "whoosh_fast",
+     -8
+    ],
+    [
+     "@N11.1",
+     "bonk_metal",
+     -4
+    ]
+   ]
+  },
+  {
+   "at": "N11",
+   "atc": "@N11.2",
+   "set": "cloudsky",
+   "cam": "sky_wide",
+   "cast": [
+    {
+     "look": "rubberWhite",
+     "x": 0,
+     "s": 2.3,
+     "acts": [
+      [
+       "wave",
+       0.0,
+       1
+      ],
+      [
+       "face",
+       0,
+       "grin"
+      ],
+      [
+       "spin",
+       "@N11.3"
+      ],
+      [
+       "face",
+       "@N11.3",
+       "wow"
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    "shine:0.0",
+    "speedlines:@N11.3:@N11.3+0.8"
+   ],
+   "sfx": [
+    [
+     "@N11.3",
+     "spin_whirr",
+     -10
+    ]
+   ]
+  },
+  {
+   "at": "N11",
+   "atc": "@N11.4",
+   "set": "cloudsky",
+   "cam": "sky_up",
+   "cast": [
+    {
+     "look": "rubberWhite",
+     "x": 0,
+     "s": 2.3,
+     "acts": [
+      [
+       "face",
+       0,
+       "joy"
+      ],
+      [
+       "tadaup",
+       0.0
+      ],
+      [
+       "laugh",
+       0.2
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    "shine:0.0"
+   ],
+   "iris": [
+    1.0,
+    0.5,
+    0.2,
+    1
+   ],
+   "sfx": [
+    [
+     0.0,
+     "boing_spring",
+     -8
+    ],
+    [
+     1.0,
+     "slidewhistle_down",
+     -10
+    ],
+    [
+     2.35,
+     "slidewhistle_up",
+     -8
+    ],
+    [
+     2.4,
+     "boing_spring",
+     -6
+    ]
+   ]
+  }
+ ],
+ "sfx_global": [
+  [
+   17.62,
+   "record_scratch",
+   -12
+  ],
+  [
+   18.1,
+   "drum_big",
+   -2,
+   0.9
+  ],
+  [
+   18.42,
+   "drum_big",
+   -5,
+   0.9
+  ],
+  [
+   18.98,
+   "drum_big",
+   -2,
+   0.9
+  ],
+  [
+   19.27,
+   "drum_big",
+   -5,
+   0.9
+  ],
+  [
+   19.72,
+   "drum_massive",
+   -1,
+   1.2
+  ],
+  [
+   20.02,
+   "drum_big",
+   -4,
+   0.8
+  ],
+  [
+   20.3,
+   "drum_big",
+   -3,
+   0.7
+  ],
+  [
+   20.52,
+   "drumroll",
+   -6,
+   0.85
+  ],
+  [
+   21.39,
+   "crash_cymbal",
+   -6
+  ],
+  [
+   21.39,
+   "explosive_impact",
+   -8,
+   1.4
+  ],
+  [
+   49.62,
+   "power_down",
+   -10
+  ],
+  [
+   50.15,
+   "wahwah_horn",
+   -7
+  ]
+ ],
+ "gaps": {
+  "N04": 0.47
+ }
+}

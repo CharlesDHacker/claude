@@ -9,7 +9,8 @@ TJ, FD, MIX, ASS, OUT = sys.argv[1:6]; SHOTS = [int(v) for v in sys.argv[6:]]; F
 T = json.load(open(TJ)); SH = T['shots']
 tmp = tempfile.mkdtemp(dir=os.path.dirname(OUT) or '.'); mix, sr = sf.read(MIX); audio = []; segs = []; k = 0; tl = 0.0
 src = open(os.path.join(os.path.dirname(__file__), 'whipcut.py')).read(); src = src[src.index('import numpy as np'):src.index('def whip(')]
-g = {'SH': SH, 'FPS': FPS, 'math': math, 'Image': Image}; exec(src, g)          # jelly() and irisout() with their frame tables
+from PIL import ImageChops
+g = {'SH': SH, 'FPS': FPS, 'math': math, 'Image': Image, 'T': T, 'os': os, 'np': np, 'ImageChops': ImageChops}; exec(src, g)          # jelly() and irisout() with their frame tables
 for i in SHOTS:
     g0 = round(SH[i]['t0'] * FPS); g1 = round(SH[i + 1]['t0'] * FPS) if i + 1 < len(SH) else round(T['total'] * FPS)
     last = None
@@ -18,6 +19,9 @@ for i in SHOTS:
         im = Image.open(p).convert('RGB') if p else last
         if im is None: continue
         last = im
+        if f in g['pause']: im = g['paused'](FD, f, *g['pause'][f])
+        if f in g['oldt']: im = g['oldtoon'](im, f)
+        if f in g['lowb']: im = g['lowbatt'](im, f, g['lowb'][f])
         if f in g['jel']: im = g['jelly'](im, g['jel'][f])
         if f in g['iris']: im = g['irisout'](im, *g['iris'][f])
         im.save(os.path.join(tmp, 'p%05d.jpg' % k), quality=92); k += 1
