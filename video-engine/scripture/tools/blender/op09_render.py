@@ -2038,6 +2038,8 @@ elif '-' in ONLY: a, b = map(int, ONLY.split('-')); rng = range(a, b + 1)
 for i in rng:
     sh = SH[i]; g0 = round(sh['t0'] * FPS); g1 = round((SH[i + 1]['t0'] if i + 1 < len(SH) else TOTAL) * FPS); nfr = g1 - g0
     todo = [nfr // 2 + 1] if ONLY == 'still' else [f for f in range(1, nfr + 1) if stale(os.path.join(OUT, 'f%05d.png' % (g0 + f - 1)))]
+    if os.environ.get('OP09_WORKER'):            # "k/n": this worker takes every n-th frame, so parallel workers never render the same one
+        wk_, nw_ = map(int, os.environ['OP09_WORKER'].split('/')); todo = [f for f in todo if (g0 + f - 1) % nw_ == wk_]
     if not todo: continue
     sc = build(i, sh, nfr)
     for f in todo:
