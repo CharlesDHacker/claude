@@ -1,0 +1,40 @@
+VIDEO A: b07b8b74-tiktokio.com1795786157_vhmJTYILOUoyF1uGSQ2u.mp4  (576x1024, 67.9 s)
+Source method: burned-in captions read from 4 fps contact sheets (work_A_5/), gaps re-checked at 10 fps.
+Caption style: 1-3 words at a time, white heavy text, mid-frame (two-line, smaller variant at times).
+Highlights: yellow words = *word*; red words = _word_ (the video uses red as well as yellow).
+
+1. TOPIC
+One Piece explainer: the Vivre Card (life paper). It is made from a fingernail clipping, points toward its owner,
+burns as the owner's life fades, and the story beats where it matters (Ace/Luffy in Alabasta, Thriller Bark,
+Marineford, Wano/Yamato, Big Mom's card on Nami, Sabo/Zoro, the Grand Fleet).
+
+2. TITLES
+[00:00-00:04.7] Top title: "THIS PAPER STARTS AS... A FINGERNAIL?!" (white line + red line); reappears at 01:07.7 as the loop point.
+Big top emphasis cards (one word):
+  [00:10.25] WATERPROOF   [00:11.25] FIREPROOF   [00:12.75] TEARS   [00:28.25] LIFE   [00:52.0] SOUL
+End card [01:04.5-01:07.5]: SUBSCRIBE button + "Subscribe to our channel for more videos like this!";
+  from [01:05.5] mid-frame "Follow for more anime, explained." (button turns to SUBSCRIBED).
+
+3. TRANSCRIPT
+[00:00] The *Vivre Card* looks like _plain paper_, but it starts as someone's [?].
+        (caption absent 00:03.9-00:04.7 while a fingernail is clipped on screen; the word is likely "fingernail")
+[00:04] Take a clipping to a _special shop_ in the *New World*, and they turn it into paper.
+[00:09] Water _can't soak_ it, and fire _can't burn_ it, but it [?], so you hand pieces to _people you trust._
+        (caption absent ~00:12.75-00:13.4 while the "TEARS" card is on screen; the word is likely "tears")
+[00:16] Set a piece down, and it inches toward its owner _anywhere in the world._
+[00:20] That's why *Ace* handed *Luffy* a scrap in *Alabasta*, promising they'd _meet again at the top._
+[00:25] But the paper also carries its _owner's life._
+[00:29] When *Lola* explained it at *Thriller Bark*, *Ace's* piece was already _shrinking and burning._
+[00:34] So paper that fire can't touch _burns by itself_ when its owner fades and _grows back_ if they recover.
+[00:40] At *Marineford*, *Ace's* piece burned away to _nothing._
+[00:43] And in *Wano*, *Yamato* watched the same thing, because *Yamato* made that card from _Ace's fingernail._
+[00:50] *Big Mom's* card even carries _her soul_, so her Homies _couldn't attack_ *Nami* while she held it.
+[00:55] Then *Sabo* handed *Zoro* a card of *Luffy*, and *Luffy* shared pieces with _every Grand Fleet crew._
+[01:01] It looks like paper.
+[01:03] It's really a piece of _someone's life._
+[01:05] (End card, may or may not be voiced:) Follow for more anime, explained.
+
+4. NON-NARRATION / OTHER VOICES
+No quoted lines or a different caption style for characters; all captions read as one narrator.
+The one-word cards (WATERPROOF, FIREPROOF, TEARS, LIFE, SOUL) are graphics, not separate speech.
+The end card "Follow for more anime, explained." / "Subscribe to our channel..." is a channel outro overlay.

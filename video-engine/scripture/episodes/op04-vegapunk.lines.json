@@ -1,0 +1,191 @@
+{
+ "title": "DR. VEGAPUNK",
+ "subtitle": "The genius whose dream erased a kingdom",
+ "source": "One Piece, Egghead arc (manga ch. 1061-1125): Nomi Nomi no Mi, Punk Records, the six satellites, Mother Flame, York, Lulusia, Stella's death and broadcast.",
+ "voices": {
+  "nar": {
+   "name": "Revenant",
+   "voice_id": "b3tuFWghbXYRa9Cs9MJf"
+  }
+ },
+ "takes": {
+  "nar": "nar_a"
+ },
+ "lines": [
+  {
+   "id": "N01",
+   "who": "nar",
+   "say": "[intense] The weapon that wiped a whole kingdom off the map... was powered by one man's dream.",
+   "cap": [
+    "The weapon that wiped",
+    "a whole {r:kingdom}",
+    "off the map...",
+    "was powered by",
+    "one man's {o:dream.}"
+   ]
+  },
+  {
+   "id": "N02",
+   "who": "nar",
+   "say": "That man was Doctor Vegapunk. The smartest human alive.",
+   "cap": [
+    "That man was",
+    "{y:Doctor Vegapunk.}",
+    "The {o:smartest}",
+    "human alive."
+   ]
+  },
+  {
+   "id": "N03",
+   "who": "nar",
+   "say": "He ate the Brain-Brain Fruit, so his brain could hold unlimited knowledge.",
+   "cap": [
+    "He ate the",
+    "{o:Brain-Brain} Fruit,",
+    "so his brain could hold",
+    "{o:unlimited} knowledge."
+   ]
+  },
+  {
+   "id": "N04",
+   "who": "nar",
+   "say": "But it kept growing... until it was too big for his own head.",
+   "cap": [
+    "But it kept {r:growing...}",
+    "until it was too big",
+    "for his own head."
+   ]
+  },
+  {
+   "id": "N05",
+   "who": "nar",
+   "say": "So he cut it out, stored it in a giant lab called Punk Records... and capped his head with an apple.",
+   "cap": [
+    "So he {r:cut it out,}",
+    "stored it in a giant lab",
+    "called {o:Punk Records...}",
+    "and capped his head",
+    "with an {o:apple.}"
+   ]
+  },
+  {
+   "id": "N06",
+   "who": "nar",
+   "say": "Then he split himself into six copies. Each one, a different piece of his mind.",
+   "cap": [
+    "Then he split himself",
+    "into {o:six} copies.",
+    "Each one, a different",
+    "piece of his mind."
+   ]
+  },
+  {
+   "id": "N07",
+   "who": "nar",
+   "say": "Good. Evil. Thinking. Wisdom. Violence. And greed.",
+   "cap": [
+    "{y:Good.} {r:Evil.}",
+    "{o:Thinking.} {o:Wisdom.}",
+    "{r:Violence.}",
+    "And {r:greed.}"
+   ]
+  },
+  {
+   "id": "N08",
+   "who": "nar",
+   "say": "His dream was endless energy for the whole world. He called it the Mother Flame.",
+   "cap": [
+    "His dream was",
+    "{o:endless energy}",
+    "for the whole world.",
+    "He called it the",
+    "{o:Mother Flame.}"
+   ]
+  },
+  {
+   "id": "N09",
+   "who": "nar",
+   "say": "[tense] But York, his copy of greed, stole a piece of it... and handed it to the World Government.",
+   "cap": [
+    "But {r:York,}",
+    "his copy of greed,",
+    "stole a piece of it...",
+    "and handed it to the",
+    "{r:World Government.}"
+   ]
+  },
+  {
+   "id": "N10",
+   "who": "nar",
+   "say": "They put it in a weapon... and the Lulusia Kingdom vanished.",
+   "cap": [
+    "They put it in a {r:weapon...}",
+    "and the Lulusia Kingdom",
+    "{r:vanished.}"
+   ]
+  },
+  {
+   "id": "N11",
+   "who": "nar",
+   "say": "Vegapunk called it his first sin.",
+   "cap": [
+    "Vegapunk called it",
+    "his {r:first sin.}"
+   ]
+  },
+  {
+   "id": "N12",
+   "who": "nar",
+   "say": "He knew too much. So the Government sent an Admiral and one of the Five Elders to silence him.",
+   "cap": [
+    "He knew {r:too much.}",
+    "So the Government sent",
+    "an {r:Admiral}",
+    "and one of the {r:Five Elders}",
+    "to silence him."
+   ]
+  },
+  {
+   "id": "N13",
+   "who": "nar",
+   "say": "And on Egghead, the real Vegapunk was struck down.",
+   "cap": [
+    "And on {o:Egghead,}",
+    "the real Vegapunk",
+    "was {r:struck down.}"
+   ]
+  },
+  {
+   "id": "N14",
+   "who": "nar",
+   "say": "[softly] But he saw it coming. He had already recorded one last message... to the entire world.",
+   "cap": [
+    "But he {o:saw it coming.}",
+    "He had already recorded",
+    "one last message...",
+    "to the {o:entire world.}"
+   ]
+  },
+  {
+   "id": "N15",
+   "who": "nar",
+   "say": "A warning... that the whole world will sink into the sea.",
+   "cap": [
+    "A {r:warning...}",
+    "that the whole world",
+    "will {r:sink} into the sea."
+   ]
+  },
+  {
+   "id": "N16",
+   "who": "nar",
+   "say": "[warm] The man whose invention erased a kingdom... spent his last breath trying to save the world.",
+   "cap": [
+    "The man whose invention",
+    "erased a {r:kingdom...}",
+    "spent his {o:last breath}",
+    "trying to {o:save} the world."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,359 @@
+{
+ "title": "HOME ALONE",
+ "subtitle": "the whole movie, start to finish",
+ "source": "Home Alone (1990, dir. Chris Columbus, written by John Hughes). Plot checked against Wikipedia, Britannica, Shmoop and GradeSaver summaries, the Home Alone Wiki booby-traps page, TV Tropes, and Den of Geek on Old Man Marley. All dialogue paraphrased; no film footage, actors or costume designs reproduced.",
+ "voices": {
+  "ollie": {
+   "name": "Matt Marlow",
+   "voice_id": "jnqK4oKgAruCsCiylRIB"
+  },
+  "kern": {
+   "name": "Goofy Cartoon Kid",
+   "voice_id": "BRruTxiLM2nszrcCIpz1"
+  }
+ },
+ "takes": {
+  "ollie": "ollie_a",
+  "kern": "kern_a"
+ },
+ "lines": [
+  {
+   "id": "H01",
+   "who": "ollie",
+   "say": "A family so big, and so late, they forget a kid. At home. For Christmas.",
+   "cap": [
+    "A family so {o:big,}",
+    "so {r:late,}",
+    "they {r:forget a kid.}",
+    "At home.",
+    "For {o:Christmas.}"
+   ]
+  },
+  {
+   "id": "H02",
+   "who": "kern",
+   "say": "[excited] Home Alone! The trap movie!",
+   "cap": [
+    "{o:Home Alone!}",
+    "The {pop:trap} movie!"
+   ]
+  },
+  {
+   "id": "H03",
+   "who": "ollie",
+   "say": "Kernel. It's a Christmas movie.",
+   "cap": [
+    "Kernel.",
+    "It's a {o:Christmas} movie."
+   ]
+  },
+  {
+   "id": "H04",
+   "who": "kern",
+   "say": "Where a kid sets a guy's head on fire!",
+   "cap": [
+    "Where a kid sets",
+    "a guy's {r:head on fire!}"
+   ]
+  },
+  {
+   "id": "H05",
+   "who": "ollie",
+   "say": "[sighs] Fair. Spoilers. Don't touch the poster.",
+   "cap": [
+    "Fair.",
+    "{r:Spoilers.}",
+    "Don't touch",
+    "the {r:poster.}"
+   ]
+  },
+  {
+   "id": "H05B",
+   "who": "kern",
+   "say": "Boop. [screams] WHOA!",
+   "cap": [
+    "{o:Boop.}",
+    "{pop:WHOA!}"
+   ]
+  },
+  {
+   "id": "H06",
+   "who": "ollie",
+   "say": "The McCallisters fly to Paris. Kevin, the youngest, is treated like he's useless.",
+   "cap": [
+    "The {o:McCallisters}",
+    "fly to {o:Paris.}",
+    "{o:Kevin,} the youngest,",
+    "is treated",
+    "like he's {r:useless.}"
+   ]
+  },
+  {
+   "id": "H08",
+   "who": "ollie",
+   "say": "Big brother Buzz eats the cheese pizza. Kevin tackles him, gets sent to the attic, and wishes his family would disappear.",
+   "cap": [
+    "Big brother {o:Buzz}",
+    "eats the {o:cheese pizza.}",
+    "Kevin {r:tackles him,}",
+    "gets sent to the {o:attic,}",
+    "and wishes his family",
+    "would {r:disappear.}"
+   ]
+  },
+  {
+   "id": "H10",
+   "who": "kern",
+   "say": "[gasps] Never wish that. It comes TRUE.",
+   "cap": [
+    "{r:Never} wish that.",
+    "It comes {pop:TRUE.}"
+   ]
+  },
+  {
+   "id": "H11",
+   "who": "ollie",
+   "say": "The power goes out. They oversleep, rush to the airport, and count a neighbor kid by mistake.",
+   "cap": [
+    "The {o:power} goes out.",
+    "They {r:oversleep,}",
+    "rush to the airport,",
+    "and count a",
+    "{r:neighbor kid} by mistake."
+   ]
+  },
+  {
+   "id": "H13",
+   "who": "ollie",
+   "say": "Kevin wakes up alone. He thinks his wish came true.",
+   "cap": [
+    "Kevin wakes up {o:alone.}",
+    "He thinks his wish",
+    "came {r:true.}"
+   ]
+  },
+  {
+   "id": "H14",
+   "who": "kern",
+   "say": "[cheering] Best. Day. EVER!",
+   "cap": [
+    "Best.",
+    "Day.",
+    "{pop:EVER!}"
+   ]
+  },
+  {
+   "id": "H15",
+   "who": "ollie",
+   "say": "He jumps on beds, eats junk food, and watches a movie he's not allowed to.",
+   "cap": [
+    "He {o:jumps on beds,}",
+    "eats {o:junk food,}",
+    "and watches a movie",
+    "he's {r:not allowed} to."
+   ]
+  },
+  {
+   "id": "H16",
+   "who": "ollie",
+   "say": "On the plane, Mom sits up and yells: KEVIN!",
+   "cap": [
+    "On the plane,",
+    "Mom sits up...",
+    "{pop:KEVIN!}"
+   ]
+  },
+  {
+   "id": "H17",
+   "who": "ollie",
+   "say": "Two burglars, Harry and Marv, are robbing every empty house. Kevin's is next.",
+   "cap": [
+    "Two burglars,",
+    "{o:Harry} and {o:Marv,}",
+    "rob every {r:empty house.}",
+    "Kevin's is {r:next.}"
+   ]
+  },
+  {
+   "id": "H18",
+   "who": "ollie",
+   "say": "Kevin fakes a party with cardboard people on a toy train. Harry drives away.",
+   "cap": [
+    "Kevin fakes a {o:party}",
+    "with {o:cardboard people}",
+    "on a {o:toy train.}",
+    "Harry {r:drives away.}"
+   ]
+  },
+  {
+   "id": "H19",
+   "who": "kern",
+   "say": "That kid is a genius.",
+   "cap": [
+    "That kid",
+    "is a {o:genius.}"
+   ]
+  },
+  {
+   "id": "H20",
+   "who": "ollie",
+   "say": "Mom can't get a flight home. So she rides back with a polka band.",
+   "cap": [
+    "Mom can't get",
+    "a flight {r:home.}",
+    "So she rides back",
+    "with a {o:polka band.}"
+   ]
+  },
+  {
+   "id": "H21",
+   "who": "kern",
+   "say": "[laughing] A polka band!",
+   "cap": [
+    "A {pop:polka band!}"
+   ]
+  },
+  {
+   "id": "H22",
+   "who": "ollie",
+   "say": "Christmas Eve. Kevin hears their plan. At church, he meets old Marley, the scary neighbor. He's just lonely, and misses his son.",
+   "cap": [
+    "{o:Christmas Eve.}",
+    "Kevin hears their {r:plan.}",
+    "At {o:church,}",
+    "he meets {o:old Marley,}",
+    "the scary neighbor.",
+    "He's just {o:lonely,}",
+    "and misses his {o:son.}"
+   ]
+  },
+  {
+   "id": "H24",
+   "who": "ollie",
+   "say": "Kevin tells him to try. Then he goes home to get ready.",
+   "cap": [
+    "Kevin tells him",
+    "to {o:try.}",
+    "Then he goes home",
+    "to {r:get ready.}"
+   ]
+  },
+  {
+   "id": "H25",
+   "who": "kern",
+   "say": "[evil laugh] Trap time.",
+   "cap": [
+    "{pop:Trap time.}"
+   ]
+  },
+  {
+   "id": "H26",
+   "who": "ollie",
+   "say": "Nine o'clock. A red hot door handle burns Harry's hand.",
+   "cap": [
+    "{r:Nine o'clock.}",
+    "A {r:red hot} door handle",
+    "burns Harry's {r:hand.}"
+   ]
+  },
+  {
+   "id": "H27",
+   "who": "ollie",
+   "say": "Icy steps. A BB gun. An iron to Marv's face. A nail in his bare foot. A blowtorch on Harry.",
+   "cap": [
+    "{o:Icy steps.}",
+    "A {o:BB gun.}",
+    "An {r:iron} to Marv's face.",
+    "A {r:nail} in his bare foot.",
+    "A {r:blowtorch} on Harry."
+   ]
+  },
+  {
+   "id": "H29",
+   "who": "kern",
+   "say": "[wincing] OHHH. This is a Christmas movie?!",
+   "cap": [
+    "{r:OHHH.}",
+    "This is a",
+    "{pop:Christmas movie?!}"
+   ]
+  },
+  {
+   "id": "H30",
+   "who": "ollie",
+   "say": "Paint cans to the face. A tarantula. And Kevin escapes on a zip line.",
+   "cap": [
+    "{o:Paint cans}",
+    "to the {r:face.}",
+    "A {r:tarantula.}",
+    "Kevin escapes",
+    "on a {o:zip line.}"
+   ]
+  },
+  {
+   "id": "H31",
+   "who": "ollie",
+   "say": "[tense] They catch him next door. Then, BONK. Old Marley, with his snow shovel.",
+   "cap": [
+    "They {r:catch him}",
+    "next door.",
+    "Then...",
+    "{pop:BONK!}",
+    "Old Marley,",
+    "with his {o:snow shovel.}"
+   ]
+  },
+  {
+   "id": "H33",
+   "who": "kern",
+   "say": "SHOVEL MAN!",
+   "cap": [
+    "{pop:SHOVEL MAN!}"
+   ]
+  },
+  {
+   "id": "H34",
+   "who": "ollie",
+   "say": "Marv flooded every house they robbed. So the cops know who they are.",
+   "cap": [
+    "Marv {r:flooded}",
+    "every house they robbed.",
+    "So the cops know",
+    "who they {r:are.}"
+   ]
+  },
+  {
+   "id": "H35",
+   "who": "ollie",
+   "say": "[soft] Christmas morning, Mom walks in. Then the whole family. And Marley hugs his son.",
+   "cap": [
+    "{o:Christmas morning,}",
+    "Mom walks in.",
+    "Then the whole {o:family.}",
+    "And Marley",
+    "hugs his {o:son.}"
+   ]
+  },
+  {
+   "id": "H37",
+   "who": "kern",
+   "say": "[sobbing] IT'S CHRISTMAS, OLLIE!",
+   "cap": [
+    "{pop:IT'S CHRISTMAS,}",
+    "{pop:OLLIE!}"
+   ]
+  },
+  {
+   "id": "H38",
+   "who": "ollie",
+   "say": "Kernel. You're leaking butter. That's why you never leave a kid home alone.",
+   "cap": [
+    "Kernel.",
+    "You're leaking {o:butter.}",
+    "That's why you {r:never}",
+    "leave a kid",
+    "{o:home alone.}"
+   ]
+  }
+ ]
+}

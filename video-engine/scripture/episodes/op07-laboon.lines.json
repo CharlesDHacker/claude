@@ -1,0 +1,156 @@
+{
+ "title": "50 YEARS FOR A PROMISE?!",
+ "subtitle": "Why Laboon hits the Red Line",
+ "source": "One Piece: Laboon arc (ch. 102-105), Thriller Bark (ch. 487-488, the Rumbar Pirates and Binks' Sake).",
+ "voices": {
+  "nar": {
+   "name": "Clancy",
+   "voice_id": "FLpz0UhC9a7CIfUSBo6S"
+  }
+ },
+ "takes": {
+  "nar": "nar_a"
+ },
+ "lines": [
+  {
+   "id": "N01",
+   "who": "nar",
+   "say": "[excited] A whale has been smashing his head into a mountain for fifty years, because he's the only one still keeping a promise.",
+   "cap": [
+    "A {o:whale} has been",
+    "{r:smashing his head}",
+    "into a mountain",
+    "for {y:fifty years,}",
+    "because he's the only one",
+    "still keeping a {y:promise.}"
+   ]
+  },
+  {
+   "id": "N02",
+   "who": "nar",
+   "say": "As a baby, Laboon followed the Rumbar Pirates into the Grand Line.",
+   "cap": [
+    "As a baby,",
+    "{y:Laboon} followed",
+    "the {o:Rumbar Pirates}",
+    "into the {y:Grand Line.}"
+   ]
+  },
+  {
+   "id": "N03",
+   "who": "nar",
+   "say": "It was too dangerous for him, so they left him at the Twin Capes and promised to come back in two or three years.",
+   "cap": [
+    "It was {r:too dangerous}",
+    "for him,",
+    "so they {o:left him}",
+    "at the {y:Twin Capes}",
+    "and promised to come back",
+    "in {y:two or three years.}"
+   ]
+  },
+  {
+   "id": "N04",
+   "who": "nar",
+   "say": "They never came. So Laboon started ramming the Red Line, trying to break through and find them himself.",
+   "cap": [
+    "They {r:never came.}",
+    "So Laboon started",
+    "{r:ramming the Red Line,}",
+    "trying to break through",
+    "and {o:find them himself.}"
+   ]
+  },
+  {
+   "id": "N05",
+   "who": "nar",
+   "say": "Then the twist: they didn't abandon him. The crew was wiped out in the Florian Triangle by poisoned weapons.",
+   "cap": [
+    "Then the {o:twist:}",
+    "they {y:didn't abandon him.}",
+    "The crew was {r:wiped out}",
+    "in the {o:Florian Triangle}",
+    "by {r:poisoned weapons.}"
+   ]
+  },
+  {
+   "id": "N06",
+   "who": "nar",
+   "say": "Only Brook came back, with the Revive-Revive Fruit, as a skeleton, and drifted alone for fifty years.",
+   "cap": [
+    "Only {y:Brook} came back,",
+    "with the {o:Revive-Revive Fruit,}",
+    "as a {y:skeleton,}",
+    "and drifted {r:alone}",
+    "for {y:fifty years.}"
+   ]
+  },
+  {
+   "id": "N07",
+   "who": "nar",
+   "say": "Before they died, they recorded one last song for Laboon, so it could still reach him.",
+   "cap": [
+    "Before they died,",
+    "they recorded",
+    "{y:one last song}",
+    "for Laboon,",
+    "so it could {o:still reach him.}"
+   ]
+  },
+  {
+   "id": "N08",
+   "who": "nar",
+   "say": "Then Luffy fought Laboon and painted a Jolly Roger on his head, promising a rematch, so Laboon finally stopped hitting the wall.",
+   "cap": [
+    "Then {y:Luffy} fought Laboon",
+    "and painted a {o:Jolly Roger}",
+    "on his head,",
+    "promising a {y:rematch,}",
+    "so Laboon finally",
+    "{o:stopped hitting the wall.}"
+   ]
+  },
+  {
+   "id": "N09",
+   "who": "nar",
+   "say": "And Brook joined that same crew, so the ship sailing back to Laboon is carrying the man who made him that promise.",
+   "cap": [
+    "And {y:Brook} joined",
+    "that {o:same crew,}",
+    "so the ship",
+    "sailing back to Laboon",
+    "is carrying {y:the man}",
+    "who made him that promise."
+   ]
+  },
+  {
+   "id": "N10",
+   "who": "nar",
+   "say": "Laboon waited fifty years for one crew to come back.",
+   "cap": [
+    "Laboon waited {y:fifty years}",
+    "for one crew",
+    "to come back."
+   ]
+  },
+  {
+   "id": "N11",
+   "who": "nar",
+   "say": "Now one ship is bringing both promises home.",
+   "cap": [
+    "Now {o:one ship}",
+    "is bringing",
+    "{y:both promises home.}"
+   ]
+  },
+  {
+   "id": "N12",
+   "who": "nar",
+   "say": "Follow for more anime, explained.",
+   "cap": [
+    "Follow for more anime,",
+    "{y:explained.}"
+   ]
+  }
+ ]
+}

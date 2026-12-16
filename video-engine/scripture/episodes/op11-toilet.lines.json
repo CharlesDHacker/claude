@@ -1,0 +1,149 @@
+{
+ "title": "10 HOURS ON THE TOILET?!",
+ "subtitle": "The worst power to have in real life",
+ "source": "One Piece: Impel Down arc (ch. 525-549). Warden's schedule: about 10 hours a day in the bathroom from eating poisoned food, 8 hours asleep, about 4 hours of work (ch. 537, 544). His strongest poison corrodes stone and spreads to whatever it touches (ch. 547). Fruit rules: all taste terrible, users cannot swim, standing water such as a bath weakens them (SBS vol. 41).",
+ "voices": {
+  "nar": {
+   "name": "Clancy",
+   "voice_id": "FLpz0UhC9a7CIfUSBo6S"
+  }
+ },
+ "takes": {
+  "nar": "nar_a"
+ },
+ "lines": [
+  {
+   "id": "N01",
+   "who": "nar",
+   "say": "[excited] The scariest prison warden in One Piece has poison that eats through stone, and he spends ten hours a day stuck on the toilet.",
+   "cap": [
+    "The {y:scariest prison warden}",
+    "in {y:anime}",
+    "has {r:poison}",
+    "that {r:eats through stone,}",
+    "and he spends {o:ten hours a day}",
+    "{r:stuck on the toilet.}"
+   ]
+  },
+  {
+   "id": "N02",
+   "who": "nar",
+   "say": "Every Devil Fruit already comes with a terrible deal: it tastes like garbage, and you can never swim again, because even a bathtub drains your strength.",
+   "cap": [
+    "Every {y:power fruit}",
+    "already comes with a {r:terrible deal:}",
+    "it {r:tastes like garbage,}",
+    "and you can {r:never swim again,}",
+    "because even a {o:bathtub}",
+    "{r:drains your strength.}"
+   ]
+  },
+  {
+   "id": "N03",
+   "who": "nar",
+   "say": "But some powers are worth it, like the Op-Op Fruit, which lets Law pull out a beating heart and put it back.",
+   "cap": [
+    "But some powers are {y:worth it,}",
+    "like the {y:surgeon's fruit,}",
+    "which lets {y:him}",
+    "pull out a {r:beating heart}",
+    "and {o:put it back.}"
+   ]
+  },
+  {
+   "id": "N04",
+   "who": "nar",
+   "say": "Then there's Magellan, who ate the Venom-Venom Fruit, so his whole body makes poison strong enough to beat Luffy in a single fight.",
+   "cap": [
+    "Then there's {y:the warden,}",
+    "who ate the {r:poison fruit,}",
+    "so his {o:whole body}",
+    "makes {r:poison}",
+    "strong enough to {r:beat the hero}",
+    "in a {o:single fight.}"
+   ]
+  },
+  {
+   "id": "N05",
+   "who": "nar",
+   "say": "He's immune to it, but here's the thing: he loves the taste, so he pours poison on every meal.",
+   "cap": [
+    "He's {y:immune to it,}",
+    "but {o:here's the thing:}",
+    "he {r:loves the taste,}",
+    "so he {r:pours poison}",
+    "on {o:every meal.}"
+   ]
+  },
+  {
+   "id": "N06",
+   "who": "nar",
+   "say": "His stomach hates it, so the warden of the world's greatest prison gets diarrhea every single day.",
+   "cap": [
+    "His {r:stomach hates it,}",
+    "so the {y:warden}",
+    "of the world's {y:greatest prison}",
+    "gets {r:diarrhea}",
+    "{o:every single day.}"
+   ]
+  },
+  {
+   "id": "N07",
+   "who": "nar",
+   "say": "That's ten hours on the toilet and eight hours asleep, leaving about four hours of actual work.",
+   "cap": [
+    "That's {o:ten hours}",
+    "{r:on the toilet}",
+    "and {o:eight hours} asleep,",
+    "leaving about {o:four hours}",
+    "of {y:actual work.}"
+   ]
+  },
+  {
+   "id": "N08",
+   "who": "nar",
+   "say": "Seventy hours a week in the bathroom is almost double a full-time job.",
+   "cap": [
+    "{o:Seventy hours a week}",
+    "{r:in the bathroom}",
+    "is almost {r:double}",
+    "a {y:full-time job.}"
+   ]
+  },
+  {
+   "id": "N09",
+   "who": "nar",
+   "say": "And in real life it gets worse, because his poison spreads to anything it touches, so no handshakes, no pets, and no cooking for anyone.",
+   "cap": [
+    "And {y:in real life}",
+    "it gets {r:worse,}",
+    "because his {r:poison spreads}",
+    "to {o:anything it touches,}",
+    "so {r:no handshakes,}",
+    "{r:no pets,}",
+    "and {r:no cooking} for anyone."
+   ]
+  },
+  {
+   "id": "N10",
+   "who": "nar",
+   "say": "Magellan can stop any prisoner alive from escaping. He just can't escape the bathroom.",
+   "cap": [
+    "{y:He} can stop",
+    "{o:any prisoner alive}",
+    "from {y:escaping.}",
+    "He just {r:can't escape}",
+    "{r:the bathroom.}"
+   ]
+  },
+  {
+   "id": "N11",
+   "who": "nar",
+   "say": "Follow for more anime, explained.",
+   "cap": [
+    "{y:Follow} for more",
+    "{o:anime, explained.}"
+   ]
+  }
+ ]
+}

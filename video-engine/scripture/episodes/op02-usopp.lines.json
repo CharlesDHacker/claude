@@ -1,0 +1,192 @@
+{
+ "title": "GOD USOPP",
+ "subtitle": "Usopp vs Sugar, Dressrosa",
+ "source": "One Piece, Dressrosa arc (manga ~chapters 740-790; anime ~episodes 660-720): Usopp, the Tontatta and Sugar's toy curse.",
+ "voices": {
+  "nar": {
+   "name": "Revenant",
+   "voice_id": "b3tuFWghbXYRa9Cs9MJf"
+  }
+ },
+ "takes": {
+  "nar": "nar_a"
+ },
+ "lines": [
+  {
+   "id": "N01",
+   "who": "nar",
+   "say": "[intense] Usopp took down one of Doflamingo's most important officers... by making a face.",
+   "cap": [
+    "Usopp took down",
+    "one of {o:Doflamingo's}",
+    "most {r:important} officers...",
+    "by making a {o:face.}"
+   ]
+  },
+  {
+   "id": "N02",
+   "who": "nar",
+   "say": "Dressrosa looked like a fairy tale. Living toys walked the streets right beside people.",
+   "cap": [
+    "{o:Dressrosa}",
+    "looked like a fairy tale.",
+    "Living {o:toys}",
+    "walked the streets",
+    "right beside people."
+   ]
+  },
+  {
+   "id": "N03",
+   "who": "nar",
+   "say": "But every toy used to be a person. An officer named Sugar could turn anyone into a toy with one touch.",
+   "cap": [
+    "But every toy",
+    "used to be a {r:person.}",
+    "An officer named {o:Sugar}",
+    "could turn anyone",
+    "into a toy",
+    "with {r:one touch.}"
+   ]
+  },
+  {
+   "id": "N04",
+   "who": "nar",
+   "say": "And the moment she did, the whole world forgot they ever existed. Even their own families.",
+   "cap": [
+    "And the moment she did,",
+    "the whole world {r:forgot}",
+    "they ever existed.",
+    "Even their own {r:families.}"
+   ]
+  },
+  {
+   "id": "N05",
+   "who": "nar",
+   "say": "There was only one way to break it. If Sugar ever lost consciousness, every toy would turn back.",
+   "cap": [
+    "There was only one way",
+    "to break it.",
+    "If Sugar ever lost",
+    "{o:consciousness,}",
+    "every toy",
+    "would turn {o:back.}"
+   ]
+  },
+  {
+   "id": "N06",
+   "who": "nar",
+   "say": "So the tiny Tontatta dwarves picked a leader they believed was a legendary warrior. Usopp. Because he told them so.",
+   "cap": [
+    "So the tiny {o:Tontatta} dwarves",
+    "picked a leader",
+    "they believed was",
+    "a {o:legendary warrior.}",
+    "{o:Usopp.}",
+    "Because he {r:told} them so."
+   ]
+  },
+  {
+   "id": "N07",
+   "who": "nar",
+   "say": "The plan was to hide a Tatababasco, something insanely spicy, among Sugar's grapes.",
+   "cap": [
+    "The plan was to hide",
+    "a {r:Tatababasco,}",
+    "something {r:insanely spicy,}",
+    "among Sugar's {o:grapes.}"
+   ]
+  },
+  {
+   "id": "N08",
+   "who": "nar",
+   "say": "But they got caught... and the Tatababasco ended up in Usopp's own mouth.",
+   "cap": [
+    "But they got {r:caught...}",
+    "and the Tatababasco",
+    "ended up in",
+    "Usopp's {r:own mouth.}"
+   ]
+  },
+  {
+   "id": "N09",
+   "who": "nar",
+   "say": "[shouting] His face was so horrifying... that Sugar screamed and fainted on the spot.",
+   "cap": [
+    "His face was",
+    "so {r:horrifying...}",
+    "that Sugar {r:screamed}",
+    "and {o:fainted} on the spot."
+   ]
+  },
+  {
+   "id": "N10",
+   "who": "nar",
+   "say": "And all across Dressrosa, toys turned back into people. Thousands of forgotten memories came flooding back at once.",
+   "cap": [
+    "And all across {o:Dressrosa,}",
+    "toys turned back",
+    "into {o:people.}",
+    "Thousands of forgotten {o:memories}",
+    "came flooding back",
+    "at once."
+   ]
+  },
+  {
+   "id": "N11",
+   "who": "nar",
+   "say": "The people he saved started calling him God Usopp.",
+   "cap": [
+    "The people he saved",
+    "started calling him",
+    "{o:GOD USOPP.}"
+   ]
+  },
+  {
+   "id": "N12",
+   "who": "nar",
+   "say": "Later, Sugar began to wake up. So from far across the city, Usopp's Observation Haki awakened. He could see her, right through the walls.",
+   "cap": [
+    "Later, Sugar began",
+    "to {r:wake up.}",
+    "So from far across the city,",
+    "Usopp's {o:Observation Haki}",
+    "{o:awakened.}",
+    "He could see her,",
+    "right through the {o:walls.}"
+   ]
+  },
+  {
+   "id": "N13",
+   "who": "nar",
+   "say": "He fired one shot, carrying a copy of his own terrifying face. She fainted again.",
+   "cap": [
+    "He fired {o:one shot,}",
+    "carrying a copy",
+    "of his own {r:terrifying face.}",
+    "She fainted {o:again.}"
+   ]
+  },
+  {
+   "id": "N14",
+   "who": "nar",
+   "say": "His bounty jumped from thirty million to two hundred million berries.",
+   "cap": [
+    "His bounty jumped",
+    "from {o:thirty million}",
+    "to {r:two hundred million}",
+    "berries."
+   ]
+  },
+  {
+   "id": "N15",
+   "who": "nar",
+   "say": "[softer] The biggest liar on the crew... finally became the hero in his own stories.",
+   "cap": [
+    "The biggest {o:liar}",
+    "on the crew...",
+    "finally became the {o:hero}",
+    "in his own {o:stories.}"
+   ]
+  }
+ ]
+}

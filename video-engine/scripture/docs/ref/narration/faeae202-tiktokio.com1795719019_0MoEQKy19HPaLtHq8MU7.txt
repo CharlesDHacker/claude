@@ -1,0 +1,33 @@
+SOURCE: faeae202-tiktokio.com1795719019_0MoEQKy19HPaLtHq8MU7.mp4 (576x1024, 70.0 s)
+Method: burned-in captions read from 4 fps contact sheets (work_A_4/), color-checked on full-res crops.
+Marking: *word* = yellow caption word; _word_ = red/orange caption word; everything else white.
+
+1. TOPIC: Why Luffy (One Piece) eats so much: food is fuel for his Gear Four/Gear Five forms (eating Cracker's biscuit army, Gear Four Tankman, starving for Sanji's lunchbox, shrivelling on Egghead, hakarl on Elbaph's rations).
+
+2. TITLES (top-of-frame title cards):
+- [00:00.0-00:04.75] "HE ATE... / THE WHOLE ARMY?!" ("HE ATE..." white, "THE WHOLE ARMY?!" red-orange); reappears at [01:09.75] at the end (loop back to the start).
+- [00:18.75-00:19.75] "TANKMAN"
+- [00:35.0-00:36.0] "FOOD = FUEL"
+- [01:07.0-01:07.75] "LUNCH"
+- [01:07.75-01:10.0] End card (not a title): "Follow for more anime, explained." + small "Subscribe to our channel for more videos like this!" + SUBSCRIBE -> SUBSCRIBED button animation.
+
+3. TRANSCRIPT:
+[00:00] *Luffy* once beat one of *Big Mom's* top generals by eating his _entire_ army.
+[00:05] *Cracker* could make *Biscuit Warriors* _forever_, so *Nami's* _rain_ _softened_ them, and *Luffy* started munching.
+[00:10] His rubber stomach kept stretching, and *Nami* swore his appetite had _no limit_.
+[00:15] Then he turned all that food _into power_: *Gear Four Tankman*, a giant round fortress *Cracker's* blade _couldn't cut_.
+[00:22] He _swallowed_ *Cracker's* charge into his belly and launched him all the way back to _Big Mom's castle_.
+[00:27] But afterwards he'd _shrunk_ right back down, because *Gear Four* burns through _that much energy_.
+[00:33] That's why *Luffy* eats so much: [?] and every big fight _drains the tank_.
+      (no caption 00:35.0-00:36.0 while the "FOOD = FUEL" title shows; a spoken "food is fuel"-type line may be there but is not captioned)
+[00:38] So when *Sanji* walked away, *Luffy* swore he'd eat _nothing_ _but Sanji's cooking_, and waited, _starving_.
+[00:44] *Sanji* found him by the _rumble_ of his stomach, and one rain-soaked lunchbox _brought him back_.
+[00:50] Then on *Egghead*, *Gear Five* ran the tank _completely dry_, and *Luffy* shrivelled into a _wrinkly old man_.
+[00:56] A giant handed him *hakarl*, *Elbaph's* fermented shark emergency rations, and _it stank_, but it charged him _right back up_.
+[01:04] Most captains defeat an army.
+[01:06] *Luffy* has it _for lunch_.
+[01:07] (end card text, possibly voiced [?]) Follow for more anime, explained.
+
+Caption chunks as shown (start time): 0.25 Luffy once | 0.75 beat one of | 1.5 Big Mom's | 2.25 top generals | 2.75 by eating | 3.5 his entire army. | 5.0 Cracker could make | 5.75 Biscuit Warriors forever | 7.25 so Nami's rain | 8.25 softened them | 9.25 and Luffy | 9.75 started munching. | 10.75 His rubber stomach | 11.75 kept stretching | 12.75 and Nami swore | 13.75 his appetite | 14.25 had no limit. | 15.5 Then he turned | 16.25 all that food | 17.0 into power: | 18.0 Gear Four Tankman | 19.5 a giant round | 20.5 fortress Cracker's | 21.5 blade couldn't cut. | 22.5 He swallowed | 23.25 Cracker's charge | 24.0 into his belly | 24.75 and launched him | 25.5 all the way | 26.0 back to | 26.5 Big Mom's castle. | 27.5 But afterwards he'd | 29.0 shrunk right | 29.5 back down | 30.5 because Gear Four | 31.25 burns through | 32.0 that much energy. | 33.0 That's why Luffy | 33.75 eats so much: | (35.0-36.0 title only) | 36.25 and every | 36.75 big fight | 37.25 drains the tank. | 38.5 So when Sanji | 39.25 walked away | 40.25 Luffy swore he'd | 41.25 eat nothing | 41.75 but Sanji's cooking | 43.25 and waited, starving. | 44.75 Sanji found him | 45.75 by the rumble | 46.25 of his stomach | 47.25 and one | 47.75 rain-soaked lunchbox | 49.0 brought him back. | 50.0 Then on Egghead | 51.25 Gear Five ran | 52.0 the tank | 52.5 completely dry | 53.75 and Luffy shrivelled | 55.0 into a | 55.5 wrinkly old man. | 56.75 A giant handed | 57.5 him hakarl | 58.75 Elbaph's fermented shark | 60.0 emergency rations | 61.25 and it stank | 62.25 but it | 62.5 charged him | 63.25 right back up. | 64.25 Most captains | 65.0 defeat an army. | 66.25 Luffy has it | 66.75 for lunch. | 67.75 Follow for more anime, explained.
+
+4. NON-NARRATION LINES: None seen. No captions in quotes or in a different speaker style; all captions are the single narrator style. (Characters are shown shouting/eating at 00:03, 00:22, 00:47, 00:58, 01:02 but no dialogue is captioned.) Only other text: the end-card CTA above.

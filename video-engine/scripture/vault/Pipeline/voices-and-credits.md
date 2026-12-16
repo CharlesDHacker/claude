@@ -1,0 +1,29 @@
+---
+title: "Voices and credits"
+date: 2026-12-10
+tags: [pipeline, voice, elevenlabs]
+---
+
+# Voices and credits
+
+- **Narrator (One Piece, from OP06)**: Clancy, voice id `FLpz0UhC9a7CIfUSBo6S`, model eleven_v4, `generations_count 1`. Chosen after the user said the old narrator "sucks" and isn't entertaining.
+- Earlier narrators are stored in each episode's `voices` field (see the episode notes).
+- **Never repeat a generation to retry.** Every call spends credits. Keep the best usable take.
+- Record the whole script as one take, then split it with `tools/align_split.py` (PocketSphinx forced alignment). Add new proper nouns to its EXTRA dictionary (kuma, zoro, sorbet, laboon, rumbar, florian, revive, brook so far).
+- Download host that works: elevenlabsusercontent.com and storage.googleapis.com. `api.us.elevenlabs.io` is blocked.
+
+## Credit log
+
+| When | Spent | Balance after |
+|---|---|---|
+| Before OP06 voice | | 1,714 used of 10,000 |
+| OP07 narration take | 1,087 | about 7,200 left |
+| OP08 narration take (316 words, 98 s) | 1,785 | about 5,400 left |
+| OP09 narration take (210 words, 65.4 s) | 1,183 | 4,231 left |
+| OP09 island add-on take (56 words, 17.4 s) | 310 | 3,921 left |
+| OP10 narration take (192 words, 59.2 s) | 1,119 | 2,802 left |
+| Image tests for the warden (rejected) | about 200 | about 2,600 left |
+| OP11 narration take (205 words, 61.7 s) | 1,149 | 1,449 left |
+| OP12 narration take (175 words, 54.3 s) | 1,018 | about 430 left (resets about January 10) |
+
+Related: [narration rules](narration-rules.md), [environment limits](../Log/environment-limits.md)
