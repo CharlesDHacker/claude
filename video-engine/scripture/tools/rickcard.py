@@ -543,12 +543,12 @@ def g_face(img, d, mood='calm', ex_y=-.02):
     mouth = {'calm': [(-.16, .48), (0, .48), (.16, .48)], 'kind': [(-.2, .44), (0, .52), (.2, .44)], 'alert': [(-.1, .47), (0, .5), (.1, .47)], 'smug': [(-.18, .47), (.05, .5), (.24, .4)],
              'weary': [(-.16, .5), (0, .48), (.16, .52)], 'shut': [(-.16, .46), (0, .5), (.16, .46)], 'stern': [(-.18, .5), (0, .47), (.18, .5)], 'angry': [(-.2, .53), (0, .45), (.2, .53)]}[mood]
     d.line(spline(mouth, n=8, closed=False), fill=INK, width=int(.055 * R))
-def g_head(img, skin, mood='calm', back=None, front=None, hat=None, face_extra=None, shape=None):
+def g_head(img, skin, mood='calm', back=None, front=None, hat=None, face_extra=None, shape=None, shade_k=.34, tone=(.66, .56, .62)):
     """Paint a head at full size on its own layer: back (behind the head), the head, front (hair over the head, clipped), face, hat."""
     hl = layer()
     if back: back(hl)
     head = shape or blob(0, .02, 1.0, 1.03, HEAD_WOB)
-    inked(hl, head, skin, w=.065, heavy=(.05, .06)); shade(hl, head, .34, rim=.03, tone=(.66, .56, .62), rim_a=.45)
+    inked(hl, head, skin, w=.065, heavy=(.05, .06)); shade(hl, head, shade_k, rim=.03, tone=tone, rim_a=.45)
     if front: clip_paint(hl, head, front)
     d = ImageDraw.Draw(hl)
     if mood and FACE_PAINT: g_face(hl, d, mood)
@@ -1050,7 +1050,7 @@ def straw_hat(low=-.56, tilt=0.0):
         clip_paint(hl, brim, lambda d_, l: [d_.line([P(x_, low - .1), P(x_ * 1.04, low + .2)], fill=STRAWD, width=int(.02 * R)) for x_ in (-1.3, -1.0, -.7, .7, 1.0, 1.3)])
     return f
 
-HAIRL = [None]
+HAIRL = [None]; FRINGEL = [None]
 def rubber_kid(white=False, old=False):
     """The rubber hero, built like the warden card: ONE outline from the collar to the knees (vest or shirt, sash and shorts
     inside it, every detail painted within), a bold single hair shape, the hat behind or on the head; no loose pieces.
@@ -1138,14 +1138,14 @@ def rubber_kid(white=False, old=False):
             pts = []; TG = 7; creases = []
             for k in range(TG):
                 a_ = math.pi * (1.03 + .94 * (k + .5) / TG); da = math.pi * .94 / TG / 2; side = -1 if k < TG / 2 - .5 else (1 if k > TG / 2 - .5 else 0)
-                r0 = 1.78; r1 = 2.02 + .3 * (1 - abs(k - (TG - 1) / 2) / ((TG - 1) / 2)) + .1 * (k % 2); hook = -side * .12 + (.04 if k % 2 else -.04)
+                r0 = 1.5; r1 = 1.72 + .3 * (1 - abs(k - (TG - 1) / 2) / ((TG - 1) / 2)) + .1 * (k % 2); hook = -side * .12 + (.04 if k % 2 else -.04)
                 XY = lambda a, r: (math.cos(a) * r * 1.06, -.2 + math.sin(a) * r * 1.12)
                 pts += [XY(a_ - da * .98, r0), XY(a_ - da * .8 + hook * .2, r0 + (r1 - r0) * .55), XY(a_ - da * .3 + hook * .7, r1 - .06), XY(a_ + hook * 1.05, r1), XY(a_ + da * .35 + hook * .95, r1 - .2), XY(a_ + da * .7 + hook * .5, r0 + (r1 - r0) * .45)]
                 creases.append((XY(a_ - da * .2, r0 - .25), XY(a_ + hook * .5, r0 + (r1 - r0) * .45), XY(a_ + hook * .95, r1 - .25)))
-            pts = [(-.9, .78), (-1.5, .5)] + pts + [(1.5, .5), (.9, .78)]
+            pts = [(-.86, .72), (-1.32, .46)] + pts + [(1.32, .46), (.86, .72)]
             mass = spline(pts, n=7); inked(hairl, mass, HAIR, w=.055, heavy=(.03, .03)); shade(hairl, mass, .12, tone=(.8, .75, .98))
             for cr in creases: clip_paint(hairl, mass, lambda d_, l, cr=cr: d_.line(spline(list(cr), n=8, closed=False), fill=LAV, width=int(.035 * R)))
-            for k, (x_, y_, r_) in enumerate(((-1.2, -1.0, .22), (-.45, -1.75, .24), (.5, -1.8, .24), (1.25, -1.05, .22), (0, -1.3, .18))):
+            for k, (x_, y_, r_) in enumerate(((-1.1, -.95, .2), (-.42, -1.5, .22), (.48, -1.55, .22), (1.15, -1.0, .2))):
                 clip_paint(hairl, mass, lambda d_, l, x_=x_, y_=y_, r_=r_, k=k: d_.line(spline([(x_ + r_ * math.cos(t_ * .6 + k) * (1 - t_ / 17), y_ + r_ * math.sin(t_ * .6 + k) * (1 - t_ / 17)) for t_ in range(17)], n=3, closed=False), fill=LAVD, width=int(.03 * R)))
             if RIG: HAIRL[0] = hairl
         else:                                   # the donut-guy video's mop (op01): a round mass of black spikes radiating all round the head, no hat on it
@@ -1179,13 +1179,14 @@ def rubber_kid(white=False, old=False):
     def hair_cap(hl):                           # white form: the front of the hair. Flame locks sweep from a centre part over the forehead and
         # temples and run straight into the big mass behind: same white, no edge where it leaves the head, no hood shape
         d_ = ImageDraw.Draw(hl); SKSH = (212, 160, 122, 255); head = blob(0, .02, 1.0, 1.03, HEAD_WOB)
-        tips = [(.98, -.02, .2), (.62, -.36, .26), (.24, -.46, .24), (-.1, -.3, .3), (-.5, -.44, .24), (-.84, -.3, .24), (-1.02, 0, .16)]      # (x, y of each lock's tip, its width), right to left
+        tips = [(.97, -.24, .18), (.62, -.58, .24), (.24, -.68, .22), (-.1, -.54, .28), (-.5, -.66, .22), (-.84, -.52, .22), (-1.0, -.22, .15)]      # (x, y of each lock's tip, its width), right to left
         def fringe(dy=0.0):
-            pts = [(-1.2, -.3), (-1.34, -.8), (-1.05, -1.36), (-.4, -1.6), (.4, -1.6), (1.05, -1.36), (1.34, -.8), (1.2, -.3)]
+            pts = [(-1.2, -.3), (-1.3, -.8), (-.98, -1.2), (-.4, -1.32), (.4, -1.32), (.98, -1.2), (1.3, -.8), (1.2, -.3)]
             for k, (tx, ty, w_) in enumerate(tips):
                 pts += [(tx + w_ * .9, ty - .34 + dy), (tx + w_ * .25, ty - .1 + dy), (tx, ty + dy), (tx - w_ * .55, ty - .26 + dy)]
             return spline(pts, n=5)
         clip_paint(hl, head, lambda dd, l: dd.polygon(fringe(.09), fill=SKSH))          # the hair's soft shadow on his forehead
+        if RIG: hl = FRINGEL[0] = layer(); d_ = ImageDraw.Draw(hl)                       # rig: the locks are their own card in front of the face (no head outline under them)
         cp = fringe(); fill(hl, cp, HAIR)
         for k, (tx, ty, w_) in enumerate(tips):         # each lock: a thin plum edge along its lower side only where it lies on the face, a lavender crease running up into the hair
             edge = spline([(tx + w_ * .9, ty - .34), (tx + w_ * .25, ty - .1), (tx, ty), (tx - w_ * .55, ty - .26)], n=8, closed=False)
@@ -1194,8 +1195,10 @@ def rubber_kid(white=False, old=False):
         for k, (x_, y_, r_) in enumerate(((-.55, -1.05, .17), (.15, -1.2, .19), (.8, -.95, .16))):
             d_.line(spline([(x_ + r_ * math.cos(t_ * .6 + k) * (1 - t_ / 17), y_ + r_ * math.sin(t_ * .6 + k) * (1 - t_ / 17)) for t_ in range(17)], n=3, closed=False), fill=LAVD, width=int(.026 * R))
     hshape = blob(0, .06, .88, 1.08, ((4, .05, math.pi), (2, .05, 0))) if old else None
-    hl = g_head(img, SK, 'kind', back=back, front=front, face_extra=extra, hat=hair_cap if white else (straw_hat() if old else None), shape=hshape)
-    g_place_head(img, hl, HS=.84, DY=.2)
+    hl = g_head(img, SK, 'kind', back=back, front=front, face_extra=extra, hat=hair_cap if white else (straw_hat() if old else None), shape=hshape,
+                **(dict(shade_k=.16, tone=(.86, .74, .74)) if not old else {}))
+    HSW, DYW = (.84, .2) if old else (1.0, .04)          # a bigger chibi head (base and awakened forms), chin still on the collar
+    g_place_head(img, hl, HS=HSW, DY=DYW)
     if RIG and white:                           # the white smoke band: up from behind both hips, round behind his head, scalloped like cloud, lavender underneath
         sm = layer(); cxs, cys = bx, top + .55
         def band(u, g=0.0):
@@ -1220,7 +1223,10 @@ def rubber_kid(white=False, old=False):
             tl = spline([(bx + .5, top + 1.78), (bx + .68, top + 1.78), (bx + .72, top + 2.25), (bx + .56, top + 2.3)], n=6); inked(sl, tl, SASH, w=.03)
         EXTRA['sash'] = sl
     if RIG and white and HAIRL[0] is not None:   # the hair card, scaled and placed exactly like the head
-        HS_, DY_ = .84, .2; h2 = HAIRL[0].resize((int(W * HS_), int(H * HS_)), Image.LANCZOS); out = layer(); out.alpha_composite(h2, (int(CX - CX * HS_), int(CY - CY * HS_ + DY_ * R))); EXTRA['hair'] = out
+        HS_, DY_ = HSW, DYW
+        for nm_, L_ in (('hair', HAIRL[0]), ('fringe', FRINGEL[0])):
+            if L_ is None: continue
+            h2 = L_.resize((int(W * HS_), int(H * HS_)), Image.LANCZOS); out = layer(); out.alpha_composite(h2, (int(CX - CX * HS_), int(CY - CY * HS_ + DY_ * R))); EXTRA[nm_] = out
     return img
 
 def fish_knight(look='casual'):

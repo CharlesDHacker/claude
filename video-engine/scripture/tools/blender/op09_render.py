@@ -1231,8 +1231,8 @@ RIGS = {
  'fishKnightUnd': dict(bx=.06, hw=.74, sleeve=LIN((84, 88, 108)), leg=LIN((84, 88, 108)), skin=LIN((70, 136, 226)), shoe=LIN((52, 54, 70)), wide=1.1, hand_k=1.1, kael_eyes=1, lid_k=.12, eye_dx=.3, one_eye=-1, eye_col=(.03, .03, .05), slit=1, grin_smile=1, fangs=1, teeth_col=(1.0, .82, .25), mouth_w=.62, facemap={'neutral': 'grin', 'kind': 'grin', 'happy': 'grin'}, arm_w=1.05, leg_w=1.1, leg_len=.9),
  'warden': dict(bx=.06, hw=.86, sleeve=LIN((38, 38, 54)), leg=LIN((30, 30, 44)), skin=LIN((176, 190, 212)), shoe=LIN((20, 18, 26)), wide=1.35, hand_k=1.25,
                 cuffs=(((206, 208, 220), .9, 1.3, .22), ((140, 40, 66), .9, 1.3, 1.0))),   # OP11 poison warden: black sleeves, a maroon armband, grey cuffs, blue-grey hands
- 'rubberKid': dict(shorts=((48, 94, 200), .72, 1.8, (196, 196, 236)), kael_eyes=1, lid_k=.12, eye_dx=.33, arc_eyes=1, grin_smile=1, mouth_w=.62, facemap={'happy': 'grin', 'kind': 'grin'}, arm_w=1.12, leg_w=1.2, hand_k=1.12,  leg_len=.99, bx=.06, hw=.72, sleeve=LIN((240, 196, 150)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.0, hip_w=.4, fw=.5),   # OP12 rubber hero: bare arms and shins, sandals
- 'rubberWhite': dict(arc_eyes=1, grin_smile=1, kael_eyes=1, lid_k=.12, eye_dx=.33, ringeye=(214, 48, 66), short_sleeve=1, cuffs=(((252, 252, 255), .9, 1.14, .96),), arm_w=1.12, leg_w=1.2, hand_k=1.12, facemap={'neutral': 'grin', 'kind': 'grin', 'happy': 'grin', 'bored': 'cocky', 'angry': 'effort', 'rage': 'effort', 'alert': 'wow'}, mouth_w=.66,  leg_len=.99, bx=.06, hw=.72, sleeve=LIN((250, 250, 254)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.0, hip_w=.4, fw=.5, jelly=1, hose=1, shorts=((252, 252, 255), .72, 1.8, (222, 214, 252))),        # the awakened form: white sleeves with a puffy cloud cuff
+ 'rubberKid': dict(head_s=1.0, head_dy=.04, eye_k=1.2, eye_y=.04, shorts=((48, 94, 200), .72, 1.8, (196, 196, 236)), kael_eyes=1, lid_k=.12, eye_dx=.33, arc_eyes=1, grin_smile=1, mouth_w=.62, facemap={'happy': 'grin', 'kind': 'grin'}, arm_w=1.12, leg_w=1.2, hand_k=1.12,  leg_len=.99, bx=.06, hw=.72, sleeve=LIN((240, 196, 150)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.0, hip_w=.4, fw=.5),   # OP12 rubber hero: bare arms and shins, sandals
+ 'rubberWhite': dict(head_s=1.0, head_dy=.04, eye_k=1.26, eye_y=.06, grin_h=1.45, open_k=1.7, arc_eyes=1, grin_smile=1, kael_eyes=1, lid_k=.12, eye_dx=.4, ringeye=(214, 48, 66), short_sleeve=1, cuffs=(((252, 252, 255), .9, 1.14, .96),), arm_w=1.12, leg_w=1.2, hand_k=1.12, facemap={'neutral': 'grin', 'kind': 'grin', 'happy': 'joy', 'bored': 'cocky', 'angry': 'effort', 'rage': 'effort', 'alert': 'wow'}, mouth_w=.92,  leg_len=.99, bx=.06, hw=.72, sleeve=LIN((250, 250, 254)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.0, hip_w=.4, fw=.5, jelly=1, hose=1, shorts=((252, 252, 255), .72, 1.8, (222, 214, 252))),        # the awakened form: white sleeves with a puffy cloud cuff
  'rubberOld': dict(shorts=((84, 102, 158), .72, 1.8, (196, 196, 220)), brow_w=0.26, brow_h=.07,  leg_len=.97, bx=.06, hw=.6, hip_w=.4, fw=.42, sleeve=LIN((222, 186, 156)), leg=LIN((222, 186, 156)), skin=LIN((222, 186, 156)), shoe=LIN((150, 108, 66)), hip_y=3.0, arm_len=.92),
  'dragonEmp': dict(brow_w=0.4, bx=.06, hw=1.12, hip_y=3.95, leg_len=.55, sleeve=LIN((214, 166, 128)), sleeve_r=LIN((196, 62, 44)), leg=LIN((74, 84, 78)), skin=LIN((214, 166, 128)), shoe=LIN((20, 18, 24)), wide=1.6, hand_k=1.4, hip_w=.5, fw=.55, sh_y=1.0,
                 cuffs=(((24, 22, 30), .9, 1.35, .2), ((210, 180, 60), 1.1, 1.0, .27))),      # the dragon emperor: bare arms (the left in red scale tattoo), black spiked wristbands with a gold edge
@@ -1423,6 +1423,7 @@ FACES = {
  'effort': dict(eo=.74, sl=8, by=-.05, ba=17, ms=.3, mo=0, mt=1, pw=1.0),       # straining: brows down, eyes narrowed, teeth gritted
  'wow': dict(eo=1.06, sl=0, by=.13, ba=-7, ms=.5, mo=.55, mt=0, pw=1.0),          # delighted surprise: eyes wide, small pupils, mouth open
  'cocky': dict(eo=.6, sl=6, by=-.02, ba=10, ms=.9, mo=0, mt=0, pw=1.0),          # a low-lidded smirk before he shows off
+ 'joy': dict(eo=.12, sl=0, by=.1, ba=-8, ms=1.0, mo=.9, mt=1, pw=1.0),        # laughing: eyes squeezed into joy arcs over the huge open grin
  'grin': dict(eo=1.0, sl=0, by=.06, ba=-5, ms=1.0, mo=.75, mt=1, pw=1.3),     # eyes squeezed into joy arcs over the big open grin     # the awakened form's wide toothy grin
 }
 DEFFACE = {'fishKnight': 'grin', 'fishKnightArm': 'grin', 'fishKnightUnd': 'grin', 'rubberKid': 'happy', 'rubberWhite': 'grin', 'rubberOld': 'bored', 'dragonEmp': 'angry', 'warden': 'angry', 'surgeon': 'smug', 'cloneShark': 'angry', 'cloneHawk': 'bored', 'cloneSnake': 'smug', 'cloneBear': 'neutral', 'genius': 'happy', 'iceAdm': 'bored', 'iceAdm_nap': 'sleep', 'magmaAdm': 'angry', 'fleetAdm': 'kind', 'marine': 'alert'}
@@ -1495,6 +1496,8 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
     sash = quad_obj('sash', body_look + '_sash', card_mat(body_look + '_sash', False)[0], hip, pl, .0068, mx) if (R.get('shorts') and os.path.exists(os.path.join(CARD, body_look + '_sash.json'))) else None      # in front of the shorts legs
     if os.path.exists(os.path.join(CARD, look + '_rig_hair.json')) and not face:      # flowing hair card behind the head
         hair_card(look + '_rig_hair', card_mat(look + '_rig_hair', False)[0], neck, head, nfr, mx)
+    if os.path.exists(os.path.join(CARD, look + '_rig_fringe.json')) and not face and not SIL:      # the front locks: over the face skin, under the eyes and brows, no outline of their own
+        hair_card(look + '_rig_fringe', card_mat(look + '_rig_fringe', False)[0], neck, head, nfr, mx, amp=.012, z=.0004)
     if os.path.exists(os.path.join(CARD, look + '_rig_smoke.json')) and not face and not SIL:   # the smoke band floating behind him, always drifting
         hair_card(look + '_rig_smoke', card_mat(look + '_rig_smoke', False)[0], (0, 0), pl, nfr, mx, nx=22, ny=22, amp=.045, z=-.004, pin=False, speed=.7)
     tw = quad_obj('twin', body_look, bm_, (0, 0), None, 0); tw.visible_shadow = True; tw.rotation_euler = (math.radians(90), 0, -math.atan2(-key_dir.x, -key_dir.y))
@@ -1562,11 +1565,12 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
         for ex_ in (-.27, .27):
             for o_ in disc_obj('eye', .075 * U, .035 * U, eg, eg, head, .0004): o_.location.x, o_.location.y = HP(ex_, -.02)
     elif not R.get('painted_face'):     # the acting face (a creator-style head carries its own painted face for now)
-        white, mdark = emit_mat('eyewhite', (.97, .95, .9), .95), emit_mat('mouthdark', (.32, .04, .07), .9); EY = .03 if look == 'fleetAdm' else -.02
+        white, mdark = emit_mat('eyewhite', (.97, .95, .9), .95), emit_mat('mouthdark', (.32, .04, .07), .9); EY = .03 if look == 'fleetAdm' else R.get('eye_y', -.02)
         EDX = R.get('eye_dx', .27); eyes = [] if look == 'iceAdm_nap' else ([(.5, -.04, -1)] if face else [(-EDX, EY, -1), (EDX, EY, 1)])       # (x, y, which end of the lid is the inner one)
         if R.get('one_eye') and not face: eyes = [e for e in eyes if e[2] != R['one_eye']]          # the other eye is under a painted eyepatch
         sclera = emit_mat('sclera', R['eye_col'], .95) if R.get('eye_col') else white                 # a coloured eye (the fish knight's yellow eye)
         FR = dict(eyes=[], mouth=(.67, .5, .3) if face else (0, .49, R.get('mouth_w', .4)))
+        su0_ = su; su = su0_ * R.get('eye_k', 1.0)          # eye_k: bigger eyes, lids, joy arcs (a goofier face)
         for (ex_, ey_, e_) in eyes:
             FEM = R.get('fem'); ek = 1.1 if FEM else 1.0
             IR = R.get('iris'); ik = 1.35 if IR else 1.0
@@ -1617,16 +1621,20 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
             if R.get('arc_eyes'):     # the creator's laughing eyes: a thick upturned arc (eyes squeezed shut with joy)
                 ap = [(math.cos(math.radians(12 + 156 * k / 16)) * .19 * su, math.sin(math.radians(12 + 156 * k / 16)) * .15 * su - .07 * su) for k in range(17)]
                 arc = ribbon_obj('joyarc', ap, [(.008 + .034 * math.sin(k / 16 * math.pi) ** .7) * su for k in range(17)], inkm, head, .0012); arc.location.x, arc.location.y = HP(ex_, ey_)
-            FR['eyes'].append(dict(c=HP(ex_, ey_), e=e_, dsc=dsc, pu=pu, lid=lid, br=br, by=HP(ex_, ey_ - .37)[1], arc=arc, ll=ll))
+            FR['eyes'].append(dict(c=HP(ex_, ey_), e=e_, dsc=dsc, pu=pu, lid=lid, br=br, by=HP(ex_, ey_ - .37 * R.get('eye_k', 1.0))[1], arc=arc, ll=ll))
+        FR['sue'] = su; su = su0_
         mxp, myp, mw = FR['mouth']; FR['mc'] = HP(mxp, myp); FR['mw'] = mw * su
         if R.get('fem'): FR['mw'] = mw * su * .7
-        FR['line'] = curve('mouth', emit_mat('lips', (.55, .12, .18), 1) if R.get('fem') else inkm, .03 * su, .0008, head, 5); FR['open'] = disc_obj('mopen', .19 * su, .17 * su, mdark, inkm, head, .0008)
+        FR['line'] = curve('mouth', emit_mat('lips', (.55, .12, .18), 1) if R.get('fem') else inkm, .03 * su, .0008, head, 5); FR['open'] = disc_obj('mopen', .19 * su * R.get('open_k', 1.0), .17 * su * R.get('open_k', 1.0), mdark, inkm, head, .0008)
+        if R.get('open_k'):                      # a cartoon open mouth: a tongue in the bottom of it
+            ok_ = R['open_k']; tq_ = disc_obj('otongue', .11 * su * ok_, .06 * su * ok_, emit_mat('tongue', (.95, .42, .5), .95), emit_mat('tongue', (.95, .42, .5), .95), FR['open'][-1], .0001)
+            for o_ in tq_: o_.location.y = -.085 * su * ok_
         tg = bpy.data.objects.new('teeth', None); sc.collection.objects.link(tg); tg.parent = head; tg.location = (*FR['mc'], .0009); FR['teeth'] = tg
         if R.get('grin_smile'):                  # a huge open laughing grin: a D-shaped mouth, a row of top teeth, a tongue
             def dshape(nm, sx_, sy_, mat_, z_, top=.07, dip=.05):
                 bm = bmesh.new(); pts = [((u / 10) * sx_, top * su - dip * su * (u / 10) ** 2) for u in range(-10, 11)] + [(math.sin(a_) * sx_, top * su - dip * su - sy_ * math.cos(a_) * .9) for a_ in [math.pi / 2 - k * math.pi / 16 for k in range(1, 16)]]
                 bm.faces.new([bm.verts.new((x_, y_, 0)) for x_, y_ in pts]); o_ = _mesh_obj(nm, bm, (0, 0, z_), mat_); o_.parent = tg; o_.visible_shadow = False; return o_
-            dshape('gb', mw * su * .62, .3 * su, inkm, 0); dshape('gr', mw * su * .55, .25 * su, emit_mat('mouthred', (.62, .08, .14), .95), .0001)
+            GH = R.get('grin_h', 1.0); dshape('gb', mw * su * .62, .3 * su * GH, inkm, 0); dshape('gr', mw * su * .55, .25 * su * GH, emit_mat('mouthred', (.62, .08, .14), .95), .0001)
             tmat = emit_mat('teethcol', R['teeth_col'], .95) if R.get('teeth_col') else white
             dshape('gt', mw * su * .55, .07 * su, tmat, .0002, top=.055, dip=.04)
             if R.get('fangs'):                     # two big fangs jutting UP from the lower jaw (an underbite), over the mouth's top edge
@@ -1634,7 +1642,7 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
                     for k_f, (g_f, m_f) in enumerate(((.022 * su, inkm), (0, tmat))):
                         bm = bmesh.new(); bm.faces.new([bm.verts.new(v) for v in ((s_f * mw * su * .3 - .05 * su - g_f, -.2 * su - g_f, 0), (s_f * mw * su * .3 + .05 * su + g_f, -.2 * su - g_f, 0), (s_f * mw * su * .3, .1 * su + g_f, 0))])
                         o_f = _mesh_obj('fang', bm, (0, 0, .0004 + .0001 * k_f), m_f); o_f.parent = tg; o_f.visible_shadow = False
-            tq = disc_obj('tongue', mw * su * .26, .09 * su, emit_mat('tongue', (.95, .42, .5), .95), inkm, tg, .0002); [setattr(o_.location, 'y', -.16 * su) for o_ in tq]
+            tq = disc_obj('tongue', mw * su * .26, .09 * su, emit_mat('tongue', (.95, .42, .5), .95), inkm, tg, .0002); [setattr(o_.location, 'y', -.16 * su * R.get('grin_h', 1.0)) for o_ in tq]
             gg = bpy.data.objects.new('grit', None); sc.collection.objects.link(gg); gg.parent = head; gg.location = (*FR['mc'], .0009); FR['grit'] = gg      # clenched teeth for effort and pain (the grin is for joy)
             for nm_, sx_, sy_, mat_, z_, tp_ in (('gtb', mw * su * .6, .2 * su, inkm, 0, .075), ('gtw', mw * su * .53, .13 * su, white, .0001, .05)):      # the same D mouth as the grin, clamped nearly shut: a wide strip of teeth
                 o_ = dshape(nm_, sx_, sy_, mat_, z_, top=tp_, dip=.035); o_.parent = gg
@@ -1794,20 +1802,21 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
             fo.keyframe_insert('location', frame=f); fo.keyframe_insert('rotation_euler', frame=f)
         if FR:                                                                                  # pose the face
             fc = face_at(facts, t, dface, seed); op = max(.05, fc['eo']); tsh = TN * .12 * su * mx; fc['lx'] += .9 * TN
+            sue = FR.get('sue', su)
             for E_ in FR['eyes']:
-                cx_, cy_ = E_['c']; e_ = E_['e'] * mx; cx_ += tsh - (.035 * su * mx * TN if e_ * TN * mx > 0 else 0)
+                cx_, cy_ = E_['c']; e_ = E_['e'] * mx; cx_ += tsh - (.035 * sue * mx * TN if e_ * TN * mx > 0 else 0)
                 pv = max(0.0, act_env(acts, 'pop', t, .1, .8, .2))                       # cartoon eyes: shoot out of the head on springs, huge
-                ox_, oy_, gk = e_ * .22 * su * pv, .32 * su * pv, 1 + 2.3 * pv; op_ = op if pv < .05 else 1.0
+                ox_, oy_, gk = e_ * .22 * sue * pv, .32 * sue * pv, 1 + 2.3 * pv; op_ = op if pv < .05 else 1.0
                 for k_o, o in enumerate(E_['dsc']):         # ink and white keep their own depth (coplanar they z-fight into grey streaks)
                     o.location.x, o.location.y = cx_ + ox_, cy_ + oy_; o.location.z = .0006 + .0002 * k_o + .01 * pv; o.scale = (gk, op_ * gk, 1); o.keyframe_insert('scale', frame=f); o.keyframe_insert('location', frame=f)
-                for o in E_['pu']: o.location.x, o.location.y = cx_ + fc['lx'] * .05 * su * mx + (.03 * su * mx if face else 0), cy_ + fc['ly'] * .04 * su - .02 * su * op + oy_; o.location.x += ox_; o.location.z = .001 + .0002 * E_['pu'].index(o) + .0102 * pv; o.scale = (fc['pw'] * (1 + 1.6 * pv), fc['pw'] * (1 + 1.6 * pv) * min(1, op * 1.4), 1); o.keyframe_insert('location', frame=f); o.keyframe_insert('scale', frame=f)
+                for o in E_['pu']: o.location.x, o.location.y = cx_ + fc['lx'] * .05 * sue * mx + (.03 * sue * mx if face else 0), cy_ + fc['ly'] * .04 * sue - .02 * sue * op + oy_; o.location.x += ox_; o.location.z = .001 + .0002 * E_['pu'].index(o) + .0102 * pv; o.scale = (fc['pw'] * (1 + 1.6 * pv), fc['pw'] * (1 + 1.6 * pv) * min(1, op * 1.4), 1); o.keyframe_insert('location', frame=f); o.keyframe_insert('scale', frame=f)
                 if E_.get('arc') is not None:
                     shut = op < .3; E_['arc'].scale = (1, 1, 1) if shut else (0, 0, 0); E_['arc'].keyframe_insert('scale', frame=f)
                     for o in E_['pu'] + E_['dsc']: o.scale = (0, 0, 0) if shut else o.scale; o.keyframe_insert('scale', frame=f)
                     for o in ([E_['ll']] if E_.get('ll') is not None else []): o.scale = (0, 0, 0) if shut else (1, 1, 1); o.keyframe_insert('scale', frame=f)
                 if E_.get('arc') is not None: E_['lid'].scale = (0, 0, 0) if op < .3 else (1, 1, 1); E_['lid'].keyframe_insert('scale', frame=f)
-                lid = E_['lid']; lid.location.x, lid.location.y = cx_, cy_ + R.get('lid_k', .168) * su * op - .01 * su; lid.rotation_euler[2] = math.radians(fc['sl']) * e_; lid.keyframe_insert('location', frame=f); lid.keyframe_insert('rotation_euler', frame=f)
-                br = E_['br']; br.location.x, br.location.y = cx_, E_['by'] + fc['by'] * su + (.05 * su if (dface == 'smug' and E_['e'] > 0) else 0); br.rotation_euler[2] = math.radians(fc['ba']) * e_; br.keyframe_insert('location', frame=f); br.keyframe_insert('rotation_euler', frame=f)
+                lid = E_['lid']; lid.location.x, lid.location.y = cx_, cy_ + R.get('lid_k', .168) * sue * op - .01 * sue; lid.rotation_euler[2] = math.radians(fc['sl']) * e_; lid.keyframe_insert('location', frame=f); lid.keyframe_insert('rotation_euler', frame=f)
+                br = E_['br']; br.location.x, br.location.y = cx_, E_['by'] + fc['by'] * sue + (.05 * sue if (dface == 'smug' and E_['e'] > 0) else 0); br.rotation_euler[2] = math.radians(fc['ba']) * e_; br.keyframe_insert('location', frame=f); br.keyframe_insert('rotation_euler', frame=f)
             jd = max(0.0, act_env(acts, 'jaw', t, .12, .8, .25)) + .7 * max(0.0, act_env(acts, 'pop', t, .1, .8, .2))   # jaw drops to the floor
             if jd > .02: fc = dict(fc, mo=max(fc['mo'], 1.0 + 2.2 * jd), mt=0)
             mcx, mcy = FR['mc']; mcx += tsh * .9; mw_ = FR['mw']; opened = fc['mo'] > .08; teeth = fc['mt'] > .5
