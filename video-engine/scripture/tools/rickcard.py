@@ -1122,7 +1122,7 @@ def rubber_kid(white=False, old=False):
             d.line([P(bx + .6, top + 1.84), P(bx + .64, top + 2.22)], fill=SASHD, width=int(.02 * R))
     R_ = [(.92, -.02), (1.1, .3), (1.04, .9), (.9, 1.42), (1.0, 1.86), (1.24, bh - .12), (1.16, bh + .02)]      # right side, top to hem: shoulder, chest, waist, hip, shorts flaring to the hem
     crotch = [(bx + .17, top + bh + .02), (bx + .05, top + bh - .55), (bx - .05, top + bh - .55), (bx - .17, top + bh + .02)]
-    if white and RIG:      # rigged white form: only the seat of the shorts is on the body; each shorts leg is a tube on the thigh (RIGS 'shorts'), so bent knees take the shorts along
+    if RIG:      # rigged (every form): only the seat of the shorts is on the body; each shorts leg is a tube on the thigh (RIGS 'shorts'), so bent knees take the shorts along
         R_ = [(.92, -.02), (1.1, .3), (1.04, .9), (.9, 1.42), (1.0, 1.86), (1.06, 2.3), (.96, 2.52)]
         crotch = [(bx + .3, top + 2.58), (bx + .06, top + 2.44), (bx - .06, top + 2.44), (bx - .3, top + 2.58)]
     shape = spline([(bx, top - .04)] + [(bx + hw * x_, top + y_) for x_, y_ in R_] + crotch
@@ -1211,11 +1211,13 @@ def rubber_kid(white=False, old=False):
             (ox, oy), (ix, iy) = band(.08 + k * .084); cx, cy, r_ = ox * .6 + ix * .4, oy * .6 + iy * .4, .11
             dsm.line(spline([(cx + r_ * math.cos(t_ * .62 + k) * (1 - t_ / 15), cy + r_ * math.sin(t_ * .62 + k) * (1 - t_ / 15)) for t_ in range(15)], n=3, closed=False), fill=(176, 164, 226, 255), width=int(.022 * R))
         # EXTRA['smoke'] = sm      (tried: behind the hair it merged into one white blob; the smoke is a scene effect instead)
-    if RIG and white:                            # the sash on its own card in front of the shorts legs, so their tops tuck under it with no seam
+    if RIG:                                      # the sash on its own card in front of the shorts legs, so their tops tuck under it with no seam
         sl = layer(); band = spline([(bx - hw * .9, top + 1.4), (bx, top + 1.37), (bx + hw * .92, top + 1.36), (bx + hw * 1.02, top + 1.88), (bx, top + 1.9), (bx - hw * 1.02, top + 1.92)], n=6)
         inked(sl, band, SASH, w=.04, heavy=(.02, .02)); shade(sl, band, .25, tone=(.7, .62, .86))
         clip_paint(sl, band, lambda d_, l: [d_.line(spline([(bx - .8, top + 1.5 + j * .12), (bx, top + 1.48 + j * .13), (bx + .8, top + 1.46 + j * .12)], n=6, closed=False), fill=SASHD, width=int(.022 * R)) for j in range(3)])
         kn = blob(bx + .56, top + 1.64, .17, .2, ((3, .08, 1),)); inked(sl, kn, SASHD, w=.03); ImageDraw.Draw(sl).arc([P(bx + .44, top + 1.5), P(bx + .68, top + 1.78)], 200, 340, fill=SASH, width=int(.03 * R))
+        if not white:                            # the base sash's short tail hanging from the knot
+            tl = spline([(bx + .5, top + 1.78), (bx + .68, top + 1.78), (bx + .72, top + 2.25), (bx + .56, top + 2.3)], n=6); inked(sl, tl, SASH, w=.03)
         EXTRA['sash'] = sl
     if RIG and white and HAIRL[0] is not None:   # the hair card, scaled and placed exactly like the head
         HS_, DY_ = .84, .2; h2 = HAIRL[0].resize((int(W * HS_), int(H * HS_)), Image.LANCZOS); out = layer(); out.alpha_composite(h2, (int(CX - CX * HS_), int(CY - CY * HS_ + DY_ * R))); EXTRA['hair'] = out
