@@ -1223,6 +1223,78 @@ def rubber_kid(white=False, old=False):
         HS_, DY_ = .84, .2; h2 = HAIRL[0].resize((int(W * HS_), int(H * HS_)), Image.LANCZOS); out = layer(); out.alpha_composite(h2, (int(CX - CX * HS_), int(CY - CY * HS_ + DY_ * R))); EXTRA['hair'] = out
     return img
 
+def fish_knight(look='casual'):
+    """The fish knight (UT01), from the official art in docs/ref/ut01/: bright blue skin, red fins on both sides of the head,
+    a tall red ponytail tied high with bangs swept to one side, a black eyepatch over her right eye (screen left), one yellow
+    slit eye and a fanged underbite grin (both from the rig: RIGS one_eye, eye_col, slit, fangs). look: 'casual' (black tank
+    top, blue jeans, red boots), 'armour' (dark plate, big round shoulder plates, heart emblem, spear) or 'undying' (spiked
+    armour, white heart, trident-spiked hair, no eyepatch: the empty socket shoots a spear of light, the body drips)."""
+    img = layer(); bx, top = .06, .8; arm = look in ('armour', 'undying'); und = look == 'undying'
+    BLUE = (70, 136, 226, 255); RED, REDD, REDL = (222, 52, 70, 255), (160, 26, 46, 255), (250, 118, 126, 255)
+    FIN, FIND = (238, 96, 112, 255), (178, 46, 68, 255); BLK = (34, 30, 44, 255)
+    STEEL, STEELD, STEELL = (84, 88, 108, 255), (52, 54, 70, 255), (150, 156, 182, 255)
+    JEAN = (58, 92, 176, 255); hw = .74 if arm else .62
+    if arm:                                    # big rounded shoulder plates, behind the head line, standing out past the torso
+        for s_ in (-1, 1):
+            pd = spline([(bx + s_ * .2, top + .02), (bx + s_ * .78, top - .22), (bx + s_ * 1.22, top + .18), (bx + s_ * 1.12, top + .7), (bx + s_ * .62, top + .62)], n=10)
+            inked(img, pd, STEEL); shade(img, pd, .2, tone=(.7, .68, .86))
+            clip_paint(img, pd, lambda d, l, s_=s_: d.line(spline([(bx + s_ * .45, top - .04), (bx + s_ * .86, top - .12), (bx + s_ * 1.1, top + .25)], n=8, closed=False), fill=STEELL, width=int(.05 * R)))
+            if und:
+                for k in range(3):
+                    sp = [(bx + s_ * (.62 + k * .2), top - .12 + k * .06), (bx + s_ * (.74 + k * .26), top - .62 + k * .1), (bx + s_ * (.86 + k * .2), top - .02 + k * .08)]
+                    inked(img, spline(sp, n=3), STEELL, w=.03, heavy=(.01, .01))
+    def det(d, l):
+        if arm:
+            d.polygon(spline([(bx + .05, top - .1), (bx + 1.2, top - .1), (bx + 1.2, top + 2.6), (bx + .05, top + 2.6)], n=4), fill=STEELD)      # the shadow side of the plate
+            for k in range(3): d.line([P(bx - 1, top + 1.5 + k * .2), P(bx + 1, top + 1.5 + k * .2)], fill=(40, 42, 56, 255), width=int(.03 * R))   # waist plates
+            heart = spline([(bx, top + 1.1), (bx - .42, top + .64), (bx - .3, top + .36), (bx, top + .5), (bx + .3, top + .36), (bx + .42, top + .64)], n=8)
+            if und: d.polygon(heart, fill=(255, 255, 255, 255)); d.line(heart + [heart[0]], fill=INK, width=int(.03 * R))
+            else: d.line(heart + [heart[0]], fill=STEELL, width=int(.05 * R))
+            d.rectangle([P(bx - 1, top + 1.95), P(bx + 1, top + 2.1)], fill=(40, 34, 40, 255))
+            if und:                            # determination melting through the armour
+                for x_, ln_ in ((-.42, .5), (-.1, .8), (.3, .45)): d.polygon(spline([(bx + x_ - .05, top + 1.2), (bx + x_ + .05, top + 1.2), (bx + x_ + .05, top + 1.2 + ln_), (bx + x_, top + 1.28 + ln_), (bx + x_ - .05, top + 1.2 + ln_)], n=4), fill=(46, 96, 190, 255))
+        else:
+            d.polygon(spline([(bx - .42, top - .1), (bx + .42, top - .1), (bx + .3, top + .2), (bx, top + .3), (bx - .3, top + .2)], n=8), fill=BLUE)   # the scoop neck of the tank top
+            for s_ in (-1, 1): d.polygon(spline([(bx + s_ * .42, top - .1), (bx + s_ * .74, top - .1), (bx + s_ * .74, top + .2), (bx + s_ * .55, top + .16)], n=4), fill=BLUE)   # bare shoulders
+            d.polygon(spline([(bx + .05, top + .1), (bx + 1.1, top + .1), (bx + 1.1, top + 1.5), (bx + .05, top + 1.5)], n=4), fill=(20, 18, 28, 255))       # the shadow side of the top
+            d.rectangle([P(bx - 1, top + 1.42), P(bx + 1, top + 2.4)], fill=JEAN)                                                                         # jeans from the hips
+            d.rectangle([P(bx - 1, top + 1.42), P(bx + 1, top + 1.54)], fill=(36, 60, 128, 255))
+            d.line([P(bx + .02, top + 1.54), P(bx + .02, top + 2.4)], fill=(36, 60, 128, 255), width=int(.03 * R))
+    g_body(img, STEEL if arm else BLK, bx=bx, top=top, bh=2.3, hw=hw, detail=det, tone=(.7, .66, .86))
+    def back(hl):
+        if und:                                # hair spiked up like a trident
+            for x_, h_ in ((-.55, -2.1), (0, -2.55), (.55, -2.1)):
+                inked(hl, spline([(x_ - .3, -.6), (x_ * 1.2, h_), (x_ + .3, -.6)], n=4), RED, w=.05, heavy=(.02, .02))
+            tail = spline([(.2, -.9), (1.0, -1.25), (1.9, -1.0), (2.3, -.4), (1.6, -.7), (.5, -.4)], n=8); inked(hl, tail, RED, w=.05, heavy=(.02, .02))
+        else:                                  # the tall ponytail: up from the crown, arching over to her left and falling
+            tail = spline([(-.1, -.85), (.05, -1.65), (.55, -2.25), (1.3, -2.25), (1.85, -1.7), (2.0, -.9), (1.85, -.25), (1.6, -.85), (1.38, -1.55), (.9, -1.82), (.45, -1.55), (.42, -.85)], n=10)
+            inked(hl, tail, RED, w=.055, heavy=(.03, .03)); shade(hl, tail, .2, tone=(.72, .6, .78))
+            clip_paint(hl, tail, lambda d, l: [d.line(spline([(.15 + k * .1, -1.3 - k * .12), (.8, -2.0 + k * .1), (1.55 + k * .05, -1.6 + k * .2)], n=8, closed=False), fill=REDD, width=int(.03 * R)) for k in range(3)])
+            clip_paint(hl, tail, lambda d, l: d.line(spline([(.25, -1.8), (.9, -2.12), (1.5, -1.95)], n=8, closed=False), fill=REDL, width=int(.05 * R)))
+        for s_ in (-1, 1):                     # fins: three spikes fanning out from the side of the head, ribbed
+            fin = spline([(s_ * .86, -.38), (s_ * 1.72, -.92), (s_ * 1.4, -.38), (s_ * 1.9, -.12), (s_ * 1.42, .1), (s_ * 1.7, .52), (s_ * .92, .4)], n=6)
+            inked(hl, fin, FIN, w=.05, heavy=(.02, .02)); shade(hl, fin, .12, tone=(.72, .58, .7))
+            clip_paint(hl, fin, lambda d, l, s_=s_: [d.line([P(s_ * .95, -.05 + k * .12), P(s_ * (1.55 - k * .05), -.75 + k * .55)], fill=FIND, width=int(.028 * R)) for k in range(3)])
+    def front(d, l):                           # bangs: one red mass across the crown, swept down over her right eye side (screen left)
+        if und: return
+        d.polygon(spline([(-1.2, -1.4), (1.2, -1.4), (1.1, -.72), (.6, -.82), (.15, -.66), (-.3, -.4), (-.62, -.06), (-.8, -.3), (-1.1, -.2)], n=8), fill=RED)
+        d.line(spline([(-.9, -.6), (-.35, -.95), (.4, -1.05), (.9, -.95)], n=10, closed=False), fill=REDL, width=int(.05 * R))
+        d.line(spline([(-.5, -.25), (-.1, -.6), (.5, -.78)], n=8, closed=False), fill=REDD, width=int(.03 * R))
+    def extra(hl, d, head):
+        if und:                                # the empty socket shooting a spear of light
+            inked(hl, blob(-.3, -.02, .2, .17), BLK, w=.03, heavy=(.01, .01))
+            for w_, col in ((.12, (90, 220, 255, 255)), (.05, (225, 252, 255, 255))):
+                d.polygon([P(-.3, -.02 - w_ / 2), P(-1.35, -.62), P(-.3, -.02 + w_ / 2)], fill=col)
+        else:                                  # eyepatch and its strap
+            d.line(spline([(-1.0, -.42), (0, -.5), (1.0, -.46)], n=10, closed=False), fill=BLK, width=int(.05 * R))
+            ep = blob(-.3, -.02, .23, .2, ((2, .03, .2),)); inked(hl, ep, BLK, w=.03, heavy=(.01, .01))
+            clip_paint(hl, ep, lambda d_, l: d_.ellipse([P(-.42, -.14), P(-.32, -.08)], fill=(80, 76, 96, 255)))
+    def hat(hl):                               # the hair tie at the base of the ponytail
+        if not und: inked(hl, blob(.14, -.95, .2, .14, ((2, .04, 0),)), BLK, w=.03, heavy=(.01, .01))
+    hl = g_head(img, BLUE, 'grin', back=back, front=front, face_extra=extra, hat=hat, shape=blob(0, .04, 1.0, .98, ((2, .04, 0),)))
+    g_place_head(img, hl, HS=.86, DY=.18)
+    return img
+
 def dragon_emperor():
     """The dragon emperor (human form), from docs/ref/op12/dragon_emperor_ref.webp, built like the warden card: a huge shaggy
     navy-purple fur cape behind him to the ankles; a massive bare muscular torso (pecs, eight-pack, a ragged burn scar on his
@@ -1304,7 +1376,7 @@ def dragon_emperor():
     g_place_head(img, hl, HS=.66, DY=.0)
     return img
 
-LOOKS = {'rubberKid': rubber_kid, 'rubberWhite': lambda: rubber_kid(white=True), 'rubberOld': lambda: rubber_kid(old=True), 'dragonEmp': dragon_emperor,
+LOOKS = {'fishKnight': fish_knight, 'fishKnightArm': lambda: fish_knight('armour'), 'fishKnightUnd': lambda: fish_knight('undying'), 'rubberKid': rubber_kid, 'rubberWhite': lambda: rubber_kid(white=True), 'rubberOld': lambda: rubber_kid(old=True), 'dragonEmp': dragon_emperor,
          'surgeon': surgeon, 'warden': warden, 'iceAdm': ice_admiral, 'magmaAdm': magma_admiral, 'marine': marine, 'fleetAdm': fleet_admiral, 'elder': elder, 'iceBack': ice_back, 'cloneShark': clone, 'cloneHawk': clone, 'cloneSnake': clone, 'cloneBear': clone, 'genius': genius}
 img = LOOKS[BASE]()
 if RIG and SIDE and BASE == 'marine': img = squeeze(img, .06, .6)

@@ -1226,6 +1226,9 @@ RIGS = {
                   arm_len=1.08, arm_w=.36, leg_w=.32, hand_k=.42, foot_k=(.8, .55), sleeve=LIN((58, 104, 186)), leg=LIN((62, 66, 88)), skin=LIN((236, 192, 152)), shoe=LIN((30, 26, 36))),
  'surgeon': dict(bx=.06, hw=.7, sleeve=LIN((34, 48, 128)), leg=LIN((232, 212, 170)), skin=LIN((232, 190, 150)), shoe=LIN((26, 22, 30)),
                  cuffs=(((44, 60, 150), .9, 1.3, .12),)),   # OP11 the surgeon: navy coat sleeves, cream trousers, his long sword
+ 'fishKnight': dict(bx=.06, hw=.62, sleeve=LIN((70, 136, 226)), leg=LIN((58, 92, 176)), skin=LIN((70, 136, 226)), shoe=LIN((214, 48, 48)), wide=1.1, hand_k=1.1, kael_eyes=1, lid_k=.12, eye_dx=.3, one_eye=-1, eye_col=(1.0, .7, .05), slit=1, grin_smile=1, fangs=1, teeth_col=(1.0, .82, .25), mouth_w=.62, facemap={'neutral': 'grin', 'kind': 'grin', 'happy': 'grin'}, arm_w=1.05, leg_w=1.1, leg_len=.9),
+ 'fishKnightArm': dict(bx=.06, hw=.74, sleeve=LIN((84, 88, 108)), leg=LIN((84, 88, 108)), skin=LIN((70, 136, 226)), shoe=LIN((52, 54, 70)), wide=1.1, hand_k=1.1, kael_eyes=1, lid_k=.12, eye_dx=.3, one_eye=-1, eye_col=(1.0, .7, .05), slit=1, grin_smile=1, fangs=1, teeth_col=(1.0, .82, .25), mouth_w=.62, facemap={'neutral': 'grin', 'kind': 'grin', 'happy': 'grin'}, arm_w=1.05, leg_w=1.1, leg_len=.9),
+ 'fishKnightUnd': dict(bx=.06, hw=.74, sleeve=LIN((84, 88, 108)), leg=LIN((84, 88, 108)), skin=LIN((70, 136, 226)), shoe=LIN((52, 54, 70)), wide=1.1, hand_k=1.1, kael_eyes=1, lid_k=.12, eye_dx=.3, one_eye=-1, eye_col=(.03, .03, .05), slit=1, grin_smile=1, fangs=1, teeth_col=(1.0, .82, .25), mouth_w=.62, facemap={'neutral': 'grin', 'kind': 'grin', 'happy': 'grin'}, arm_w=1.05, leg_w=1.1, leg_len=.9),
  'warden': dict(bx=.06, hw=.86, sleeve=LIN((38, 38, 54)), leg=LIN((30, 30, 44)), skin=LIN((176, 190, 212)), shoe=LIN((20, 18, 26)), wide=1.35, hand_k=1.25,
                 cuffs=(((206, 208, 220), .9, 1.3, .22), ((140, 40, 66), .9, 1.3, 1.0))),   # OP11 poison warden: black sleeves, a maroon armband, grey cuffs, blue-grey hands
  'rubberKid': dict(shorts=((48, 94, 200), .72, 1.8, (196, 196, 236)), kael_eyes=1, lid_k=.12, eye_dx=.33, arc_eyes=1, grin_smile=1, mouth_w=.62, facemap={'happy': 'grin', 'kind': 'grin'}, arm_w=1.12, leg_w=1.2, hand_k=1.12,  leg_len=.99, bx=.06, hw=.72, sleeve=LIN((240, 196, 150)), leg=LIN((240, 196, 150)), skin=LIN((240, 196, 150)), shoe=LIN((150, 108, 66)), hip_y=3.0, hip_w=.4, fw=.5),   # OP12 rubber hero: bare arms and shins, sandals
@@ -1422,7 +1425,7 @@ FACES = {
  'cocky': dict(eo=.6, sl=6, by=-.02, ba=10, ms=.9, mo=0, mt=0, pw=1.0),          # a low-lidded smirk before he shows off
  'grin': dict(eo=1.0, sl=0, by=.06, ba=-5, ms=1.0, mo=.75, mt=1, pw=1.3),     # eyes squeezed into joy arcs over the big open grin     # the awakened form's wide toothy grin
 }
-DEFFACE = {'rubberKid': 'happy', 'rubberWhite': 'grin', 'rubberOld': 'bored', 'dragonEmp': 'angry', 'warden': 'angry', 'surgeon': 'smug', 'cloneShark': 'angry', 'cloneHawk': 'bored', 'cloneSnake': 'smug', 'cloneBear': 'neutral', 'genius': 'happy', 'iceAdm': 'bored', 'iceAdm_nap': 'sleep', 'magmaAdm': 'angry', 'fleetAdm': 'kind', 'marine': 'alert'}
+DEFFACE = {'fishKnight': 'grin', 'fishKnightArm': 'grin', 'fishKnightUnd': 'grin', 'rubberKid': 'happy', 'rubberWhite': 'grin', 'rubberOld': 'bored', 'dragonEmp': 'angry', 'warden': 'angry', 'surgeon': 'smug', 'cloneShark': 'angry', 'cloneHawk': 'bored', 'cloneSnake': 'smug', 'cloneBear': 'neutral', 'genius': 'happy', 'iceAdm': 'bored', 'iceAdm_nap': 'sleep', 'magmaAdm': 'angry', 'fleetAdm': 'kind', 'marine': 'alert'}
 def face_at(acts, t, default, seed):
     """Expression at time t. Acts set faces by themselves (a punch is rage -> shout, a hit is pain); ['face', t, name] sets one by hand.
     Faces swap in 2 frames (the creator's rule: no slow melts)."""
@@ -1561,6 +1564,8 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
     elif not R.get('painted_face'):     # the acting face (a creator-style head carries its own painted face for now)
         white, mdark = emit_mat('eyewhite', (.97, .95, .9), .95), emit_mat('mouthdark', (.32, .04, .07), .9); EY = .03 if look == 'fleetAdm' else -.02
         EDX = R.get('eye_dx', .27); eyes = [] if look == 'iceAdm_nap' else ([(.5, -.04, -1)] if face else [(-EDX, EY, -1), (EDX, EY, 1)])       # (x, y, which end of the lid is the inner one)
+        if R.get('one_eye') and not face: eyes = [e for e in eyes if e[2] != R['one_eye']]          # the other eye is under a painted eyepatch
+        sclera = emit_mat('sclera', R['eye_col'], .95) if R.get('eye_col') else white                 # a coloured eye (the fish knight's yellow eye)
         FR = dict(eyes=[], mouth=(.67, .5, .3) if face else (0, .49, R.get('mouth_w', .4)))
         for (ex_, ey_, e_) in eyes:
             FEM = R.get('fem'); ek = 1.1 if FEM else 1.0
@@ -1573,9 +1578,12 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
                 def almond(g):
                     U_ = [-1 + 2 * k / 16 for k in range(17)]
                     return [(od * u * (rx_ + g), (th_ + g) * max(0, 1 - u * u) ** .8 + tl_ * u) for u in U_] + [(od * u * (rx_ + g), -(bh_ + g) * max(0, 1 - u * u) ** .62 + tl_ * u) for u in reversed(U_[1:-1])]
-                for o_ in dsc: o_.data = poly_obj('tmp', almond(.02 * su if o_ is dsc[0] else 0), inkm if o_ is dsc[0] else white, head, 0).data
+                for o_ in dsc: o_.data = poly_obj('tmp', almond(.02 * su if o_ is dsc[0] else 0), inkm if o_ is dsc[0] else sclera, head, 0).data
                 for o_ in [x for x in bpy.data.objects if x.name.startswith('tmp')]: bpy.data.objects.remove(o_)
                 for o_ in pu: o_.scale = (1, 1, 1)
+                if R.get('slit'):            # a slit pupil: the pupil discs squeezed thin and tall
+                    for o_ in pu: o_.data = poly_obj('tmp', [(math.cos(a_ / 16 * 6.2832) * (.045 if o_ is pu[1] else .062) * su, math.sin(a_ / 16 * 6.2832) * (.14 if o_ is pu[1] else .16) * su) for a_ in range(16)], o_.data.materials[0], head, 0).data
+                    for o_ in [x for x in bpy.data.objects if x.name.startswith('tmp')]: bpy.data.objects.remove(o_)
                 if not R.get('ringeye'):
                     for o_ in disc_obj('eyeglint', .03 * su, .03 * su, white, white, pu[1], .0005): o_.location.x, o_.location.y = -.035 * su, .045 * su
             if IR:    # star-shaped pupils, as the clone kids have
@@ -1619,7 +1627,13 @@ def toon(cdef, cam, key_dir, nfr, ink, seed):
                 bm = bmesh.new(); pts = [((u / 10) * sx_, top * su - dip * su * (u / 10) ** 2) for u in range(-10, 11)] + [(math.sin(a_) * sx_, top * su - dip * su - sy_ * math.cos(a_) * .9) for a_ in [math.pi / 2 - k * math.pi / 16 for k in range(1, 16)]]
                 bm.faces.new([bm.verts.new((x_, y_, 0)) for x_, y_ in pts]); o_ = _mesh_obj(nm, bm, (0, 0, z_), mat_); o_.parent = tg; o_.visible_shadow = False; return o_
             dshape('gb', mw * su * .62, .3 * su, inkm, 0); dshape('gr', mw * su * .55, .25 * su, emit_mat('mouthred', (.62, .08, .14), .95), .0001)
-            dshape('gt', mw * su * .55, .07 * su, white, .0002, top=.055, dip=.04)
+            tmat = emit_mat('teethcol', R['teeth_col'], .95) if R.get('teeth_col') else white
+            dshape('gt', mw * su * .55, .07 * su, tmat, .0002, top=.055, dip=.04)
+            if R.get('fangs'):                     # two big fangs jutting UP from the lower jaw (an underbite), over the mouth's top edge
+                for s_f in (-1, 1):
+                    for k_f, (g_f, m_f) in enumerate(((.022 * su, inkm), (0, tmat))):
+                        bm = bmesh.new(); bm.faces.new([bm.verts.new(v) for v in ((s_f * mw * su * .3 - .05 * su - g_f, -.2 * su - g_f, 0), (s_f * mw * su * .3 + .05 * su + g_f, -.2 * su - g_f, 0), (s_f * mw * su * .3, .1 * su + g_f, 0))])
+                        o_f = _mesh_obj('fang', bm, (0, 0, .0004 + .0001 * k_f), m_f); o_f.parent = tg; o_f.visible_shadow = False
             tq = disc_obj('tongue', mw * su * .26, .09 * su, emit_mat('tongue', (.95, .42, .5), .95), inkm, tg, .0002); [setattr(o_.location, 'y', -.16 * su) for o_ in tq]
             gg = bpy.data.objects.new('grit', None); sc.collection.objects.link(gg); gg.parent = head; gg.location = (*FR['mc'], .0009); FR['grit'] = gg      # clenched teeth for effort and pain (the grin is for joy)
             for nm_, sx_, sy_, mat_, z_, tp_ in (('gtb', mw * su * .6, .2 * su, inkm, 0, .075), ('gtw', mw * su * .53, .13 * su, white, .0001, .05)):      # the same D mouth as the grin, clamped nearly shut: a wide strip of teeth
