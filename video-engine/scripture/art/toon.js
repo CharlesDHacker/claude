@@ -35,7 +35,31 @@ const TOON = {
   kami2: { kind: 'adult', trimCol: '#7a3a3a', trimDot: '#e8b84a', skin: '#d0946a', skinD: '#b07a50', hair: '#2a1e18', hairHi: '#5a4a3a', hairStyle: 'mizura', top: '#e8e2d4', topD: '#cec6b4', pat: 'dots', patCol: 'rgba(160,60,60,.4)', collar: '#c8302a', sleeve: 'kinu', bottom: 'hakama', hakama: '#7a3a3a', hakamaD: '#5e2c2c', cord: '#e8b84a', belt: '#e8b84a', feet: 'straw', eyes: 'adult', iris: '#3a2418', brow: 7, beard: 'stubble', jaw: 'square', h: 1.02 },
 };
 const EYES = { almond: { w: 1, h: 1, tilt: 0 }, round: { w: .9, h: 1.5, tilt: 0 }, narrow: { w: 1.06, h: .6, tilt: -2, lid: 6 }, droopy: { w: 1, h: 1.05, tilt: 7 }, upturned: { w: 1.02, h: .88, tilt: -9 }, big: { w: 1.12, h: 1.4, tilt: -2 } };
+
+// ---- host acting (JP19 on): see hostKeys() in p3d/engine3d.js. A laugh is the happy face with the mouth flapping open;
+// hostBody() turns the current body action and the pose-key pop into a jump offset, squash/stretch, a tilt and a shake.
+const springK2 = x => x <= 0 ? 0 : 1 - Math.exp(-11 * x) * (Math.cos(18 * x) + .61 * Math.sin(18 * x));
+function hostPre(o, fox) { const A = o.__ak, laughing = o.expr === 'laugh' || (A && A[0] === 'laugh' && A[1] >= 0 && A[1] < A[2]);
+  return laughing ? Object.assign({}, o, { expr: fox ? 'smile' : 'happy', talk: Math.max(o.talk || 0, .55 + .35 * Math.sin((o.t || 0) * 15)) }) : o; }
+function hostBody(o) { const R = { jy: 0, sx: 1, sy: 1, rot: 0, shk: 0, arms: null, paw: 0, wag: 1 }, t = o.t || 0, pk = o.__pk;
+  if (pk != null && pk >= 0 && pk < .6) { const p = Math.exp(-9 * pk) * Math.sin(pk * 26) * .07; R.sy += p; R.sx -= p * .6; }
+  const A = o.__ak; if (!A) return R; const [nm, x, d, op] = A, u = x / d, on = x >= 0 && x < d;
+  const pre = () => { if (x < 0) { const k = 1 + x / .14; R.sy -= .12 * k; R.sx += .08 * k; } };
+  const land = x0 => { if (x < x0 || x > x0 + .45) return; const v = x - x0, q = Math.exp(-7 * v) * Math.cos(14 * v) * .15; R.sy -= q; R.sx += q * .7; };
+  const env = Math.min(1, Math.max(0, x / .15)) * Math.min(1, Math.max(0, (d - x) / .2));
+  if (nm === 'jump' || nm === 'hop') { const H = op.h || (nm === 'hop' ? 70 : 170); pre(); if (on) { R.jy = -H * 4 * u * (1 - u); const st = Math.max(0, 1 - u * 4); R.sy += .13 * st; R.sx -= .08 * st; } land(d); }
+  else if (nm === 'laugh') { if (on) { R.shk = Math.sin(t * 34) * 5 * env; R.rot = (-.07 + .05 * Math.sin(t * 11)) * env; R.jy = -Math.abs(Math.sin(t * 11)) * 14 * env; } }
+  else if (nm === 'shiver') { if (on) { R.shk = Math.sin(t * 48) * 7 * env; R.sy -= .04 * env; } }
+  else if (nm === 'dance') { if (on) { const w = x * 7.5; R.rot = .13 * Math.sin(w) * env; R.jy = -Math.abs(Math.sin(w)) * 34 * env; R.arms = 'dance'; R.sx += .03 * Math.cos(2 * w); } }
+  else if (nm === 'bounce') { if (on) R.jy = -Math.abs(Math.sin(x * 10)) * 40 * env; }
+  else if (nm === 'spin') { pre(); if (on) { R.sx *= Math.cos(u * Math.PI * 2); R.jy = -60 * 4 * u * (1 - u); } land(d); }
+  else if (nm === 'wag') { if (on) R.wag = 5; }
+  else if (nm === 'paw') { R.paw = springK2(x) * Math.max(0, Math.min(1, (d + .3 - x) / .3)); }
+  else if (nm === 'lean' || nm === 'shrink') { const k = springK2(x) * Math.max(0, Math.min(1, (d + .3 - x) / .3));
+    if (nm === 'lean') R.rot = (op.a ?? .16) * k; else { R.sy -= .1 * k; R.sx += .06 * k; R.rot = -.06 * k; } }
+  return R; }
 function toon(g, o) {
+  o = hostPre(o);
   let L = typeof o.c === 'string' ? TOON[o.c] : o.c; if (o.pale) L = Object.assign({}, L, { skin: mix(L.skin, '#e6e2dc', o.pale), skinD: mix(L.skinD, '#c8c2bc', o.pale) });
   window.__claws = L.claws || o.claws || null;
   if (o.view === 'side' && L.kind !== 'kid' && typeof toonSide === 'function') return toonSide(g, o, L);
@@ -45,18 +69,20 @@ function toon(g, o) {
                 : { head: [0, -772], hr: [76 * (L.headW || 1), 90 * (L.headH || 1)], shY: -650, sw: 84 * bk, waist: -470, hip: -440, hand: 1.3 * Math.sqrt(bk), armU: 134, armF: 128, legW: 44 };
   const br = Math.sin(t * 1.9 + ph), breath = 1 + .01 * br;
   const walk = o.walk ? t * (o.walkRate || 7) : null, bob = walk != null ? -Math.abs(Math.sin(walk)) * 10 : 0, hop = o.hop ? -Math.abs(Math.sin(t * 9)) * 22 * o.hop : 0, shake = o.shake ? Math.sin(t * 40) * 6 * o.shake : 0;
-  g.save(); g.translate(o.x + shake, o.y); g.scale((o.flip ? -1 : 1) * (o.s || 1) , (o.s || 1) * (L.h || 1));
+  const HB = hostBody(o);
+  g.save(); g.translate(o.x + shake + HB.shk, o.y); g.scale((o.flip ? -1 : 1) * (o.s || 1) * HB.sx, (o.s || 1) * (L.h || 1) * HB.sy);
   { const air = o.gy != null ? Math.max(0, (o.gy - o.y) / ((o.s || 1) * (L.h || 1))) : 0, sk = 1 / (1 + air / 900), sw0 = (kid ? 130 : 170) * (L.bulk || 1) * sk;
     if (o.shadow !== false) { g.fillStyle = rg(g, 0, air + 4, 10, sw0, [[0, `rgba(20,10,18,${.42 * sk})`], [1, 'rgba(20,10,18,0)']]); g.beginPath(); g.ellipse(0, air + 4, sw0, 22 * sk, 0, 0, 7); g.fill(); } }
-  g.translate((walk != null ? Math.sin(walk) * 5 : Math.sin(t * .55 + ph * 1.7) * 3), bob + hop); if (o.rot) { g.translate(0, -450); g.rotate(o.rot); g.translate(0, 450); }
+  g.translate((walk != null ? Math.sin(walk) * 5 : Math.sin(t * .55 + ph * 1.7) * 3), bob + hop); if (HB.rot) { g.translate(0, -200); g.rotate(HB.rot); g.translate(0, 200); } if (HB.jy) g.translate(0, HB.jy); if (o.rot) { g.translate(0, -450); g.rotate(o.rot); g.translate(0, 450); }
   const lean = (L.stoop || 0) + (o.lean || 0); if (lean) { g.translate(0, G.hip); g.rotate(lean); g.translate(0, -G.hip); }
   // arms: poses as [left hand, right hand] in body space (left = viewer's left)
   const A = kid ? { down: [[-100, -128], [100, -128]], up: [[-150, -470], [150, -470]], ears: [[-128, -440], [128, -440]], cheeks: [[-96, -380], [96, -380]], mouth: [[-46, -360], [46, -360]], hips: [[-110, -200], [110, -200]],
       point: [[-92, -150], [200, -330]], shrug: [[-150, -250], [150, -250]], chest: [[-40, -250], [40, -250]], fists: [[-60, -260], [60, -260]], chin: [[-92, -150], [24, -330]], proud: [[-110, -200], [110, -200]] }
     : { down: [[-104, -396], [104, -396]], hips: [[-150, -470], [150, -470]], gesture: [[-104, -396], [150, -530]], point: [[-104, -396], [320, -640]], raise: [[-104, -396], [140, -940]], chest: [[-50, -560], [50, -560]],
       clasp: [[-30, -540], [30, -540]], open: [[-222, -452], [222, -452]], relaxed: [[-92, -418], [92, -418]], wave: [[-104, -396], [178, -846]], behind: [[-46, -470], [46, -470]], pocket: [[-112, -430], [112, -430]], salute: [[-104, -396], [96, -812]], up: [[-190, -900], [190, -900]], hold: [[-60, -520], [60, -520]], offer: [[-60, -540], [170, -560]], cane: [[-104, -396], [126, -420]], weep: [[-40, -600], [40, -600]], sword2: [[-20, -1000], [30, -1010]], slash: [[-200, -600], [-150, -640]], guard: [[-34, -478], [14, -512]], draw: [[-110, -440], [-70, -462]], cutdown: [[-40, -560], [10, -590]], reach: [[-104, -396], [300, -780]], grab: [[-190, -700], [190, -700]], cower: [[-70, -700], [70, -700]] };
-  const armsK = o.arms || o.hands; let [hl, hr] = typeof armsK === 'object' && armsK ? armsK : (A[armsK || (L.cane ? 'cane' : 'down')] || A.down);
-  if (o.arms2 && o.mix != null) { const B2 = A[o.arms2] || A.down, m = eio(o.mix); hl = [lerp(hl[0], B2[0][0], m), lerp(hl[1], B2[0][1], m)]; hr = [lerp(hr[0], B2[1][0], m), lerp(hr[1], B2[1][1], m)]; }
+  if (kid) { const w = Math.sin(t * 12), dz = Math.sin(t * 7.5), cl = Math.abs(Math.sin(t * 9)); Object.assign(A, { gasp: [[-118, -346], [118, -346]], laugh: [[-74, -200], [74, -200]], present: [[-210, -270], [210, -270]], shush: [[-92, -150], [6, -372]], raise: [[-92, -150], [150, -480]], facepalm: [[-92, -150], [40, -440]], wave: [[-92, -150], [160 + 26 * w, -480]], cheer: [[-160, -520], [160, -520]], dance: [[-150, -330 - 140 * dz], [150, -330 + 140 * dz]], clap: [[-24 - 46 * cl, -280], [24 + 46 * cl, -280]], cover: [[-30, -330], [30, -330]], hug: [[-40, -240], [40, -240]] }); }
+  const armsK = HB.arms || o.arms || o.hands; let [hl, hr] = typeof armsK === 'object' && armsK ? armsK : (A[armsK || (L.cane ? 'cane' : 'down')] || A.down);
+  if (o.arms2 && o.mix != null && !HB.arms) { const B2 = A[o.arms2] || A.down, m = o.mixRaw ? o.mix : eio(o.mix); hl = [lerp(hl[0], B2[0][0], m), lerp(hl[1], B2[0][1], m)]; hr = [lerp(hr[0], B2[1][0], m), lerp(hr[1], B2[1][1], m)]; }
   const sway = Math.sin(t * 1.6 + ph) * 4; hl = [hl[0] - sway * .5, hl[1] + Math.abs(sway) * .2]; hr = [hr[0] + sway * .5, hr[1] + Math.abs(sway) * .2];
   if (walk != null) { const sw = Math.sin(walk), lag = Math.sin(walk - .5); hl = [hl[0] + lag * 12, hl[1] + sw * 34]; hr = [hr[0] - lag * 12, hr[1] - sw * 34]; }
   if (talk > .02 && ['relaxed', 'down', 'gesture', 'chest', 'open', 'offer', 'point', 'hold', 'clasp', 'hips'].includes(armsK || 'down')) { const tk = Math.min(1, talk * 1.6); hr = [hr[0] + Math.sin(t * 3.3 + ph) * 18 * tk, hr[1] + Math.cos(t * 2.6 + ph) * 16 * tk - 10 * tk]; hl = [hl[0] + Math.sin(t * 2.4 + ph + 1) * 8 * tk, hl[1] + Math.cos(t * 2.9 + ph) * 8 * tk]; }
@@ -304,15 +330,15 @@ function hairFrontT(g, L, G, t, ph) { const H = L.hair, HL = L.hairHi, [rx, ry] 
   if (L.hairStyle === 'lowtie') { tsh(g, `M${-rx - 6} 10 C${-rx - 8} -${ry * 1.14} ${rx + 8} -${ry * 1.14} ${rx + 6} 10 C${rx} -${ry * .64} ${rx * .3} -${ry * .74} 0 -${ry * .66} C${-rx * .3} -${ry * .74} ${-rx} -${ry * .64} ${-rx - 6} 10 Z`, H, 5); tln(g, [0, -ry * 1.04, 0, -ry * .68], 3, 'rgba(160,150,140,.8)'); return; }
 }
 // ---------------- Kon: a small white-and-red kitsune ----------------
-function kitsune(g, o) { const t = o.t || 0, ex = o.expr || 'calm', talk = o.talk || 0, ph = o.ph || 0, br = Math.sin(t * 1.9 + ph);
+function kitsune(g, o) { o = hostPre(o, 1); const HB = hostBody(o); const t = o.t || 0, ex = o.expr || 'calm', talk = o.talk || 0, ph = o.ph || 0, br = Math.sin(t * 1.9 + ph);
   const W0 = '#fbf6ee', WD = '#dcd2d6', R = '#d8342a', RD = '#a82420', GO = '#f2c94c';
-  g.save(); g.translate(o.x, o.y); g.scale((o.flip ? -1 : 1) * (o.s || 1), o.s || 1);
+  g.save(); g.translate(o.x + HB.shk, o.y); g.scale((o.flip ? -1 : 1) * (o.s || 1) * HB.sx, (o.s || 1) * HB.sy);
   const WK = o.walk ? t * (o.walkRate || 6) : null, wb = WK != null ? -Math.abs(Math.sin(WK)) * 6 : 0;   // walking: four-legged gait, body level
-  g.fillStyle = rg(g, 0, 0, 8, 150, [[0, 'rgba(25,12,20,.32)'], [1, 'rgba(25,12,20,0)']]); g.beginPath(); g.ellipse(-10, 4, 150, 16, 0, 0, 7); g.fill();
+  g.fillStyle = rg(g, 0, 0, 8, 150, [[0, 'rgba(25,12,20,.32)'], [1, 'rgba(25,12,20,0)']]); g.beginPath(); g.ellipse(-10, 4, 150, 16, 0, 0, 7); g.fill(); if (HB.rot) { g.translate(0, -120); g.rotate(HB.rot); g.translate(0, 120); } if (HB.jy) g.translate(0, HB.jy);
   // three tails fanned behind, red tips
   const nT = o.nTails || 3, nn = Math.round(nT), big = nT > 3 ? Math.min(1, (nT - 3) / 6) : 0, TAILS = nn <= 3 ? [[-.9, 0], [-.45, .7], [-1.3, 1.4]] : Array.from({ length: nn }, (_, i) => [lerp(-.9, -.2 - i * (1.5 / (nn - 1)), 1) * (1 - big) + (.9 - i * (2.7 / (nn - 1))) * big, i * .5]);
   if (o.glowEyes) { glow(g, -40, -260, 520, 'rgba(160,80,255,1)', o.glowEyes * .5); }
-  TAILS.forEach(([a0, p2], i) => { const wv = Math.sin(t * 1.7 + ph + p2) * .1; g.save(); if (WK != null) { g.translate(-118, -112 + wb); g.rotate(a0 - .55 + wv * 1.4); } else { g.translate(-70 + big * 40, -40 - big * 60); g.rotate(a0 + wv); } g.scale(1 + big * .45, 1 + big * .55);
+  TAILS.forEach(([a0, p2], i) => { const wv = Math.sin(t * 1.7 * HB.wag + ph + p2) * .1 * (HB.wag > 1 ? 2.2 : 1); g.save(); if (WK != null) { g.translate(-118, -112 + wb); g.rotate(a0 - .55 + wv * 1.4); } else { g.translate(-70 + big * 40, -40 - big * 60); g.rotate(a0 + wv); } g.scale(1 + big * .45, 1 + big * .55);
     const tl = 'M0 0 C-20 -60 -40 -150 -10 -210 C10 -250 50 -250 56 -214 C40 -170 40 -90 36 0 Z'; tsh(g, tl, i === 1 ? W0 : WD, 5); g.save(); g.clip(path(tl)); g.fillStyle = R; g.beginPath(); g.ellipse(20, -230, 60, 56, 0, 0, 7); g.fill(); g.fillStyle = RD; g.beginPath(); g.ellipse(26, -246, 40, 30, 0, 0, 7); g.fill(); g.restore(); tsh(g, tl, null, 5); g.restore(); });
   if (WK != null) { // walking side-on, facing right: far legs, level body, near legs, bib at the chest
     const leg = (x, phs, col) => { const a = Math.sin(WK + phs) * .5, lift = Math.max(0, Math.cos(WK + phs)) * 18, fx = x + Math.sin(a) * 70, fy = -8 - lift;
@@ -331,7 +357,7 @@ function kitsune(g, o) { const t = o.t || 0, ex = o.expr || 'calm', talk = o.tal
     tsh(g, 'M-14 -206 Q40 -186 84 -206 L60 -140 Q30 -150 4 -162 Z', lg(g, 0, -206, 0, -140, [[0, '#e8443a'], [1, RD]]), 4.4); tell(g, 50, -146, 11, 11, GO, 4); tln(g, [44, -144, 56, -144], 2.4);
     // legs with red sock tips
     [[-50, WD, -1], [40, W0, 1], [66, W0, 1]].forEach(([x, col, s], i) => { if (i === 0) { tell(g, x, -30, 46, 30, col, 5); tsh(g, `M${x - 6} -6 L${x + 40} -6 Q${x + 46} 6 ${x + 34} 6 L${x - 8} 6 Z`, col, 4); return; }
-      ttube(g, x, -140, x + 2, -10, 26, 22, col, 5); tsh(g, `M${x - 13} -10 L${x + 20} -10 Q${x + 26} 6 ${x + 14} 6 L${x - 14} 6 Z`, col, 4); tln(g, [x - 8, -28, x + 10, -28], 4, R); });
+      const pw = i === 2 ? HB.paw : 0, ex_ = x + 2 + pw * 74, ey_ = -10 - pw * 118; ttube(g, x, -140, ex_, ey_, 26, 22, col, 5); g.save(); g.translate(ex_, ey_); g.rotate(-pw * .9); tsh(g, 'M-15 0 L18 0 Q24 16 12 16 L-16 16 Z', col, 4); tln(g, [-10, -18, 8, -18], 4, R); g.restore(); });
   }
   // head (3/4 view facing right): big ears, tapered muzzle, red kitsune markings
   const nod = talk * (.06 * Math.sin(t * 8.4 + ph) + .03) + .03 * Math.sin(t * .8 + ph), earF = Math.max(0, Math.sin(t * 3.1 + ph * 5)) > .985 ? .25 : 0;
