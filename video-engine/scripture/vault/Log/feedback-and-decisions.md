@@ -424,6 +424,14 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   (the earlier `inflate` never showed); keys that round to the same frame overwrite each other (start invisible keys
   .06 s early).
 
+## 2026-12-16: references come from the wiki, not the user's uploads
+- "Why haven't you just always done this, saves me storage": pull official character art from the franchise's fandom wiki
+  before asking the user for references. The wiki API on *.fandom.com may be blocked, but the images live on
+  static.wikia.nocookie.net (allowed): the file URL is `https://static.wikia.nocookie.net/<wiki>/images/<h0>/<h0h1>/<File_name>`
+  where `h = md5(File_name)` with spaces as underscores (file names are listed in the page's wikitext, or guess the usual
+  patterns: "<Name> overworld.png", "<Name> battle.gif", "<Name> artwork Nendoroid.png", "<Name> tarot.png").
+  Ask the user only for angles or scenes the wiki lacks. First used for UT01 (docs/ref/ut01/).
+
 ## Standing decisions
 
 - Final MP4s under 100 MB, -14 LUFS.
