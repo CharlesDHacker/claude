@@ -298,16 +298,16 @@ def fx_drums(fx, rnd, cam, nfr):
     p = fx.split(':'); t0, t1, bpm = float(p[1]), float(p[2]), float(p[3]) if len(p) > 3 else 100
     mat = emit_mat('drumring', (1, 1, 1), 2.0); glow = emit_mat('drumglow', (1, .96, .85), 3.0)
     beat = 60 / bpm; t = t0; k = 0
-    lt = bpy.data.lights.new('heart', 'POINT'); lt.color = (1, .95, .85); lo = bpy.data.objects.new('heart', lt); bpy.context.scene.collection.objects.link(lo); lo.location = (0, -.5, 1.0)
+    lt = bpy.data.lights.new('heart', 'POINT'); lt.color = (1, .95, .85); lo = bpy.data.objects.new('heart', lt); bpy.context.scene.collection.objects.link(lo); lo.location = (0, -.55, 1.42)          # chest height, not the belt
     for f in range(1, nfr + 1): lt.energy = 0; lt.keyframe_insert('energy', frame=f)
     while t < t1:
         for j, dt in enumerate((0, .2)):                     # ba ... dum
             tt = t + dt; f0 = fr(tt)
             if f0 > nfr: break
-            r = torus('drum', (0, -.2, 1.0), .3, .03, mat, (math.radians(90), 0, 0)); r.visible_shadow = False
+            r = torus('drum', (0, -.2, 1.42), .3, .03, mat, (math.radians(90), 0, 0)); r.visible_shadow = False
             r.scale = (.2, .2, .2); r.keyframe_insert('scale', frame=f0); r.scale = (6, 6, 6); r.keyframe_insert('scale', frame=f0 + 14)
             r.hide_render = True; r.keyframe_insert('hide_render', frame=max(1, f0 - 1)); r.hide_render = False; r.keyframe_insert('hide_render', frame=f0); r.hide_render = True; r.keyframe_insert('hide_render', frame=f0 + 15)
-            for ff, en in ((f0, 0), (f0 + 2, 160 if j == 0 else 100), (f0 + 9, 0)): lt.energy = en; lt.keyframe_insert('energy', frame=min(nfr, ff))
+            for ff, en in ((f0, 0), (f0 + 2, 110 if j == 0 else 70), (f0 + 9, 0)): lt.energy = en; lt.keyframe_insert('energy', frame=min(nfr, ff))
         t += beat; k += 1
 
 
