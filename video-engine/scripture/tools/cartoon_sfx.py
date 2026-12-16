@@ -1,4 +1,4 @@
-"""Old-cartoon sound effects, synthesized (no credits): slide-whistle zips, boings, bonks, pops, harp glissandos, rubber-band
+"""Old-cartoon sound effects (recorded CC0 files from audio/sfx4, synthesized fallbacks, no credits): slide-whistle zips, boings, bonks, pops, harp glissandos, rubber-band
 twangs, a balloon deflating, an awooga horn, whooshes, creaks, squeaks, zaps. Laid over an episode's mix from each shot's
 'sfx' list ([t, name, gain_dB], t in seconds into the shot; tools/timeline.py resolves "@N05.2" tokens).
 Usage: python3 tools/cartoon_sfx.py build/X.timed.json build/X.mix.wav build/X.mixfx.wav"""
@@ -56,13 +56,27 @@ def squeak(): d = .35; return sweep(1600, 2300, d, vib=.12, vr=19) * env(int(d *
 def zap(): d = .3; t = t_(d); return (sweep(2000, 300, d, wave='sq') * .4 + noise(d) * .3) * np.exp(-5 * t)
 FX = dict(boing=boing, bonk=bonk, pop=pop, harp=harp, twang=twang, whoosh=whoosh, deflate=deflate, blow=blow, awooga=awooga, creak=creak, squeak=squeak, zap=zap)
 
+# recorded CC0 effects (audio/sfx4, sources in its SOURCES.md) take over from the synthesized ones; any file there can be
+# named directly ('slidewhistle_up', 'drum_big', ...). Only the awooga horn is still synthesized (no recording found).
+import os
+SFXDIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'audio', 'sfx4')
+ALIAS = dict(boing='boing_spring', bonk='bonk_1', pop='cartoon_popup', harp='harp_gliss', twang='rubber_wop', whoosh='whoosh_medium',
+             deflate='balloon_deflate', blow='balloon_inflate', creak='grow_creak', squeak='squeak_pop', zap='thunder_crack')
+def load_fx(name, dur=None):
+    p = os.path.join(SFXDIR, ALIAS.get(name, name) + '.wav')
+    if not os.path.exists(p): return FX[name]()
+    x, r = sf.read(p); x = x.mean(1) if x.ndim == 2 else x
+    if r != SR: x = np.interp(np.arange(int(len(x) * SR / r)) * r / SR, np.arange(len(x)), x)
+    if dur: n = int(dur * SR); x = x[:n].copy(); f = min(len(x), int(.08 * SR)); x[-f:] *= np.linspace(1, 0, f)
+    return x
+
 if __name__ == '__main__':
     T = json.load(open(sys.argv[1])); mix, sr = sf.read(sys.argv[2]); assert sr == SR
     lay = np.zeros(len(mix)); n = 0
-    for sh in T['shots']:
-        for t, name, g in sh.get('sfx', []) or []:
-            x = FX[name](); x = x / (np.abs(x).max() + 1e-9) * 10 ** (g / 20) * .5; s = int((sh['t0'] + float(t)) * SR)
-            if s < len(lay): lay[s:s + len(x)] += x[:len(lay) - s]; n += 1
+    cues = [(sh['t0'] + float(c[0]), *c[1:]) for sh in T['shots'] for c in (sh.get('sfx', []) or [])] + [tuple(c) for c in T.get('sfx_global', [])]
+    for c in cues:                       # (time in the episode, name, gain dB[, max duration s])
+        t, name, g = c[:3]; x = load_fx(name, c[3] if len(c) > 3 else None); x = x / (np.abs(x).max() + 1e-9) * 10 ** (g / 20) * .5; s = int(float(t) * SR)
+        if s < len(lay): lay[s:s + len(x)] += x[:len(lay) - s]; n += 1
     out = mix + (lay[:, None] if mix.ndim == 2 else lay); pk = np.abs(out).max()
     if pk > .98: out *= .98 / pk
     sf.write(sys.argv[3], out, SR); print('laid', n, 'effects')
