@@ -455,6 +455,19 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   Lorekeeper, `tools/rick/chars/lorekeeper.js`) and story beats use generic silhouettes and props, names only in the narration.
 - The note in `docs/ref/ut01/design-brief.md` about the eyepatch side is wrong (see the official art in that folder).
 
+## 2026-12-16: OP12 paused, JP19 Kon and Mio episode
+- "Hey stop here keep this on hold. Using all the info and improvements you've gathered lets do a kon and mio video." OP12 v2
+  is paused with 760 of 1,396 frames kept in `build/op12v2_jpg` (resume: the chain skips finished JPEGs).
+- Voice credits: 431 left until January 9; the user chose a new full episode with the voice recorded after the reset. JP19
+  (the sun goddess hides in the Heavenly Rock Cave; a party gets her back) is built and timed on a stand-in track
+  (`tools/scratch_voice.py`) until then.
+- "You dont gotta change their look just improve animation quality visuals backgrounds etc", "I meant character designs",
+  "All i wanted was an improvement in everything else". Decision: Kon and Mio keep their drawings exactly (art/toon.js);
+  everything around them is upgraded: host acting layer (pose keys on a spring with anticipation and overshoot, squash and
+  stretch, jump, laugh, dance, spin, paw, tail wag, word-timed expressions), seven new lit sets with moods, guest gods, fast
+  cutting, recorded effects. A redesign attempt in the Blender painted style was dropped before it was shown.
+- Staging for 9:16: at 5 m only about +-1.2 m of the world is in frame. `tools/frame_fit.py` flags actors outside the frame.
+
 ## Standing decisions
 
 - Final MP4s under 100 MB, -14 LUFS.

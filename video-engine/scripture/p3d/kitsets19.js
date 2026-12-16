@@ -31,9 +31,9 @@ function sakaki(par, x, z, s = 1, withMirror = true) { const g = new THREE.Group
   [[-.7, 2.6, .5, .3], [.7, 2.9, -.5, -.3], [0, 3.4, 0, 0]].forEach(([bx, by, rz]) => mesh(g, new THREE.CylinderGeometry(.06, .1, 1.4, 6), bark, bx * .6, by - .4, 0, { rz: rz * 1.6, ink: true }));
   const lf = M(0xffffff, { map: foliage('#2f6a3a', 192) }); [[0, 3.6, 0, 1.3], [-.9, 3.0, .2, 1.0], [.9, 3.2, -.1, 1.0], [-.4, 2.4, .5, .8], [.5, 2.5, .4, .8]].forEach(([fx, fy, fz, fs]) => mesh(g, new THREE.IcosahedronGeometry(fs, 1), lf, fx, fy, fz, { s: [1, .7, 1], ink: true }));
   if (!withMirror) return { g };
-  const mir = new THREE.Group(); mir.position.set(0, 2.2, .9); g.add(mir);
-  mesh(mir, new THREE.CylinderGeometry(.42, .42, .06, 32), M(0xb08a3a, { emissive: 0x3a2808 }), 0, 0, 0, { rx: Math.PI / 2, ink: true });
-  const face = mesh(mir, new THREE.CircleGeometry(.34, 32), new THREE.MeshBasicMaterial({ color: 0xfff6d8 }), 0, 0, .04); const gl = sprite(mir, glowSprite('rgba(255,240,190,1)'), [0, 0, .1], 1.6, { add: true, op: .5 });
+  const mir = new THREE.Group(); mir.position.set(.15, 1.75, 1.3); mir.rotation.y = .7; g.add(mir);
+  mesh(mir, new THREE.CylinderGeometry(.58, .58, .07, 32), M(0xb08a3a, { emissive: 0x3a2808 }), 0, 0, 0, { rx: Math.PI / 2, ink: true });
+  const face = mesh(mir, new THREE.CircleGeometry(.48, 32), new THREE.MeshBasicMaterial({ color: 0xfff6d8 }), 0, 0, .04); const gl = sprite(mir, glowSprite('rgba(255,240,190,1)'), [0, 0, .1], 1.6, { add: true, op: .5 });
   const jw = ['#2ab08a', '#e8402e', '#3a6ad8', '#f2c84a', '#9a4ad8']; for (let i = 0; i < 9; i++) { const a = -1.3 + i * .32; mesh(g, new THREE.SphereGeometry(.09, 10, 8), M(new THREE.Color(jw[i % 5]).getHex(), { emissive: new THREE.Color(jw[i % 5]).multiplyScalar(.25).getHex() }), Math.sin(a) * .9, 2.95 - Math.cos(a) * .35, .7, { s: [1, 1.4, .8] }); }
   return { g, glint(t) { gl.material.opacity = .35 + .25 * Math.max(0, Math.sin(t * 2.3)); face.material.color.setHSL(.12, .9, .82 + .12 * Math.max(0, Math.sin(t * 2.3 + 1))); } };
 }
@@ -58,8 +58,8 @@ function caveCliff(par, mode) { const g = new THREE.Group(); g.position.set(0, 0
   const bx0 = mode === 'open' ? 4.8 : mode === 'day' ? 5.2 : 0;
   const R = 2.5, boulder = mesh(g, new THREE.DodecahedronGeometry(R, 1), M(0xffffff, { map: rockTex('#9a8c80', 196) }), bx0, R * .92, bx0 ? .8 : .4, { s: [1, .95, .7], ink: true }); boulder.userData.x0 = bx0;
   let crack = null; if (mode === 'crack') { crack = sprite(g, glowSprite('rgba(255,240,190,1)'), [-2.2, 2.4, .6], 4.2, { sy: 7.5, add: true, op: 1 }); sprite(g, glowSprite('rgba(255,250,220,1)'), [-2.25, 2.4, .7], 1.2, { sy: 6, add: true, op: 1 }); const lp = new THREE.PointLight(0xffe0a0, 14, 16, 1.4); lp.position.set(-2.4, 2.4, 2); g.add(lp); godRays(par, [-2.3, 3, -9], [-2, 1, 8], 7, 0xffe6a8, .1, 197); }
-  if (mode === 'open') { sprite(g, glowSprite('rgba(255,244,200,1)'), [0, 2.4, .5], 12, { add: true, op: .9 }); godRays(par, [0, 3, -9.5], [0, 1, 10], 14, 0xfff0c0, .14, 198); }
-  if (mode === 'open') shimenawa(g, [-3.1, 5.2, .9], [3.1, 5.2, .9], { r: .16, droop: .5 });
+  if (mode === 'open') { sprite(g, glowSprite('rgba(255,244,200,1)'), [0, 2.4, .5], 10, { add: true, op: .6 }); godRays(par, [0, 3, -9.5], [0, 1, 10], 14, 0xfff0c0, .14, 198); }
+  if (mode === 'open') shimenawa(g, [-3.1, 4.6, .9], [3.1, 4.6, .9], { r: .16, droop: .5 });
   return { g, boulder, crack }; }
 
 // ===== heaven (the High Plain of Heaven). Key: gold sky, white cloud sea, green paddies, vermilion and gold hall; air: drifting gold motes.

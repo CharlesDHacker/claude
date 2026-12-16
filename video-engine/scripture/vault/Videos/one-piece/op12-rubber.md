@@ -17,7 +17,7 @@ aliases: ["THE WEAKEST FRUIT WAS A GOD?!"]
 | Voices | nar (Clancy) |
 | Video | not rendered yet |
 | Renderer | 2D canvas |
-| Shots | 20 |
+| Shots | 34 |
 | Script | `episodes/op12-rubber.lines.json` |
 | Shots file | `episodes/op12-rubber.shots.json` |
 

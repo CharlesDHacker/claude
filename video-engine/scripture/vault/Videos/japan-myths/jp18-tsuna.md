@@ -53,4 +53,4 @@ aliases: ["HE CUT OFF A DEMON'S ARM"]
 
 _Nothing logged yet. Add notes here; the build script keeps this section._
 
-Related: [series index](INDEX.md), [previous: jp17-kamikaze](jp17-kamikaze.md), [pipeline](../../Pipeline/pipeline-overview.md)
+Related: [series index](INDEX.md), [previous: jp17-kamikaze](jp17-kamikaze.md), [next: jp19-iwato](jp19-iwato.md), [pipeline](../../Pipeline/pipeline-overview.md)

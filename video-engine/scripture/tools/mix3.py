@@ -43,6 +43,7 @@ _c = {}
 def S(name):
     if name not in _c:
         p = os.path.join(SFXD, name + ".mp3")
+        if not os.path.exists(p): p = os.path.join("audio/sfx4", REC.get(name, name) + ".wav")      # the recorded CC0 library (audio/sfx4/SOURCES.md)
         if not os.path.exists(p): _c[name] = None
         else:
             x = load(p); x = x[:int(4 * SR)] if name not in ("waves", "hum", "riser") else x[:int(6 * SR)]
@@ -50,6 +51,13 @@ def S(name):
     return _c[name]
 GAIN = dict(whoosh=-9, whip=-4, pop=-6, sparkle=-9, impact=-2, boom=0, riser=-6, ding=-7, ui=-10, scan=-8, laser=-4, glitch=-7, braam=-3, hum=-10, waves=-6, clone=-5, heart=-5, radio=-8, chime=-6)
 ALIAS = dict(hit="impact", heartbeat="heart", shimmer="sparkle", stamp="impact")
+# shot sfx names -> recorded files in audio/sfx4 (used when audio/sfx3 has no such sound)
+REC = dict(crowd="crowd_cheer", cheer="crowd_cheer", crowd_far="crowd_cheer", drum="drum_big", whistle_fall="slidewhistle_down", whistle_up="slidewhistle_up",
+           crash="crash_cymbal", boing="boing_spring", rumble="impact_deep", thunder="thunder_crack", smash="impact_heavy", kick="impact_medium", growl="dragon_roar_2",
+           tick="rimshot", shine="wink_sparkle", laugh_crowd="laugh_1", laugh_crowd_far="laugh_1", sting="impact_medium", sunburst="harp_gliss", rope="squeak_wood",
+           bell="gong", sadtrombone="wahwah_horn", wind="whoosh_slow", rooster="slidewhistle_risefall")
+GAIN.update(crowd=-8, cheer=-6, crowd_far=-16, drum=-4, whistle_fall=-6, whistle_up=-6, crash=-6, boing=-5, rumble=-3, thunder=-4, smash=-2, kick=-3, growl=-8, tick=-8,
+            shine=-8, laugh_crowd=-6, laugh_crowd_far=-16, sting=-4, sunburst=-6, rope=-8, bell=-8, sadtrombone=-4, wind=-10)
 ev = []
 def add(name, t, extra=0):
     name = ALIAS.get(name, name)
@@ -74,6 +82,7 @@ for name, t, extra in ev:
     place(sfx, t, x, VL * 10 ** ((GAIN.get(name, -6) + extra) / 20))
 sfx *= 1 - .3 * np.clip(env * 6, 0, 1)
 # ---------- mix ----------
+if os.environ.get("MIX_NOVOICE"): voice = voice * 0      # animatic: music and effects levelled against the stand-in voice, which is left out
 mix = voice + music + sfx
 T0 = int(total * SR)
 if ep.get("loop"):  # fold the bed that runs past the end back over the start so the loop is seamless
