@@ -1,7 +1,7 @@
 {
  "title": "TOO STUBBORN TO DIE?!",
  "subtitle": "Who is the fish knight",
- "source": "Undertale (Toby Fox, 2015): Undyne, head of the Royal Guard. TO VERIFY against undertale.fandom.com before voicing (the wiki host was blocked during writing): (1) as a child she challenged the king, could not land a hit, and he trained her; (2) green-soul shield mechanic in her fight; (3) she chases the player across Waterfall; (4) cooking lesson burns her house down; (5) crush on the royal scientist, together in the true pacifist ending; (6) genocide route: the monster kid steps in, she takes the hit for him and becomes Undyne the Undying by determination; (7) when she finally dies her body melts.",
+ "source": "Undertale (Toby Fox, 2015): Undyne, head of the Royal Guard. Verified 2026-12-16 against undertale.fandom.com (Undyne, Undyne/In_Battle): as a hotheaded kid she tried to fight Asgore and couldn't land a single blow; he only dodged, then trained her and later made her head of the Royal Guard; Green Mode: 'As long as you're GREEN you CAN'T ESCAPE', she gives a spear to block with; she chases the protagonist through Waterfall; she trains Papyrus and gives him cooking lessons; her cooking lesson with the protagonist sets her house on fire; she loves Alphys and writes her a letter the protagonist delivers (True Pacifist); Genocide: she takes a fatal blow in Monster Kid's place, refuses to turn to dust through willpower and becomes Undyne the Undying; she has the most Determination of any monster and melts before she dies.",
  "voices": {
   "nar": {
    "name": "Clancy",
@@ -41,15 +41,15 @@
   },
   {
    "id": "N03",
-   "say": "As a kid, she challenged the king himself and couldn't land a single hit, but instead of sending her home, he trained her.",
+   "say": "As a kid, she challenged the king himself and couldn't land a single hit. He never fought back, he just dodged, and then he trained her.",
    "cap": [
     "As a kid, she {r:challenged}",
     "{y:the king himself}",
     "and couldn't land",
-    "{r:a single hit,}",
-    "but instead of",
-    "sending her home,",
-    "{y:he trained her.}"
+    "{r:a single hit.}",
+    "He {y:never fought back,}",
+    "he just {o:dodged,}",
+    "and then {y:he trained her.}"
    ],
    "who": "nar"
   },
@@ -79,12 +79,14 @@
   },
   {
    "id": "N06",
-   "say": "But here's the twist: off duty, she's a giant nerd. She teaches the skeleton to cook by smashing vegetables, and burns her own house down.",
+   "say": "But here's the twist: off duty, she's a giant nerd. She gives the skeleton cooking lessons, and when she tries one on you, she smashes the vegetables and burns her own house down.",
    "cap": [
     "But {r:here's the twist:}",
     "off duty, she's a {y:giant nerd.}",
-    "She teaches {o:the skeleton}",
-    "to cook by {r:smashing vegetables,}",
+    "She gives {o:the skeleton}",
+    "{o:cooking lessons,}",
+    "and when she tries one on you,",
+    "she {r:smashes the vegetables}",
     "and {r:burns her own}",
     "{r:house down.}"
    ],
@@ -92,11 +94,11 @@
   },
   {
    "id": "N07",
-   "say": "Then she can't even talk to the scientist she has a crush on.",
+   "say": "Then she writes a love letter to the royal scientist, and makes you deliver it.",
    "cap": [
-    "Then she {y:can't even talk}",
-    "to {o:the scientist}",
-    "she has a {r:crush on.}"
+    "Then she writes a {r:love letter}",
+    "to {o:the royal scientist,}",
+    "and makes {y:you deliver it.}"
    ],
    "who": "nar"
   },
@@ -138,11 +140,11 @@
   },
   {
    "id": "N11",
-   "say": "So the king couldn't beat her, and death couldn't beat her. Her own kitchen did.",
+   "say": "So the king couldn't hit her, and death had to wait its turn. Her own stove didn't.",
    "cap": [
-    "So {y:the king} couldn't beat her,",
-    "and {r:death} couldn't beat her.",
-    "Her own {o:kitchen did.}"
+    "So {y:the king} couldn't hit her,",
+    "and {r:death} had to wait its turn.",
+    "Her own {o:stove didn't.}"
    ],
    "who": "nar"
   }
