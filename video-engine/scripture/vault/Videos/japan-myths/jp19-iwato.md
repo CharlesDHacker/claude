@@ -47,8 +47,10 @@ aliases: ["THE SUN WAS SAVED BY A PARTY?!"]
 
 ## Production notes
 
-- **Status (2026-12-16):** built and timed on a stand-in track; waiting for the voice (ElevenLabs credits reset January 9).
-  Script passes `tools/voice_budget.py` (1,401 characters, about 87 s). Animatic sent to the user (12 fps, music and effects, captions).
+- **Status (2026-12-18): delivered.** `videos/jp19-iwato.mp4`, 87.5 s, 2,624 frames at 30 fps, 84 MB, -14.1 LUFS, no black frames.
+  Voices recorded on the user's new ElevenLabs account (Kon = Callum 1,162 characters, Mio = Candy 239; one take each, eleven_v4),
+  split with `tools/align_split.py` (added "uzume"). Render: `--workers 3`, 41 min; two browser pages ran out of memory and the
+  renderer retried those frames on its own.
 - **Kon and Mio keep their designs** (art/toon.js). New for them: the host acting layer in `p3d/engine3d.js` (`hostKeys`) and
   `art/toon.js` (`hostBody`): pose keys snap on a spring with anticipation and overshoot (`snap: 1`), `ek` word-timed expressions,
   `ak` body actions (jump, hop, laugh, dance, spin, shiver, lean, shrink, bounce; Kon: paw, wag), new gestures (gasp, laugh,
@@ -62,7 +64,5 @@ aliases: ["THE SUN WAS SAVED BY A PARTY?!"]
 - **Shots:** `episodes/gen/genjp19.py`, 37 shots, mean 2.2 s. `tools/frame_fit.py` checks every actor against the 9:16 frame.
 - **Sound:** `tools/mix3.py` now falls back to the recorded CC0 library (`audio/sfx4`, alias table `REC`); animatic bed
   cc0_hot-spring-town; `MIX_NOVOICE=1` leaves the stand-in voice out.
-- **To finish:** record Kon (Callum) and Mio (Candy) as one take each, split into `audio/jp19/lines`, rerun the timeline with
-  that folder, full render at 30 fps (`--workers 2`, memory), mix, encode under 100 MB.
 
 Related: [series index](INDEX.md), [previous: jp18-tsuna](jp18-tsuna.md), [pipeline](../../Pipeline/pipeline-overview.md)
