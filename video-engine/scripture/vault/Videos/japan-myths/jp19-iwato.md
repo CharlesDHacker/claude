@@ -65,4 +65,4 @@ aliases: ["THE SUN WAS SAVED BY A PARTY?!"]
 - **Sound:** `tools/mix3.py` now falls back to the recorded CC0 library (`audio/sfx4`, alias table `REC`); animatic bed
   cc0_hot-spring-town; `MIX_NOVOICE=1` leaves the stand-in voice out.
 
-Related: [series index](INDEX.md), [previous: jp18-tsuna](jp18-tsuna.md), [pipeline](../../Pipeline/pipeline-overview.md)
+Related: [series index](INDEX.md), [previous: jp18-tsuna](jp18-tsuna.md), [next: jp20-kaguya](jp20-kaguya.md), [pipeline](../../Pipeline/pipeline-overview.md)

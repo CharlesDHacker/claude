@@ -29,6 +29,7 @@ Mio and Kon the fox explain a Japanese legend.
 | [jp17-kamikaze](jp17-kamikaze.md) | THE SKY DESTROYED AN ARMY | published | 83 s |
 | [jp18-tsuna](jp18-tsuna.md) | HE CUT OFF A DEMON'S ARM | published | 86 s |
 | [jp19-iwato](jp19-iwato.md) | THE SUN WAS SAVED BY A PARTY?! | in-progress |  |
+| [jp20-kaguya](jp20-kaguya.md) | FUJI IS A BREAKUP LETTER?! | in-progress |  |
 
 Read an episode note for its script, cast, sets, files and production notes.
 

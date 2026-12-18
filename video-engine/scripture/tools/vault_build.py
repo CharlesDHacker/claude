@@ -17,6 +17,7 @@ SERIES = {
     "ep": ("bible", "Bible Stories", "Toby and Selah explain a Bible story (2D renderer)."),
     "jp": ("japan-myths", "Japanese Myths", "Mio and Kon the fox explain a Japanese legend."),
     "ut": ("game-lore", "Game Lore", "The Lorekeeper explains the lore of a game character."),
+    "an": ("anime-explainers", "Anime Explainers", "Anime power explainers (AN01 was scrapped before delivery)."),
     "mr": ("movie-recaps", "Movie Recaps", "Ollie and Kern recap a whole movie."),
     "op": ("one-piece", "One Piece Explained", "Anime explainers in the reference creator's style, single narrator."),
     "x":  ("kids-books", "Kids' Books", "Graphic-novel comparisons and rankings."),
