@@ -2,9 +2,9 @@
 // bambooCutter: a small old man, grey topknot, white chin beard, a straw-brown work kimono with a rope belt, straw sandals
 // oldWife: a small old woman, grey bun, an indigo kimono with a cream apron
 // moonPrincess: very long glossy black hair, layered court robes (pink under lilac with flowers), a red skirt; serene
-// princeA..princeE: five suitors in court caps, each in his own colour (plum, sea green, sky blue, rust, gold)
+// princeA..princeE: five suitors with five different outfits (flower robe; riding jacket, necklace and cape; heavy banded robe; warrior vest with armour skirt; long robe with a train)
 // emperor: a tall black court cap, a black robe with gold, a white under-robe
-// archer: palace guards in red-brown armour with helmets
+// archer, archer1..archer7: palace guards, one army but eight different kits (armour coat, bare-armed vest, short archer's jacket, officer with cape, shoulder plates, heavy coat, footman, sergeant)
 // moonEnvoy: moon people in shining white robes with pale-blue sashes and silver hair
 (function () { const B = PAPER.base, P0 = (o) => Object.assign({}, B, { belt: null, wraps: null }, o);
   PAPER.bambooCutter = P0({ skin: '#e8c09c', build: .92, legH: 400, hair: { col: '#cfcdd2', style: 'bun' }, face: { iris: '#2a1810', beard: '#ecebef', brow: '#cfcdd2', browW: 1.4 },
@@ -13,22 +13,48 @@
     layers: [{ type: 'shirt', col: '#f2ecde', collar: true }, { type: 'coat', col: '#3a4a7a', open: .2, len: .08, pat: 'dots', pat2: 'rgba(220,230,255,.3)' }], bottom: { col: '#2a3a5a' }, sash: '#e8dcc0', shoes: '#c8a870' });
   PAPER.moonPrincess = P0({ skin: '#fbeee6', build: .92, headS: 1.04, legH: 440, hair: { col: '#0e0a14', style: 'long', len: 4.6, fringe: .06 }, face: { iris: '#3a2030', lashes: true, lips: '#d8506a' },
     layers: [{ type: 'shirt', col: '#f6c6d8', collar: true }, { type: 'coat', col: '#b89ae0', open: .35, len: .02, pat: 'flowers', pat2: 'rgba(255,240,250,.7)' }], bottom: { col: '#d8303e' }, balloon: 1.15, shoes: '#fbf6ee' });
-  [['A', '#6a2a6a'], ['B', '#2a7a6a'], ['C', '#3a7ac8'], ['D', '#a8482a'], ['E', '#c89a2a']].forEach(([k, col], i) => {
-    PAPER['prince' + k] = P0({ skin: ['#f0c8a4', '#f8dcc4', '#d8a47e', '#f0ccaa', '#e2b08c'][i], build: [1.0, .82, 1.4, 1.05, .95][i], headS: [1.0, 1.08, .94, 1.02, 1.1][i], legH: [460, 480, 420, 470, 440][i],
-      hair: { col: ['#16121a', '#2a1a14', '#16121a', '#4a3a3a', '#1a1214'][i], style: ['short', 'long', 'wild', 'tied', 'short'][i], len: 2.6 }, hat2d: 'eboshi',
+  // five suitors, five cuts: a flowing flower robe; a short riding jacket with a necklace and a cape; a heavy closed robe with a wide
+  // banded belt; a travelling warrior's vest with shoulder plates, an armour skirt and shin guards; a floor-length robe with a train
+  const PRN = [
+    { layers: [{ type: 'shirt', col: '#f2ecde', collar: true }, { type: 'coat', col: '#6a2a6a', open: .3, len: .06, sleeve: 'kinu', pat: 'flowers', pat2: 'rgba(255,240,220,.35)' }], bottom: { col: '#4a2a4a' }, balloon: 1.15, sash: '#f2ecde' },
+    { layers: [{ type: 'shirt', col: '#e8f2ee', collar: true, sleeve: 'long' }, { type: 'jacket', col: '#2a7a6a', open: .5, sleeve: 'short', cuffRoll: true, collar: true, collarCol: '#1e4a40' }], bottom: { col: '#d8d0bc' }, balloon: 1.0,
+      necklace: '#e8b84a', cape: { col: '#1e4a40', len: .3 }, belt: '#3a2a1a', sash: null },
+    { layers: [{ type: 'shirt', col: '#24305a', collar: true }, { type: 'coat', col: '#3a7ac8', open: 0, len: .1, sleeve: 'wide', pat: 'clouds', pat2: 'rgba(255,255,255,.3)', band: '#f2c84a', yoke: '#24305a', yokeH: .2 }], bottom: { col: '#24305a' }, balloon: 1.35, sash: '#f2c84a', necklace: '#f2c84a' },
+    { layers: [{ type: 'shirt', col: '#3a2a22', collar: true, sleeve: 'long' }, { type: 'vest', col: '#a8482a', open: 0, sleeve: 'none', yoke: '#5a2a1a', yokeH: .3, pouches: '#7a3a1e' }], bottom: { col: '#3a3026' }, balloon: 1.0,
+      kilt: '#5a2a1a', wraps: '#d8d0bc', shinW: 20, belt: '#2a1e1a', sash: null, bandolier: '#e8dcc0' },
+    { layers: [{ type: 'shirt', col: '#fbf6ea', collar: true }, { type: 'coat', col: '#c89a2a', open: .2, len: .01, sleeve: 'kinu', pat: 'checker', pat2: 'rgba(255,240,200,.35)', neckTrim: '#fbf6ea' }], bottom: { col: '#6a4a1a' }, balloon: 1.2, sash: '#d8302e',
+      cape: { col: '#f2e2b0', len: .02 } }];
+  'ABCDE'.split('').forEach((k, i) => {
+    PAPER['prince' + k] = P0(Object.assign({ skin: ['#f0c8a4', '#f8dcc4', '#d8a47e', '#f0ccaa', '#e2b08c'][i], build: [1.0, .82, 1.4, 1.05, .95][i], headS: [1.0, 1.08, .94, 1.02, 1.1][i], legH: [460, 480, 420, 470, 440][i],
+      hair: { col: ['#16121a', '#2a1a14', '#16121a', '#4a3a3a', '#1a1214'][i], style: ['short', 'long', 'wild', 'tied', 'short'][i], len: 2.6 }, hat2d: ['eboshi', 'eboshi', 'eboshi', null, 'eboshi'][i],
+      headband: i === 3 ? '#d8302e' : undefined,
       face: [{ iris: '#2a1810', goatee: '#16121a', brow: '#16121a' }, { iris: '#4a2a1a', lashes: true, blush: true }, { iris: '#1a1a2a', beard: '#16121a', brow: '#16121a', browW: 1.7, noBlush: true },
-             { iris: '#3a2a10', brow: '#4a3a3a', browW: 1.3, scar: 1, eyeS: .85 }, { iris: '#2a1810', freckles: true, eyeS: 1.15, goatee: '#1a1214' }][i], layers: [{ type: 'shirt', col: '#f2ecde', collar: true }, { type: 'coat', col, open: .3, len: .06, pat: ['dots', 'flowers', 'clouds', 'stripes', 'checker'][i], pat2: 'rgba(255,240,220,.3)' }],
-      bottom: { col: ['#4a2a4a', '#1e4a40', '#24305a', '#5a2a1a', '#6a4a1a'][i] }, balloon: 1.15, sash: '#f2ecde', shoes: '#16121a' }); });
+             { iris: '#3a2a10', brow: '#4a3a3a', browW: 1.3, scar: 1, eyeS: .85 }, { iris: '#2a1810', freckles: true, eyeS: 1.15, goatee: '#1a1214' }][i], shoes: '#16121a' }, PRN[i])); });
   PAPER.emperor = P0({ skin: '#f2d2b6', build: 1.08, legH: 470, hair: { col: '#16121a', style: 'short' }, hat2d: 'eboshi', face: { iris: '#2a1810', goatee: '#16121a', brow: '#16121a' },
     layers: [{ type: 'shirt', col: '#fbf8f2', collar: true }, { type: 'coat', col: '#1a1620', open: .3, len: .02, pat: 'clouds', pat2: 'rgba(232,184,74,.55)' }], bottom: { col: '#fbf8f2' }, balloon: 1.2, sash: '#e8b84a', shoes: '#16121a' });
   // the palace guards: one kit (armour coat with lacing, dark leggings, shin wraps) but every man his own body, face, hair and colours
-  const G = [['#e8b88e', 1.05, 1.0, 'short', '#16121a', 'helmet', '#8a3a2a', 'checker', {}], ['#d49a72', 1.35, .92, 'wild', '#16121a', null, '#6a2a22', 'stripes', { beard: '#16121a', browW: 1.7 }],
-    ['#f2cca8', .86, 1.08, 'tied', '#2a1a14', null, '#2a3a5a', 'checker', { freckles: true }], ['#c88e66', 1.15, 1.0, 'short', '#16121a', 'helmet', '#4a4a2a', 'dots', { goatee: '#16121a', scar: 1 }],
-    ['#ecc09a', 1.0, 1.04, 'bun', '#3a2a22', null, '#8a3a2a', 'stripes', { eyeS: .85, brow: '#3a2a22', browW: 1.5 }], ['#deae86', 1.22, .96, 'short', '#16121a', 'helmet', '#2a3a5a', 'checker', { beard: '#2a2224' }],
-    ['#f0c8a2', .94, 1.1, 'wild', '#4a3426', null, '#5a2a3a', 'dots', { eyeS: 1.15 }], ['#cf9a70', 1.08, .98, 'tied', '#16121a', 'helmet', '#6a2a22', 'checker', { goatee: '#16121a', browW: 1.5 }]];
-  G.forEach(([skin, build, headS, hs, hc, hat, coat, pat, face], i) => { PAPER[i ? 'archer' + i : 'archer'] = P0({ skin, build, headS, legH: 440 + (i * 37) % 50, hair: { col: hc, style: hs, len: 2.4 }, hat2d: hat,
-    face: Object.assign({ iris: ['#2a1810', '#1a1a2a', '#3a2a10'][i % 3], brow: hc }, face), layers: [{ type: 'shirt', col: '#2a2a34', collar: true }, { type: 'coat', col: coat, open: 0, len: .1, pat, pat2: 'rgba(232,184,74,.35)' }],
-    bottom: { col: ['#2a2a34', '#3a3026', '#24283a'][i % 3] }, sash: ['#e8b84a', '#d8d0bc', '#c8502a'][i % 3], wraps: '#d8d0bc', shoes: '#3a2a22' }); });
+  const GH = ['#16121a', '#16121a', '#2a1a14', '#16121a', '#3a2a22', '#16121a', '#4a3426', '#16121a'];
+  const GK = [
+    // 0 laced armour coat, helmet, wide sleeves
+    { hat2d: 'helmet', layers: [{ type: 'shirt', col: '#2a2a34', collar: true }, { type: 'coat', col: '#8a3a2a', open: 0, len: .1, sleeve: 'wide', pat: 'checker', pat2: 'rgba(232,184,74,.35)' }], bottom: { col: '#2a2a34' }, sash: '#e8b84a', wraps: '#d8d0bc' },
+    // 1 big spearman: bare arms, sleeveless armour vest with bands, armour skirt, red headband
+    { headband: '#c8302a', layers: [{ type: 'bare', col: '#d49a72', sleeve: 'none' }, { type: 'vest', col: '#6a2a22', open: .1, sleeve: 'none', bands: '#e8b84a' }], bottom: { col: '#3a3026' }, kilt: '#4a2a1e', wristbands: '#3a2a22', wraps: '#d8d0bc', shinW: 22 },
+    // 2 young archer: short jacket, quiver strap and satchel, narrow trousers
+    { layers: [{ type: 'shirt', col: '#e8e0cc', collar: true, sleeve: 'long' }, { type: 'jacket', col: '#2a3a5a', open: .4, sleeve: 'short', cuffRoll: true }], bottom: { col: '#24283a' }, balloon: .95, bandolier: '#8a5a2a', satchel: '#5a4030', belt: '#3a2a22' },
+    // 3 helmeted officer: long coat with a red cape
+    { hat2d: 'helmet', layers: [{ type: 'shirt', col: '#2a2a34', collar: true }, { type: 'coat', col: '#4a4a2a', open: .15, len: .06, sleeve: 'long', placket: '#e8b84a', buttons: '#e8b84a' }], bottom: { col: '#2a2a34' }, cape: { col: '#a8231a', len: .2 }, sash: '#c8502a' },
+    // 4 shoulder plates and chest pouches over a padded shirt, armour skirt
+    { layers: [{ type: 'shirt', col: '#5a4a3a', collar: true, sleeve: 'long' }, { type: 'vest', col: '#8a3a2a', open: 0, sleeve: 'none', yoke: '#2a2a34', yokeH: .34, pouches: '#6a2a22' }], bottom: { col: '#3a3026' }, kilt: '#2a2a34', wraps: '#d8d0bc' },
+    // 5 heavy helmet: closed coat with a collar, big cuffs, thick shins
+    { hat2d: 'helmet', layers: [{ type: 'shirt', col: '#24283a', collar: true }, { type: 'coat', col: '#2a3a5a', open: 0, len: .14, sleeve: 'wide', collar: true, collarCol: '#e8b84a', pat: 'stripes', pat2: 'rgba(232,184,74,.3)' }], bottom: { col: '#24283a' }, cuffs: '#d8d0bc', shinW: 22, sash: '#d8d0bc' },
+    // 6 footman: rolled sleeves, headband, rope belt, straw-coloured hakama
+    { layers: [{ type: 'shirt', col: '#5a2a3a', collar: true, sleeve: 'short', cuffRoll: true }], bottom: { col: '#c8b088' }, balloon: 1.2, headband: '#d8c8a0', rope: '#e8b830', wraps: '#d8d0bc' },
+    // 7 helmeted sergeant: buttoned jacket, armour skirt, shoulder strap
+    { hat2d: 'helmet', layers: [{ type: 'shirt', col: '#2a2a34', collar: true }, { type: 'jacket', col: '#6a2a22', open: 0, sleeve: 'long', placket: '#2a2a34', buttons: '#e8b84a', collar: true, collarCol: '#2a2a34' }], bottom: { col: '#2a2a34' }, kilt: '#3a2a1a', bandolier: '#d8d0bc' }];
+  const GB = [['#e8b88e', 1.05, 1.0, 'short', {}], ['#d49a72', 1.35, .92, 'wild', { beard: '#16121a', browW: 1.7 }], ['#f2cca8', .86, 1.08, 'tied', { freckles: true }], ['#c88e66', 1.15, 1.0, 'short', { goatee: '#16121a', scar: 1 }],
+    ['#ecc09a', 1.0, 1.04, 'bun', { eyeS: .85, browW: 1.5 }], ['#deae86', 1.22, .96, 'short', { beard: '#2a2224' }], ['#f0c8a2', .94, 1.1, 'wild', { eyeS: 1.15 }], ['#cf9a70', 1.08, .98, 'tied', { goatee: '#16121a', browW: 1.5 }]];
+  GB.forEach(([skin, build, headS, hs, face], i) => { PAPER[i ? 'archer' + i : 'archer'] = P0(Object.assign({ skin, build, headS, legH: 440 + (i * 37) % 50, hair: { col: GH[i], style: hs, len: 2.4 },
+    face: Object.assign({ iris: ['#2a1810', '#1a1a2a', '#3a2a10'][i % 3], brow: GH[i] }, face), shoes: '#3a2a22' }, GK[i])); });
   PAPER.moonEnvoy = P0({ skin: '#f6f0f8', build: .95, legH: 450, hair: { col: '#dcdce8', style: 'long', len: 3.6 }, face: { iris: '#6a8ac8', lashes: true },
     layers: [{ type: 'shirt', col: '#ffffff', collar: true }, { type: 'coat', col: '#eef2ff', open: .3, len: .02, pat: 'clouds', pat2: 'rgba(150,180,255,.45)' }], bottom: { col: '#f6f8ff' }, balloon: 1.2, sash: '#9ab8f0', shoes: '#f6f8ff' });
 })();

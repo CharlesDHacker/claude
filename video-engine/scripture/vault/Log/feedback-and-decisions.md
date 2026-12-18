@@ -496,3 +496,8 @@ User on JP20: "The peoples models dont always have to be the exact same design".
 the palace guards are eight variants (`archer`, `archer1`..`archer7` in `art/jp20paper.js`) with their own build, head size,
 skin, hair (helmet or bare head), beard or scar and coat colour; the five princes differ in build, hair, face and beard as
 well as robe colour. Do the same for every future crowd: one shared kit, but each person their own body and face.
+User, same day: "Also the outfits dont gotta be straight recolors of each other". Crowd outfits now differ in cut, not just colour:
+JP20's princes wear a flower robe, a riding jacket with a cape, a heavy belted robe, a warrior vest with an armour skirt and
+headband, and a long robe with a train; the eight guards mix armour coats, bare-armed vests, short archer's jackets, an officer's
+cape, shoulder plates, armour skirts, headbands and quiver straps. Note: the paper doll `scarf` option draws a face mask, not a
+neck scarf; use `necklace`, a collar or `headband` instead.
