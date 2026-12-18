@@ -50,4 +50,4 @@ aliases: ["FUJI IS A BREAKUP LETTER?!"]
 _Nothing logged yet. Add notes here; the build script keeps this section._
 
 Related: [series index](INDEX.md), [previous: jp19-iwato](jp19-iwato.md), [pipeline](../../Pipeline/pipeline-overview.md)
-- Re-render (user: outfits should not be straight recolours): princes and guards now wear different garments (jackets, vests, capes, armour skirts, belted robes, a train). 2,606 frames in 43 min; final 86.9 s, 77.6 MB, -14.3 LUFS, no black frames.
+- Third render (user: crowds were reskins with weird builds, blurry lighting, Kaguya should stand on the cutter's hand, "3 months" caption bug): princes and guards rebuilt as distinct archetypes with natural builds and their own weapons; night bloom 0.2, focus blur 0.22, crisp moon, cartoon smoke, no soft glows on props; L05/L08 split fixed. 2,576 frames in 43 min; final 85.9 s, 78.8 MB, -14.2 LUFS, no black frames.
