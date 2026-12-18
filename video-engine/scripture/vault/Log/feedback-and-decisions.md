@@ -490,3 +490,9 @@ Newest first. Add an entry whenever the user asks for or corrects something.
 - One Piece videos follow the reference creator's format: one narrator, captions, paradox hook, "?!" title.
 
 Related: [narration rules](../Pipeline/narration-rules.md), [motion rules](../Pipeline/motion-rules.md), [music and mix](../Pipeline/music-and-mix.md)
+
+## 2026-12-18: background people do not all need the same design
+User on JP20: "The peoples models dont always have to be the exact same design". Crowds are no longer clones of one doll:
+the palace guards are eight variants (`archer`, `archer1`..`archer7` in `art/jp20paper.js`) with their own build, head size,
+skin, hair (helmet or bare head), beard or scar and coat colour; the five princes differ in build, hair, face and beard as
+well as robe colour. Do the same for every future crowd: one shared kit, but each person their own body and face.
