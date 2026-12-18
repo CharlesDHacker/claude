@@ -1,0 +1,198 @@
+{
+ "title": "FUJI IS A BREAKUP LETTER?!",
+ "subtitle": "The moon princess from the bamboo",
+ "source": "Taketori Monogatari (The Tale of the Bamboo Cutter, 10th century, Japan's oldest surviving narrative): the old bamboo cutter Taketori no Okina finds a tiny girl in a shining stalk (about three inches tall) and gold in later stalks; she is grown in three months; five noble suitors are set impossible tasks (the Buddha's stone bowl, a jewelled branch from Horai, a fire-rat robe, a dragon's neck jewel, a swallow's cowrie) and all fail (Prince Kuramochi's fake branch is exposed when the craftsmen come for their pay; Otomo no Miyuki's ship is caught in a storm); the emperor courts her; she weeps at the moon and reveals she is from it; the emperor posts 2,000 soldiers; the moon people descend on a cloud and the guards lose their strength; she leaves the emperor a letter and an elixir of immortality and forgets earthly cares when the feather robe is put on her; he has both burned on the mountain nearest to heaven, named Fuji (read as 'fushi', no death, in the tale's wordplay), whose smoke is said to rise still.",
+ "voices": {
+  "mio": {
+   "voice_id": "Nggzl2QAXh3OijoXD116"
+  },
+  "kon": {
+   "voice_id": "N2lVS1w4EtoT3dr4eOWO"
+  }
+ },
+ "takes": {
+  "mio": "mio_a",
+  "kon": "kon_a"
+ },
+ "lines": [
+  {
+   "id": "L01",
+   "who": "mio",
+   "say": "[curious] Kon, is it true Mount Fuji is named after a potion?",
+   "cap": [
+    "Kon, is it true",
+    "{o:Mount Fuji}",
+    "is named after a {o:potion?}"
+   ]
+  },
+  {
+   "id": "L02",
+   "who": "kon",
+   "say": "[dry] A potion of eternal life, and the man who owned it burned it.",
+   "cap": [
+    "A potion of {o:eternal life,}",
+    "and the man who owned it",
+    "{r:burned it.}"
+   ]
+  },
+  {
+   "id": "L03",
+   "who": "kon",
+   "say": "[storytelling] A thousand years ago, a bamboo cutter found a glowing stalk with a tiny girl inside, the size of his thumb.",
+   "cap": [
+    "{o:1,000 years ago,}",
+    "a {o:bamboo cutter}",
+    "found a {o:glowing stalk}",
+    "with a {o:tiny girl} inside,",
+    "the size of his {o:thumb.}"
+   ]
+  },
+  {
+   "id": "L04",
+   "who": "kon",
+   "say": "In three months, Kaguya was Japan's most beautiful woman.",
+   "cap": [
+    "In {r:three months,}",
+    "she was Japan's most",
+    "{o:beautiful woman.}"
+   ]
+  },
+  {
+   "id": "L05",
+   "who": "mio",
+   "say": "[shocked] Three months?!",
+   "cap": [
+    "{r:THREE MONTHS?!}"
+   ]
+  },
+  {
+   "id": "L06",
+   "who": "kon",
+   "say": "Five princes proposed, and she asked each for something impossible, like a dragon's jewel.",
+   "cap": [
+    "{o:Five princes} proposed,",
+    "and she asked each",
+    "for something {r:impossible,}",
+    "like a {o:dragon's jewel.}"
+   ]
+  },
+  {
+   "id": "L07",
+   "who": "kon",
+   "say": "One faked it and got caught. One sailed into a storm. All of them failed.",
+   "cap": [
+    "One {r:faked it}",
+    "and got {r:caught.}",
+    "One sailed into a {r:storm.}",
+    "All of them {r:failed.}"
+   ]
+  },
+  {
+   "id": "L08",
+   "who": "mio",
+   "say": "[laughing] She turned dating into a boss rush.",
+   "cap": [
+    "She turned {o:dating}",
+    "into a {r:boss rush.}"
+   ]
+  },
+  {
+   "id": "L09",
+   "who": "kon",
+   "say": "Then the emperor fell for her, but every night she cried at the moon, because she was from there.",
+   "cap": [
+    "Then the {o:emperor}",
+    "fell for her,",
+    "but every night",
+    "she {r:cried} at the {o:moon,}",
+    "because she was",
+    "{r:from there.}"
+   ]
+  },
+  {
+   "id": "L10",
+   "who": "kon",
+   "say": "On the full moon her people came to take her home. The emperor sent two thousand soldiers.",
+   "cap": [
+    "On the {o:full moon}",
+    "her people came",
+    "to take her {o:home.}",
+    "The emperor sent",
+    "{o:2,000 soldiers.}"
+   ]
+  },
+  {
+   "id": "L11",
+   "who": "kon",
+   "say": "The moon people floated down on a cloud, and every soldier froze.",
+   "cap": [
+    "The {o:moon people}",
+    "floated down on a {o:cloud,}",
+    "and every soldier {r:froze.}"
+   ]
+  },
+  {
+   "id": "L12",
+   "who": "kon",
+   "say": "Before she left, she gave the emperor a letter and the potion, then put on a feather robe and forgot the Earth.",
+   "cap": [
+    "Before she left,",
+    "she gave the emperor",
+    "a {o:letter} and the {o:potion,}",
+    "then put on a {o:feather robe}",
+    "and {r:forgot the Earth.}"
+   ]
+  },
+  {
+   "id": "L13",
+   "who": "mio",
+   "say": "[sad] So he drank it, right?",
+   "cap": [
+    "So he {o:drank it,} right?"
+   ]
+  },
+  {
+   "id": "L14",
+   "who": "kon",
+   "say": "He didn't want forever without her, so he burned it on the mountain closest to the moon.",
+   "cap": [
+    "He didn't want {r:forever}",
+    "{r:without her,}",
+    "so he {r:burned it}",
+    "on the mountain",
+    "closest to the {o:moon.}"
+   ]
+  },
+  {
+   "id": "L15",
+   "who": "kon",
+   "say": "They named it Fuji, which sounds like no death, and its smoke still rises.",
+   "cap": [
+    "They named it {o:Fuji,}",
+    "which sounds like",
+    "{r:no death,}",
+    "and its",
+    "{o:smoke still rises.}"
+   ]
+  },
+  {
+   "id": "L16",
+   "who": "mio",
+   "say": "[giggles] So Japan's most famous mountain is a breakup letter?",
+   "cap": [
+    "So Japan's most",
+    "{o:famous mountain}",
+    "is a {r:breakup letter?}"
+   ]
+  },
+  {
+   "id": "L17",
+   "who": "kon",
+   "say": "[dry] The most expensive one ever sent.",
+   "cap": [
+    "The most {o:expensive one}",
+    "ever {r:sent.}"
+   ]
+  }
+ ]
+}

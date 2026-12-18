@@ -468,6 +468,21 @@ Newest first. Add an entry whenever the user asks for or corrects something.
   cutting, recorded effects. A redesign attempt in the Blender painted style was dropped before it was shown.
 - Staging for 9:16: at 5 m only about +-1.2 m of the world is in frame. `tools/frame_fit.py` flags actors outside the frame.
 
+## 2026-12-18: the spinning-sphere anime video (AN01) scrapped
+- The user asked for a video on the blue spinning sphere from a ninja anime. Built: script and Clancy narration (66 s), the
+  sphere as a 3D effect (solid blue body, tangled light strands, the four-bladed wind version, a dark beast bomb), training
+  props, sets, a 37-shot list.
+- Characters: paper-doll stand-ins ("Wow their models need work only minatos is decent", "It's still bad"); the image model
+  refused the parts sheet (ElevenLabs moderation; nothing charged) and the user asked "why r u using eleven labs"; then
+  hand-painted parts in Kael's construction (`tools/rick/chars/an01_cast.js`), then the same in our character look
+  ("Okay now concert that into our style" -> "That bad just scrap it and lets do mio and kon"). Lesson: for well-known anime
+  characters our code-painted stand-ins have not met the bar; the user prefers Kon and Mio episodes.
+- Files stay in the repo (`episodes/an01-sphere.*`, `p3d/an01sets.js`, `art/an01paper.js`, `tools/rick/chars/an01_cast.js`).
+
+## 2026-12-18: JP20, the moon princess and Mount Fuji
+- Kon and Mio, same designs and acting layer as JP19. Topic: the Tale of the Bamboo Cutter; hook: Fuji is named for the
+  potion of eternal life an emperor burned on it.
+
 ## Standing decisions
 
 - Final MP4s under 100 MB, -14 LUFS.
