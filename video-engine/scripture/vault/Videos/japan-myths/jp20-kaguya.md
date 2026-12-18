@@ -50,8 +50,4 @@ aliases: ["FUJI IS A BREAKUP LETTER?!"]
 _Nothing logged yet. Add notes here; the build script keeps this section._
 
 Related: [series index](INDEX.md), [previous: jp19-iwato](jp19-iwato.md), [pipeline](../../Pipeline/pipeline-overview.md)
-- Story: the bamboo cutter finds a thumb-sized girl in a shining stalk; five princes fail her impossible tasks; the emperor; the moon people's cloud; the letter, the elixir and the feather robe; the emperor burns the elixir on the mountain closest to the moon (Fuji, "no death").
-- Built: 7 sets (`p3d/kitsets20.js`: bamboo, hut, court, courtNight with the moon people's cloud, stormSea, fujiNight with fire and smoke column, fujiToday), 11 paper guests plus 7 extra guard variants (`art/jp20paper.js`), 4 drawn props (elixir jar, letter that burns, dragon's jewel and its cracking fake, feather robe). 46 shots from `episodes/gen/genjp20.py` with the JP19 host acting keys.
-- Fixes after storyboard stills: stalk hidden by the cutter, head crops, fake jewel too small, cloud invisible against the moon glow and later behind the roof (now drifts down beside the moon), envoys washed out inside the cloud, oversized flash on the robe, dotted smoke (now 90 soft sprites). User note mid-build: crowds should not be identical, so guards and princes were varied.
-- QA: motioncheck 0 fails (1.53 acts/s), frame_fit and storyboard checked. Render 2,606 frames in 45 min (3 workers, a few page crashes retried). Final 86.9 s, 77.7 MB, -14.3 LUFS, no black frames.
-- Audio: ElevenLabs eleven_v4, Kon = Callum, Mio = Candy, 1,404 characters; music cc0_hot-spring-town via mix3.
+- Re-render (user: outfits should not be straight recolours): princes and guards now wear different garments (jackets, vests, capes, armour skirts, belted robes, a train). 2,606 frames in 43 min; final 86.9 s, 77.6 MB, -14.3 LUFS, no black frames.
