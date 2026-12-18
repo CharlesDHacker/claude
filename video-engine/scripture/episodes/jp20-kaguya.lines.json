@@ -53,7 +53,7 @@
    "say": "In three months, Kaguya was Japan's most beautiful woman.",
    "cap": [
     "In {r:three months,}",
-    "she was Japan's most",
+    "{o:Kaguya} was Japan's most",
     "{o:beautiful woman.}"
    ]
   },

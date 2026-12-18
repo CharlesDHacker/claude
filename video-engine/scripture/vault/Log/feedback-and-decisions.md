@@ -501,3 +501,13 @@ JP20's princes wear a flower robe, a riding jacket with a cape, a heavy belted r
 headband, and a long robe with a train; the eight guards mix armour coats, bare-armed vests, short archer's jackets, an officer's
 cape, shoulder plates, armour skirts, headbands and quiver straps. Note: the paper doll `scarf` option draws a face mask, not a
 neck scarf; use `necklace`, a collar or `headband` instead.
+User, same day, after the re-render: "Theyre still just reskins of each other snd their builds look weird asf", then "No you can
+keep the current peopel artstyle just have diversity", "When it says 'size of his thumb' have kaguya actually be on his hand",
+"Fix the blurry lighting in some scenes", and a subtitle bug at "3 months". Done in the paper style: builds stay natural
+(0.95-1.12; extreme build/head values made boxes and planks) and the difference comes from archetypes: JP20's princes are a
+tall dandy with a cape, a short round rich man in gold, a stocky sailor in a straw hat, a bare-armed warrior with a sword and a
+thin scholar with a monocle; guards differ in kit, height, belly, shoulders, headgear and weapon (spears, a sword). Kaguya
+stands on the cutter's hand. Blur came from bloom, shallow focus, a soft-edged moon texture, a strong light inside the moon
+people's cloud and soft glow sprites: night sets now run bloom 0.2, focus blur 0.22, a crisp moon disc, cartoon puff smoke,
+and no soft glows on drawn props (a cut-out card gives them a dark rim). The "3 months" caption bug was a bad alignment: the
+start of Mio's next line had been split onto it.

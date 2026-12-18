@@ -2,7 +2,7 @@
 // bambooCutter: a small old man, grey topknot, white chin beard, a straw-brown work kimono with a rope belt, straw sandals
 // oldWife: a small old woman, grey bun, an indigo kimono with a cream apron
 // moonPrincess: very long glossy black hair, layered court robes (pink under lilac with flowers), a red skirt; serene
-// princeA..princeE: five suitors with five different outfits (flower robe; riding jacket, necklace and cape; heavy banded robe; warrior vest with armour skirt; long robe with a train)
+// princeA..princeE: five different suitors: the dandy, the rich one, the sailor, the warrior, the scholar (see the notes above their definitions)
 // emperor: a tall black court cap, a black robe with gold, a white under-robe
 // archer, archer1..archer7: palace guards, one army but eight different kits (armour coat, bare-armed vest, short archer's jacket, officer with cape, shoulder plates, heavy coat, footman, sergeant)
 // moonEnvoy: moon people in shining white robes with pale-blue sashes and silver hair
@@ -13,23 +13,23 @@
     layers: [{ type: 'shirt', col: '#f2ecde', collar: true }, { type: 'coat', col: '#3a4a7a', open: .2, len: .08, pat: 'dots', pat2: 'rgba(220,230,255,.3)' }], bottom: { col: '#2a3a5a' }, sash: '#e8dcc0', shoes: '#c8a870' });
   PAPER.moonPrincess = P0({ skin: '#fbeee6', build: .92, headS: 1.04, legH: 440, hair: { col: '#0e0a14', style: 'long', len: 4.6, fringe: .06 }, face: { iris: '#3a2030', lashes: true, lips: '#d8506a' },
     layers: [{ type: 'shirt', col: '#f6c6d8', collar: true }, { type: 'coat', col: '#b89ae0', open: .35, len: .02, pat: 'flowers', pat2: 'rgba(255,240,250,.7)' }], bottom: { col: '#d8303e' }, balloon: 1.15, shoes: '#fbf6ee' });
-  // five suitors, five cuts: a flowing flower robe; a short riding jacket with a necklace and a cape; a heavy closed robe with a wide
-  // banded belt; a travelling warrior's vest with shoulder plates, an armour skirt and shin guards; a floor-length robe with a train
-  const PRN = [
-    { layers: [{ type: 'shirt', col: '#f2ecde', collar: true }, { type: 'coat', col: '#6a2a6a', open: .3, len: .06, sleeve: 'kinu', pat: 'flowers', pat2: 'rgba(255,240,220,.35)' }], bottom: { col: '#4a2a4a' }, balloon: 1.15, sash: '#f2ecde' },
-    { layers: [{ type: 'shirt', col: '#e8f2ee', collar: true, sleeve: 'long' }, { type: 'jacket', col: '#2a7a6a', open: .5, sleeve: 'short', cuffRoll: true, collar: true, collarCol: '#1e4a40' }], bottom: { col: '#d8d0bc' }, balloon: 1.0,
-      necklace: '#e8b84a', cape: { col: '#1e4a40', len: .3 }, belt: '#3a2a1a', sash: null },
-    { layers: [{ type: 'shirt', col: '#24305a', collar: true }, { type: 'coat', col: '#3a7ac8', open: 0, len: .1, sleeve: 'wide', pat: 'clouds', pat2: 'rgba(255,255,255,.3)', band: '#f2c84a', yoke: '#24305a', yokeH: .2 }], bottom: { col: '#24305a' }, balloon: 1.35, sash: '#f2c84a', necklace: '#f2c84a' },
-    { layers: [{ type: 'shirt', col: '#3a2a22', collar: true, sleeve: 'long' }, { type: 'vest', col: '#a8482a', open: 0, sleeve: 'none', yoke: '#5a2a1a', yokeH: .3, pouches: '#7a3a1e' }], bottom: { col: '#3a3026' }, balloon: 1.0,
-      kilt: '#5a2a1a', wraps: '#d8d0bc', shinW: 20, belt: '#2a1e1a', sash: null, bandolier: '#e8dcc0' },
-    { layers: [{ type: 'shirt', col: '#fbf6ea', collar: true }, { type: 'coat', col: '#c89a2a', open: .2, len: .01, sleeve: 'kinu', pat: 'checker', pat2: 'rgba(255,240,200,.35)', neckTrim: '#fbf6ea' }], bottom: { col: '#6a4a1a' }, balloon: 1.2, sash: '#d8302e',
-      cape: { col: '#f2e2b0', len: .02 } }];
-  'ABCDE'.split('').forEach((k, i) => {
-    PAPER['prince' + k] = P0(Object.assign({ skin: ['#f0c8a4', '#f8dcc4', '#d8a47e', '#f0ccaa', '#e2b08c'][i], build: [1.0, .82, 1.4, 1.05, .95][i], headS: [1.0, 1.08, .94, 1.02, 1.1][i], legH: [460, 480, 420, 470, 440][i],
-      hair: { col: ['#16121a', '#2a1a14', '#16121a', '#4a3a3a', '#1a1214'][i], style: ['short', 'long', 'wild', 'tied', 'short'][i], len: 2.6 }, hat2d: ['eboshi', 'eboshi', 'eboshi', null, 'eboshi'][i],
-      headband: i === 3 ? '#d8302e' : undefined,
-      face: [{ iris: '#2a1810', goatee: '#16121a', brow: '#16121a' }, { iris: '#4a2a1a', lashes: true, blush: true }, { iris: '#1a1a2a', beard: '#16121a', brow: '#16121a', browW: 1.7, noBlush: true },
-             { iris: '#3a2a10', brow: '#4a3a3a', browW: 1.3, scar: 1, eyeS: .85 }, { iris: '#2a1810', freckles: true, eyeS: 1.15, goatee: '#1a1214' }][i], shoes: '#16121a' }, PRN[i])); });
+  // five suitors, five different men (builds kept natural: the difference is height, shape, clothes, hat, face and what they carry)
+  //   A the dandy: tall and slim, long loose hair and earrings, an open short jacket with a cape, no cap
+  //   B the rich one (fakes the jewel): short and round, a gold robe to the floor, court cap, goatee
+  //   C the sailor (sails into the storm): stocky, rolled sleeves, a quiver strap, rope belt, baggy trousers, a straw hat, stubble beard
+  //   D the warrior: broad shoulders, bare arms in an armour vest and armour skirt, headband, full beard, a sword
+  //   E the scholar: thin and neat, a long closed robe with wide sleeves, tall court cap, a monocle
+  PAPER.princeA = P0({ skin: '#f8dcc4', build: .96, headS: 1.0, legH: 500, hair: { col: '#2a1a14', style: 'long', len: 3.0 }, face: { iris: '#4a2a1a', lashes: true, blush: true, earrings: '#e8b84a' },
+    layers: [{ type: 'shirt', col: '#e8f2ee', collar: true, sleeve: 'long' }, { type: 'jacket', col: '#2a7a6a', open: .55, sleeve: 'short', cuffRoll: true, collar: true, collarCol: '#1e4a40' }],
+    bottom: { col: '#d8d0bc' }, balloon: 1.0, necklace: '#e8b84a', cape: { col: '#1e4a40', len: .3 }, belt: '#3a2a1a', sash: null, shoes: '#3a2a1a' });
+  PAPER.princeB = P0({ skin: '#f0c8a4', build: 1.1, headS: 1.04, legH: 400, belly: .8, hair: { col: '#16121a', style: 'short' }, hat2d: 'eboshi', face: { iris: '#2a1810', goatee: '#16121a', brow: '#16121a' },
+    layers: [{ type: 'shirt', col: '#fbf6ea', collar: true }, { type: 'coat', col: '#c89a2a', open: .2, len: .01, sleeve: 'kinu', pat: 'checker', pat2: 'rgba(255,240,200,.35)' }], bottom: { col: '#6a4a1a' }, balloon: 1.2, sash: '#d8302e', shoes: '#16121a' });
+  PAPER.princeC = P0({ skin: '#d8a47e', build: 1.08, headS: 1.0, legH: 430, hair: { col: '#16121a', style: 'wild' }, hat2d: 'straw', face: { iris: '#1a1a2a', beard: '#2a2224', brow: '#16121a', browW: 1.5, noBlush: true },
+    layers: [{ type: 'shirt', col: '#3a7ac8', collar: true, sleeve: 'short', cuffRoll: true, pat: 'stripes', pat2: 'rgba(255,255,255,.35)' }], bottom: { col: '#e8dcc0' }, balloon: 1.3, rope: '#e8b830', bandolier: '#8a5a2a', wraps: '#d8d0bc', shoes: '#8a6a3a' });
+  PAPER.princeD = P0({ skin: '#e2b08c', build: 1.12, vshape: .7, headS: .96, legH: 470, muscles: true, hair: { col: '#16121a', style: 'tied' }, headband: '#d8302e', face: { iris: '#3a2a10', beard: '#16121a', brow: '#16121a', browW: 1.7, scar: 1, noBlush: true },
+    layers: [{ type: 'bare', col: '#e2b08c', sleeve: 'none' }, { type: 'vest', col: '#6a2a6a', open: .15, sleeve: 'none', yoke: '#2a1a2a', yokeH: .3 }], bottom: { col: '#2a1a2a' }, kilt: '#4a2a4a', wristbands: '#2a1a2a', wraps: '#d8d0bc', shoes: '#2a1e1a' });
+  PAPER.princeE = P0({ skin: '#f0ccaa', build: .95, headS: 1.06, legH: 470, hair: { col: '#4a3a3a', style: 'short' }, hat2d: 'eboshi', face: { iris: '#2a1810', freckles: true, monocle: true, brow: '#4a3a3a' },
+    layers: [{ type: 'shirt', col: '#24305a', collar: true }, { type: 'coat', col: '#a8482a', open: 0, len: .02, sleeve: 'wide', pat: 'clouds', pat2: 'rgba(255,230,200,.3)', band: '#f2c84a' }], bottom: { col: '#5a2a1a' }, balloon: 1.1, sash: '#f2c84a', shoes: '#16121a' });
   PAPER.emperor = P0({ skin: '#f2d2b6', build: 1.08, legH: 470, hair: { col: '#16121a', style: 'short' }, hat2d: 'eboshi', face: { iris: '#2a1810', goatee: '#16121a', brow: '#16121a' },
     layers: [{ type: 'shirt', col: '#fbf8f2', collar: true }, { type: 'coat', col: '#1a1620', open: .3, len: .02, pat: 'clouds', pat2: 'rgba(232,184,74,.55)' }], bottom: { col: '#fbf8f2' }, balloon: 1.2, sash: '#e8b84a', shoes: '#16121a' });
   // the palace guards: one kit (armour coat with lacing, dark leggings, shin wraps) but every man his own body, face, hair and colours
@@ -51,20 +51,22 @@
     { layers: [{ type: 'shirt', col: '#5a2a3a', collar: true, sleeve: 'short', cuffRoll: true }], bottom: { col: '#c8b088' }, balloon: 1.2, headband: '#d8c8a0', rope: '#e8b830', wraps: '#d8d0bc' },
     // 7 helmeted sergeant: buttoned jacket, armour skirt, shoulder strap
     { hat2d: 'helmet', layers: [{ type: 'shirt', col: '#2a2a34', collar: true }, { type: 'jacket', col: '#6a2a22', open: 0, sleeve: 'long', placket: '#2a2a34', buttons: '#e8b84a', collar: true, collarCol: '#2a2a34' }], bottom: { col: '#2a2a34' }, kilt: '#3a2a1a', bandolier: '#d8d0bc' }];
-  const GB = [['#e8b88e', 1.05, 1.0, 'short', {}], ['#d49a72', 1.35, .92, 'wild', { beard: '#16121a', browW: 1.7 }], ['#f2cca8', .86, 1.08, 'tied', { freckles: true }], ['#c88e66', 1.15, 1.0, 'short', { goatee: '#16121a', scar: 1 }],
-    ['#ecc09a', 1.0, 1.04, 'bun', { eyeS: .85, browW: 1.5 }], ['#deae86', 1.22, .96, 'short', { beard: '#2a2224' }], ['#f0c8a2', .94, 1.1, 'wild', { eyeS: 1.15 }], ['#cf9a70', 1.08, .98, 'tied', { goatee: '#16121a', browW: 1.5 }]];
-  GB.forEach(([skin, build, headS, hs, face], i) => { PAPER[i ? 'archer' + i : 'archer'] = P0(Object.assign({ skin, build, headS, legH: 440 + (i * 37) % 50, hair: { col: GH[i], style: hs, len: 2.4 },
-    face: Object.assign({ iris: ['#2a1810', '#1a1a2a', '#3a2a10'][i % 3], brow: GH[i] }, face), shoes: '#3a2a22' }, GK[i])); });
+  const GB = [['#e8b88e', 1.04, 1.0, 'short', {}, {}], ['#d49a72', 1.12, .97, 'wild', { beard: '#16121a', browW: 1.7 }, { vshape: .7, muscles: true }], ['#f2cca8', .96, 1.03, 'tied', { freckles: true }, {}],
+    ['#c88e66', 1.06, 1.0, 'short', { goatee: '#16121a', scar: 1 }, {}], ['#ecc09a', 1.1, 1.02, 'bun', { eyeS: .85, browW: 1.5 }, { belly: .7 }], ['#deae86', 1.1, .98, 'short', { beard: '#2a2224' }, { vshape: .5 }],
+    ['#f0c8a2', .98, 1.04, 'wild', { eyeS: 1.15 }, {}], ['#cf9a70', 1.08, 1.0, 'tied', { goatee: '#16121a', browW: 1.5 }, { belly: .5 }]];
+  GB.forEach(([skin, build, headS, hs, face, body], i) => { PAPER[i ? 'archer' + i : 'archer'] = P0(Object.assign({ skin, build, headS, legH: 440 + (i * 37) % 50, hair: { col: GH[i], style: hs, len: 2.4 },
+    face: Object.assign({ iris: ['#2a1810', '#1a1a2a', '#3a2a10'][i % 3], brow: GH[i] }, face), shoes: '#3a2a22' }, body, GK[i])); });
   PAPER.moonEnvoy = P0({ skin: '#f6f0f8', build: .95, legH: 450, hair: { col: '#dcdce8', style: 'long', len: 3.6 }, face: { iris: '#6a8ac8', lashes: true },
     layers: [{ type: 'shirt', col: '#ffffff', collar: true }, { type: 'coat', col: '#eef2ff', open: .3, len: .02, pat: 'clouds', pat2: 'rgba(150,180,255,.45)' }], bottom: { col: '#f6f8ff' }, balloon: 1.2, sash: '#9ab8f0', shoes: '#f6f8ff' });
 })();
 
 // ---- 'draw' props (A.type 'draw', A.fn), drawn in the hosts' ink style, base at (o.x, o.y), about 200 px tall
-const jp20Glow = (g, x, y, r, col, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col.replace('A', a)); gr.addColorStop(1, col.replace('A', 0)); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+const jp20Glow = (g, x, y, r, col, a) => { return;   // off: a soft glow on a cut-out card gets a dark rim from the card's edge; the sparkles and scene lights carry the magic
+   const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col.replace('A', a)); gr.addColorStop(1, col.replace('A', 0)); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
 // jp20Potion: the elixir of eternal life: a small white porcelain jar with blue waves, a red cord and a gold stopper, glowing (o.glow)
 function jp20Potion(g, o) { const t = o.t || 0, gl = o.glow ?? 1, bob = Math.sin(t * 2.4) * 6 * (o.float ?? 1);
   g.save(); g.translate(o.x, o.y - 20 + bob); g.scale(o.s || 1, o.s || 1);
-  if (gl > 0) { jp20Glow(g, 0, -90, 150, 'rgba(255,236,160,A)', .55 * gl); for (let k = 0; k < 8; k++) { const a = k * .785 + t * .6, r = 90 + 14 * Math.sin(t * 3 + k); g.save(); g.translate(Math.cos(a) * r, -90 + Math.sin(a) * r); g.rotate(t * 2 + k); g.fillStyle = `rgba(255,246,200,${.8 * gl})`; g.beginPath(); for (let i = 0; i < 8; i++) { const rr = i % 2 ? 3 : 10; g.lineTo(Math.cos(i * .785) * rr, Math.sin(i * .785) * rr); } g.fill(); g.restore(); } }
+  if (gl > 0 && o.sparkle) { jp20Glow(g, 0, -90, 150, 'rgba(255,236,160,A)', .55 * gl); for (let k = 0; k < 8; k++) { const a = k * .785 + t * .6, r = 90 + 14 * Math.sin(t * 3 + k); g.save(); g.translate(Math.cos(a) * r, -90 + Math.sin(a) * r); g.rotate(t * 2 + k); g.fillStyle = `rgba(255,246,200,${.8 * gl})`; g.beginPath(); for (let i = 0; i < 8; i++) { const rr = i % 2 ? 3 : 10; g.lineTo(Math.cos(i * .785) * rr, Math.sin(i * .785) * rr); } g.fill(); g.restore(); } }
   tsh(g, 'M-46 0 C-70 -40 -66 -110 -30 -130 L-22 -150 L22 -150 L30 -130 C66 -110 70 -40 46 0 Z', '#fbf8f2', 6);
   g.save(); g.clip(path('M-46 0 C-70 -40 -66 -110 -30 -130 L-22 -150 L22 -150 L30 -130 C66 -110 70 -40 46 0 Z')); for (let r = 0; r < 3; r++) tln(g, [-70, -30 - r * 26, -40, -42 - r * 26, -10, -30 - r * 26, 20, -42 - r * 26, 50, -30 - r * 26, 80, -42 - r * 26], 6, '#3a62c8');
   g.fillStyle = 'rgba(120,130,170,.22)'; g.fillRect(14, -160, 60, 170); g.restore();
