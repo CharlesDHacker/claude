@@ -2,32 +2,158 @@
  "title": "NEVER FINISHED?!",
  "subtitle": "The spinning sphere was half a technique",
  "source": "Naruto: the Rasengan's origin (Minato developed it over three years from the Tailed Beast Ball as a shape-transformation technique and meant to add his chakra nature, but never did; Kakashi tried to add lightning, failed, and made the Chidori), Jiraiya's three-step training (water balloon, rubber ball, balloon), Naruto's shadow-clone method, the Wind Style: Rasenshuriken (damages chakra pathways at a cellular level, forbidden by Tsunade until he could throw it in Sage Mode). Names appear only in the TTS text; captions and everything else use visual descriptions.",
- "voices": {"nar": {"name": "Clancy", "voice_id": "FLpz0UhC9a7CIfUSBo6S"}},
- "takes": {"nar": "nar_a"},
+ "voices": {
+  "nar": {
+   "name": "Clancy",
+   "voice_id": "FLpz0UhC9a7CIfUSBo6S"
+  }
+ },
+ "takes": {
+  "nar": "nar_a"
+ },
  "lines": [
-  {"id": "N01", "who": "nar", "say": "[excited] The most famous jutsu in Naruto is a spinning ball of chakra, and the man who invented it never finished it.",
-   "cap": ["The most {o:famous jutsu}", "in the series is a", "{y:spinning ball} of energy,", "and the man who invented it", "{r:never finished it.}"]},
-  {"id": "N02", "who": "nar", "say": "Minato spent three years building the Rasengan, copying the Tailed Beast Bomb, a monster's attack, with no hand signs at all.",
-   "cap": ["{y:His father} spent", "{o:three years} building the sphere,", "copying the {r:beast bomb,}", "a {r:monster's} attack,", "with {o:no hand signs} at all."]},
-  {"id": "N03", "who": "nar", "say": "It's pure chakra spinning in every direction at once, packed so tight it grinds through stone.",
-   "cap": ["It's pure energy", "{o:spinning in every direction}", "at once, packed so tight", "it {r:grinds through stone.}"]},
-  {"id": "N04", "who": "nar", "say": "But that was only step one, because Minato wanted to mix his own element into the ball and make it deadlier.",
-   "cap": ["But that was only", "{y:step one,}", "because he wanted to mix", "his own {o:element} into the ball", "and make it {r:deadlier.}"]},
-  {"id": "N05", "who": "nar", "say": "He never pulled it off. Even Kakashi tried with lightning, failed, and built the Chidori instead.",
-   "cap": ["He {r:never pulled it off.}", "Even his {y:masked student}", "tried with {o:lightning,}", "{r:failed,}", "and built a {o:new move} instead."]},
-  {"id": "N06", "who": "nar", "say": "Then Minato died, and the half-finished ball was passed to his son.",
-   "cap": ["Then {y:the father} {r:died,}", "and the {o:half-finished ball}", "was passed to {y:his son.}"]},
-  {"id": "N07", "who": "nar", "say": "Jiraiya taught Naruto three steps: pop a water balloon, pop a rubber ball, then hold all that power inside a balloon without popping it.",
-   "cap": ["{y:The sage} taught {y:the kid}", "{o:three steps:}", "pop a {o:water balloon,}", "pop a {o:rubber ball,}", "then hold all that power", "inside a {o:balloon}", "{r:without popping it.}"]},
-  {"id": "N08", "who": "nar", "say": "Naruto couldn't spin and shape at the same time, so he cheated with a clone doing half the work.",
-   "cap": ["{y:The kid} couldn't", "{o:spin and shape}", "at the same time,", "so he {r:cheated}", "with a {o:clone}", "doing {y:half} the work."]},
-  {"id": "N09", "who": "nar", "say": "Then the twist: years later, he did what his dad never could, and added wind.",
-   "cap": ["Then {r:the twist:}", "{y:years later,}", "he did what his dad", "{r:never could,}", "and added {o:wind.}"]},
-  {"id": "N10", "who": "nar", "say": "The Rasenshuriken fires millions of tiny blades that slice every chakra pathway in the body.",
-   "cap": ["The {o:wind sphere} fires", "{y:millions} of tiny blades", "that {r:slice every pathway}", "in the {r:body.}"]},
-  {"id": "N11", "who": "nar", "say": "It was so strong it shredded his own arm, so Tsunade banned it until he learned to throw it.",
-   "cap": ["It was so strong", "it {r:shredded his own arm,}", "so {y:the healer} {r:banned it}", "until he learned", "to {o:throw it.}"]},
-  {"id": "N12", "who": "nar", "say": "So the most famous jutsu ever was really unfinished homework. And the son turned it in.",
-   "cap": ["So the most famous {o:jutsu} ever", "was really", "{r:unfinished homework.}", "And {y:the son}", "{o:turned it in.}"]}
+  {
+   "id": "N01",
+   "who": "nar",
+   "say": "[excited] The most famous jutsu in Naruto is a spinning ball of chakra, and the man who invented it never finished it.",
+   "cap": [
+    "The most {o:famous jutsu}",
+    "in the series is a",
+    "{y:spinning ball} of energy,",
+    "and the man who invented it",
+    "{r:never finished it.}"
+   ]
+  },
+  {
+   "id": "N02",
+   "who": "nar",
+   "say": "Minato spent three years building the Rasengan, copying a monster's Tailed Beast Bomb, with no hand signs at all.",
+   "cap": [
+    "{y:His father} spent",
+    "{o:three years} building the sphere,",
+    "copying a {r:monster's beast bomb,}",
+    "with {o:no hand signs} at all."
+   ]
+  },
+  {
+   "id": "N03",
+   "who": "nar",
+   "say": "It's pure chakra spinning in every direction at once, packed so tight it grinds through stone.",
+   "cap": [
+    "It's pure energy",
+    "{o:spinning in every direction}",
+    "at once, packed so tight",
+    "it {r:grinds through stone.}"
+   ]
+  },
+  {
+   "id": "N04",
+   "who": "nar",
+   "say": "But that was only step one. Minato wanted to mix his own element in and make it deadlier.",
+   "cap": [
+    "But that was only",
+    "{y:step one.}",
+    "He wanted to mix",
+    "his own {o:element} in",
+    "and make it {r:deadlier.}"
+   ]
+  },
+  {
+   "id": "N05",
+   "who": "nar",
+   "say": "He never pulled it off. Even Kakashi tried with lightning, failed, and built the Chidori instead.",
+   "cap": [
+    "He {r:never pulled it off.}",
+    "Even his {y:masked student}",
+    "tried with {o:lightning,}",
+    "{r:failed,}",
+    "and built a {o:new move} instead."
+   ]
+  },
+  {
+   "id": "N06",
+   "who": "nar",
+   "say": "Then Minato died, and the half-finished ball was passed to his son.",
+   "cap": [
+    "Then {y:the father} {r:died,}",
+    "and the {o:half-finished ball}",
+    "was passed to {y:his son.}"
+   ]
+  },
+  {
+   "id": "N07",
+   "who": "nar",
+   "say": "Jiraiya taught Naruto three steps: pop a water balloon, pop a rubber ball, then hold it all inside a balloon without popping it.",
+   "cap": [
+    "{y:The sage} taught {y:the kid}",
+    "{o:three steps:}",
+    "pop a {o:water balloon,}",
+    "pop a {o:rubber ball,}",
+    "then hold it all",
+    "inside a {o:balloon}",
+    "{r:without popping it.}"
+   ]
+  },
+  {
+   "id": "N08",
+   "who": "nar",
+   "say": "Naruto couldn't spin and shape at the same time, so he cheated with a clone doing half the work.",
+   "cap": [
+    "{y:The kid} couldn't",
+    "{o:spin and shape}",
+    "at the same time,",
+    "so he {r:cheated}",
+    "with a {o:clone}",
+    "doing {y:half} the work."
+   ]
+  },
+  {
+   "id": "N09",
+   "who": "nar",
+   "say": "Then the twist: years later, he did what his dad never could, and added wind.",
+   "cap": [
+    "Then {r:the twist:}",
+    "{y:years later,}",
+    "he did what his dad",
+    "{r:never could,}",
+    "and added {o:wind.}"
+   ]
+  },
+  {
+   "id": "N10",
+   "who": "nar",
+   "say": "The Rasenshuriken fires millions of tiny blades that slice every chakra pathway in the body.",
+   "cap": [
+    "The {o:wind sphere} fires",
+    "{y:millions} of tiny blades",
+    "that {r:slice every pathway}",
+    "in the {r:body.}"
+   ]
+  },
+  {
+   "id": "N11",
+   "who": "nar",
+   "say": "It was so strong it shredded his own arm, so Tsunade banned it until he learned to throw it.",
+   "cap": [
+    "It was so strong",
+    "it {r:shredded his own arm,}",
+    "so {y:the healer} {r:banned it}",
+    "until he learned",
+    "to {o:throw it.}"
+   ]
+  },
+  {
+   "id": "N12",
+   "who": "nar",
+   "say": "So the most famous jutsu ever was really unfinished homework, and the son turned it in. Follow for more anime, explained.",
+   "cap": [
+    "So the most famous {o:jutsu} ever",
+    "was really",
+    "{r:unfinished homework,}",
+    "and {y:the son}",
+    "{o:turned it in.}",
+    "Follow for more {y:anime,} explained."
+   ]
+  }
  ]
 }
