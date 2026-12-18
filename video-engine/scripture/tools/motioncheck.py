@@ -32,7 +32,7 @@ def acts_of(a):
         else: out.append((None, ac[1], ac[2] if len(ac) > 2 else {}))   # "@word" acts resolve at load time: they are synced by definition
     return out
 def screen(sh, a, t):
-    p, l, fov = cam(sh, t); P = [av(q, t) for q in a["p"]]; h = a.get("h", 1.65)
+    p, l, fov = cam(sh, t); P = [av(q, t) for q in a["p"]]; h = av(a.get("h", 1.65), t)
     ft = project(P, p, l, fov); hd = project([P[0], P[1] + h, P[2]], p, l, fov)
     if not ft or not hd: return 0
     x, yb, _ = ft; _, yt, _ = hd

@@ -65,7 +65,7 @@ function courtSet(night) { occReset(); const scene = new THREE.Scene(); scene.fo
   // the moon people's cloud: a glowing platform of puffs with a beam of light under it
   const cloudG = new THREE.Group(); scene.add(cloudG); cloudG.visible = false;
   for (let k = 0; k < 5; k++) { const s = spr(cloudG, cloudTex('#ffffff', '#c8d4ff', 2070 + k), 3.4, 1, false, 1.7); s.position.set((k - 2) * 1.3, Math.sin(k * 1.7) * .25, Math.cos(k * 2.3) * .3); }
-  spr(cloudG, glowTex('rgba(230,240,255,1)'), 8, .45).position.set(0, .2, -.2);
+  spr(cloudG, glowTex('rgba(230,240,255,1)'), 6, .28).position.set(0, .2, -.6);
   const beam = spr(cloudG, glowTex('rgba(200,220,255,1)'), 5, .5, true, 14); beam.position.y = -6; const clight = new THREE.PointLight(0xd8e8ff, 0, 30, 1.2); cloudG.add(clight);
   const motes = particles(scene, night ? 220 : 120, [-10, 10, 0, 10, -20, 8], night ? 0xd8e4ff : 0xfff0c0, .08, 2041, { fall: -.05, dx: .3, wind: .1, twinkle: night ? 1 : 0 });
   scene.userData.occ = occReset();
@@ -108,13 +108,13 @@ function fujiSet(today) { occReset(); const scene = new THREE.Scene(); scene.fog
     const fg = new THREE.Group(); fg.position.set(0, 0, -2.4); scene.add(fg); const lg = M(0xffffff, { map: woodGrain('#4a2e1e', [1, 1], 2064) }); for (let i = 0; i < 6; i++) mesh(fg, new THREE.CylinderGeometry(.07, .08, 1.3, 6), lg, 0, .3, 0, { rz: .9, ry: i * 1.05, ink: true });
     const ft = ctex(128, 256, (x, w, h) => { const g = x.createLinearGradient(0, h, 0, 0); g.addColorStop(0, 'rgba(255,240,180,1)'); g.addColorStop(.35, 'rgba(255,170,50,1)'); g.addColorStop(.75, 'rgba(230,70,30,.8)'); g.addColorStop(1, 'rgba(200,40,20,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(w * .5, 0); x.bezierCurveTo(w * .9, h * .4, w, h * .8, w * .5, h); x.bezierCurveTo(0, h * .8, w * .1, h * .4, w * .5, 0); x.fill(); }, null);
     fire = { g: fg, f: [0, 1, 2].map(i => { const s = spr(fg, ft, .9, 0, true, 1.8); s.position.set((i - 1) * .18, .9, 0); return s; }), l: new THREE.PointLight(0xff9a50, 0, 10, 1.6), glow: spr(fg, glowTex('rgba(255,150,60,1)'), 5, 0) }; fire.l.position.set(0, 1.4, 0); fg.add(fire.l); fire.glow.position.y = 1;
-    const st2 = glowTex('rgba(190,190,210,1)'); smoke = []; for (let k = 0; k < 26; k++) smoke.push([spr(scene, st2, 1, 0, false), k]); }
+    const st2 = glowTex('rgba(190,190,210,1)'); smoke = []; for (let k = 0; k < 90; k++) smoke.push([spr(scene, st2, 1, 0, false), k]); }
   const motes = particles(scene, 160, [-10, 10, 0, 10, -20, 8], today ? 0xfff0c0 : 0xd8e4ff, .08, 2065, { fall: -.05, dx: .3, wind: .1, twinkle: 1 });
   scene.userData.occ = occReset();
   return { scene, tint: today ? 0xffe8d8 : 0xd0dcff, rim: today ? 'rgba(255,170,110,.7)' : 'rgba(255,170,100,.75)', rimDir: -1,
     update(T, sh, lt) { motes(T); if (!fire) return; const on = !!(sh && sh.o && sh.o.fire), fk = on ? Math.min(1, lt * 1.5) : 0;
       fire.f.forEach((f, i) => { const k = Math.sin(T * (11 + i * 3) + i) * .5 + .5; f.scale.set((.7 + .2 * k) * fk, (1.5 + .6 * k) * fk, 1); f.material.opacity = fk; }); fire.l.intensity = (6 + 2 * Math.sin(T * 17)) * fk; fire.glow.material.opacity = .45 * fk;
-      smoke.forEach(([s, k]) => { const ph = ((T * .12 + k / 26) % 1), y = 1.4 + ph * 26; s.position.set(Math.sin(ph * 6 + k) * (.4 + ph * 3), y, -2.4 - ph * 30); s.scale.setScalar(1 + ph * 8); s.material.opacity = on ? (1 - ph) * .55 : 0; }); } };
+      smoke.forEach(([s, k]) => { const ph = ((T * .08 + k / 90) % 1), y = 1.4 + ph * 26; s.position.set(Math.sin(ph * 5 + T * .3) * (.3 + ph * 2.5) + Math.sin(k * 2.3) * .25 * (1 + ph * 4), y, -2.4 - ph * 30); s.scale.setScalar(1.6 + ph * 9); s.material.opacity = on ? Math.min(1, ph * 12) * (1 - ph) * .3 : 0; }); } };
 }
 
 export const SETS20 = { bamboo: bambooSet, hut: hutSet, court: () => courtSet(false), courtNight: () => courtSet(true), stormSea: seaSet, fujiNight: () => fujiSet(false), fujiToday: () => fujiSet(true) };

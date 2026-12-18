@@ -12,6 +12,7 @@ for i, s in enumerate(T['shots']):
         f = [l[k] - p[k] for k in range(3)]; n = math.hypot(*f); f = [x / n for x in f]
         r = [f[2], 0, -f[0]]; rn = math.hypot(*r) or 1; r = [-x / rn for x in r]
         for a in s['o']['actors']:
+            a = dict(a, h=num(a.get('h', 1.6)))
             q = [num(x) for x in a['p']]; d = [q[k] - p[k] for k in range(3)]; z = sum(d[k] * f[k] for k in range(3)); x = sum(d[k] * r[k] for k in range(3))
             w = {'kon': .55, 'mio': .35}.get(a['type'], .3) * a.get('h', 1.6) / 1.6 * (1.6 if a['type'] == 'kon' else 1)
             nm = a.get('c') or a.get('fn') or a['type']; msg = None

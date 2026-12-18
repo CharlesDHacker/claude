@@ -55,9 +55,9 @@ ALIAS = dict(hit="impact", heartbeat="heart", shimmer="sparkle", stamp="impact")
 REC = dict(crowd="crowd_cheer", cheer="crowd_cheer", crowd_far="crowd_cheer", drum="drum_big", whistle_fall="slidewhistle_down", whistle_up="slidewhistle_up",
            crash="crash_cymbal", boing="boing_spring", rumble="impact_deep", thunder="thunder_crack", smash="impact_heavy", kick="impact_medium", growl="dragon_roar_2",
            tick="rimshot", shine="wink_sparkle", laugh_crowd="laugh_1", laugh_crowd_far="laugh_1", sting="impact_medium", sunburst="harp_gliss", rope="squeak_wood",
-           bell="gong", sadtrombone="wahwah_horn", wind="whoosh_slow", rooster="slidewhistle_risefall")
+           bell="gong", sadtrombone="wahwah_horn", wind="whoosh_slow", rooster="slidewhistle_risefall", fire="fire_breath_2", freeze="power_down")
 GAIN.update(crowd=-8, cheer=-6, crowd_far=-16, drum=-4, whistle_fall=-6, whistle_up=-6, crash=-6, boing=-5, rumble=-3, thunder=-4, smash=-2, kick=-3, growl=-8, tick=-8,
-            shine=-8, laugh_crowd=-6, laugh_crowd_far=-16, sting=-4, sunburst=-6, rope=-8, bell=-8, sadtrombone=-4, wind=-10)
+            shine=-8, laugh_crowd=-6, laugh_crowd_far=-16, sting=-4, sunburst=-6, rope=-8, bell=-8, sadtrombone=-4, wind=-10, fire=-6, freeze=-6)
 ev = []
 def add(name, t, extra=0):
     name = ALIAS.get(name, name)
