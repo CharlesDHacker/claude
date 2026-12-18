@@ -8,12 +8,13 @@
 // shared 2400 x 2400 sheet, centre line x = 1200, soles y = 2252, pivots), and OUT_DIR/design_<key>.png, OUT_DIR/lineup.png.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
-const OUT_DIR = process.argv[2], ONLY = (process.argv[3] || '').split(',').filter(Boolean);
+const OUT_DIR = process.argv[2], ONLY = (process.argv[3] || '').split(',').filter(Boolean), STYLE = process.env.STYLE || 'our';
 if (!OUT_DIR) { console.error('usage: node an01_cast.js OUT_DIR [keys]'); process.exit(1); }
 const FONT = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'fonts', 'nunito-900.ttf')).toString('base64');
 
-const PAINT = async ({ FONT, ONLY }) => {
-  const CX = 1200, SS = 2, TAU = Math.PI * 2, D2R = Math.PI / 180, INK = '#221033', OUT = 21, THIN = 7;
+const PAINT = async ({ FONT, ONLY, STYLE }) => {
+  const OUR = STYLE === 'our';     // our channel look (the warden, the rubber hero): flat colour, hard cel shadow, rim light, sticker border
+  const CX = 1200, SS = 2, TAU = Math.PI * 2, D2R = Math.PI / 180, INK = '#221033', OUT = OUR ? 16 : 21, THIN = 7, HS = OUR ? .8 : 1;
   // ------------------------------------------------------------------ shared drawing kit (same as the lorekeeper painter)
   function segs(pts, closed = true, k = .34) {
     const n = pts.length, S = [], U = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l, l]; };
@@ -38,7 +39,7 @@ const PAINT = async ({ FONT, ONLY }) => {
   function cloud(g, cs, fill) { g.strokeStyle = INK; g.lineWidth = OUT * 2; for (const [x, y, r] of cs) g.stroke(ell(x, y, r)); g.fillStyle = fill; for (const [x, y, r] of cs) g.fill(ell(x, y, r)); }
   const mixc = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
   const tri = (c, k) => [mixc(c, '#ffffff', k), c, mixc(c, '#1a0c30', k * 1.2)];          // light, base, dark of one colour
-  const grad = (g, c, x0, y0, x1, y1, k = .22) => { const [l, m, d] = tri(c, k); return lin(g, x0, y0, x1, y1, [[0, l], [.5, m], [1, d]]); };
+  const grad = (g, c, x0, y0, x1, y1, k = .22) => { if (OUR) return c; const [l, m, d] = tri(c, k); return lin(g, x0, y0, x1, y1, [[0, l], [.5, m], [1, d]]); };
 
   // ------------------------------------------------------------------ spiky hair: a crown of sharp locks (tips are sharp corners)
   // locks: [angle deg (0 = right, -90 = up), length, half-width at the base], around a centre (cx, cy) with base radius r
@@ -52,7 +53,18 @@ const PAINT = async ({ FONT, ONLY }) => {
   // ------------------------------------------------------------------ the face (shared construction, Kael's wide chibi face)
   const FACE = sym([[0, 430], [215, 452], [360, 548], [430, 700], [446, 870], [420, 1010], [336, 1124], [186, 1196], [0, 1215]]);
   const EX = ['neutral', 'blink', 'talk', 'grin', 'shout', 'shock', 'determined', 'sad', 'smug'];
+  function eyeOur(g, S, s, ex, cx, cy) {
+    if (ex === 'blink' || (ex === 'grin' && S.happyArc)) { line(g, [[cx - 66, cy + 4], [cx, cy - 18], [cx + 66, cy + 4]], 24, INK); return; }
+    const w = ex === 'shock' ? 64 : 58, h = ex === 'shock' ? 60 : 46, sc = ell(cx, cy + 6, w, h); g.fillStyle = '#fffaf2'; g.fill(sc);
+    inside(g, sc, () => { const pr = ex === 'shock' ? 16 : 26; g.fillStyle = mixc(S.iris, '#0a0420', .55); g.fill(ell(cx - s * 6, cy + 12, pr * 1.15, pr * 1.45)); g.fillStyle = '#ffffff'; g.fill(ell(cx - s * 14, cy, pr * .34));
+      const lid = ex === 'smug' ? .55 : ex === 'determined' ? .42 : ex === 'sad' ? .38 : (S.eye.lid || 0) * .6 + .08; g.fillStyle = S.skin; g.fillRect(cx - w - 4, cy + 6 - h - 4, w * 2 + 8, 2 * h * lid); });
+    g.strokeStyle = INK; g.lineWidth = THIN; g.stroke(sc);
+    const lid = ex === 'smug' ? .55 : ex === 'determined' ? .42 : ex === 'sad' ? .38 : (S.eye.lid || 0) * .6 + .08, yl = cy + 6 - h + 2 * h * lid, tl = ex === 'sad' ? -s * 16 : ex === 'shock' ? 0 : s * 12;
+    line(g, [[cx - w - 12, yl - tl], [cx + w + 12, yl + tl]], 24, INK);
+    if (S.lash) line(g, [[cx + s * (w + 6), yl + s * tl], [cx + s * (w + 34), yl - 22]], 12, INK);
+  }
   function eye(g, S, s, ex, cx, cy) {
+    if (OUR) return eyeOur(g, S, s, ex, cx, cy);
     const E = S.eye; if (S.hideEye === s) return;
     const closed = ex === 'blink' || ex === 'grin' && S.happyArc;
     if (closed) { line(g, [[cx - E.rx, cy + 10], [cx, cy - (ex === 'grin' ? 34 : 6)], [cx + E.rx, cy + 10]], 22, INK); return; }
@@ -76,7 +88,9 @@ const PAINT = async ({ FONT, ONLY }) => {
   }
   function brows(g, S, ex) {
     const B = { neutral: [0, 0], blink: [0, 0], talk: [-6, -10], grin: [-10, -14], shout: [24, -36], shock: [-40, -44], determined: [28, -18], sad: [-28, 16], smug: [10, -24] }[ex] || [0, 0];
-    [-1, 1].forEach(s => { if (S.hideEye === s) return; const y = S.browY || 690, [di, dO] = s < 0 && ex === 'smug' ? [-18, -30] : B; line(g, [[s * 100, y + di + 6], [s * 186, y + (di + dO) / 2 - 12], [s * 272, y + dO + 8]], S.browW || 20, S.brow); });
+    [-1, 1].forEach(s => { if (S.hideEye === s) return; const y = (S.browY || 690) + (OUR ? 70 : 0), [di, dO] = s < 0 && ex === 'smug' ? [-18, -30] : B;
+      if (OUR) { const bp = P([[s * 96, y + di + 14, 1], [s * 260, y + dO - 6, 1], [s * 270, y + dO + 26, 1], [s * 100, y + di + 40, 1]], true, 0); g.fillStyle = S.brow; g.fill(bp); g.strokeStyle = INK; g.lineWidth = 8; g.stroke(bp); return; }
+      line(g, [[s * 100, y + di + 6], [s * 186, y + (di + dO) / 2 - 12], [s * 272, y + dO + 8]], S.browW || 20, S.brow); });
   }
   function mouth(g, S, ex) {
     const my = 1092;
@@ -113,7 +127,17 @@ const PAINT = async ({ FONT, ONLY }) => {
   };
   const L = {};
   function mk(key, name, x0, y0, x1, y1) { const c = new OffscreenCanvas((x1 - x0) * SS, (y1 - y0) * SS), g = c.getContext('2d'); g.setTransform(SS, 0, 0, SS, -x0 * SS, -y0 * SS); g.lineJoin = 'round'; g.lineCap = 'round'; (L[key] = L[key] || {})[name] = { c, x0, y0 }; g.translate(CX, 0); return g; }
-  function reduce(key, name) { const l = L[key][name], c = new OffscreenCanvas(l.c.width / SS, l.c.height / SS), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(l.c, 0, 0, c.width, c.height); l.c = c; }
+  function reduce(key, name) { const l = L[key][name], c = new OffscreenCanvas(l.c.width / SS, l.c.height / SS), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(l.c, 0, 0, c.width, c.height); l.c = OUR ? finish(c) : c; }
+  function sil(c, col) { const t = new OffscreenCanvas(c.width, c.height), g = t.getContext('2d'); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, t.width, t.height); return t; }
+  function edgeBand(c, dx, dy, col) { const t = sil(c, col), g = t.getContext('2d'); g.globalCompositeOperation = 'destination-out'; g.drawImage(sil(c, '#000'), dx, dy); return t; }
+  function ring(c, r, col) { const t = new OffscreenCanvas(c.width, c.height), g = t.getContext('2d'), s = sil(c, col); for (let k = 0; k < 28; k++) { const a = k / 28 * TAU; g.drawImage(s, Math.cos(a) * r, Math.sin(a) * r); } return t; }
+  function finish(c) {
+    const pad = 24, o = new OffscreenCanvas(c.width + pad * 2, c.height + pad * 2), g = o.getContext('2d'), base = new OffscreenCanvas(o.width, o.height); base.getContext('2d').drawImage(c, pad, pad);
+    g.drawImage(ring(base, 21, '#f6e2b0'), 0, 0); g.drawImage(ring(base, 7, '#1a0c28'), 0, 0); g.drawImage(base, 0, 0);
+    g.globalAlpha = .38; g.globalCompositeOperation = 'source-atop'; g.drawImage(edgeBand(base, -34, -30, '#2a1648'), 0, 0);       // hard cel shadow on the lower right
+    g.globalAlpha = .7; g.drawImage(edgeBand(base, 12, 10, '#fff2cc'), 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';   // warm rim on the upper left
+    return o;
+  }
 
   // hair behind the head (the big spiky mass) and the fringe in front, per style
   function hairBack(g, S) {
@@ -165,10 +189,10 @@ const PAINT = async ({ FONT, ONLY }) => {
     if (sl) { g.save(); g.clip(P([[-60, 700], [440, 720], [440, 980], [-60, 980]])); g.restore(); }
   }
   function paintHead(key, S, ex) {
-    const g = mk(key, 'head_' + ex, CX - 640, 200, CX + 640, 1290);
+    const g = mk(key, 'head_' + ex, CX - 640, 200, CX + 640, 1290); g.translate(0, 1180); g.scale(HS, HS); g.translate(0, -1180);
     const fp = P(FACE); shape(g, fp, lin(g, -200, 520, 240, 1220, [[0, mixc(S.skin, '#ffffff', .25)], [.5, S.skin], [1, mixc(S.skin, '#b0603a', .25)]]));
     inside(g, fp, () => {
-      for (const s of [-1, 1]) { g.globalAlpha = .45; g.fillStyle = '#ff8f8a'; g.fill(ell(s * 320, 1040, 66, 34)); g.globalAlpha = 1; }
+      if (!OUR) for (const s of [-1, 1]) { g.globalAlpha = .45; g.fillStyle = '#ff8f8a'; g.fill(ell(s * 320, 1040, 66, 34)); g.globalAlpha = 1; }
       if (S.whiskers) for (const s of [-1, 1]) for (let k = 0; k < 3; k++) line(g, [[s * 250, 990 + k * 38], [s * 370, 980 + k * 44 + (k - 1) * 8]], 8, '#8a4a34');
       if (S.sageLines) for (const s of [-1, 1]) { line(g, [[s * 190, 940], [s * 196, 1060], [s * 186, 1150]], 18, '#d02a2a'); }
       if (S.diamond) { const d = P([[0, 556, 1], [34, 606, 1], [0, 656, 1], [-34, 606, 1]], true, 0); shape(g, d, S.diamond, 8); }
@@ -193,7 +217,8 @@ const PAINT = async ({ FONT, ONLY }) => {
       shape(g, lp, grad(g, U.legs, s * 30, 1660, s * 220, 2140, .16));
       inside(g, lp, () => { line(g, side([[sc(120), 1760], [sc(136), 1880], [sc(118), 2000]], s), THIN, mixc(U.legs, '#1a0c30', .35)); if (U.wraps) { g.fillStyle = U.wraps; g.fillRect(-400, 2030, 800, 110); for (const y of [2060, 2096]) line(g, [[-400, y], [400, y + 12]], 5, '#bdb6a8'); } });
       const fp = P(side([[sc(30), 2120], [sc(214), 2120], [sc(236), 2190], [sc(304), 2214], [sc(312), 2252], [sc(24), 2252]], s));
-      if (U.toes) { const skin = P(side([[sc(40), 2150], [sc(210), 2150], [sc(290), 2200], [sc(300), 2236], [sc(36), 2236]], s)); shape(g, skin, S.skin, 16); for (const dx of [200, 240, 270]) line(g, side([[sc(dx), 2206], [sc(dx), 2234]], s), 5, '#c0805a'); }
+      if (U.toes && !OUR) { const skin = P(side([[sc(40), 2150], [sc(210), 2150], [sc(290), 2200], [sc(300), 2236], [sc(36), 2236]], s)); shape(g, skin, S.skin, 16); for (const dx of [200, 240, 270]) line(g, side([[sc(dx), 2206], [sc(dx), 2234]], s), 5, '#c0805a'); }
+      if (OUR) { const sh = ell(s * sc(150), 2206, sc(150), 50); shape(g, sh, U.geta ? '#8a5a30' : U.shoe, 16); continue; }
       const sole = P(side([[sc(24), 2226], [sc(316), 2226], [sc(316), 2256], [sc(24), 2256]], s), true, .1); shape(g, sole, U.geta ? '#8a5a30' : U.shoe, 14);
       const strap = P(side([[sc(60), 2132], [sc(200), 2132], [sc(220), 2176], [sc(70), 2176]], s)); shape(g, strap, U.shoe, 12);
       if (U.geta) { for (const dx of [80, 240]) { const tb = new Path2D(); tb.rect(s > 0 ? sc(dx) : -sc(dx) - 40, 2252, 40, 30); shape(g, tb, '#7a4a24', 10); } }
@@ -241,7 +266,21 @@ const PAINT = async ({ FONT, ONLY }) => {
     }
     reduce(key, 'body');
   }
+  function paintArmOur(key, S, name, s, hand) {
+    const g = mk(key, name, CX - 640, 1120, CX + 640, 1900), U = S.suit, W = S.wide || 1, x0 = s * 262 * W;
+    const col = U.robe ? U.robe : U.coat && U.flames ? U.shirt : U.vest && !U.flames ? U.shirt : U.coat ? U.coat : U.body;
+    const sl = new Path2D(); sl.roundRect(x0 - 74, 1196, 148, 470, 64); shape(g, sl, col);
+    inside(g, sl, () => {
+      if (U.yoke) { g.fillStyle = U.yoke; g.fillRect(x0 - 90, 1180, 180, 150); line(g, [[x0 - 80, 1330], [x0 + 80, 1330]], THIN); }
+      if (U.coat && U.flames) { g.fillStyle = U.coat; g.fillRect(x0 - 90, 1180, 180, 230); g.fillStyle = U.flames; g.fill(P([[x0 - 80, 1410, 1], [x0 - 50, 1340, 1], [x0 - 20, 1400, 1], [x0 + 10, 1330, 1], [x0 + 40, 1396, 1], [x0 + 74, 1350, 1], [x0 + 80, 1410, 1]], true, 0)); line(g, [[x0 - 80, 1410], [x0 + 80, 1410]], THIN); }
+      const cuff = U.robe ? '#2a2a34' : U.body ? mixc(U.body, '#7a3000', .25) : mixc(col, '#1a0c30', .3); g.fillStyle = cuff; g.fillRect(x0 - 90, 1590, 180, 90); line(g, [[x0 - 80, 1590], [x0 + 80, 1590]], THIN);
+    });
+    const hd = new Path2D(); hd.roundRect(x0 - 84, 1630, 168, 150, 70); shape(g, hd, S.skin);
+    inside(g, hd, () => line(g, [[x0 - 40, 1700], [x0 + 40, 1700]], 6, mixc(S.skin, '#8a4a30', .4)));
+    reduce(key, name);
+  }
   function paintArm(key, S, name, s, hand) {
+    if (OUR) return paintArmOur(key, S, name, s, hand);
     const g = mk(key, name, CX - 640, 1120, CX + 640, 1900), U = S.suit, W = S.wide || 1, sk = lin(g, 0, 1590, 0, 1790, [[0, S.skin], [1, mixc(S.skin, '#b0603a', .25)]]);
     const ox = 262 * W - 262;
     const handP = () => {
@@ -268,21 +307,21 @@ const PAINT = async ({ FONT, ONLY }) => {
   await new FontFace('lab', `url(data:font/ttf;base64,${FONT})`).load().then(f => self.fonts ? self.fonts.add(f) : document.fonts.add(f)).catch(() => {});
   const label = (g, t, x, y, sz = 34, col = '#3a2440') => { g.font = `${sz}px lab, sans-serif`; g.textAlign = 'center'; g.fillStyle = col; g.fillText(t, x, y); };
   function figure(g, key, ox, oy, k, head, o = {}) {
-    const LL = L[key], put = (name, deg = 0, piv = null) => { const l = LL[name]; g.save(); g.translate(ox, oy); g.scale(k, k); if (deg && piv) { g.translate(piv[0], piv[1]); g.rotate(deg * D2R); g.translate(-piv[0], -piv[1]); } g.drawImage(l.c, l.x0 - CX, l.y0); g.restore(); };
+    const LL = L[key], put = (name, deg = 0, piv = null) => { const l = LL[name], pd = OUR ? 24 : 0; g.save(); g.translate(ox, oy); g.scale(k, k); if (deg && piv) { g.translate(piv[0], piv[1]); g.rotate(deg * D2R); g.translate(-piv[0], -piv[1]); } g.drawImage(l.c, l.x0 - CX - pd, l.y0 - pd); g.restore(); };
     g.fillStyle = 'rgba(70,40,90,.17)'; g.beginPath(); g.ellipse(ox, oy + 2256 * k, 420 * k, 46 * k, 0, 0, TAU); g.fill();
     if (!o.headOnly) { put('hair_back', o.ht || 0, PIV.head); put('body'); put('arm_l', o.al || 0, [PIV.arm_l[0] * (SPEC[key].wide || 1), PIV.arm_l[1]]); put('arm_r', o.ar || 0, [PIV.arm_r[0] * (SPEC[key].wide || 1), PIV.arm_r[1]]); } else put('hair_back');
     put(head, o.ht || 0, PIV.head);
   }
   const keys = Object.keys(SPEC).filter(k => !ONLY.length || ONLY.includes(k));
   for (const key of keys) { const S = SPEC[key];
-    { const g = mk(key, 'hair_back', CX - 900, -220, CX + 900, 1900); hairBack(g, S); reduce(key, 'hair_back'); }
+    { const g = mk(key, 'hair_back', CX - 900, -220, CX + 900, 1900); g.translate(0, 1180); g.scale(HS, HS); g.translate(0, -1180); hairBack(g, S); reduce(key, 'hair_back'); }
     for (const ex of EX) paintHead(key, S, ex);
     paintBody(key, S); paintArm(key, S, 'arm_l', -1, 'open'); paintArm(key, S, 'arm_r', 1, 'fist');
     const W = 1800, H = 1500, c = new OffscreenCanvas(W, H), g = c.getContext('2d'); g.fillStyle = '#efe3d0'; g.fillRect(0, 0, W, H);
     figure(g, key, 420, 40, .56, 'head_neutral'); figure(g, key, 1060, 40, .56, 'head_grin', { ar: -150, al: 20 });
     ['neutral', 'talk', 'shout', 'shock', 'determined', 'smug'].forEach((ex, i) => { const x = 1460 + (i % 2) * 220 - 110, y = 60 + Math.floor(i / 2) * 440; figure(g, key, x + 110, y - 110, .22, 'head_' + ex, { headOnly: 1 }); label(g, ex, x + 110, y + 230, 24); });
     out.chars[key] = { design: await png(c), parts: {} };
-    for (const [n, l] of Object.entries(L[key])) out.chars[key].parts[n] = { png: await png(l.c), x0: l.x0, y0: l.y0 };
+    for (const [n, l] of Object.entries(L[key])) out.chars[key].parts[n] = { png: await png(l.c), x0: l.x0 - (OUR ? 24 : 0), y0: l.y0 - (OUR ? 24 : 0) };
   }
   out.piv = PIV; out.spec = Object.fromEntries(keys.map(k => [k, { height: SPEC[k].height, wide: SPEC[k].wide || 1 }]));
   return out;
@@ -291,7 +330,7 @@ const PAINT = async ({ FONT, ONLY }) => {
 (async () => {
   const b = await chromium.launch(), pg = await b.newPage();
   pg.on('console', m => console.log('page:', m.text())); pg.on('pageerror', e => console.log('page error:', e.message));
-  const res = await pg.evaluate(PAINT, { FONT, ONLY });
+  const res = await pg.evaluate(PAINT, { FONT, ONLY, STYLE });
   for (const [key, C] of Object.entries(res.chars)) {
     const d = path.join(OUT_DIR, key); fs.mkdirSync(d, { recursive: true }); const parts = {};
     for (const [n, p] of Object.entries(C.parts)) { fs.writeFileSync(path.join(d, n + '.png'), Buffer.from(p.png, 'base64')); parts[n] = { x0: p.x0, y0: p.y0 }; }
