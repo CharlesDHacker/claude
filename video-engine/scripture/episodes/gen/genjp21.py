@@ -95,7 +95,7 @@ J("L08", "riverDusk", [KAP(0, 4.2, expr="smug", acts=[[0, "flex"]])],
   [[0, .9, 6.8], [0, .9, 6.2]], [[0, .8, 4.2], [0, .8, 4.2]], 40, sfx=[["braam", "@L08.1"]], o={"label": "ONE WEAKNESS", "labelAt": "@L08.1"})
 J("@L08.2", "riverDusk", [KAP(0, 4.2, expr="worry", lean=K([0, 0], [.8, .35]), acts=[[0, "scared"]])],
   [[0, 1.9, 5.6], [0, 1.8, 5.2]], [[0, 1.1, 4.2], [0, 1.1, 4.2]], 40, sfx=[["whistle_fall", .4], ["pop", .8]], o={"hits": [[.8, [.25, 1.2, 4.3], .5, "#bfe8ff"], [.95, [.45, .9, 4.3], .35, "#bfe8ff", "soft"]]})
-J("@L08.3", "riverDusk", [KAP(0, 4.2, dry=True, expr="pain", acts=[[0, "stagger"], [.8, "drop"]])],
+J("@L08.3", "riverDusk", [KAP(0, 4.2, dry=True, expr="pain", acts=[[0, "stagger"], [.8, "collapse"]])],
   [[0, .9, 6.6], [0, .7, 6.0]], [[0, .7, 4.2], [0, .5, 4.2]], 40, sfx=[["shrink", 0]], o={"hits": [[0, [0, 1.3, 4.3], .7, "#bfe8ff"]], "label": "NO STRENGTH", "labelAt": .3})
 
 # ---------------- manners: the bow
@@ -109,7 +109,7 @@ J("L10", "village", [C("merchant", -.6, 4.6, 1.75, expr="sly", face="kp2"), KAP(
   [[.2, .9, 7.2], [.2, .9, 6.8]], [[.2, .8, 4.4], [.2, .8, 4.4]], 42)
 J("@L10.1", "village", [KAP(0, 4.2, dry=True, expr="shock", lean=.5, acts=[[0, "doubletake"]], k="kp2")],
   [[0, 1.9, 5.8], [0, 1.8, 5.4]], [[0, .9, 4.2], [0, .9, 4.2]], 40, sfx=[["whistle_fall", 0]], o={"hits": [[0, [0, 1.0, 4.4], .9, "#bfe8ff"], [.2, [.2, .4, 4.5], .6, "#bfe8ff", "soft"]]})
-J("@L10.2", "village", [KAP(.5, 4.2, dry=True, expr="pain", acts=[[0, "stagger"], [.4, "drop"]], k="kp2"), C("merchant", -.6, 4.6, 1.75, expr="laugh", acts=[[.4, "cheer", {"n": 2}]], face="kp2")],
+J("@L10.2", "village", [KAP(.5, 4.2, dry=True, expr="pain", acts=[[0, "stagger"], [.4, "collapse"]], k="kp2"), C("merchant", -.6, 4.6, 1.75, expr="laugh", acts=[[.4, "cheer", {"n": 2}]], face="kp2")],
   [[0, 1.0, 7.6], [0, .9, 7.0]], [[0, .8, 4.4], [0, .7, 4.4]], 42, sfx=[["crash", .4]], o={"hits": [[.5, [.5, .2, 4.3], .8, "#ffd8a0"]]})
 J("L11", "village", [MIO(-.3, 4.6, [[0, "clap"], ["@L11.1", "laugh"]], [[0, "happy"], ["@L11.1", "laugh"]], [[0, "bounce", 1.0], ["@L11.1", "laugh", 1.2]], look=(.4, 0)), KON(.42, 4.8, [[0, "smug"]], [[.3, "paw", 1.0]])],
   [[0, .85, 7.4], [0, .85, 6.9]], [[0, .8, 4.6], [0, .8, 4.6]], 40, o={"label": "MANNERS", "labelAt": "@L11.1"}, sfx=[["pop", "@L11.1"]])

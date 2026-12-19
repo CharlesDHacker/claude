@@ -127,6 +127,9 @@ export const ACTS = {
     return { dur: D + .3, pre: 1, move: [[0, [s * d, 0, 0], 0], [0, [0, 0, 0], D, 'lin']], walk: [0, D], flip: s > 0 ? [0, D] : null, views: [[0, 'side'], [D, o.end || 'front']],
       legs: [[D, 'dip', .06], [D + .12, 'stand', .2]], beats: [D] }; },
   // drop in from above: fall, squash on landing, ground ring, dust
+  // collapse: all strength gone: arms drop limp, knees buckle into a squat, the body sags forward and stays down
+  collapse: o => ({ dur: 1.0, hold: 1, poses: [[0, 'idle', .1]], legs: [[0, 'dip', .1], [.3, 'squat', .3]], exprs: [[0, 'pain']], lean: [[0, .15, .15], [.3, .45, .35]],
+    fx: [{ type: 'wiggle', at: 'body', t0: .05, t1: .5 }], shake: [[0, .4]] }),
   drop: o => { const H = o.h ?? 3; return { dur: .9, pre: 1, move: [[0, [0, H, 0], 0], [0, [0, 0, 0], .32, 'i']],
     poses: [[0, 'up', .05], [.32, 'fists', .06], [.75, R, .25]], legs: [[0, 'jump', .05], [.32, 'squat', .05], [.75, 'stand', .25]],
     fx: [{ type: 'ring', at: 'ground', t: .33, size: 1.4, flat: 1 }], shake: [[.33, .6]] }; },
