@@ -34,6 +34,16 @@ Read `docs/motion-analysis.md` before writing shots. In short:
    distance), shallow focus on close shots, and a whip-blur transition when the place changes (about one per 12 s).
 8. **Paper characters always use `skel: 1`** (3D-skeleton legs). Without it, any knee bend
    splays the legs out like a frog.
+8b. **Match-cut zoom transitions** (user, 2026-12-19: "if a cow licks ice the camera zooms into that ice which holds the next scene").
+   When a scene has an object that can hold the next one (ice, a dish of water, an eye, a window, a cup, a mirror, a coin, a mouth,
+   a crack of light), go INTO it: give the next shot `"tr": "portal", "portal": {"on": "<actor key>", "hy": .9}` (or `"at": [x, y, z]`)
+   with `shape` circle | ellipse (+`aspect`) | drop | diamond | rect, `r` (start radius px), `dur` (.6-.9 s), `rim` colour. The camera
+   pushes into the object and the next scene opens out of its outline (p3d/engine3d.js `drawPortal`). Use it at least for the first
+   place change after the cold open, and wherever an object links two scenes.
+   **Vary them** (user: "It shouldnt be just one transition tho"): mix in `reveal` (the old scene shrinks into an object of the new one:
+   `"reveal": {"on" | "at", "shape", "r"}`), `swipe` (something sweeps across the lens: `"swipe": {"kind": "cloud" | "leaves" | "wing" |
+   "ink" | "smoke", "dir": 1 | -1}`), `spin` (camera roll with blur; pair with a twirl on screen), `flash` and `whip`. No two place
+   changes in a row with the same kind; about one special transition per 6-8 s.
 9. **Something is always moving**: breathing, sway, bobbing (`lively`, on by default).
 10. **Cinematic light** (upgraded reference): every set has a mood, not daylight. Deep coloured skies (night navy,
     burning sunset, dusk), a warm or cold key with a contrasting rim on the characters, bloom on fire and VFX,

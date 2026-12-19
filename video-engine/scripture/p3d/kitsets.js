@@ -7,6 +7,7 @@ import { SETS19 } from './kitsets19.js';
 import { SETSAN01 } from './an01sets.js';
 import { SETS20 } from './kitsets20.js';
 import { SETS21 } from './kitsets21.js';
+import { SETS22 } from './kitsets22.js';
 import { EGGSETS } from './eggsets.js';
 import { BEASTSETS } from './beastsets.js';
 import { EGGCITY } from './eggcity.js';
@@ -172,7 +173,7 @@ function shrineSet() { occReset(); const scene = new THREE.Scene(); scene.fog = 
 }
 
 export const KITSETS = {
-  ...SETS18, ...SETS19, ...SETSAN01, ...SETS20, ...SETS21, ...EGGSETS, ...BEASTSETS, ...EGGCITY, ...OPSETS, ...MRSETS, ...QPSETS, ...HASETS, ...PAINTSETS, ...DRUMSETS, ...KUMASETS, ...LABOONSETS, ...OP08SETS,
+  ...SETS18, ...SETS19, ...SETSAN01, ...SETS20, ...SETS21, ...SETS22, ...EGGSETS, ...BEASTSETS, ...EGGCITY, ...OPSETS, ...MRSETS, ...QPSETS, ...HASETS, ...PAINTSETS, ...DRUMSETS, ...KUMASETS, ...LABOONSETS, ...OP08SETS,
   hakata: hakataSet, yuan: yuanSet, bay1274: () => bay1274Set(false), bay1281: () => bay1274Set(true), night1281: night1281Set, typhoon: typhoonSet, shrine: shrineSet,
   beach: () => beachSet(false), beachLater: () => beachSet(true), ryugu: ryuguSet,
   // festival street at dusk: machiya both sides in one-point perspective, bunting and lantern strings overhead,

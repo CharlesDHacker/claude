@@ -68,6 +68,7 @@ for i, s in enumerate(ep["shots"]):
     if i:
         if s.get("tr") == "whip": add("whip", t0 - .12)
         elif s.get("tr") == "flash": add("impact", t0)
+        elif s.get("tr") == "portal": add("whoosh", t0 - (s.get("portal") or {}).get("dur", .7) * .85, 2); add("sparkle", t0 - .05, -2)
         else: add("whoosh", t0 - .2, -4)
     for nm in o.get("names", []): add("ding", t0 + nm[0])
     for ic in o.get("icons", []): add("pop", t0 + ic[0], -3)

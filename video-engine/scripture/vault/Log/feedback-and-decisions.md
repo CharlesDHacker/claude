@@ -511,3 +511,12 @@ stands on the cutter's hand. Blur came from bloom, shallow focus, a soft-edged m
 people's cloud and soft glow sprites: night sets now run bloom 0.2, focus blur 0.22, a crisp moon disc, cartoon puff smoke,
 and no soft glows on drawn props (a cut-out card gives them a dark rim). The "3 months" caption bug was a bad alignment: the
 start of Mio's next line had been split onto it.
+
+## 2026-12-19: match-cut zoom transitions ("portal")
+User: "Improve our transitions at the start of our videos" then "Not for that video but in general. Siren uses transitions like
+for example if a cow licks ice the camera zooms into that ice which holds the next scene". Built a general `portal` transition in
+`p3d/engine3d.js`: during the last 0.6-0.9 s of a shot the next shot's first frame is rendered too, the camera pushes into an
+object (anchored to an actor with `on` + `hy`, or a world point `at`), and the next scene opens out of the object's outline
+(circle, ellipse that opens round, drop, diamond, rounded rect) with a glowing rim, settling to full frame on the cut. The
+mixer adds a rising whoosh and a sparkle. Rule 8b in `CLAUDE.md`: use it for the first place change after every cold open and
+wherever an object can hold the next scene. Demo: the kappa's dish of water opening into the river (JP21 material).

@@ -290,7 +290,8 @@ const FH = []; function frame(T) { FH.length = 0; const sh = EP.shots.find(s => 
   let shake = 0; [...(sh.kicks || []), ...(o.hits || []).map(h => h[0])].forEach(k => { const a = lt - k; if (a >= 0 && a < .4) shake = Math.max(shake, (1 - a / .4) * .12); }); p.x += (Math.random() - .5) * shake; p.y += (Math.random() - .5) * shake;
   let whip = 0; if (sh.tr === 'whip' && lt < .22) whip = 1 - lt / .22; cam.position.copy(p); cam.lookAt(l); if (whip) cam.rotateY(whip * .35);
   const CF = camFx(sh, lt, dur); if (CF.rot) cam.rotateY(CF.rot);
-  cam.fov = av(C.fov ?? 42, lt) * CF.f; cam.updateProjectionMatrix();
+  if (PORTAL && PORTAL.A === sh && PORTAL.tr === 'portal') { const tg = portalAt(sh, lt), e = PORTAL.e; cam.position.lerp(tg, (PORTAL.p.push ?? .55) * e); cam.lookAt(l.clone().lerp(tg, Math.min(1, e * 2.5))); }   // portal: push into the object
+  cam.fov = av(C.fov ?? 42, lt) * CF.f * (PORTAL && PORTAL.A === sh && PORTAL.tr === 'portal' ? 1 - .25 * PORTAL.e : 1); if (SPIN) cam.rotateZ(SPIN * Math.PI * .9); cam.updateProjectionMatrix();
   // characters
   const live = new Set(), live3 = new Set(); (o.actors || []).forEach((a00, ai) => { const a0 = expandActs(a00), A = avAll(a0, lt); if (a0.mo) moApply(A, a0.mo, lt, cam.position); if (set.block && A.p && !A.noBlock && A.p[1] < .3) { const q = [A.p[0], A.p[1], A.p[2]]; set.block.forEach(([bx, bz, br]) => { const dx = q[0] - bx, dz = q[2] - bz, d = Math.hypot(dx, dz); if (d < br) { const k = br / (d || 1e-3); q[0] = bx + dx * k; q[2] = bz + (d ? dz * k : br); } }); A.p = q; } if (A.poses && (A.snap || EP.hostSnap)) hostKeys(A, lt); else if (A.poses) { const P = A.poses; let i = 0; while (i < P.length - 1 && lt >= P[i + 1][0]) i++; const nx = P[i + 1]; A.arms = P[i][1]; A.hands = null; if (nx && lt > nx[0] - .35) { A.arms2 = nx[1]; A.mix = (lt - (nx[0] - .35)) / .35; } else { A.arms2 = null; A.mix = null; } } if (A.ek || A.ak) hostKeys(A, lt, 1); A.__lt = lt; if (EP.lively !== false && A.lively == null && !a0.mo) A.lively = 1; if ((A.walk || A.run) && Array.isArray(a0.p) && a0.p.some(v => v && typeof v === 'object')) { let d = 0, q = a0.p.map(v => av(v, 0)); for (let u = 1 / 30; u <= lt + 1e-6; u += 1 / 30) { const r = a0.p.map(v => av(v, u)); d += Math.hypot(r[0] - q[0], r[2] - q[2]); q = r; } A.__dist = d; } if (A.lean == null) A.lean = a0.mo ? 0 : .014 * Math.sin(T * .9 + ai * 1.7); if (A.tilt == null) A.tilt = .025 * Math.sin(T * .6 + ai * 2.1); if (A.type === 'hero') { const ch = heroActor(A.k || A.c, A.c); liveH.add(ch); ch.root.scale.setScalar(A.h || 2); ch.root.position.set(A.p[0], A.p[1], A.p[2]);
       let fy = A.face; if (typeof fy === 'string' && fy !== 'cam') { const B = (o.actors || []).find(b => b.k === fy); fy = B ? avAll(B, lt).p : null; } if (Array.isArray(fy)) fy = Math.atan2(fy[0] - A.p[0], (fy.length > 2 ? fy[2] : fy[1]) - A.p[2]);
@@ -355,21 +356,79 @@ const FH = []; function frame(T) { FH.length = 0; const sh = EP.shots.find(s => 
   if (DR.pass.uniforms.amt.value > .01) { DR.pass.enabled = true; DR.prepass(scene, cam, [...Object.values(cards).map(c => c.m), ...Object.values(SC).map(c => c.m), ...(FG.m ? [FG.m] : []), ...SMK.list, ...BL.list], EP.shots.indexOf(sh)); } else DR.pass.enabled = false;
   R.shadowMap.needsUpdate = true; rp.scene = scene; comp.render();
   // overlays
-  O.setTransform(1, 0, 0, 1, 0, 0); O.clearRect(0, 0, W, H); vignette();
+  O.setTransform(1, 0, 0, 1, 0, 0); O.clearRect(0, 0, W, H); if (PORTAL && PORTAL.A === sh) { if (PORTAL.tr === 'portal') drawPortal(sh, lt); else if (PORTAL.tr === 'reveal') revealDraw(sh, lt); else if (PORTAL.tr === 'swipe') swipeDraw(!PORTAL.before); } vignette();
   if (BL.flash > 0) { O.fillStyle = `rgba(255,230,180,${BL.flash * .75})`; O.fillRect(0, 0, W, H); } if (BL.light > 0) { O.fillStyle = `rgba(230,240,255,${BL.light * .7})`; O.fillRect(0, 0, W, H); }
   if (o.ov) { const ov = avAll(o.ov, lt); if (ov.type === 'map') mapOverlay(ov.k, T); if (ov.type === 'scales') scalesOverlay(ov.k, T); if (ov.type === 'years') yearsOverlay(ov.k, T, ov.mode); if (ov.type === 'scroll') scrollOverlay(ov.k, T); }
   if (o.label && lt >= (o.labelAt || 0)) label(o.label, lt - (o.labelAt || 0)); impact(sh, lt); slashes(sh, lt); streakFx(sh, lt); hitFx(sh, lt); if (FH.length) hitFx({ o: { hits: FH } }, lt); if (o.beam) beamFx(Object.assign(avAll(o.beam, lt), { t: lt })); if (o.poster) posterFx(avAll(o.poster, lt)); if (o.speed) speedLines(avAll(o.speed, lt), T); fx2(O, glc, sh, lt, T, avAll);
   // alarm: o.red = t0 pulses a red vignette in from the edges (a realisation, a warning) and holds it
   if (o.red != null && lt >= o.red) { const a = lt - o.red, k = a < .12 ? a / .12 : Math.max(.55, 1 - (a - .12) * .6) + .08 * Math.sin(a * 9); const g = O.createRadialGradient(540, 960, 260, 540, 960, 1150); g.addColorStop(0, 'rgba(200,20,20,0)'); g.addColorStop(1, `rgba(190,10,16,${(.75 * k).toFixed(3)})`); O.fillStyle = g; O.fillRect(0, 0, W, H); }
   if (sh.tr === 'flash' && lt < .3) { O.fillStyle = `rgba(255,250,240,${(1 - lt / .3) * .9})`; O.fillRect(0, 0, W, H); }
-  { const f = []; if (whip || CF.blur) f.push(`blur(${(whip * 10 + CF.blur).toFixed(1)}px)`); const gr = o.gray != null ? av(o.gray, lt) : 0; if (gr > .01) f.push(`grayscale(${gr.toFixed(2)}) contrast(${(1 + gr * .12).toFixed(2)})`);
+  { const f = []; const sb = SPIN ? (1 - Math.abs(SPIN)) * 14 : 0; if (whip || CF.blur || sb) f.push(`blur(${(whip * 10 + CF.blur + sb).toFixed(1)}px)`); const gr = o.gray != null ? av(o.gray, lt) : 0; if (gr > .01) f.push(`grayscale(${gr.toFixed(2)}) contrast(${(1 + gr * .12).toFixed(2)})`);
     if ((o.hits || []).some(h => h[4] !== 'soft' && lt >= h[0] && lt < h[0] + .07)) f.push('invert(1) hue-rotate(180deg) contrast(1.4)'); glc.style.filter = f.length ? f.join(' ') : 'none'; }
   titleCard(T); caption(T); endCard(T); }
 window.__load = async ep => { EP = ep; { const L = ep.look || {}, U = GRADE.uniforms; U.sat.value = L.sat ?? 1.14; U.con.value = L.con ?? .2; U.vig.value = L.vig ?? .22; if (L.warm) U.warm.value.set(...L.warm); if (L.cool) U.cool.value.set(...L.cool); }
   ep.shots.forEach(sh => (sh.o.actors || []).forEach(a => (a.acts || []).forEach(ac => { if (typeof ac[0] !== 'string') return; const m = ac[0].match(/^@([^+\-]+)([+-][\d.]+)?$/); let tw = null;
     if (m) for (const l of ep.lines) for (const c of l.caps || []) for (const w of c.words || []) { if (tw == null && w[2] >= sh.t0 - .05 && w[2] < sh.t1 && w[0].toLowerCase().replace(/[^a-z0-9']/g, '').startsWith(m[1].toLowerCase())) tw = w[2]; }
     ac[0] = tw == null ? (console.error('acts: word not found in shot', ac[0]), 0) : Math.max(0, tw - sh.t0 + (m[2] ? +m[2] : 0)); }))); window.RICK_FACE = !!ep.rickFace; Object.keys(SETS).forEach(getSet); await Promise.all(window.__texLoads || []); await Promise.all(["900 76px Nunito", "800 38px Nunito", "900 84px 'Inter Display'", "900 84px Inter", "500 50px Garamond"].map(f => document.fonts.load(f))); };
-window.__frame = T => { frame(T); R.getContext().finish(); return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); };
+// ---------- portal (match-cut zoom) transition ----------
+// A shot with tr: 'portal' and portal: { at: [x, y, z] | on: actorKey (+ hy: fraction of its height, dx), r, dur, shape, aspect, rim, push, zoom } opens out of an object in the PREVIOUS shot:
+// for the last `dur` seconds (default .7) of the previous shot the camera pushes into the point `at` (that shot's world coordinates:
+// the ice a cow licks, a dish of water, an eye, a window), while the next shot's first frame shows inside the object's outline
+// (shape 'circle' | 'ellipse' (aspect = height/width, opens to round) | 'drop' | 'diamond' | 'rect'), starting at radius r (screen px
+// of the object, default 70) and growing, centring and scaling up until it fills the frame, so the cut lands seamlessly.
+const PB = document.createElement('canvas'); PB.width = W; PB.height = H; const PBG = PB.getContext('2d'); let PORTAL = null;
+function portalPath(P, cx, cy, r, e) { const sh = P.shape || 'circle'; O.beginPath();
+  if (sh === 'ellipse') { const asp = (P.aspect ?? .45) + (1 - (P.aspect ?? .45)) * e; O.ellipse(cx, cy, r, r * asp, 0, 0, 7); }
+  else if (sh === 'drop') { O.moveTo(cx, cy - r * 1.35); O.bezierCurveTo(cx + r * .9, cy - r * .3, cx + r, cy + r * .55, cx, cy + r); O.bezierCurveTo(cx - r, cy + r * .55, cx - r * .9, cy - r * .3, cx, cy - r * 1.35); }
+  else if (sh === 'diamond') { O.moveTo(cx, cy - r * 1.2); O.lineTo(cx + r, cy); O.lineTo(cx, cy + r * 1.2); O.lineTo(cx - r, cy); O.closePath(); }
+  else if (sh === 'rect') { const w = r * 1.1, h = r * (P.aspect ?? 1.3); O.roundRect(cx - w, cy - h, w * 2, h * 2, r * .12); }
+  else O.arc(cx, cy, r, 0, 7); }
+function portalAt(sh, lt) { const P = PORTAL.p; if (P.on) { const a = (sh.o.actors || []).find(x => x.k === P.on); if (a) { const A = avAll(a, lt), h = A.h || 1.6; return v3([A.p[0] + (P.dx || 0), A.p[1] + h * (P.hy ?? .9), A.p[2] + .08]); } } return v3(P.at || [0, 1, 0]); }
+function drawPortal(sh, lt) { const P = PORTAL.p, e = PORTAL.e, q = portalAt(sh, lt).project(cam), sx = (q.x * .5 + .5) * W, sy = (-q.y * .5 + .5) * H, m = e * e * (3 - 2 * e),
+    cx = sx + (W / 2 - sx) * m, cy = sy + (H / 2 - sy) * m, r0 = P.r ?? 70, r = r0 + (Math.hypot(W, H) * 1.05 - r0) * e * e, s = 1 + (P.zoom ?? .35) * (1 - m);
+  O.save(); portalPath(P, cx, cy, r, e); O.clip(); O.translate(W / 2, H / 2); O.scale(s, s); O.drawImage(PB, -W / 2, -H / 2); O.restore();   // the next scene always fills the opening: a slight zoom that settles to 1
+  O.save(); portalPath(P, cx, cy, r, e); O.globalAlpha = Math.max(0, 1 - e * 1.15); O.lineWidth = 6 + 16 * (1 - e); O.strokeStyle = P.rim || 'rgba(255,255,255,.95)'; O.shadowColor = P.rim || '#ffffff'; O.shadowBlur = 40; O.stroke(); O.restore(); }
+// ---------- more match-cut transitions (each needs the other shot's picture, PB) ----------
+// tr: 'reveal' + reveal: { on | at (in THIS shot's world), hy, shape, aspect, r, dur }: the reverse of a portal: the previous scene
+//   shrinks into an object of this shot (it was inside the ice all along) while this shot appears around it.
+// tr: 'swipe' + swipe: { kind: 'cloud' | 'leaves' | 'wing' | 'ink' | 'smoke', dir: 1 | -1, col, dur }: something sweeps across the lens and
+//   wipes the old scene off, the new one behind it ('ink' is a diagonal black brush stroke).
+// tr: 'spin': the camera rolls out of the old shot and into the new one with a blur (pair it with a twirling thing on screen).
+function revealDraw(sh, lt) { const P = PORTAL.p, e = PORTAL.e, q = portalAt(sh, lt).project(cam), sx = (q.x * .5 + .5) * W, sy = (-q.y * .5 + .5) * H, r0 = P.r ?? 70;
+  let cx = W / 2, cy = H / 2, r, s = 1; const k = E.io(e);
+  if (k < .45) { r = Math.hypot(W, H) * .55 + (520 - Math.hypot(W, H) * .55) * (k / .45); }
+  else { const m = (k - .45) / .55; r = 520 + (r0 - 520) * m; cx = W / 2 + (sx - W / 2) * m; cy = H / 2 + (sy - H / 2) * m; s = r / 520; }
+  O.save(); portalPath(P, cx, cy, r, 1 - e); O.clip(); O.translate(cx, cy); O.scale(s, s); O.drawImage(PB, -W / 2, -H / 2); O.restore();
+  O.save(); portalPath(P, cx, cy, r, 1 - e); O.globalAlpha = Math.min(1, e * 2.5) * (1 - Math.max(0, e - .85) / .15); O.lineWidth = 6 + 10 * e; O.strokeStyle = P.rim || 'rgba(255,255,255,.95)'; O.shadowColor = P.rim || '#fff'; O.shadowBlur = 36; O.stroke(); O.restore(); }
+const SW_PUFF = (g, x, y, r, col) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = col; g.fill(); };
+function swipeDraw(after) { const P = PORTAL.p, e = PORTAL.e, dir = P.dir || 1, kind = P.kind || 'cloud', ink = kind === 'ink';
+  // the seam travels from off one side to off the other; the old picture is ahead of it, the new one behind it
+  const x = -360 + (W + 720) * E.io(e), seamX = dir > 0 ? x : W - x, slant = ink ? 520 : 0;
+  // before the cut PB is the NEW picture, shown on the side the seam has already passed; after the cut PB is the OLD one, still ahead of the seam
+  const passed = !after, edge = (passed ? -dir : dir) > 0 ? W + 10 : -10, t0x = seamX + (dir > 0 ? slant : -slant), t1x = seamX - (dir > 0 ? slant : -slant);
+  O.save(); O.beginPath(); O.moveTo(t0x, 0); O.lineTo(edge, 0); O.lineTo(edge, H); O.lineTo(t1x, H); O.closePath(); O.clip(); O.drawImage(PB, 0, 0); O.restore();
+  // the thing that wipes: a wall of cloud puffs, falling leaves, a wing, smoke, or an ink brush stroke riding the seam
+  const r = n => (Math.sin(n * 12.9898) * 43758.5453) % 1, col = P.col || (kind === 'smoke' ? '#d8d4dc' : kind === 'leaves' ? '#e86a2a' : kind === 'wing' ? '#6a4a3a' : '#ffffff');
+  O.save(); O.shadowColor = 'rgba(0,0,0,.35)'; O.shadowBlur = 30;
+  if (ink) { O.translate(seamX, H / 2); O.rotate(-Math.atan2(slant * 2, H)); O.fillStyle = '#120c0a'; O.beginPath(); O.moveTo(-90, -H * .75); for (let k = 0; k <= 24; k++) { const yy = -H * .75 + k * H * 1.5 / 24; O.lineTo(-90 - 40 * Math.abs(r(k + 1)), yy); } for (let k = 24; k >= 0; k--) { const yy = -H * .75 + k * H * 1.5 / 24; O.lineTo(90 + 50 * Math.abs(r(k + 40)), yy); } O.fill();
+    O.fillStyle = 'rgba(18,12,10,.8)'; for (let k = 0; k < 14; k++) SW_PUFF(O, (r(k + 7) - .5) * 360, (r(k + 70) - .5) * H * 1.3, 8 + 18 * Math.abs(r(k + 3)), 'rgba(18,12,10,.85)'); }
+  else if (kind === 'leaves') { for (let k = 0; k < 46; k++) { const yy = Math.abs(r(k + 1)) * H, xx = seamX + (r(k + 9)) * 260 * dir, a = r(k + 5) * 6 + e * 8; O.save(); O.translate(xx, yy); O.rotate(a); O.fillStyle = k % 3 ? col : '#f2b23a'; O.beginPath(); O.ellipse(0, 0, 60, 26, 0, 0, 7); O.fill(); O.strokeStyle = '#2a1a10'; O.lineWidth = 5; O.stroke(); O.restore(); } }
+  else if (kind === 'wing') { O.fillStyle = col; O.translate(seamX, H / 2); O.scale(dir, 1); O.beginPath(); O.moveTo(-200, -H * .6); O.quadraticCurveTo(260, -H * .2, 120, H * .6); O.lineTo(-260, H * .6); O.closePath(); O.fill(); O.strokeStyle = '#1a1010'; O.lineWidth = 10; O.stroke();
+    for (let k = 0; k < 9; k++) { O.beginPath(); O.moveTo(-200, -H * .5 + k * 120); O.quadraticCurveTo(0, -H * .45 + k * 120, 120, -H * .35 + k * 130); O.stroke(); } }
+  else { for (let k = 0; k < 22; k++) { const yy = -80 + k * (H + 160) / 21, rr = 150 + 90 * Math.abs(r(k + 2)); SW_PUFF(O, seamX + r(k + 11) * 120 * dir, yy, rr, col); } O.shadowBlur = 0; O.strokeStyle = 'rgba(140,140,160,.5)'; O.lineWidth = 6; }
+  O.restore(); }
+function trAt(T) {   // which special transition (if any) covers time T: returns { N (the incoming shot), kind, e, side }
+  for (const N of EP.shots) { const tr = N.tr, P = N[tr] || {}; if (!['portal', 'reveal', 'swipe', 'spin'].includes(tr)) continue; const D = P.dur ?? (tr === 'swipe' ? .55 : tr === 'spin' ? .5 : .7);
+    if (tr === 'portal' && N.portal && T >= N.t0 - D && T < N.t0) return { N, tr, P, e: cl((T - (N.t0 - D)) / D), before: true };
+    if (tr === 'reveal' && N.reveal && T >= N.t0 && T < N.t0 + D) return { N, tr, P, e: cl((T - N.t0) / D), before: false };
+    if ((tr === 'swipe' || tr === 'spin') && T >= N.t0 - D / 2 && T < N.t0 + D / 2) return { N, tr, P, e: cl((T - (N.t0 - D / 2)) / D), before: T < N.t0 }; }
+  return null; }
+window.__frame = T => { PORTAL = null; const X = trAt(T);
+  if (X && X.tr !== 'spin') { const prevT = X.N.t0 - 1e-4, nextT = X.N.t0 + 1e-4; frame(X.before ? nextT : prevT); PBG.clearRect(0, 0, W, H); PBG.drawImage(glc, 0, 0, W, H);
+    PORTAL = { A: EP.shots.find(s => T >= s.t0 && T < s.t1), p: X.P, e: X.e, tr: X.tr, before: X.before }; }
+  if (X && X.tr === 'spin') SPIN = (X.e - .5) * 2; else SPIN = 0;
+  frame(T); PORTAL = null; SPIN = 0; R.getContext().finish(); return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); };
+let SPIN = 0;
 window.__ready = true;
 
 // ---------- clear the view: hide decor that sits between the camera and what it looks at ----------
