@@ -31,6 +31,7 @@ Mio and Kon the fox explain a Japanese legend.
 | [jp19-iwato](jp19-iwato.md) | THE SUN WAS SAVED BY A PARTY?! | in-progress |  |
 | [jp20-kaguya](jp20-kaguya.md) | FUJI IS A BREAKUP LETTER?! | in-progress |  |
 | [jp21-kappa](jp21-kappa.md) | CUCUMBER SUSHI IS NAMED AFTER A MONSTER?! | in-progress |  |
+| [jp22-momotaro](jp22-momotaro.md) | MOMOTARO WASN'T BORN FROM A PEACH?! | in-progress |  |
 
 Read an episode note for its script, cast, sets, files and production notes.
 

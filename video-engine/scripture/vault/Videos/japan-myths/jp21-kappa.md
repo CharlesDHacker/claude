@@ -48,9 +48,4 @@ aliases: ["CUCUMBER SUSHI IS NAMED AFTER A MONSTER?!"]
 
 _Nothing logged yet. Add notes here; the build script keeps this section._
 
-Related: [series index](INDEX.md), [previous: jp20-kaguya](jp20-kaguya.md), [pipeline](../../Pipeline/pipeline-overview.md)
-- Story: why cucumber sushi is a kappa roll. Cold open at a sushi bar; the kappa (child-sized, frog-green, turtle shell, a dish of water on its head) drags swimmers under for the mythical shirikodama; its weakness is manners (it returns a bow and the water spills); families threw cucumbers carved with their children's names into rivers; today: kappa-maki and kappa warning signs.
-- Built: 5 sets (`p3d/kitsets21.js`: sushiBar, riverDusk with ripples and splashes, underwater, village with a cucumber trellis, riverToday with a カッパに注意 sign); cast in `art/jp21paper.js` (the kappa with custom dish, beak, shell and belly plate hooks, a dry empty-dish version, and seven distinct villagers); props jp21Maki, jp21Cucumber (carved names), jp21Orb. 42 shots from `episodes/gen/genjp21.py`, which now dollies every camera back automatically until everyone fits the 9:16 frame (frame_fit 0 issues).
-- New act `collapse` in `p3d/acts.js` (limp arms, knees buckle to a squat, sag and hold): `drop` is an entrance from the sky, not a fall. The two collapse shots were re-rendered alone (139 frames) and spliced into the raw video.
-- QA: motioncheck 0 fails; render 2,130 frames in 23 min; final 71.0 s, 75.9 MB, -14.3 LUFS, no black frames; TikTok copy 19.9 MB.
-- Audio: ElevenLabs eleven_v4, Kon = Callum, Mio = Candy, 1,210 characters (about 4,500 left this month); "Why?!" timing fixed by hand after alignment.
+Related: [series index](INDEX.md), [previous: jp20-kaguya](jp20-kaguya.md), [next: jp22-momotaro](jp22-momotaro.md), [pipeline](../../Pipeline/pipeline-overview.md)
