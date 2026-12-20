@@ -105,17 +105,18 @@ function toon(g, o) {
       const d2 = `M${el[0] - nx * ws * .5} ${el[1] - ny * ws * .5} L${ex2 - nx * ws * .55} ${ey2 - ny * ws * .55} L${ex2 + nx * (ws * .5 + drop)} ${ey2 + ny * (ws * .5 + drop)} Q${(el[0] + ex2) / 2 + nx * (ws * .6 + drop * 1.2)} ${(el[1] + ey2) / 2 + ny * (ws * .6 + drop * 1.2)} ${el[0] + nx * (ws * .5 + drop * .4)} ${el[1] + ny * (ws * .5 + drop * .4)} Z`;
       ttube(g, ex2, ey2, h[0], h[1], cuff * .95, cuff * .85, skin, 5); tsh(g, d2, col, 5); if (L.pat) tpattern(g, d2, L.pat, L.patCol, kid ? .8 : 1); tsh(g, d2, null, 5);
       tln(g, [ex2 - nx * ws * .5, ey2 - ny * ws * .5, ex2 + nx * (ws * .45 + drop), ey2 + ny * (ws * .45 + drop)], 6, mix(col, '#fff', .25)); }
-    else { const ke = .8, ex2 = el[0] + fdx * ke, ey2 = el[1] + fdy * ke; ttube(g, ex2, ey2, h[0], h[1], cuff, cuff * .9, skin, 5);
-      if (kid) { ttube(g, el[0], el[1], ex2, ey2, sw * .95, cuff * 1.5, col, 5); tln(g, [ex2 - nx * cuff * .75, ey2 - ny * cuff * .75, ex2 + nx * cuff * .75, ey2 + ny * cuff * .75], 7, L.collar); }
+    else { const ke = .8, ex2 = el[0] + fdx * ke, ey2 = el[1] + fdy * ke; ttube(g, ex2, ey2, h[0], h[1], cuff, cuff * .9, L.glove || skin, 5);
+      if (kid && L.fitted) { ttube(g, el[0], el[1], ex2, ey2, sw * (L.puffy ? 1.08 : .86), cuff * (L.puffy ? 1.2 : 1.02), col, 5); if (L.puffy) tell(g, el[0], el[1], sw * .55, sw * .55, L.panel || L.topD, 4); tln(g, [ex2 - nx * cuff * .55, ey2 - ny * cuff * .55, ex2 + nx * cuff * .55, ey2 + ny * cuff * .55], 9, L.cuffCol || L.collar); }   // fitted suit sleeve with a coloured cuff ring
+      else if (kid) { ttube(g, el[0], el[1], ex2, ey2, sw * .95, cuff * 1.5, col, 5); tln(g, [ex2 - nx * cuff * .75, ey2 - ny * cuff * .75, ex2 + nx * cuff * .75, ey2 + ny * cuff * .75], 7, L.collar); }
       else { ttube(g, el[0], el[1], ex2, ey2, sw * .9, cuff * 1.15, col, 5); tln(g, [ex2 - nx * cuff * .6, ey2 - ny * cuff * .6, ex2 + nx * cuff * .6, ey2 + ny * cuff * .6], 6, L.cord || L.belt || OUT); } }
-    const hArgs = [h[0], h[1], Math.atan2(h[1] - el[1], h[0] - el[0]), G.hand, skin, front && ['gesture', 'point', 'open', 'up', 'offer', 'ears', 'cheeks', 'shrug'].includes(armsK)];
+    const hArgs = [h[0], h[1], Math.atan2(h[1] - el[1], h[0] - el[0]), G.hand * (L.glove ? 1.15 : 1), L.glove || skin, front && ['gesture', 'point', 'open', 'up', 'offer', 'ears', 'cheeks', 'shrug'].includes(armsK)];
     mitten(g, ...hArgs); if (h[1] < G.shY + 30) raisedHands.push(hArgs); };   // hands up by the face get drawn again over the head
   if (armsK === 'behind') { armT(sh0, hl, -1, false); armT(sh1, hr, 1, false); }   // hands clasped behind the back, hidden by the torso
   // torso garment
-  const tw = kid ? 92 : 98 * bk, ww = kid ? 86 : 84 * bk, top = `M${-tw} ${G.shY - 4} C${-tw - 8} ${G.shY + 80} ${-ww - 6} ${G.waist - 60} ${-ww} ${G.waist + (kid ? 150 : 50)} L${ww} ${G.waist + (kid ? 150 : 50)} C${ww + 6} ${G.waist - 60} ${tw + 8} ${G.shY + 80} ${tw} ${G.shY - 4} Q0 ${G.shY - 22} ${-tw} ${G.shY - 4} Z`;
+  const tw = kid ? 92 : 98 * bk, ww = kid ? 86 : 84 * bk, top = L.puffy ? `M${-tw - 6} ${G.shY - 2} C${-tw - 34} ${G.shY + 26} ${-tw - 30} ${G.waist - 10} ${-ww - 16} ${G.waist + 34} L${ww + 16} ${G.waist + 34} C${tw + 30} ${G.waist - 10} ${tw + 34} ${G.shY + 26} ${tw + 6} ${G.shY - 2} Q0 ${G.shY - 26} ${-tw - 6} ${G.shY - 2} Z` : `M${-tw} ${G.shY - 4} C${-tw - 8} ${G.shY + 80} ${-ww - 6} ${G.waist - 60} ${-ww} ${G.waist + (kid ? (L.fitted ? 26 : 150) : 50)} L${ww} ${G.waist + (kid ? (L.fitted ? 26 : 150) : 50)} C${ww + 6} ${G.waist - 60} ${tw + 8} ${G.shY + 80} ${tw} ${G.shY - 4} Q0 ${G.shY - 22} ${-tw} ${G.shY - 4} Z`;
   g.save(); g.translate(0, G.waist); g.scale(1, breath); g.translate(0, -G.waist);
   if (L.cape) { tsh(g, `M${-tw - 10} ${G.shY} L${-tw - 70} ${G.waist + 260} L${tw + 70} ${G.waist + 260} L${tw + 10} ${G.shY} Z`, L.cape, 5); }
-  tsh(g, top, L.top, 5); if (L.pat) tpattern(g, top, L.pat, L.patCol, kid ? .8 : 1);
+  tsh(g, top, L.top, 5); if (L.pat) tpattern(g, top, L.pat, L.patCol, kid ? .8 : 1); if (L.puffy) { g.save(); g.clip(path(top)); [G.shY + 46, G.waist - 6].forEach(y => { g.strokeStyle = 'rgba(60,60,90,.35)'; g.lineWidth = 4; g.beginPath(); g.moveTo(-tw - 40, y - 8); g.quadraticCurveTo(0, y + 10, tw + 40, y - 8); g.stroke(); }); g.restore(); }   // padded suit seams
   g.save(); g.clip(path(top)); g.fillStyle = 'rgba(40,20,40,.16)'; g.fillRect(tw * .45, G.shY - 40, 300, 900);
   if (!kid && !L.tee) { const hy2 = G.waist + 50; trim(g, -ww - 20, ww + 20, hy2 - 26, 26, L.trimCol || mix(L.topD, '#000', .15), L.trimDot || '#e8c45a'); }
   [-1, 1].forEach(sd => tln(g, [sd * tw * .62, G.shY - 6, sd * tw * .9, G.shY + 50], 2.4, 'rgba(40,20,20,.35)')); g.restore(); tsh(g, top, null, 5);
@@ -128,6 +129,11 @@ function toon(g, o) {
   const cy0 = G.shY - 12, cy1 = G.waist - (kid ? 10 : 30);
   if (L.suit) { tsh(g, `M${-tw * .3} ${cy0} L0 ${cy0 + 150} L${tw * .3} ${cy0} Z`, '#f4f2ec', 4); tsh(g, `M-12 ${cy0 + 8} L12 ${cy0 + 8} L18 ${cy0 + 120} L0 ${cy0 + 146} L-18 ${cy0 + 120} Z`, L.tie || '#7a2a2a', 3.4);
     [-1, 1].forEach(sd => tsh(g, `M${sd * tw * .32} ${cy0 - 4} L${sd * tw * .06} ${cy0 + 170} L${sd * tw * .2} ${cy0 + 60} L${sd * tw * .5} ${cy0 + 30} Z`, L.topD, 4)); [0, 1, 2].forEach(k => tell(g, -tw * .02, cy0 + 200 + k * 50, 5, 5, '#2a2020', 0)); }
+  else if (L.fitted) { // a fitted jumpsuit: a round collar ring, a centre seam, shoulder panels and a chest panel
+    [-1, 1].forEach(sd => tsh(g, `M${sd * tw * .42} ${cy0 - 2} Q${sd * (tw + 2)} ${cy0 + 4} ${sd * (tw + 4)} ${cy0 + 70} L${sd * tw * .8} ${cy0 + 76} Q${sd * tw * .7} ${cy0 + 26} ${sd * tw * .34} ${cy0 + 18} Z`, L.panel || L.topD, 4));
+    tln(g, [0, cy0 + 30, 0, G.waist - 20], 4, 'rgba(30,30,50,.45)'); if (L.print) tsh(g, `M${-tw * .5} ${cy0 + 92} L${-tw * .1} ${cy0 + 92} L${-tw * .1} ${cy0 + 150} L${-tw * .5} ${cy0 + 150} Z`, L.print, 4);
+    tsh(g, `M${-tw * .4} ${cy0 - 10} Q0 ${cy0 + 26} ${tw * .4} ${cy0 - 10} Q0 ${cy0 + 6} ${-tw * .4} ${cy0 - 10} Z`, L.collar, 4);
+    if (L.chestBox) { const bx = tw * .08, by = cy0 + 70; tsh(g, `M${bx} ${by} L${bx + tw * .56} ${by} L${bx + tw * .56} ${by + 64} L${bx} ${by + 64} Z`, L.chestBox, 4); [['#e8384a', 0], ['#f2c84a', 1], ['#5af0a0', 2]].forEach(([c, k]) => tell(g, bx + 16 + k * 16, by + 20, 6, 6, c, 2)); tln(g, [bx + 10, by + 44, bx + tw * .46, by + 44], 5, '#2a2a3a'); } }
   else if (L.tee) { tsh(g, `M${-tw * .34} ${cy0 - 4} Q0 ${cy0 + 46} ${tw * .34} ${cy0 - 4} Z`, L.skin, 4); if (L.print) tsh(g, `M${-tw * .3} ${cy0 + 90} L${tw * .3} ${cy0 + 90} L${tw * .3} ${cy0 + 170} L${-tw * .3} ${cy0 + 170} Z`, L.print, 0); }
   else {
   tsh(g, `M${-tw * .38} ${cy0} L${tw * .12} ${cy1} L${tw * .3} ${cy1 - 18} L${-tw * .14} ${cy0 - 4} Z`, L.collar, 4); tsh(g, `M${tw * .38} ${cy0} L${-tw * .02} ${cy1 - 30} L${-tw * .18} ${cy1 - 44} L${tw * .14} ${cy0 - 4} Z`, L.collar, 4);
@@ -149,6 +155,7 @@ function toon(g, o) {
   const raisedHands = [];
   // arms (viewer-left first), held props
   const overHead = h => h[1] < G.shY - 40 && (Math.abs(h[0] - G.head[0]) > G.hr[0] * .85 || h[1] < G.head[1] - G.hr[1] * .6);
+  if (L.torsoX) L.torsoX(g, L, G, o, t, breath);   // a fully custom torso drawn over the default one, before the front arms
   const lateL = overHead(hl), lateR = overHead(hr) && !(o.noArmR > .5), holdR = () => { if (o.hold && THOLD[o.hold] && !(o.noArmR > .5)) THOLD[o.hold](g, hr, o, t, L); };
   if (armsK === 'behind') { /* hands tucked behind the back: drawn before the torso */ }
   if (!lateL && armsK !== 'behind') armT(sh0, hl, -1, false); const under = o.hold && THOLD[o.hold] && THOLD[o.hold].under; if (!lateR && under) holdR();   // weapons sit under the gripping hand
@@ -193,6 +200,14 @@ function hairBackT(g, L, G, t, ph) { const H = L.hair, [hx, hy] = G.head, [rx, r
   if (L.hairStyle === 'lowtie') tsh(g, `M${-rx - 10} -30 C${-rx - 20} 80 ${-rx} 160 -20 210 L20 210 C${rx} 160 ${rx + 20} 80 ${rx + 10} -30 Z`, H, 5);
   g.restore(); }
 function lowerT(g, L, G, t, walk) { const kid = L.kind === 'kid', lw = walk != null ? Math.sin(walk) : 0;
+  if (L.bottom === 'spacesuit') { // padded suit legs: thick tubes with a ringed knee joint, a thigh pocket, chunky rounded moon boots
+    [[-1], [1]].forEach(([sd]) => { const x = sd * 44, sw2 = walk != null ? sd * lw * 22 : 0, lift = walk != null ? Math.max(0, sd * lw) * 22 : 0, top = G.hip - 6, knee = top * .45;
+      ttube(g, x * .9 + sw2 * .3, top, x + sw2 * .7, knee - lift * .5, 54, 50, L.pants, 5); ttube(g, x + sw2 * .7, knee - lift * .5, x + sw2, -40 - lift, 50, 46, L.pants, 5);
+      for (let k = -1; k <= 1; k++) tln(g, [x + sw2 * .7 - 26, knee - lift * .5 + k * 9, x + sw2 * .7 + 26, knee - lift * .5 + k * 9], 3.4, L.panel || L.topD);
+      tsh(g, `M${x * .9 - 18 + sw2 * .3} ${top + 40} L${x * .9 + 12 + sw2 * .3} ${top + 40} L${x * .9 + 10 + sw2 * .4} ${top + 72} L${x * .9 - 16 + sw2 * .4} ${top + 72} Z`, L.topD, 3.4);
+      tln(g, [x * .9 + sd * 22 + sw2 * .3, top + 10, x + sd * 22 + sw2, -52 - lift], 6, L.panel || L.topD);   // side stripe
+      const bx = x + sw2, by = -lift; tsh(g, `M${bx - 40} ${by - 48} Q${bx - 44} ${by - 4} ${bx - 38} ${by + 4} L${bx + 48} ${by + 4} Q${bx + 58} ${by - 10} ${bx + 44} ${by - 30} Q${bx + 28} ${by - 44} ${bx + 24} ${by - 52} Z`, L.shoes, 5);
+      tsh(g, `M${bx - 42} ${by - 6} L${bx + 54} ${by - 6} L${bx + 52} ${by + 6} L${bx - 40} ${by + 6} Z`, L.panel || '#2a2a3a', 4); tsh(g, `M${bx - 34} ${by - 34} L${bx + 30} ${by - 40} L${bx + 32} ${by - 28} L${bx - 32} ${by - 22} Z`, '#e8b84a', 3.4); tell(g, bx - 4, by - 30, 5, 5, '#6a5aa8', 0); }); return; }
   if (L.bottom === 'robe') { // kid yukata reaching the ankles, geta below
     [[-30, -1], [30, 1]].forEach(([x, sd]) => { const lift = walk != null ? Math.max(0, sd * lw) * 16 : 0; g.save(); g.translate(0, -lift);
       tsh(g, `M${x - 30} 0 L${x + 30} 0 L${x + 30} 12 L${x - 30} 12 Z`, '#c89a64', 4); tsh(g, `M${x - 22} 12 l8 0 l0 10 l-8 0 Z M${x + 14} 12 l8 0 l0 10 l-8 0 Z`, '#8a6040', 3);
