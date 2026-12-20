@@ -110,6 +110,11 @@ function avDroid(g, o) { const t = o.t || 0, ex = o.expr || 'neutral', talk = o.
   for (let r = 0; r < 4; r++) tln(g, [18, -150 - r * 14, 52, -150 - r * 14], 4, DK); tell(g, -35, -230, 9, 9, Math.sin(t * 3) > 0 ? '#5af0a0' : '#2a5a3a', 2); tell(g, 50, -230, 9, 9, Math.sin(t * 2.2 + 1) > 0 ? '#e8384a' : '#5a2a2a', 2);
   g.save(); g.translate(0, -262); g.rotate(head * .4);
   tsh(g, 'M-100 0 Q-100 -130 0 -132 Q100 -130 100 0 Z', CR, 4.1); g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.ellipse(-40, -92, 30, 12, -.4, 0, 7); g.fill();
+  // o.horns 0..1: home-made cardboard horns taped to the dome (AV01); o.droop 0..1 lets them flop sideways when sad
+  if (o.horns) { const hs = Math.min(1.15, o.horns), dr = o.droop || 0; tsh(g, 'M-98 -46 Q0 -70 98 -46 L98 -30 Q0 -54 -98 -30 Z', '#c8a46a', 3);
+    [-1, 1].forEach(sd => { g.save(); g.translate(sd * 84, -86); g.rotate(sd * (.25 + dr * 1.3 + Math.sin(t * 3 + sd) * .04)); g.scale(hs, hs);
+      tsh(g, `M${-sd * 20} 6 C${sd * 40} -4 ${sd * 70} -60 ${sd * 50} -128 C${sd * 34} -84 ${sd * 10} -50 ${-sd * 22} -24 Z`, '#d8b47a', 3.5); tln(g, [sd * 8, -10, sd * 34, -40], 3, 'rgba(120,80,30,.6)'); tln(g, [sd * 26, -56, sd * 44, -84], 3, 'rgba(120,80,30,.6)');
+      g.fillStyle = 'rgba(240,240,220,.85)'; g.save(); g.rotate(sd * .5); g.fillRect(-14, -8, 28, 12); g.restore(); g.restore(); }); }
   g.save(); g.translate(head * 30, 0); tsh(g, 'M-78 -40 Q0 -54 78 -40 L74 -86 Q0 -98 -74 -86 Z', '#141c2c', 3.5);
   const C = '#5af0ff', y = -64; g.save(); g.shadowColor = C; g.shadowBlur = 18; g.strokeStyle = C; g.fillStyle = C; g.lineWidth = 7; g.lineCap = 'round';
   if (ex !== 'sleep') { const blink = ((t * .5 + 1.3) % 4.4) < .08; [-1, 1].forEach(sd => { const x = sd * 30;

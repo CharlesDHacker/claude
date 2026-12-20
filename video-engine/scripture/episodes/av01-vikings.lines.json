@@ -1,34 +1,34 @@
 {
  "title": "VIKINGS NEVER WORE HORNS?!",
- "subtitle": "Zib's Time Tours 1: the horned helmet (Zib the alien tourist, Vera the robot guide)",
+ "subtitle": "Zib's Time Tours 1: the horned helmet (Zib the alien expert, Rivet the robot learner)",
  "series": "av",
  "source": "Viking-age helmets were rounded iron caps, some with nose or spectacle guards; the Gjermundbu helmet (Norway, 10th century, found 1943) is the only reasonably complete Viking-age helmet found, with no horns. Horned helmets on 'Vikings' spread through 19th-century Romantic art and illustration (e.g. Gustav Malmström's Frithiof's Saga illustrations, 1820s) and became iconic with Carl Emil Doepler's costumes for the first Bayreuth staging of Richard Wagner's Der Ring des Nibelungen (1876), which used horned and winged helmets. Real horned helmets from Scandinavia date to the Nordic Bronze Age (the Veksø helmets, c. 900 BC), used ritually, roughly 1,700-2,000 years before the Viking Age (c. 793-1066).",
  "voices": {
   "zib": {
-   "voice_id": "FGY2WhTYpPnrIDTdsKH5"
-  },
-  "vera": {
    "voice_id": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  "rivet": {
+   "voice_id": "FGY2WhTYpPnrIDTdsKH5"
   }
  },
  "takes": {
   "zib": "zib_a",
-  "vera": "vera_a"
+  "rivet": "rivet_a"
  },
  "lines": [
   {
    "id": "L01",
-   "who": "zib",
-   "say": "[excited] Vera! I'm ready for the Vikings! Look, I made horns!",
+   "who": "rivet",
+   "say": "[excited] I'm ready for the Vikings! Look, I made horns!",
    "cap": [
-    "Vera! I'm ready",
+    "I'm ready",
     "for the {o:Vikings!}",
     "Look, I made {o:horns!}"
    ]
   },
   {
    "id": "L02",
-   "who": "vera",
+   "who": "zib",
    "say": "[deadpan] Correction. Take those off. Vikings never wore horned helmets.",
    "cap": [
     "Correction.",
@@ -39,7 +39,7 @@
   },
   {
    "id": "L03",
-   "who": "zib",
+   "who": "rivet",
    "say": "[shocked] What?! But every cartoon, every movie, every sports team has them!",
    "cap": [
     "{r:WHAT?!}",
@@ -50,7 +50,7 @@
   },
   {
    "id": "L04",
-   "who": "vera",
+   "who": "zib",
    "say": "Real Viking helmets were plain iron caps. In a sword fight, horns are just handles for your enemy.",
    "cap": [
     "Real Viking helmets",
@@ -62,7 +62,7 @@
   },
   {
    "id": "L05",
-   "who": "vera",
+   "who": "zib",
    "say": "Archaeologists have found only one nearly complete Viking helmet, in Norway, in 1943. No horns.",
    "cap": [
     "Archaeologists have found",
@@ -74,7 +74,7 @@
   },
   {
    "id": "L06",
-   "who": "zib",
+   "who": "rivet",
    "say": "[confused] Then who gave them horns?",
    "cap": [
     "Then who gave them",
@@ -83,7 +83,7 @@
   },
   {
    "id": "L07",
-   "who": "vera",
+   "who": "zib",
    "say": "Painters started it in the eighteen hundreds. Then an opera made it stick.",
    "cap": [
     "{o:Painters} started it",
@@ -94,7 +94,7 @@
   },
   {
    "id": "L08",
-   "who": "vera",
+   "who": "zib",
    "say": "In 1876, Wagner's costume designer put horns and wings on his Viking heroes, so they'd look wild on stage.",
    "cap": [
     "In {o:1876,}",
@@ -106,7 +106,7 @@
   },
   {
    "id": "L09",
-   "who": "vera",
+   "who": "zib",
    "say": "Audiences loved it. Then books copied it, then movies, then cartoons, and now, you.",
    "cap": [
     "Audiences {o:loved it.}",
@@ -118,7 +118,7 @@
   },
   {
    "id": "L10",
-   "who": "zib",
+   "who": "rivet",
    "say": "[laughing] So the Viking look came from a theater costume?!",
    "cap": [
     "So the Viking look",
@@ -128,7 +128,7 @@
   },
   {
    "id": "L11",
-   "who": "vera",
+   "who": "zib",
    "say": "And real horned helmets did exist up north, about two thousand years before the Vikings, for ceremonies.",
    "cap": [
     "And real horned helmets",
@@ -140,7 +140,7 @@
   },
   {
    "id": "L12",
-   "who": "zib",
+   "who": "rivet",
    "say": "[whispering] So the horns are older than the Vikings?",
    "cap": [
     "So the horns are",
@@ -149,7 +149,7 @@
   },
   {
    "id": "L13",
-   "who": "vera",
+   "who": "zib",
    "say": "By a lot. A Viking would've laughed at you.",
    "cap": [
     "By a {o:lot.}",
@@ -159,7 +159,7 @@
   },
   {
    "id": "L14",
-   "who": "zib",
+   "who": "rivet",
    "say": "[sad] Fine. I'll take them off.",
    "cap": [
     "Fine.",
@@ -168,7 +168,7 @@
   },
   {
    "id": "L15",
-   "who": "vera",
+   "who": "zib",
    "say": "[dry] Keep them. You look exactly like an opera singer from 1876.",
    "cap": [
     "Keep them.",
