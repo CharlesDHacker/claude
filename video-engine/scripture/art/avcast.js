@@ -1,11 +1,12 @@
 // "Zib's Time Tours" (AV series): the hosts, drawn on the same toon rig as Mio (art/toon.js), both on Mio's small host card. Original designs.
+// Roles (user): Zib is serious and intelligent, the one who knows; Rivet is the robot who learns (curious, gets things wrong).
 // zib: a FULL alien (user: "Make the alien an alien too", then "Zib needs a suit too"): frog-green alien head with two bendy antennae
 //   with glowing tips, huge glossy black almond eyes that change shape with the expression and a tiny mouth, in a silver space suit
 //   with a red collar ring, a cyan chest badge, a dark utility belt and boots.
 //   Shot type 'mio' + toon: 'zib' (h ~1.05).
-// vera: a FULL robot tour guide (user: "make it entirely a robot just slightly taller"): brushed-steel body, a dark face screen with
+// rivet: a FULL robot (the learner; renamed from vera) (user: "make it entirely a robot just slightly taller"): brushed-steel body, a dark face screen with
 //   glowing cyan eyes and a talking mouth bar, ear discs with lights, an antenna with a blinking red tip, a cyan chest light panel;
-//   holds the yellow TIME TOURS guide flag (hold: 'guideFlag'). Shot type 'mio' + toon: 'vera' (h ~1.3, a bit taller than Zib).
+//   can hold the yellow TIME TOURS flag (hold: 'guideFlag'). Shot type 'mio' + toon: 'rivet' (h ~1.3, a bit taller than Zib).
 function antennaT(g, L, rx, ry, o, t) {   // (single antenna, unused since Zib got two) const sw = Math.sin(t * 2.6) * .18 + (o.talk || 0) * .12, bx = 0, by = -ry * .95;
   g.save(); g.translate(bx, by); g.rotate(sw); g.lineCap = 'round'; g.strokeStyle = '#1c1418'; g.lineWidth = 16; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(26, -70, 4, -130); g.stroke();
   g.strokeStyle = L.skin; g.lineWidth = 9; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(26, -70, 4, -130); g.stroke();
@@ -38,6 +39,7 @@ function alienHeadT(g, L, rx, ry, o, t, ex) { alienFaceT(g, L, rx, ry, o, t, ex)
 function robotFaceT(g, L, rx, ry, o, t, ex) { coverFace(g, L, rx, ry); const talk = o.talk || 0, blink = ((t * .5 + 1.3) % 4.4) < .08;
   g.beginPath(); g.roundRect(-rx * .78, -ry * .4, rx * 1.56, ry * 1.02, rx * .22); g.fillStyle = '#141c2c'; g.fill(); g.strokeStyle = '#1c1418'; g.lineWidth = 7; g.stroke();
   g.fillStyle = 'rgba(120,180,255,.12)'; g.beginPath(); g.roundRect(-rx * .7, -ry * .34, rx * .9, ry * .2, rx * .1); g.fill();
+  if (ex === 'sleep') return;   // powered off: a dark, empty screen (boot-up = switch the expression on)
   const C = '#5af0ff'; g.save(); g.shadowColor = C; g.shadowBlur = 24;
   [-1, 1].forEach(sd => { const x = sd * rx * .34, y = ry * .02; g.strokeStyle = C; g.fillStyle = C; g.lineWidth = 11; g.lineCap = 'round';
     if (blink) { g.beginPath(); g.moveTo(x - 24, y); g.lineTo(x + 24, y); g.stroke(); }
@@ -54,9 +56,9 @@ function robotHeadT(g, L, rx, ry, o, t, ex) { robotFaceT(g, L, rx, ry, o, t, ex)
   const bl = Math.sin(t * 4) > 0 ? 1 : .35; tell(g, 0, -ry * .68, 14, 14, `rgba(255,70,60,${bl})`, 5); g.restore(); }
 Object.assign(TOON, {
   zib: { kind: 'kid', tee: true, skin: '#7ccf5e', skinD: '#58ac42', blush: 'rgba(0,0,0,0)', hair: '#7ccf5e', hairHi: '#a8f08a', hairStyle: 'none', top: '#c8d0e0', topD: '#98a2bc', collar: '#e8384a', print: '#5ad8e8',
-    bottom: 'pants', pants: '#a8b0c8', shoes: '#3a3a5a', obi: '#3a3a5a', obiCord: '#5ad8e8', belt: '#3a3a5a', eyes: 'kid', headX: alienHeadT },
-  vera: { kind: 'kid', tee: true, skin: '#c4cedc', skinD: '#94a2b8', blush: 'rgba(0,0,0,0)', hair: '#c4cedc', hairHi: '#e8eef6', hairStyle: 'none', top: '#b4c0d0', topD: '#8a98ae', collar: '#b4c0d0', print: '#3ae0ff',
-    bottom: 'pants', pants: '#8a98ae', shoes: '#3a4252', obi: '#5a6a82', obiCord: '#5a6a82', belt: '#5a6a82', eyes: 'kid', headX: robotHeadT },
+    bottom: 'pants', pants: '#a8b0c8', shoes: '#3a3a5a', obi: '#3a3a5a', obiCord: '#5ad8e8', belt: '#3a3a5a', plainBelt: true, eyes: 'kid', headX: alienHeadT },
+  rivet: { kind: 'kid', tee: true, skin: '#c4cedc', skinD: '#94a2b8', blush: 'rgba(0,0,0,0)', hair: '#c4cedc', hairHi: '#e8eef6', hairStyle: 'none', top: '#b4c0d0', topD: '#8a98ae', collar: '#b4c0d0', print: '#3ae0ff',
+    bottom: 'pants', pants: '#8a98ae', shoes: '#3a4252', obi: '#5a6a82', obiCord: '#5a6a82', belt: '#5a6a82', plainBelt: true, eyes: 'kid', headX: robotHeadT },
 });
 // the guide flag: a short pole held upright with a yellow pennant reading TIME TOURS and a little clock
 THOLD.guideFlag = (g, h, o, t) => { g.save(); g.translate(h[0], h[1]); const sw = Math.sin(t * 4) * .08; tln(g, [0, 40, 0, -300], 10, '#3a2a1a');
