@@ -48,8 +48,3 @@ aliases: ["MOMOTARO WASN'T BORN FROM A PEACH?!"]
 _Nothing logged yet. Add notes here; the build script keeps this section._
 
 Related: [series index](INDEX.md), [previous: jp21-kappa](jp21-kappa.md), [pipeline](../../Pipeline/pipeline-overview.md)
-- Story: the famous Momotaro (giant peach, baby inside, millet dumplings hire a dog, a monkey and a pheasant, the oni of Onigashima beaten) and the twist: in older Edo versions the old couple eats the peach, turns young and has the baby the normal way; late-1800s school readers swapped in the peach birth.
-- First episode built around the new match-cut transitions (`p3d/engine3d.js`): portal into the floating peach, reveal out of the peach on the cutting board, spin into grown-up Momotaro, portal into a dumpling, flash to the island, leaf swipe, pheasant-wing swipe, ink-brush swipe, cloud swipe, flash for "young again", whip to the schoolroom, portal into the textbook picture, smoke and cloud swipes: 14 special transitions, no two in a row the same.
-- Built: 4 new sets (`p3d/kitsets22.js`: farmhouse, peachRoad, oniIsle, classroom; `road` was already taken by another set) plus JP21's village river; cast in `art/jp22paper.js` (old couple, the same couple young again in the same clothes, baby, Momotaro, four different oni, teacher, two pupils; drawn dog, monkey, pheasant; peach that cuts open and gets bitten, dumplings, treasure cart, textbook, banner). Shot helpers moved to `episodes/gen/shotkit.py` (auto 9:16 camera fit) for every new episode.
-- QA: motioncheck 0 fails (37 shots, 1.09 acts/s); render 2,121 frames in 36 min; final 70.7 s, 66.4 MB, -13.9 LUFS, no black frames; TikTok copy 19.9 MB.
-- Audio: ElevenLabs eleven_v4, Kon = Callum, Mio = Candy, 1,213 characters (about 3,280 left this month).
