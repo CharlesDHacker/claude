@@ -90,27 +90,28 @@ function suitTorsoT(g, L, G, o, t, breath) { const sh = G.shY, wa = G.waist, tw 
   g.restore(); }
 // the droid (Rivet): an ORIGINAL little rolling barrel droid (not any film robot): a blue body with white panels on two chunky wheels,
 // a squat cream dome head that swivels, a dark visor strip with Rivet's cyan screen eyes (expression-aware), a short antenna with a
-// blinking red tip, a round speaker grille, side lights and two small grabber arms. Hops, wobbles and spins on its body actions.
+// blinking red tip, a round speaker grille and side lights; no arms (user: it read as having two arms). Hops, wobbles and spins on
+// its body actions. Use it as { type: 'draw', fn: 'avDroid', tall: 1, h: ~1.65 } (the high-res card keeps it sharp).
 function avDroid(g, o) { const t = o.t || 0, ex = o.expr || 'neutral', talk = o.talk || 0, ak = o.__ak, AKn = ak && ak[0], AKt = ak ? ak[1] : 0, AKd = ak ? ak[2] : 1, k = ak ? Math.max(0, Math.min(1, AKt / AKd)) : 0;
   const hop = AKn === 'hop' || AKn === 'jump' || AKn === 'bounce' ? Math.sin(k * Math.PI) * (AKn === 'jump' ? 90 : 50) : 0, shiv = AKn === 'shiver' ? Math.sin(t * 60) * 5 : 0, wob = Math.sin(t * 2.2) * .03 + (AKn === 'laugh' ? Math.sin(t * 24) * .06 : 0) + (AKn === 'lean' ? .18 * Math.sin(k * Math.PI) : 0);
   const head = (o.look ? o.look[0] : 0) * .25 + Math.sin(t * .9) * .08 + (AKn === 'spin' ? Math.sin(k * Math.PI * 2) * .9 : 0), roll = Math.sin(t * 1.6) * 2;
-  const O = '#2a6ad8', OD = '#1a4aa8', CR = '#eef2f8', CD = '#b8c4d8', DK = '#22283a';   // blue body, white panels (user: "make the robot blue")
-  g.save(); g.translate(o.x + shiv, o.y); g.scale((o.flip ? -1 : 1) * (o.s || 1), o.s || 1); g.fillStyle = 'rgba(10,10,30,.3)'; g.beginPath(); g.ellipse(0, 4, 120, 14, 0, 0, 7); g.fill();
+  const O = '#5a8ed8', OD = '#3a6ab8', CR = '#eef2f8', CD = '#b8c4d8', DK = '#22283a';   // blue body, white panels (user: "make the robot blue")
+  const Z = o.zoom || 1.8;   // drawn big on the tall high-res card (actor: tall: 1, h ~1.65) so it stays sharp
+  g.save(); g.translate(o.x + shiv, o.y); g.scale((o.flip ? -1 : 1) * (o.s || 1) * Z, (o.s || 1) * Z); g.fillStyle = 'rgba(10,10,30,.3)'; g.beginPath(); g.ellipse(0, 4, 120, 14, 0, 0, 7); g.fill();
   const moving = (o.walk || o.roll) ? 1 : 0; g.translate(0, -hop); g.rotate(wob + moving * .06 * (o.flip ? -1 : 1));
   const spin = (o.__dist || 0) * 9 + (o.roll ? t * o.roll : 0);   // wheels turn with the distance rolled (walk: 1 + a keyed position) or o.roll (rad/s)
-  [-1, 1].forEach(sd => { tsh(g, `M${sd * 70} -10 L${sd * 118} -10 L${sd * 118} -96 L${sd * 70} -96 Z`, DK, 6);
+  [-1, 1].forEach(sd => { tsh(g, `M${sd * 70} -10 L${sd * 118} -10 L${sd * 118} -96 L${sd * 70} -96 Z`, DK, 3.5);
 
-    const ap = ['point', 'raise', 'cheer', 'gasp', 'present', 'wave', 'clap', 'dance'].includes(o.arms2 || o.arms) ? 1 : 0, ang = sd * (ap ? -1.1 - Math.sin(t * 9) * .15 : .25);
-    g.save(); g.translate(sd * 92, -190); g.rotate(ang); tln(g, [0, 0, 0, 60], 12, DK); tln(g, [0, 0, 0, 60], 6, CD); tell(g, 0, 0, 9, 9, CD, 4); g.translate(0, 64); tln(g, [-10, 0, -14, 16], 6, DK); tln(g, [10, 0, 14, 16], 6, DK); g.restore(); });
-  tsh(g, 'M-86 -20 L86 -20 L92 -240 Q92 -262 70 -262 L-70 -262 Q-92 -262 -92 -240 Z', O, 7);
-  [-1, 1].forEach(sd => [[-34, 32], [-84, 20]].forEach(([wy, wr]) => { const wx = sd * 118; tell(g, wx, wy, wr, wr, '#3a3a4a', 6); tell(g, wx, wy, wr * .72, wr * .72, '#5a5a6a', 0);   // wheels outside the body, spokes turning
+});
+  tsh(g, 'M-86 -20 L86 -20 L92 -240 Q92 -262 70 -262 L-70 -262 Q-92 -262 -92 -240 Z', O, 4.1);
+  [-1, 1].forEach(sd => [[-34, 32], [-84, 20]].forEach(([wy, wr]) => { const wx = sd * 118; tell(g, wx, wy, wr, wr, '#3a3a4a', 3.5); tell(g, wx, wy, wr * .72, wr * .72, '#5a5a6a', 2);   // wheels outside the body, spokes turning
     g.save(); g.translate(wx, wy); g.rotate(spin * (32 / wr)); for (let k = 0; k < 4; k++) { g.rotate(Math.PI / 2); tln(g, [0, 0, wr * .7, 0], 5, '#b8b8c8'); } g.restore(); tell(g, wx, wy, 7, 7, '#e8e8f0', 2); }));
-  tsh(g, 'M-60 -40 L-10 -40 L-10 -200 L-60 -200 Z', CR, 5); tsh(g, 'M10 -40 L60 -40 L60 -130 L10 -130 Z', CR, 5); tln(g, [-80, -228, 80, -228], 5, OD);
-  for (let r = 0; r < 4; r++) tln(g, [18, -150 - r * 14, 52, -150 - r * 14], 4, DK); tell(g, -35, -230, 9, 9, Math.sin(t * 3) > 0 ? '#5af0a0' : '#2a5a3a', 3); tell(g, 50, -230, 9, 9, Math.sin(t * 2.2 + 1) > 0 ? '#e8384a' : '#5a2a2a', 3);
+  tsh(g, 'M-60 -40 L-10 -40 L-10 -200 L-60 -200 Z', CR, 2.9); tsh(g, 'M10 -40 L60 -40 L60 -130 L10 -130 Z', CR, 2.9); tln(g, [-80, -228, 80, -228], 5, OD);
+  for (let r = 0; r < 4; r++) tln(g, [18, -150 - r * 14, 52, -150 - r * 14], 4, DK); tell(g, -35, -230, 9, 9, Math.sin(t * 3) > 0 ? '#5af0a0' : '#2a5a3a', 2); tell(g, 50, -230, 9, 9, Math.sin(t * 2.2 + 1) > 0 ? '#e8384a' : '#5a2a2a', 2);
   g.save(); g.translate(0, -262); g.rotate(head * .4);
-  tsh(g, 'M-100 0 Q-100 -130 0 -132 Q100 -130 100 0 Z', CR, 7); g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.ellipse(-40, -92, 30, 12, -.4, 0, 7); g.fill();
-  g.save(); g.translate(head * 30, 0); tsh(g, 'M-78 -40 Q0 -54 78 -40 L74 -86 Q0 -98 -74 -86 Z', '#141c2c', 6);
-  const C = '#5af0ff', y = -64; g.save(); g.shadowColor = C; g.shadowBlur = 18; g.strokeStyle = C; g.fillStyle = C; g.lineWidth = 9; g.lineCap = 'round';
+  tsh(g, 'M-100 0 Q-100 -130 0 -132 Q100 -130 100 0 Z', CR, 4.1); g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.ellipse(-40, -92, 30, 12, -.4, 0, 7); g.fill();
+  g.save(); g.translate(head * 30, 0); tsh(g, 'M-78 -40 Q0 -54 78 -40 L74 -86 Q0 -98 -74 -86 Z', '#141c2c', 3.5);
+  const C = '#5af0ff', y = -64; g.save(); g.shadowColor = C; g.shadowBlur = 18; g.strokeStyle = C; g.fillStyle = C; g.lineWidth = 7; g.lineCap = 'round';
   if (ex !== 'sleep') { const blink = ((t * .5 + 1.3) % 4.4) < .08; [-1, 1].forEach(sd => { const x = sd * 30;
       if (blink) { g.beginPath(); g.moveTo(x - 14, y); g.lineTo(x + 14, y); g.stroke(); }
       else if (ex === 'happy' || ex === 'laugh' || ex === 'smile') { g.beginPath(); g.arc(x, y + 8, 14, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); }
@@ -119,8 +120,8 @@ function avDroid(g, o) { const t = o.t || 0, ex = o.expr || 'neutral', talk = o.
       else if (ex === 'smug' || ex === 'serious' || ex === 'annoyed') { g.beginPath(); g.roundRect(x - 15, y - 4, 30, 9, 4); g.fill(); }
       else { g.beginPath(); g.ellipse(x, y, 11, 14, 0, 0, 7); g.fill(); } }); }
   g.restore(); g.restore();
-  tell(g, 52, -26, 16, 16, '#2a2a3a', 5); tell(g, 52, -26, 7, 7, talk > .1 ? '#5af0ff' : '#3a6a8a', 0);   // the speaker light pulses as it talks
-  g.save(); g.translate(-46, -126); g.rotate(-.3 + Math.sin(t * 2) * .06); tln(g, [0, 0, 0, -50], 8, DK); tln(g, [0, 0, 0, -50], 3, CD); tell(g, 0, -56, 10, 10, Math.sin(t * 4) > 0 ? '#ff4a3a' : '#6a2a2a', 4); g.restore();
+  tell(g, 52, -26, 16, 16, '#2a2a3a', 2.9); tell(g, 52, -26, 7, 7, talk > .1 ? '#5af0ff' : '#3a6a8a', 2);   // the speaker light pulses as it talks
+  g.save(); g.translate(-46, -126); g.rotate(-.3 + Math.sin(t * 2) * .06); tln(g, [0, 0, 0, -50], 8, DK); tln(g, [0, 0, 0, -50], 3, CD); tell(g, 0, -56, 10, 10, Math.sin(t * 4) > 0 ? '#ff4a3a' : '#6a2a2a', 2.3); g.restore();
   g.restore(); g.restore(); }
 window.avDroid = avDroid;
 Object.assign(TOON, {
