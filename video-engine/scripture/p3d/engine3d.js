@@ -109,6 +109,9 @@ function drawCard(c, A, kind, T, set, a1) { const g = c.g, K = c.K; g.setTransfo
   if (A.headOnly && c.anch && c.anch.head) { const cut = c.anch.head[1] + c.anch.headR * 1.95; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, cut, c.K.cw, c.K.ch - cut); }
   if (A.finish !== false) finish(c, set, A);
   if (c.post) { c.post(g); c.post = null; }
+  // hologram: A.holo = 1 tints the figure cyan with scanlines (its colours still show through); 'sil' makes it a solid glowing silhouette
+  if (A.holo) { const sil = A.holo === 'sil', hc = A.holoCol || '#5af0ff', K2 = c.K; g.save(); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = sil ? .96 : .5; g.fillStyle = hc; g.fillRect(0, 0, K2.cw, K2.ch);
+    g.globalAlpha = sil ? .3 : .22; g.fillStyle = '#04202c'; const off = Math.floor(T * 40) % 10; for (let y = off; y < K2.ch; y += 10) g.fillRect(0, y, K2.cw, 3); if (sil) { g.globalAlpha = .5; g.fillStyle = '#e8ffff'; g.fillRect(0, (T * 300) % K2.ch, K2.cw, 14); } g.restore(); }
   if (A.aura > .01) { g.save(); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = Math.min(1, A.aura) * .75; g.fillStyle = A.auraCol || '#ff5a3a'; g.fillRect(0, 0, c.K.cw, c.K.ch); g.restore(); }
   c.tx.needsUpdate = true; }
 
@@ -307,7 +310,7 @@ const FH = []; function frame(T) { FH.length = 0; const sh = EP.shots.find(s => 
     drawCard(c, A, kind, T, set, a0); const h = A.h || (kind === 'mio' ? 1.15 : kind === 'kon' ? .75 : 1.65), ph = h * c.K.ch / c.K.px, pw = ph * c.K.cw / c.K.ch;
     { const dz = Math.max(.1, cam.position.distanceTo(c.m.position)), spx = ph / (2 * dz * Math.tan(cam.fov * Math.PI / 360)) * H / c.K.ch, mf = spx > .5 ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter; if (c.tx.minFilter !== mf) { c.tx.minFilter = mf; c.tx.needsUpdate = true; } } c.m.scale.set(pw, ph, 1); c.m.position.set(A.p[0], A.p[1] + ph / 2 - h * (c.K.ch - c.K.y) / c.K.px, A.p[2]); c.m.rotation.order = 'YXZ'; c.m.rotation.set(0, Math.atan2(cam.position.x - A.p[0], cam.position.z - A.p[2]), A.roll || 0);
     if (c.hits && c.hits.length) { c.m.updateMatrixWorld(true); const hp = h / c.K.px; c.hits.forEach(([t0, q, sz, col]) => { const wp = new THREE.Vector3(q[0] / c.K.cw - .5, .5 - q[1] / c.K.ch, 0).applyMatrix4(c.m.matrixWorld), top = wp.clone(); top.y += h; const a2 = wp.clone().project(cam), b2 = top.project(cam), px = Math.abs(a2.y - b2.y) * H / 2; FH.push([t0, [wp.x, wp.y, wp.z], sz * Math.max(.45, Math.min(2.6, px / 560)), col || '#ffe14a']); }); void hp; }
-    c.mat.color.set(set.tint || 0xffffff); if (A.alpha != null) { c.mat.opacity = A.alpha; c.m.visible = A.alpha > .02; } else { c.mat.opacity = 1; c.m.visible = true; }
+    c.mat.color.set(A.holo ? 0xffffff : (set.tint || 0xffffff)); c.m.castShadow = !A.holo; if (A.holo && A.alpha == null) { const fl = .72 + .1 * Math.sin(T * 13 + (A.ph || 0) * 5) + (Math.sin(T * 3.1 + (A.ph || 0)) > .97 ? -.3 : 0); c.mat.opacity = fl; c.m.visible = true; } else if (A.alpha != null) { c.mat.opacity = A.alpha; c.m.visible = A.alpha > .02; } else { c.mat.opacity = 1; c.m.visible = true; }
     if (kind === 'stick' || kind.startsWith('paper')) stickProps(c, A, scene, h);
     c.blob.scale.set(pw * .5, pw * .32, 1); c.blob.position.set(A.p[0], A.p[1] + .015, A.p[2]); c.blob.visible = c.m.visible && A.legs !== 'seat' && A.shadow !== false; scene.add(c.m); scene.add(c.blob); });
   Object.values(cards).forEach(c => { if (!live.has(c)) { c.m.visible = false; c.blob.visible = false; if (c.props) Object.values(c.props).forEach(p => p && (p.g.visible = false)); if (c.front) c.front.m.visible = false; } });
@@ -387,6 +390,8 @@ function portalAt(sh, lt) { const P = PORTAL.p; if (P.on) { const a = (sh.o.acto
 function drawPortal(sh, lt) { const P = PORTAL.p, e = PORTAL.e, q = portalAt(sh, lt).project(cam), sx = (q.x * .5 + .5) * W, sy = (-q.y * .5 + .5) * H, m = e * e * (3 - 2 * e),
     cx = sx + (W / 2 - sx) * m, cy = sy + (H / 2 - sy) * m, r0 = P.r ?? 70, r = r0 + (Math.hypot(W, H) * 1.05 - r0) * e * e, s = 1 + (P.zoom ?? .35) * (1 - m);
   O.save(); portalPath(P, cx, cy, r, e); O.clip(); O.translate(W / 2, H / 2); O.scale(s, s); O.drawImage(PB, -W / 2, -H / 2); O.restore();   // the next scene always fills the opening: a slight zoom that settles to 1
+  if (P.swirl) { O.save(); O.translate(cx, cy); O.globalAlpha = Math.max(0, 1 - e * 1.1); O.strokeStyle = P.swirl; O.shadowColor = P.swirl; O.shadowBlur = 30; O.lineCap = 'round';   // a spinning vortex around the opening
+    for (let k = 0; k < 5; k++) { O.lineWidth = 14 - k * 2; O.beginPath(); const a0 = k * 1.256 + (window.__T || 0) * 6; for (let j = 0; j <= 26; j++) { const a = a0 + j * .09, rr = r * (1.02 + j * .018); j ? O.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : O.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); } O.stroke(); } O.restore(); }
   O.save(); portalPath(P, cx, cy, r, e); O.globalAlpha = Math.max(0, 1 - e * 1.15); O.lineWidth = 6 + 16 * (1 - e); O.strokeStyle = P.rim || 'rgba(255,255,255,.95)'; O.shadowColor = P.rim || '#ffffff'; O.shadowBlur = 40; O.stroke(); O.restore(); }
 // ---------- more match-cut transitions (each needs the other shot's picture, PB) ----------
 // tr: 'reveal' + reveal: { on | at (in THIS shot's world), hy, shape, aspect, r, dur }: the reverse of a portal: the previous scene

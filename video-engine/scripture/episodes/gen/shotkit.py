@@ -26,7 +26,9 @@ def J(at, set_, actors, p, l, fov=44, e="io", hand=.02, o=None, **kw):
     oo = {"set": set_, "actors": actors, "bloom": .2 if set_ in NIGHT else .26}; oo.update(o or {})   # modest bloom keeps the picture crisp
     d = {"at": at, "scene": "p3d", "o": oo, "cam3": {"p": p, "l": l, "fov": fov, "e": e, "hand": hand}}
     if at.startswith("@"): d["at"] = at[1:].split(".")[0]; d["atc"] = at
-    d.update(kw); fit_cam(d); S.append(d)
+    fit = kw.pop("fit", True); d.update(kw)
+    if fit: fit_cam(d)
+    S.append(d)
 def C(c, x, z=0, h=1.7, y=0, **k): return dict({"type": "paper", "c": c, "p": [x, y, z], "h": h, "skel": 1}, **k)
 def D(fn, x, y, z, h=1.0, **k): return dict({"type": "draw", "fn": fn, "k": k.pop("k", fn), "p": [x, y, z], "h": h}, **k)
 def MIO(x, z, poses=None, ek=None, ak=None, look=(1, 0), h=1.1, **k):
