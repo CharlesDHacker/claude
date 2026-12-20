@@ -22,9 +22,14 @@ function avUFO(g, o) { const t = o.t || 0; g.save(); g.translate(o.x, o.y - 120 
 window.avUFO = avUFO;
 // avVortex: a big swirling green time portal (a standing disc of spinning light)
 function avVortex(g, o) { const t = o.t || 0, k = o.open ?? 1, R = 300 * k; if (R < 2) return; g.save(); g.translate(o.x, o.y - 360);
-  const gr = g.createRadialGradient(0, 0, R * .1, 0, 0, R * 1.3); gr.addColorStop(0, 'rgba(230,255,240,1)'); gr.addColorStop(.35, 'rgba(90,255,150,.95)'); gr.addColorStop(.8, 'rgba(20,140,80,.85)'); gr.addColorStop(1, 'rgba(20,140,80,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(0, 0, R * 1.3, R * 1.3, 0, 0, 7); g.fill();
-  g.lineCap = 'round'; for (let a = 0; a < 6; a++) { g.strokeStyle = a % 2 ? 'rgba(200,255,220,.9)' : 'rgba(60,220,120,.9)'; g.lineWidth = 12 - a; g.beginPath(); for (let j = 0; j <= 40; j++) { const ang = a * 1.047 + t * 4 + j * .12, rr = R * (1 - j / 46); j ? g.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr) : g.moveTo(Math.cos(ang) * rr, Math.sin(ang) * rr); } g.stroke(); }
-  g.strokeStyle = '#1c1418'; g.lineWidth = 8; g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke(); g.strokeStyle = 'rgba(160,255,190,.9)'; g.lineWidth = 6; g.beginPath(); g.arc(0, 0, R - 8, 0, 7); g.stroke(); g.restore(); }
+  // a goopy green vortex: a wobbly outline, a bright lime core, darker spiral bands turning, light streaks, drips at the bottom
+  const edge = a => R * (1 + .06 * Math.sin(a * 6 + t * 3) + .035 * Math.sin(a * 13 - t * 5)), blob = (sc) => { g.beginPath(); for (let j = 0; j <= 90; j++) { const a = j / 90 * Math.PI * 2, rr = edge(a) * sc; j ? g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : g.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); };
+  const glow = g.createRadialGradient(0, 0, R * .8, 0, 0, R * 1.5); glow.addColorStop(0, 'rgba(140,255,60,.55)'); glow.addColorStop(1, 'rgba(140,255,60,0)'); g.fillStyle = glow; g.beginPath(); g.arc(0, 0, R * 1.5, 0, 7); g.fill();
+  blob(1); const gr = g.createRadialGradient(0, 0, 0, 0, 0, R); gr.addColorStop(0, '#f2ffb0'); gr.addColorStop(.3, '#b8ff4a'); gr.addColorStop(.75, '#5ad82a'); gr.addColorStop(1, '#2a9a2a'); g.fillStyle = gr; g.fill();
+  g.save(); blob(.98); g.clip(); for (let a = 0; a < 5; a++) { g.beginPath(); for (let j = 0; j <= 40; j++) { const ang = a * 1.2566 + t * 3.2 + j * .11, rr = R * (1.02 - j / 42); j ? g.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr) : g.moveTo(Math.cos(ang) * rr, Math.sin(ang) * rr); }
+      g.lineWidth = 30 - a * 2; g.strokeStyle = 'rgba(40,150,40,.55)'; g.lineCap = 'round'; g.stroke(); g.lineWidth = 6; g.strokeStyle = 'rgba(230,255,170,.7)'; g.stroke(); } g.restore();
+  for (let d = 0; d < 4; d++) { const a = Math.PI * (.35 + d * .1), x = Math.cos(a) * edge(a) * .96, y = Math.sin(a) * edge(a) * .96, len = 30 + 26 * Math.abs(Math.sin(t * 1.5 + d * 2)); g.beginPath(); g.moveTo(x - 12, y); g.quadraticCurveTo(x, y + len * 1.2, x + 12, y); g.fillStyle = '#5ad82a'; g.fill(); g.beginPath(); g.arc(x, y + len, 9, 0, 7); g.fill(); }
+  blob(1); g.lineWidth = 9; g.strokeStyle = '#1a5a1a'; g.stroke(); blob(.95); g.lineWidth = 7; g.strokeStyle = 'rgba(210,255,120,.85)'; g.stroke(); g.restore(); }
 window.avVortex = avVortex;
 // avRaven: a perched raven (used as a hologram silhouette)
 function avRaven(g, o) { const t = o.t || 0; g.save(); g.translate(o.x, o.y); g.scale((o.flip ? -1 : 1) * (o.s || 1), o.s || 1);

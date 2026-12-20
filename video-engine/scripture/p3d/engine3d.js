@@ -385,6 +385,7 @@ function portalPath(P, cx, cy, r, e) { const sh = P.shape || 'circle'; O.beginPa
   else if (sh === 'drop') { O.moveTo(cx, cy - r * 1.35); O.bezierCurveTo(cx + r * .9, cy - r * .3, cx + r, cy + r * .55, cx, cy + r); O.bezierCurveTo(cx - r, cy + r * .55, cx - r * .9, cy - r * .3, cx, cy - r * 1.35); }
   else if (sh === 'diamond') { O.moveTo(cx, cy - r * 1.2); O.lineTo(cx + r, cy); O.lineTo(cx, cy + r * 1.2); O.lineTo(cx - r, cy); O.closePath(); }
   else if (sh === 'rect') { const w = r * 1.1, h = r * (P.aspect ?? 1.3); O.roundRect(cx - w, cy - h, w * 2, h * 2, r * .12); }
+  else if (sh === 'goo') { const T2 = window.__T || 0; for (let j = 0; j <= 72; j++) { const a = j / 72 * Math.PI * 2, rr = r * (1 + .07 * Math.sin(a * 6 + T2 * 4) + .04 * Math.sin(a * 11 - T2 * 6)); j ? O.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr) : O.moveTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } O.closePath(); }   // a wobbly, goopy edge
   else O.arc(cx, cy, r, 0, 7); }
 function portalAt(sh, lt) { const P = PORTAL.p; if (P.on) { const a = (sh.o.actors || []).find(x => x.k === P.on); if (a) { const A = avAll(a, lt), h = A.h || 1.6; return v3([A.p[0] + (P.dx || 0), A.p[1] + h * (P.hy ?? .9), A.p[2] + .08]); } } return v3(P.at || [0, 1, 0]); }
 function drawPortal(sh, lt) { const P = PORTAL.p, e = PORTAL.e, q = portalAt(sh, lt).project(cam), sx = (q.x * .5 + .5) * W, sy = (-q.y * .5 + .5) * H, m = e * e * (3 - 2 * e),
@@ -392,6 +393,8 @@ function drawPortal(sh, lt) { const P = PORTAL.p, e = PORTAL.e, q = portalAt(sh,
   O.save(); portalPath(P, cx, cy, r, e); O.clip(); O.translate(W / 2, H / 2); O.scale(s, s); O.drawImage(PB, -W / 2, -H / 2); O.restore();   // the next scene always fills the opening: a slight zoom that settles to 1
   if (P.swirl) { O.save(); O.translate(cx, cy); O.globalAlpha = Math.max(0, 1 - e * 1.1); O.strokeStyle = P.swirl; O.shadowColor = P.swirl; O.shadowBlur = 30; O.lineCap = 'round';   // a spinning vortex around the opening
     for (let k = 0; k < 5; k++) { O.lineWidth = 14 - k * 2; O.beginPath(); const a0 = k * 1.256 + (window.__T || 0) * 6; for (let j = 0; j <= 26; j++) { const a = a0 + j * .09, rr = r * (1.02 + j * .018); j ? O.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : O.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); } O.stroke(); } O.restore(); }
+  if (P.goo) { O.save(); O.globalAlpha = Math.max(0, 1 - e * 1.1); portalPath(P, cx, cy, r * 1.06, e); O.lineWidth = 34 * (1 - e) + 10; O.strokeStyle = '#3aa82a'; O.shadowColor = '#8aff3a'; O.shadowBlur = 40; O.stroke();
+    portalPath(P, cx, cy, r * 1.02, e); O.lineWidth = 16 * (1 - e) + 5; O.strokeStyle = '#c8ff5a'; O.stroke(); O.restore(); }   // a thick lime-and-green goo rim
   O.save(); portalPath(P, cx, cy, r, e); O.globalAlpha = Math.max(0, 1 - e * 1.15); O.lineWidth = 6 + 16 * (1 - e); O.strokeStyle = P.rim || 'rgba(255,255,255,.95)'; O.shadowColor = P.rim || '#ffffff'; O.shadowBlur = 40; O.stroke(); O.restore(); }
 // ---------- more match-cut transitions (each needs the other shot's picture, PB) ----------
 // tr: 'reveal' + reveal: { on | at (in THIS shot's world), hy, shape, aspect, r, dur }: the reverse of a portal: the previous scene

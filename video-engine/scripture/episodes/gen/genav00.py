@@ -35,16 +35,16 @@ def gal(*keys): return [a for a in GAL if a["k"] in keys] if keys else GAL
 J("L01", "ropeShrine", [KON(.32, 2.6, [[0, "smug"]], [[0, "paw", 1.6], [2.2, "wag", 1.4]], look=(-1, -.2), flip=True), MIO(-.45, 2.4, [[0, "chin"], [2.0, "down"]], [[0, "neutral"], [2.4, "smile"]], look=(.6, -.1))],
   [[.2, .9, 6.6], [.1, .85, 6.0]], [[0, .75, 2.5], [0, .75, 2.5]], 40, music="koto", o={"dof": .2})
 # the UFO rips across the sky
-J("@L01.2", "ropeShrine", [D("avUFO", A(-9, 9, 0, 1.1, "lin"), K([0, 8.6], [1.1, 7.6]), -10, 4.2, streak=1, k="ufo"),
+J("@L01.2", "ropeShrine", [D("avUFO", A(-9, 9, 0, 1.1, "lin"), K([0, 8.4], [1.1, 7.4]), -10, 5.8, streak=1, k="ufo"),
       KON(.32, 2.6, [[0, "wide"]], [[.2, "shrink", 1.0]], look=(0, -1), flip=True), MIO(-.45, 2.4, [[0, "cover"]], [[0, "shock"]], [[.2, "jump", .5]], look=(0, -1))],
   [[0, .3, 6.4], [0, .3, 6.0]], [[0, 5.6, -8], [0, 6.0, -9]], 64, hand=.05, tr="flash", sfx=[["whoosh", .1], ["boom", .45]], o={"hits": [[.5, [1, 7.8, -10], .9, "#a8ffb8", "soft"]]}, fit=False)
 J("L02", "ropeShrine", [MIO(-.3, 2.6, [[0, "point"]], [[0, "shock"]], [[0, "jump", .55]], look=(0, -1)), KON(.4, 2.8, [[0, "wide"]], [[0, "shiver", 1.4]], look=(0, -1), flip=True),
-      D("avUFO", 1.4, 10.6, -12, 4.6, k="ufo")],
+      D("avUFO", 1.4, 10.2, -12, 6.2, k="ufo")],
   [[0, .4, 6.8], [0, .4, 6.4]], [[.4, 4.6, -6], [.7, 5.6, -9]], 62, hand=.04, sfx=[["boing", 0], ["sting", .4]], fit=False)
 
 # ---------------- a green portal out of the UFO -> Zib's ship
 J("L03", "shipDeck", [*GAL, ZIB(A(-3.0, -1.2, 0, 4.0, "lin"), 1.6, [[0, "down"]], [[0, "neutral"]], walk=1, look=(1, 0))],
-  [[-.6, 1.6, 7.4], [-.2, 1.4, 6.6]], [[-.6, .9, -1], [-.4, .9, -1]], 50, tr="portal", portal={"on": "ufo", "hy": .3, "r": 70, "shape": "circle", "dur": .9, "rim": "#7aff8a", "swirl": "#5aff7a"},
+  [[-.6, 1.6, 7.4], [-.2, 1.4, 6.6]], [[-.6, .9, -1], [-.4, .9, -1]], 50, tr="portal", portal={"on": "ufo", "hy": .3, "r": 90, "shape": "goo", "dur": .9, "rim": "#8aff3a", "swirl": "#4ad82a", "goo": 1},
   music="hush", sfx=[["hum", 0]], o={"establish": 1, "label": "OBSERVATION LOG #1204", "labelAt": .4}, fit=False)
 J("@L03.1", "shipDeck", [*gal("silGirl", "silJackal", "hkp"), ZIB(A(-3.0, -2.3, 0, 1.6, "lin"), 1.6, [[0, "down"]], [[0, "neutral"]], walk=1, look=(1, 0), k="zibw0")],
   [[-2.4, 1.1, 4.4], [-2.2, 1.1, 4.0]], [[-2.8, .9, .6], [-2.5, .9, .6]], 40, o={"establish": 1}, fit=False)
@@ -70,7 +70,7 @@ J("L07", "shipDeck", [ZIB(-.5, 1.8, [[0, "point"]], [[0, "smug"]], look=(1, 0)),
   [[0, 1.0, 5.9], [0, 1.0, 5.5]], [[0, .85, 1.7], [0, .85, 1.7]], 40, o={"label": "RIVET", "labelAt": .1}, fit=False)
 J("L08", "shipDeck", [RIVET(0, 1.6, [[0, "sleep"], [.12, "wide"], [.6, "happy"]], [[.15, "hop", .5], [1.3, "spin", .8], ["@L08.1", "jump", .5]], look=(0, 0))],
   [[0, .9, 4.0], [0, .9, 3.6]], [[0, .8, 1.6], [0, .8, 1.6]], 40, tr="flash", sfx=[["riser", 0], ["boing", .2], ["pop", "@L08.1"]], o={"hits": [[.1, [0, 1.2, 1.7], .7, "#5af0ff", "soft"]]})
-J("L09", "shipDeck", [D("avVortex", 0, 0, -1.2, 2.0, tall=1, open=K([0, 0], [.6, 1], e="o"), k="vx"),
+J("L09", "shipDeck", [D("avVortex", 0, -.3, -1.2, 3.0, tall=1, open=K([0, 0], [.6, 1], e="o"), k="vx"),
       ZIB(-.55, 1.7, [[0, "down"]], [[0, "smug"]], look=(1, 0)), RIVET(.55, 1.6, [[0, "wide"], [.8, "happy"]], [[.6, "bounce", 1.2]], look=(-1, 0))],
   [[0, 1.1, 6.0], [0, 1.3, 5.2]], [[0, 1.1, .4], [0, 1.4, .4]], 46, sfx=[["whoosh", .1], ["riser", .2]], music="hush",
   o={"bloom": .5, "impact": {"text": "ZIB'S TIME TOURS", "at": 1.0, "s": 1.25, "y": 520, "col": "#7aff8a", "d": 2.2}}, fit=False)
