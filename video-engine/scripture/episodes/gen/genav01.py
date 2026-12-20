@@ -46,7 +46,7 @@ J("@L03.1", "shipDeck", [HOLO(D("av01Media", -.1, PY, -2.0, 1.6, kind="tv", pop=
 J("@L03.2", "shipDeck", [HOLO(D("av01Media", 1.8, PY, -3.4, 1.7, kind="poster", pop=K([0, 0], [.35, 1], e="o"), k="m2"), 1, .5)],
   [[1.6, 1.3, -.8], [1.7, 1.3, -1.2]], [[1.8, 1.05, -3.4], [1.8, 1.05, -3.4]], 40, sfx=[["pop", .05]], fit=False)
 J("@L03.3", "shipDeck", [HOLO(D("av01Media", -1.8, PY, -3.4, 1.7, kind="pennant", pop=K([0, 0], [.35, 1], e="o"), k="m3"), 1, .8), RIVET(-.7, -1.6, [[0, "happy"]], [[0, "bounce", .5], [.6, "hop", .4]], look=(-1, -.3), k="rv6")],
-  [[-1.4, 1.3, .2], [-1.5, 1.3, -.2]], [[-1.6, 1.0, -3.0], [-1.6, 1.0, -3.0]], 40, sfx=[["pop", .05], ["crowd", .3]], fit=False)
+  [[-1.4, 1.3, .2], [-1.5, 1.3, -.2]], [[-1.6, 1.0, -3.0], [-1.6, 1.0, -3.0]], 40, sfx=[["pop", .05]], fit=False)
 
 # ---------------- Zib opens the green vortex -> the Viking village
 J("L04", "shipDeck", [D("avVortex", 0, -.3, -1.4, 3.0, tall=1, open=K([0, 0], [.7, 1], e="o"), k="vx"),
@@ -61,14 +61,15 @@ J("@L04.3", "fjord", [RAIDER(-.55, .6, expr="smug", acts=[[0, "grab"], [.6, "gra
   [[.2, 1.75, 3.2], [.1, 1.8, 2.8]], [[.1, 1.75, .5], [.1, 1.8, .5]], 40, hand=.05, sfx=[["boing", .2], ["punch_swish", .7]], o={"impact": {"text": "HANDLES!", "at": .35, "s": 1.1, "y": 480, "col": "#ffd84a", "d": 1.4}})
 
 # ---------------- reveal out of the museum helmet: the one nearly complete Viking helmet
-J("L05", "museum", [D("av01Helmet", 0, 1.03, -.6, .95, k="helm", glow=1), ZIB(-.62, .9, [[0, "point"]], [[0, "serious"]], look=(1, -.4)), RIVET(.68, 1.0, [[0, "wide"]], [[.2, "lean", 1.0]], look=(-1, -.4), k="rv9")],
+J("L05", "museum", [D("av01Helmet", 0, 1.03, -.6, .95, k="helm"), ZIB(-.62, .9, [[0, "point"]], [[0, "serious"]], look=(1, -.4)), RIVET(.68, 1.0, [[0, "wide"]], [[.2, "lean", 1.0]], look=(-1, -.4), k="rv9")],
   [[0, 1.2, 4.4], [0, 1.2, 3.8]], [[0, 1.1, -.6], [0, 1.15, -.6]], 42, tr="reveal", reveal={"on": "helm", "hy": .22, "r": 80, "shape": "circle", "dur": .8}, music="hush", sfx=[["chime", .2]], o={"dof": .15}, fit=False)
-J("@L05.1", "museum", [D("av01Helmet", 0, 1.03, -.6, .95, k="helm", glow=1)],
+J("@L05.1", "museum", [D("av01Helmet", 0, 1.03, -.6, .95, k="helm")],
   [[.3, 1.35, .9], [.15, 1.3, .6]], [[0, 1.25, -.6], [0, 1.25, -.6]], 38, sfx=[["shine", .05]], o={"impact": {"text": "ONLY 1", "at": .1, "s": 1.2, "y": 520, "col": "#fff0c0", "d": 1.4}}, fit=False)
-J("@L05.3", "museum", [C("archaeologist", -.9, -.2, 1.8, k="ar", expr="happy", acts=[[0, "present"], [.8, "nod"]], face=[0, -.6]), D("av01Helmet", 0, 1.03, -.6, .95, k="helm", glow=1)],
-  [[-.6, 1.4, 3.4], [-.4, 1.35, 3.0]], [[-.4, 1.2, -.4], [-.4, 1.2, -.4]], 42, sfx=[["tick", .1]], o={"label": "NORWAY, 1943", "labelAt": 0}, fit=False)
-J("@L05.4", "museum", [D("av01Helmet", -.05, 1.03, -.6, .95, k="helm", glow=1), RIVET(.75, .0, [[0, "sad"]], [[0, "lean", .9]], look=(-1, -.2), droop=K([0, 0], [.6, .7], e="o"), k="rv10")],
-  [[.5, 1.5, 2.4], [.4, 1.5, 2.1]], [[.3, 1.2, -.4], [.3, 1.2, -.4]], 40, sfx=[["balloon_deflate", .3]], o={"label": "NO HORNS", "labelAt": 0}, fit=False)
+J("@L05.3", "museum", [C("archaeologist", -.75, -.1, 1.8, k="ar", expr="happy", acts=[[0, "present"], [.5, "point"]], face=[0, -.6]), D("av01Helmet", .05, 1.03, -.6, .95, k="helm")],
+  [[-.55, 1.4, 3.4], [-.4, 1.35, 3.0]], [[-.35, 1.2, -.4], [-.3, 1.2, -.45]], 42, sfx=[["tick", .1]], o={"label": "NORWAY, 1943", "labelAt": 0}, fit=False)
+J("@L05.3+0.95", "museum", [D("av01Helmet", -.15, 1.03, -.6, .95, k="helm"), RIVET(.62, .3, [[0, "wide"], ["@L05.4", "sad"]], [[0, "lean", .9], ["@L05.4", "shiver", .5]], look=(-1, -.2), droop=K([0, 0], [1.2, 0], [1.9, .8], e="o"), k="rv10")],
+  [[.35, 1.45, 2.6], [.3, 1.4, 2.2]], [[.2, 1.2, -.3], [.2, 1.2, -.3]], 40, sfx=[["balloon_deflate", "@L05.4"]],
+  o={"impact": {"text": "NO HORNS", "at": "@L05.4", "s": 1.1, "y": 520, "col": "#ff5a5a", "d": 1.0}}, fit=False)
 # Rivet: "Then who gave them horns?"
 J("L06", "museum", [RIVET(0, .9, [[0, "worry"]], [[0, "lean", .8], [1.0, "shiver", .5]], look=(0, 0), droop=.5, k="rv11"), ZIB(-1.0, .3, [[0, "cross"]], [[0, "serious"]], look=(1, 0), k="zib4")],
   [[.2, 1.1, 3.6], [.1, 1.1, 3.2]], [[0, .9, .8], [0, .9, .8]], 40, sfx=[["tick", .1]], fit=False)
@@ -84,7 +85,7 @@ J("@L07.2", "operaStage", [TENOR(0, .2, expr="grin", acts=[[0, "flex"], [.9, "sh
   [[0, 1.3, 5.2], [0, 1.3, 4.6]], [[0, 1.3, .2], [0, 1.35, .2]], 42, tr="portal", portal={"on": "cv", "hy": .56, "r": 90, "shape": "rect", "aspect": 1.2, "dur": .8, "rim": "#f2c86a"},
   music="opera", sfx=[["braam", .2]], o={"label": "AN OPERA", "labelAt": .1, "bloom": .32})
 J("@L07.3", "operaStage", [TENOR(-.7, .2, expr="grin", acts=[[0, "cheer"], [.6, "flex"]]), SOPR(.75, .1, expr="happy", acts=[[.2, "cheer"]])],
-  [[0, 1.6, 5.6], [0, 1.55, 5.0]], [[0, 1.3, .2], [0, 1.3, .2]], 44, sfx=[["crowd", .1]], o={"label": "MADE IT STICK", "labelAt": 0, "establish": 1})
+  [[0, 1.6, 5.6], [0, 1.55, 5.0]], [[0, 1.3, .2], [0, 1.3, .2]], 44, o={"label": "MADE IT STICK", "labelAt": 0, "establish": 1})
 
 # ---------------- 1876: the costume designer adds horns and wings
 J("L08", "operaStage", [TENOR(-1.2, -.6, expr="happy", acts=[[0, "nod"]]), SOPR(1.2, -.7, expr="happy", acts=[[.3, "bow"]]), C("designer", 0, .6, 1.8, k="ds", expr="smug", acts=[[0, "bow"], [.9, "present"]])],
@@ -94,7 +95,7 @@ J("@L08.1", "operaStage", [C("designer", -.55, .4, 1.8, k="ds", expr="happy", ac
 J("@L08.2", "operaStage", [TENOR(-.5, .2, expr="grin", acts=[[0, "flex"]], k="tn2"), SOPR(.55, .2, expr="happy", acts=[[.2, "showoff"]], k="sp2")],
   [[0, 2.2, 2.7], [0, 2.25, 2.4]], [[0, 2.0, .2], [0, 2.05, .2]], 40, sfx=[["shine", .05], ["shine", .35]], o={"hits": [[.05, [-.5, 2.5, .3], .5, "#fff4c8", "soft"], [.35, [.55, 2.4, .3], .5, "#fff4c8", "soft"]], "label": "HORNS + WINGS", "labelAt": 0})
 J("@L08.3", "operaStage", [TENOR(-.6, .2, expr="grin", acts=[[0, "cheer"]], k="tn2"), SOPR(.6, .1, expr="happy", acts=[[.1, "cheer"]], k="sp2")],
-  [[-.4, 1.2, 4.6], [.4, 1.2, 4.4]], [[0, 1.3, .2], [0, 1.3, .2]], 44, sfx=[["crowd", .1]])
+  [[-.4, 1.2, 4.6], [.4, 1.2, 4.4]], [[0, 1.3, .2], [0, 1.3, .2]], 44, sfx=[["shine", .1]])
 J("@L08.4", "operaStage", [TENOR(-.55, .2, expr="laugh", acts=[[0, "laugh", {"n": 2}]], k="tn3"), SOPR(.6, .1, expr="laugh", acts=[[.2, "flex"], [.9, "cheer"]], k="sp3")],
   [[0, .7, 3.6], [0, .6, 3.2]], [[0, 1.5, .2], [0, 1.6, .2]], 44, hand=.04, sfx=[["braam", .05]], o={"label": "WILD ON STAGE", "labelAt": .1, "bloom": .4})
 
@@ -102,7 +103,7 @@ J("@L08.4", "operaStage", [TENOR(-.55, .2, expr="laugh", acts=[[0, "laugh", {"n"
 J("L09", "operaStage", [C("gent", -1.1, 4.6, 1.8, y=AY, k="g1", expr="happy", acts=[[0, "cheer"], [.9, "cheer"]], face=[0, 0]), C("lady", -.37, 4.6, 1.7, y=AY, k="l1", expr="laugh", acts=[[.2, "cheer"], [1.1, "laugh"]], face=[0, 0]),
       C("lady2", .37, 4.6, 1.6, y=AY, k="l2", expr="happy", acts=[[.1, "laugh"], [.9, "cheer"]], face=[0, 0]), C("gent", 1.1, 4.6, 1.85, y=AY, k="g2", expr="laugh", acts=[[.3, "cheer", {"n": 2}]], face=[0, 0], bandCol="#2a2a6a"),
       ZIB(-.3, 5.7, [[0, "cross"]], [[0, "serious"]], look=(0, -1), y=AY, k="zib6"), RIVET(.35, 5.7, [[0, "happy"]], [[0, "bounce", .8]], look=(0, -1), y=AY, k="rv13")],
-  [[0, 1.4, 1.2], [0, 1.4, 1.7]], [[0, .9, 6], [0, .9, 6]], 46, sfx=[["crowd", 0]], o={"label": "AUDIENCES LOVED IT", "labelAt": 0, "establish": 1}, fit=False)
+  [[0, 1.4, 1.2], [0, 1.4, 1.7]], [[0, .9, 6], [0, .9, 6]], 46, sfx=[["crowd_far", 0]], o={"label": "AUDIENCES LOVED IT", "labelAt": 0, "establish": 1}, fit=False)
 J("@L09.1", "operaStage", [D("av01Media", 0, 0, .3, 1.6, kind="book", pop=K([0, 0], [.3, 1], e="o"), k="bk")],
   [[0, 1.0, 3.0], [0, 1.0, 2.6]], [[0, .6, .3], [0, .6, .3]], 40, sfx=[["pop", .05]], o={"label": "BOOKS", "labelAt": 0}, fit=False)
 J("@L09.2", "operaStage", [D("av01Media", .1, 0, .3, 1.5, kind="poster", pop=K([0, 0], [.3, 1], e="o"), k="ps")],
@@ -141,8 +142,10 @@ J("L14", "fjord", [RIVET(0, 1.6, [[0, "sad"]], [[0, "lean", 1.2]], look=(0, 0), 
 J("L15", "fjord", [ZIB(-.42, 1.6, [[0, "raise"], ["@L15.1", "point"]], [[0, "serious"], ["@L15.1", "smug"]], look=(1, 0), k="zib10"), RIVET(.45, 1.6, [[0, "sad"], [.8, "wide"]], [[.7, "hop", .4]], look=(-1, 0), droop=K([0, 1.0], [.8, 0], e="o"), k="rv19")],
   [[0, 1.0, 4.6], [0, 1.0, 4.2]], [[0, .9, 1.6], [0, .9, 1.6]], 40, fit=False)
 # whip to the 1876 stage: Rivet takes a bow between the opera singers
-J("@L15.2", "operaStage", [RIVET(0, .5, [[0, "happy"]], [[0, "jump", .5], [.7, "spin", .6], [1.4, "bounce", .8]], look=(0, 0), k="rv20"), TENOR(-.85, .1, expr="laugh", acts=[[0, "cheer"], [1.0, "laugh"]], k="tn4"), SOPR(.85, .0, expr="happy", acts=[[.2, "cheer"], [1.1, "bow"]], k="sp4")],
-  [[0, 1.3, 5.0], [0, 1.25, 4.4]], [[0, 1.1, .3], [0, 1.15, .3]], 44, tr="whip", music="opera", sfx=[["crowd", .1], ["braam", .3]], o={"impact": {"text": "OPERA SINGER, 1876", "at": .6, "s": 1.0, "y": 500, "col": "#ffd84a", "d": 2.0}, "bloom": .4}, fit=False)
+J("@L15.2", "operaStage", [RIVET(0, .5, [[0, "happy"]], [[0, "jump", .5], [.7, "spin", .6]], look=(0, 0), k="rv20"), TENOR(-.85, .1, expr="laugh", acts=[[0, "cheer"], [.9, "laugh"]], k="tn4"), SOPR(.85, .0, expr="happy", acts=[[.2, "cheer"]], k="sp4")],
+  [[0, 1.3, 5.0], [0, 1.25, 4.5]], [[0, 1.1, .3], [0, 1.15, .3]], 44, tr="whip", music="opera", sfx=[["braam", .3]], o={"bloom": .4}, fit=False)
+J("@L15.3", "operaStage", [RIVET(.05, .5, [[0, "laugh"]], [[0, "bounce", .8], [1.0, "hop", .5], [1.8, "bounce", .8]], look=(0, 0), k="rv21"), TENOR(-.75, .2, expr="laugh", acts=[[0, "laugh", {"n": 2}], [1.4, "cheer"]], k="tn5"), SOPR(.8, .1, expr="happy", acts=[[.3, "bow"], [1.3, "cheer"]], k="sp5")],
+  [[-.6, 1.0, 3.4], [.5, 1.05, 3.3]], [[0, 1.1, .3], [0, 1.15, .3]], 42, sfx=[["shine", .1]], o={"impact": {"text": "OPERA SINGER, 1876", "at": .1, "s": 1.0, "y": 500, "col": "#ffd84a", "d": 2.2}, "bloom": .4}, fit=False)
 
 save("episodes/av01-vikings.shots.json", title={"text": "VIKINGS NEVER", "sub": "WORE HORNS?!", "until": "L02"},
      gaps={"L02": .05, "L04": .3, "L05": .3, "L07": .3, "L11": .3, "L13": .05, "L14": .2, "L15": .15}, tail=1.6)
