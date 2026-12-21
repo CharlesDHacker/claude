@@ -76,13 +76,13 @@
     else if (F.mouth === 'grin' || F.mouth === 'grit') { const wd = mw * 1.3, ht = mw * .7; g.beginPath(); g.roundRect(cx - wd, my - ht * .5, wd * 2, ht, ht * .45); g.fillStyle = '#fbfaf6'; g.fill(); g.stroke(); g.lineWidth = W * .012; g.beginPath(); g.moveTo(cx - wd * .9, my); g.lineTo(cx + wd * .9, my); g.stroke(); if (F.mouth === 'grit') for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(cx + k * wd * .35, my - ht * .45); g.lineTo(cx + k * wd * .35, my + ht * .45); g.stroke(); } } }
 
   function kaelBase2D(g, o) { const S = Object.assign({ skin: '#f6d2b4', top: '#3a6ac8', bottom: '#2a3048', shoes: '#2a2026', hair: '#2a1e18', hairStyle: 'short', face: 'neutral', rimCol: 'rgba(150,200,255,.55)' }, o), kid = S.kid || 0, t = o.t || 0;
-    const P = Object.assign({ armL: [.22, -.45], armR: [.18, -.35], legL: -.05, legR: .07, kneeL: 0, kneeR: .04, tilt: 0, lean: 0 }, o.pose || {});
+    const P = Object.assign({ armL: [.14, -.22], armR: [.1, -.16], legL: -.05, legR: .07, kneeL: 0, kneeR: .04, tilt: 0, lean: 0 }, o.pose || {});
     g.save(); g.translate(o.x || 0, o.y || 0); g.scale(o.s || 1, o.s || 1); if (o.flip) g.scale(-1, 1);
     // builds (S.build): each sets the leg length, torso length, head size, the torso widths (shoulders sw, chest cw at 30%, belly bw at 62%, hem hw), limb thickness and arm length
-    const BUILDS = { average: [290, 340, 300, .30, .42, .46, .42, 17, 24, 230, 0], slim: [370, 390, 280, .25, .33, .32, .31, 13, 19, 265, 0], chunky: [250, 360, 300, .31, .52, .68, .58, 22, 28, 225, 0],
-      broad: [320, 410, 285, .42, .74, .52, .42, 23, 35, 275, 0], elder: [240, 320, 300, .27, .42, .5, .45, 15, 20, 210, .14], woman: [300, 380, 288, .23, .35, .37, .52, 13, 19, 225, 0], kid: [175, 215, 390, .22, .33, .4, .35, 15, 20, 158, 0] };
+    const BUILDS = { average: [330, 430, 250, .45, .5, .5, .48, 15, 22, 300, 0], slim: [385, 470, 240, .4, .43, .39, .4, 12, 18, 330, 0], chunky: [265, 470, 250, .38, .56, .74, .64, 21, 26, 290, 0],
+      broad: [380, 520, 240, .72, .86, .68, .58, 25, 34, 380, 0], elder: [255, 400, 262, .36, .48, .54, .5, 13, 18, 270, .14], woman: [300, 440, 245, .33, .39, .42, .45, 10, 17, 280, 0], kid: [180, 240, 330, .3, .36, .42, .38, 13, 18, 185, 0] };
     const Bd = BUILDS[S.build || (kid ? 'kid' : 'average')] || BUILDS.average, [legLen, torH0, headH, sw0, cw0, bw0, hw0, legR, armR, armLen, hunch] = Bd;
-    const headW = headH * 1.18, torH = torH0 * (1 - hunch * .4), breath = Math.sin(t * 2.2) * 3, belly = (S.belly || 0) * .12;
+    const headW = headH * 1.1, torH = torH0 * (1 - hunch * .4), breath = Math.sin(t * 2.2) * 3, belly = (S.belly || 0) * .12;
     const hipY = -legLen, shY = hipY - torH + breath, ol = 8, rim = { rimCol: S.rimCol, ol };
     g.rotate(P.lean); g.fillStyle = 'rgba(10,8,24,.28)'; g.beginPath(); g.ellipse(0, 4, headW * .48, 22, 0, 0, 7); g.fill();
     const sw = headW * sw0, cw = headW * cw0, bw = headW * (bw0 + belly), hwd = headW * hw0, sway = Math.sin(t * 1.6) * 4;

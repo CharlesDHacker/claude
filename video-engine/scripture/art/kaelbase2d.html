@@ -9,7 +9,7 @@ else if (view === 'heads') { const L = [{ face: 'laugh', hairStyle: 'spiky', fri
   const i0 = +(q.get('p') || 0); L.slice(i0, i0 + 2).forEach((o, i) => kaelDraw(g, Object.assign({}, B, { x: 270 + i * 540, y: 2350, s: 1.75 }, o))); }
 else if (view === 'builds') { const L = [{ build: 'slim', top: '#1e2230', bottom: '#1e2230', face: 'smug', hair: '#e8c050', fringe: 'strands' }, { build: 'average', top: '#3a6ac8' }, { build: 'chunky', top: '#2a3a7a', bottom: '#2a3a7a', face: 'serious', hairStyle: 'buns', fringe: 'straight' },
   { build: 'broad', top: '#4a2a5a', bottom: '#2a1a30', face: 'angry', hairStyle: 'spiky', skin: '#e0b090' }, { build: 'elder', top: '#f2eee6', bottom: '#8a7a6a', hair: '#e8e6ea', face: 'sleep' }, { build: 'woman', top: '#8a2ad0', bottom: '#8a2ad0', skin: '#e8b48c', hair: '#5a3418', fringe: 'straight', lashes: 1, face: 'serious' }, { build: 'kid', top: '#d83a3a', bottom: '#3a5aa8', face: 'laugh', hairStyle: 'spiky', fringe: 'strands' }];
-  L.forEach((o, i) => kaelDraw(g, Object.assign({}, B, { x: 160 + (i % 4) * 255, y: i < 4 ? 900 : 1780, s: .5 }, o))); }
+  L.forEach((o, i) => kaelDraw(g, Object.assign({}, B, { x: 150 + (i % 4) * 260, y: i < 4 ? 900 : 1800, s: .62 }, o))); }
 else if (view === 'clothes') { const L = [{ build: 'slim', outfit: { type: 'suit', col: '#1e2230', tie: '#1e1e26' }, bottom: '#1e2230', face: 'smug', hair: '#e8c050', fringe: 'strands' },
   { build: 'average', outfit: { type: 'coat', col: '#2a3a8a', lining: '#e8d26a', pat: 'dots', pat2: 'rgba(170,190,255,.35)' }, top: '#f2c83a', bottom: '#e8dcc0', face: 'serious', hair: '#1a1214', fringe: 'zigzag' },
   { build: 'chunky', outfit: { type: 'coat', col: '#1e2448', open: .2, pat: 'dots', pat2: 'rgba(120,140,220,.35)' }, top: '#1e2448', bottom: '#1e2448', hairStyle: 'buns', fringe: 'straight', face: 'serious' },
@@ -18,7 +18,7 @@ else if (view === 'clothes') { const L = [{ build: 'slim', outfit: { type: 'suit
   { build: 'woman', outfit: { type: 'dress', col: '#8a2ad0', sash: '#2a8a4a', len: .7 }, top: '#8a2ad0', bottom: '#e8b48c', skin: '#e8b48c', hair: '#5a3418', fringe: 'straight', lashes: 1, face: 'serious' },
   { build: 'woman', outfit: { type: 'dress', col: '#e85a8a', len: .45, pat: 'dots' }, top: '#e85a8a', bottom: '#f2c8a0', hair: '#e8a03a', fringe: 'strands', lashes: 1, face: 'smile' },
   { build: 'kid', outfit: { type: 'coat', col: '#d83a3a', len: .3, open: 1 }, top: '#f4f0e8', bottom: '#3a5aa8', face: 'laugh', hairStyle: 'spiky', fringe: 'strands' }];
-  L.forEach((o, i) => kaelDraw(g, Object.assign({}, B, { x: 160 + (i % 4) * 255, y: i < 4 ? 900 : 1780, s: .5 }, o))); }
+  L.forEach((o, i) => kaelDraw(g, Object.assign({}, B, { x: 150 + (i % 4) * 260, y: i < 4 ? 900 : 1800, s: .62 }, o))); }
 else { const L = [{ x: 200, y: 1280, s: .62, face: 'smile', fringe: 'strands' }, { x: 540, y: 1280, s: .62, top: '#d83a3a', bottom: '#3a5aa8', hairStyle: 'spiky', fringe: 'strands', face: 'laugh', pose: { armL: [.22, -.45], armR: [2.5, .7], tilt: -.06 } },
   { x: 870, y: 1280, s: .62, top: '#2a3060', bottom: '#2a2a34', skin: '#c88e6a', hair: '#3a2a22', hairStyle: 'buns', fringe: 'straight', face: 'serious', lashes: 1, belly: 1, pose: { armL: [.3, -.9], armR: [.2, -.3], legL: -.06, legR: .1, kneeR: .15 } },
   { x: 300, y: 1830, s: .62, kid: 1, top: '#2a8a5a', bottom: '#5a4a3a', face: 'happy', pose: { armL: [2.5, .3], armR: [2.5, .3] } }, { x: 760, y: 1830, s: .62, kid: 1, top: '#f2c83a', bottom: '#2a3a7a', hair: '#e8a03a', face: 'shock', hairStyle: 'spiky' }];
