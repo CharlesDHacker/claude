@@ -78,7 +78,7 @@
 
   function kaelBase2D(g, o) { const S = Object.assign({ skin: '#f6d2b4', top: '#3a6ac8', bottom: '#2a3048', shoes: '#2a2026', hair: '#2a1e18', hairStyle: 'short', face: 'neutral', rimCol: 'rgba(150,200,255,.55)' }, o), kid = S.kid || 0, t = o.t || 0;
     const P = Object.assign({ armL: [.14, -.22], armR: [.1, -.16], legL: -.05, legR: .07, kneeL: 0, kneeR: .04, tilt: 0, lean: 0 }, o.pose || {});
-    g.save(); g.translate(o.x || 0, o.y || 0); g.scale(o.s || 1, o.s || 1); if (o.flip) g.scale(-1, 1);
+    g.save(); g.translate(o.x || 0, o.y || 0); g.scale((o.s || 1) * (S.huge ? 1.45 : 1), (o.s || 1) * (S.huge ? 1.45 : 1)); if (o.flip) g.scale(-1, 1);
     // builds (S.build): each sets the leg length, torso length, head size, the torso widths (shoulders sw, chest cw at 30%, belly bw at 62%, hem hw), limb thickness and arm length
     // measured on his figures: regular adults have heads ~35% of the height, kids/young heroes ~42-46%, only the tall ones (warrior women, suits, giants) ~22-28%;
     // torsos are full rounded barrels with round shoulders nearly as wide as the head; men's legs are short thick tubes; arms are thick and reach mid-thigh
@@ -86,7 +86,9 @@
     const BUILDS = { average: [235, 300, 300, .46, .5, .52, .48, 26, 28, 285, 0], hero: [190, 235, 320, .4, .43, .45, .43, 20, 24, 225, 0], slim: [330, 430, 270, .43, .45, .41, .41, 16, 22, 335, 0],
       chunky: [210, 350, 300, .5, .63, .8, .68, 29, 31, 285, 0], broad: [380, 520, 260, .82, .92, .74, .63, 33, 41, 420, 0], elder: [190, 270, 300, .37, .43, .52, .5, 14, 20, 230, .14],
       woman: [265, 380, 280, .36, .4, .42, .48, 12, 19, 290, 0], kid: [160, 220, 330, .33, .37, .43, .4, 17, 19, 190, 0] };
-    const Bd = S.dims || BUILDS[S.build || (kid ? 'kid' : 'average')] || BUILDS.average, [legLen, torH0, headH, sw0, cw0, bw0, hw0, legR, armR, armLen, hunch] = Bd;
+    // user (2026-12-21): every character uses the SAME build; only a visibly huge character gets the huge version (same proportions, broader, scaled up by the caller)
+    const STD = [235, 300, 300, .46, .5, .52, .48, 26, 28, 285, 0], HUGE = [250, 330, 300, .6, .66, .66, .58, 32, 36, 305, 0];
+    const Bd = S.huge ? HUGE : STD, [legLen, torH0, headH, sw0, cw0, bw0, hw0, legR, armR, armLen, hunch] = Bd;
     const headW = headH * 1.1, torH = torH0 * (1 - hunch * .4), breath = Math.sin(t * 2.2) * 3, belly = (S.belly || 0) * .12;
     const hipY = -legLen, shY = hipY - torH + breath, ol = 8, rim = { rimCol: S.rimCol, ol };
     g.fillStyle = 'rgba(10,8,24,.28)'; g.beginPath(); g.ellipse(0, 4, 160 * (1 - (o.hop || 0) * .002), 22, 0, 0, 7); g.fill(); g.translate(0, -(o.hop || 0)); g.rotate(P.lean); g.fillStyle = 'rgba(0,0,0,0)'; g.beginPath(); g.ellipse(0, 4, headW * .48, 22, 0, 0, 7); g.fill();
