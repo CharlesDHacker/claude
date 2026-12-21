@@ -29,7 +29,7 @@
     g.save(); g.translate(-r * .4, -r * .05); path(); g.lineWidth = r * .5; g.strokeStyle = mix(col, .1); g.globalAlpha = .35; g.filter = `blur(${r * .12}px)`; g.stroke(); g.restore(); g.filter = 'none'; }
   const qb = (a, c, b, t) => [(1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1]];
   // a soft noodle limb from a through the joint j to b (no hard elbow): radius r0 at a tapering to r1 at b; t1 < 1 draws only the first part (a sleeve)
-  function noodle(g, a, j, b, r0, r1, col, ol, t1 = 1) { const c = [2 * j[0] - (a[0] + b[0]) / 2, 2 * j[1] - (a[1] + b[1]) / 2], N = 28, L = [], R = [], C = [];
+  function noodle(g, a, j, b, r0, r1, col, ol, t1 = 1, nc = 0) { const c = [2 * j[0] - (a[0] + b[0]) / 2, 2 * j[1] - (a[1] + b[1]) / 2], N = 28, L = [], R = [], C = [];
     for (let i = 0; i <= N; i++) { const t = t1 * i / N, p = qb(a, c, b, t), q = qb(a, c, b, Math.min(1, t + .01)), p0 = qb(a, c, b, Math.max(0, t - .01)), dx = q[0] - p0[0], dy = q[1] - p0[1], d = Math.hypot(dx, dy) || 1, r = r0 + (r1 - r0) * t;
       L.push([p[0] - dy / d * r, p[1] + dx / d * r]); R.push([p[0] + dy / d * r, p[1] - dx / d * r]); C.push(p); }
     const e0 = C[0], e1 = C[N], pa = new Path2D(); pa.moveTo(L[0][0], L[0][1]); L.forEach(([x, y]) => pa.lineTo(x, y));
@@ -37,7 +37,8 @@
     R.slice().reverse().forEach(([x, y]) => pa.lineTo(x, y)); const ang0 = Math.atan2(R[0][1] - e0[1], R[0][0] - e0[0]), rr0 = Math.hypot(R[0][0] - e0[0], R[0][1] - e0[1]); pa.arc(e0[0], e0[1], rr0, ang0, ang0 + Math.PI, true); pa.closePath();
     const mx = (L[N >> 1][0] + R[N >> 1][0]) / 2, gr = g.createLinearGradient(L[N >> 1][0], L[N >> 1][1], R[N >> 1][0], R[N >> 1][1]); const lx = L[N >> 1][0] < R[N >> 1][0];
     gr.addColorStop(0, mix(col, lx ? .08 : -.3)); gr.addColorStop(.45, col); gr.addColorStop(1, mix(col, lx ? -.3 : .08)); g.fillStyle = gr; g.fill(pa);
-    g.lineWidth = ol; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke(pa); return { path: pa, end: e1, c }; }
+    g.lineWidth = ol; g.strokeStyle = INK; g.lineJoin = 'round'; if (!nc) g.stroke(pa); else { const sp = new Path2D(); sp.moveTo(L[2][0], L[2][1]); L.slice(2).forEach(([x, y]) => sp.lineTo(x, y)); sp.arc(e1[0], e1[1], rr1, ang1, ang1 + Math.PI, true); R.slice(2).reverse().forEach(([x, y]) => sp.lineTo(x, y)); g.stroke(sp); }
+    return { path: pa, end: e1, c, L, R, N }; }
   const pt = (o, ang, len) => [o[0] + Math.sin(ang) * len, o[1] + Math.cos(ang) * len];   // angle 0 = straight down
   // the face: drawn in head units (W wide, H tall) centred at (cx, cy)
   // faces at main-character size: bigger dark eyes with a strong glint, thick short brows, expressive mouths (teeth + tongue)
@@ -84,7 +85,7 @@
     const Bd = BUILDS[S.build || (kid ? 'kid' : 'average')] || BUILDS.average, [legLen, torH0, headH, sw0, cw0, bw0, hw0, legR, armR, armLen, hunch] = Bd;
     const headW = headH * 1.1, torH = torH0 * (1 - hunch * .4), breath = Math.sin(t * 2.2) * 3, belly = (S.belly || 0) * .12;
     const hipY = -legLen, shY = hipY - torH + breath, ol = 8, rim = { rimCol: S.rimCol, ol };
-    g.rotate(P.lean); g.fillStyle = 'rgba(10,8,24,.28)'; g.beginPath(); g.ellipse(0, 4, headW * .48, 22, 0, 0, 7); g.fill();
+    g.fillStyle = 'rgba(10,8,24,.28)'; g.beginPath(); g.ellipse(0, 4, 160 * (1 - (o.hop || 0) * .002), 22, 0, 0, 7); g.fill(); g.translate(0, -(o.hop || 0)); g.rotate(P.lean); g.fillStyle = 'rgba(0,0,0,0)'; g.beginPath(); g.ellipse(0, 4, headW * .48, 22, 0, 0, 7); g.fill();
     const sw = headW * sw0, cw = headW * cw0, bw = headW * (bw0 + belly), hwd = headW * hw0, sway = Math.sin(t * 1.6) * 4;
     // ---- outfit (S.outfit = { type: 'coat' | 'suit' | 'dress' | 'robe', col, lining, len (hem, as a fraction of the leg), open, tie, shirt, sash, pat, pat2, buttons })
     const O = S.outfit || null, OT = O && O.type, ocol = O && (O.col || S.top), hemY = (fr) => hipY + legLen * fr, c30y = shY + torH * .3, midY = shY + torH * .62, botY = hipY + 24;
@@ -95,8 +96,7 @@
       shade(g, bk, mix(ocol, -.25), [-bw - fl, shY, bw + fl, hy2], Object.assign({ cyl: 1 }, rim)); }
     { const A = S.acc || {}; if (A.cape) { const cy2 = hemY(A.capeLen ?? .6), fl = headW * .25, cp = new Path2D(); cp.moveTo(-sw * 1.05, shY + 4); cp.bezierCurveTo(-cw * 1.4, c30y, -bw * 1.4 - Math.sin(t * 1.6) * 10, midY, -(bw + fl) - Math.sin(t * 1.6) * 14, cy2);
         for (let k = 0; k <= 5; k++) cp.quadraticCurveTo(-(bw + fl) + (k + .5) * (bw + fl) * 2 / 6, cy2 + 16, -(bw + fl) + (k + 1) * (bw + fl) * 2 / 6, cy2); cp.bezierCurveTo(bw * 1.4, midY, cw * 1.4, c30y, sw * 1.05, shY + 4); cp.closePath(); shade(g, cp, A.cape, [-bw - fl, shY, bw + fl, cy2], Object.assign({ cyl: 1 }, rim)); }
-      if (A.sword) { g.save(); g.translate(-hwd * .9, hipY - 20); g.rotate(-.35); const sh2 = new Path2D(); sh2.roundRect(-14, -headW * .1, 28, headW * 1.25, 12); shade(g, sh2, A.sword, [-14, 0, 14, headW * 1.2], Object.assign({}, rim, { rim: false }));
-        const gd = new Path2D(); gd.ellipse(0, -headW * .1, 30, 12, 0, 0, 7); shade(g, gd, '#e8c050', [-30, -headW * .14, 30, -headW * .06], Object.assign({}, rim, { rim: false })); const hl = new Path2D(); hl.roundRect(-10, -headW * .42, 20, headW * .3, 6); shade(g, hl, '#2a2030', [-10, -headW * .42, 10, -headW * .1], Object.assign({}, rim, { rim: false })); g.restore(); } }
+    }
     // legs (behind the torso): thin soft noodles with a little curve, small rounded feet
     [[-1, P.legL, P.kneeL], [1, P.legR, P.kneeR]].forEach(([sd, a, k]) => { const h = [sd * Math.min(bw, hwd) * .4, hipY], ftp = pt(h, a + sd * .04, legLen - 16), kn = [(h[0] + ftp[0]) / 2 + sd * (6 + k * 60), (h[1] + ftp[1]) / 2 - k * 20];
       const ft = k ? pt(kn, a - k, legLen * .5 - 8) : ftp; noodle(g, h, kn, ft, legR * 1.15, legR * .85, S.bottom, ol);
@@ -133,21 +133,23 @@
     { const A = S.acc || {}, sub = Object.assign({}, rim, { ol: ol * .85 });
       if (A.belt) { const by = hipY - 16, bl = new Path2D(); bl.moveTo(-hwd * 1.05, by - 14); bl.quadraticCurveTo(0, by - 4, hwd * 1.05, by - 14); bl.lineTo(hwd * 1.04, by + 14); bl.quadraticCurveTo(0, by + 24, -hwd * 1.04, by + 14); bl.closePath(); g.save(); g.clip(tp); shade(g, bl, A.belt, [-hwd, by - 14, hwd, by + 24], sub); g.restore();
         const bk = new Path2D(); bk.roundRect(-headW * .06, by - 14, headW * .12, 30, 5); shade(g, bk, A.buckle || '#e8c050', [-30, by - 14, 30, by + 16], sub); }
-      if (A.bag) { const st = new Path2D(); st.moveTo(-sw * .5, shY + 6); st.lineTo(bw * .85, hipY - 30); st.lineTo(bw * .85 + 18, hipY - 40); st.lineTo(-sw * .5 + 14, shY - 2); st.closePath(); shade(g, st, mix(A.bag, -.2), [-sw, shY, bw, hipY], sub);
+      if (A.bag) { const st = new Path2D(); st.moveTo(-sw * .55, shY + 8); st.lineTo(bw * .75, hipY - 36); st.lineTo(bw * .75 + 26, hipY - 50); st.lineTo(-sw * .55 + 22, shY - 4); st.closePath(); shade(g, st, mix(A.bag, -.2), [-sw, shY, bw, hipY], sub);
         const bg2 = new Path2D(); bg2.roundRect(bw * .55, hipY - 40, headW * .32, headW * .26, 14); shade(g, bg2, A.bag, [bw * .55, hipY - 40, bw * .55 + headW * .32, hipY - 40 + headW * .26], sub); g.lineWidth = 4; g.strokeStyle = INK; g.beginPath(); g.moveTo(bw * .55, hipY - 40 + headW * .1); g.lineTo(bw * .55 + headW * .32, hipY - 40 + headW * .1); g.stroke(); }
       if (A.necklace) { g.save(); for (let k = 0; k <= 10; k++) { const u = k / 10, x = -sw * .55 + u * sw * 1.1, y = shY + 18 + Math.sin(u * Math.PI) * torH * .12, b = new Path2D(); b.arc(x, y, headW * .028, 0, 7); shade(g, b, A.necklace, [x - 10, y - 10, x + 10, y + 10], Object.assign({}, sub, { rim: false, ol: 3 })); } g.restore(); }
-      if (A.scarf) { const sc = new Path2D(); sc.moveTo(-sw * 1.05, shY - 6); sc.quadraticCurveTo(0, shY + 46, sw * 1.05, shY - 6); sc.lineTo(sw * 1.1, shY + 30); sc.quadraticCurveTo(0, shY + 90, -sw * 1.1, shY + 30); sc.closePath(); shade(g, sc, A.scarf, [-sw, shY - 6, sw, shY + 90], sub);
-        const tl = new Path2D(); tl.moveTo(sw * .3, shY + 50); tl.quadraticCurveTo(sw * .5, shY + torH * .35, sw * .35 + Math.sin(t * 2) * 6, shY + torH * .5); tl.lineTo(sw * .85, shY + torH * .48); tl.quadraticCurveTo(sw * .85, shY + torH * .3, sw * .75, shY + 40); tl.closePath(); shade(g, tl, mix(A.scarf, -.08), [sw * .3, shY, sw * .9, shY + torH * .5], sub);
-        if (A.scarfStripe) { g.save(); g.clip(tl); g.fillStyle = A.scarfStripe; for (let k = 0; k < 3; k++) g.fillRect(sw * .2, shY + torH * (.3 + k * .07), sw * .8, torH * .025); g.restore(); } } }
+      if (A.scarf) { const sc = new Path2D(), w2 = Math.max(sw, cw * .8) * 1.08; sc.moveTo(-w2, shY - 14); sc.quadraticCurveTo(0, shY + 40, w2, shY - 14); sc.lineTo(w2 * 1.04, shY + 34); sc.quadraticCurveTo(0, shY + 104, -w2 * 1.04, shY + 34); sc.closePath(); shade(g, sc, A.scarf, [-w2, shY - 14, w2, shY + 104], sub);
+        g.save(); g.clip(sc); g.strokeStyle = mix(A.scarf, -.25); g.lineWidth = 4; [-.5, 0, .5].forEach(u => { g.beginPath(); g.moveTo(u * w2 - 20, shY + 10); g.quadraticCurveTo(u * w2, shY + 50, u * w2 + 14, shY + 80); g.stroke(); }); g.restore();
+        const sw2 = Math.sin(t * 2) * 8; [[.35, 0, .5], [.6, .25, .38]].forEach(([x0, dx, len]) => { const tl = new Path2D(), X = w2 * x0, Y = shY + 60, Y2 = shY + torH * len;
+          tl.moveTo(X - 26, Y); tl.quadraticCurveTo(X - 30 + dx * 60, (Y + Y2) / 2, X - 22 + dx * 80 + sw2, Y2); tl.lineTo(X + 34 + dx * 80 + sw2, Y2); tl.quadraticCurveTo(X + 34 + dx * 60, (Y + Y2) / 2, X + 26, Y); tl.closePath(); shade(g, tl, mix(A.scarf, -.06), [X - 30, Y, X + 40 + dx * 80, Y2], sub);
+          if (A.scarfStripe) { g.save(); g.clip(tl); g.fillStyle = A.scarfStripe; for (let k = 0; k < 2; k++) g.fillRect(X - 60, Y2 - 70 + k * 26, 200, 12); g.restore(); }
+          g.strokeStyle = mix(A.scarf, -.3); g.lineWidth = 4; for (let k = 0; k < 6; k++) { const fx = X - 18 + dx * 80 + sw2 + k * 10; g.beginPath(); g.moveTo(fx, Y2); g.lineTo(fx + 2, Y2 + 18); g.stroke(); } });
+        const kn = new Path2D(); kn.ellipse(w2 * .5, shY + 58, 34, 28, 0, 0, 7); shade(g, kn, A.scarf, [w2 * .5 - 34, shY + 30, w2 * .5 + 34, shY + 86], sub); }
+      if (A.sword) { g.save(); g.translate(Math.max(bw, hwd) * 1.02, hipY - 30); g.rotate(-.42); const sh2 = new Path2D(); sh2.roundRect(-13, 0, 26, headW * 1.15, 12); shade(g, sh2, A.sword, [-13, 0, 13, headW * 1.15], Object.assign({}, sub, { rim: false }));
+        g.fillStyle = '#e8c050'; [.25, .6].forEach(u => g.fillRect(-13, headW * 1.15 * u, 26, 8)); const gd = new Path2D(); gd.roundRect(-30, -14, 60, 16, 6); shade(g, gd, '#e8c050', [-30, -14, 30, 2], Object.assign({}, sub, { rim: false }));
+        const hl = new Path2D(); hl.roundRect(-10, -headW * .32, 20, headW * .3, 6); shade(g, hl, A.hilt || '#2a2030', [-10, -headW * .32, 10, -14], Object.assign({}, sub, { rim: false })); g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 3; for (let k = 1; k < 5; k++) { g.beginPath(); g.moveTo(-9, -14 - k * headW * .06); g.lineTo(9, -14 - k * headW * .06 + 6); g.stroke(); } g.restore(); }
+      if (A.bag) { const fl2 = new Path2D(), bx = bw * .55, by2 = hipY - 40, bwid = headW * .32; fl2.moveTo(bx, by2); fl2.lineTo(bx + bwid, by2); fl2.lineTo(bx + bwid, by2 + headW * .12); fl2.quadraticCurveTo(bx + bwid / 2, by2 + headW * .17, bx, by2 + headW * .12); fl2.closePath(); shade(g, fl2, mix(A.bag, .08), [bx, by2, bx + bwid, by2 + headW * .17], sub);
+        const cl = new Path2D(); cl.roundRect(bx + bwid / 2 - 9, by2 + headW * .1, 18, 18, 4); shade(g, cl, '#e8c050', [bx, by2, bx + bwid, by2 + 40], Object.assign({}, sub, { rim: false })); } }
     if (o.detail) o.detail(g, { tw: bw, sw, shY, hipY, torH, kid, S });
     // arms: soft noodles from the sloping shoulders, sleeve over the upper part, big round fists with finger creases
-    [[-1, P.armL], [1, P.armR]].forEach(([sd, [a, e]]) => { const s0 = [sd * Math.max(sw, cw * .88) * .95, shY + torH * .16], el = pt(s0, sd * a, armLen * .5), wr = pt(el, sd * (a + e), armLen * .5);
-      noodle(g, s0, el, wr, armR * .95, armR * .78, S.skin, ol); const slv = S.sleeve || (OT === 'dress' ? 'short' : OT ? 'long' : 'short'), scol = OT && OT !== 'dress' ? ocol : S.top, wide = OT === 'robe' ? 1.45 : 1;
-      if (slv !== 'none') { const st = slv === 'long' ? .92 : .55; noodle(g, s0, el, wr, armR * 1.1, armR * (slv === 'long' ? 1.05 : 1.0) * wide, scol, ol, st);
-        if (slv === 'long' && O && !wide !== 1) { const cq = qb(s0, [2 * el[0] - (s0[0] + wr[0]) / 2, 2 * el[1] - (s0[1] + wr[1]) / 2], wr, st), cf = new Path2D(); cf.ellipse(cq[0], cq[1], armR * 1.1 * wide, armR * .45, 0, 0, 7); shade(g, cf, O.lining || mix(scol, -.2), [cq[0] - 40, cq[1] - 15, cq[0] + 40, cq[1] + 15], Object.assign({}, rim, { rim: false })); } }
-      const f = pt(wr, sd * (a + e) * .6, armR * .5), fr2 = headW * .12, fp = new Path2D(); fp.ellipse(f[0], f[1], fr2, fr2 * 1.05, 0, 0, 7); shade(g, fp, S.skin, [f[0] - fr2, f[1] - fr2, f[0] + fr2, f[1] + fr2], rim);
-      const th = new Path2D(); th.ellipse(f[0] - sd * fr2 * .8, f[1] - fr2 * .2, fr2 * .34, fr2 * .48, -sd * .4, 0, 7); shade(g, th, S.skin, [f[0] - 40, f[1] - 26, f[0] - 10, f[1] + 10], Object.assign({}, rim, { rim: false }));
-      g.strokeStyle = mix(S.skin, -.45); g.lineWidth = fr2 * .07; g.lineCap = 'round'; for (let k = 0; k < 3; k++) { const yy = f[1] - fr2 * .3 + k * fr2 * .3; g.beginPath(); g.moveTo(f[0] + sd * fr2 * .15, yy); g.quadraticCurveTo(f[0] + sd * fr2 * .5, yy + fr2 * .08, f[0] + sd * fr2 * .72, yy - fr2 * .05); g.stroke(); } });
     // head: a wide dumpling (widest low down, broad soft chin, a flatter top), sitting on the shoulders with no neck
     g.save(); const hcY = shY - headH * (.4 - hunch * .5); g.translate(0, shY + 6); g.rotate(P.tilt); g.translate(0, -(shY + 6)); const hw = headW / 2, hh = headH / 2, hy = hcY, OLH = headW * .024;
     const hp = new Path2D(); hp.moveTo(0, hy - hh); hp.bezierCurveTo(hw * .56, hy - hh, hw, hy - hh * .56, hw, hy + hh * .02); hp.bezierCurveTo(hw, hy + hh * .66, hw * .66, hy + hh, 0, hy + hh);
@@ -189,7 +191,7 @@
         if (S.hairStyle === 'buns') tp2.arc(bx, by - hh * .06, hh * .26, Math.PI * .85, Math.PI * 2.15); else { tp2.moveTo(bx - hw * .2, by + hh * .14); tp2.lineTo(bx + u * hw * .1, by - hh * .3); tp2.lineTo(bx + hw * .2, by + hh * .14); tp2.closePath(); }
         shade(g, tp2, S.hair, [bx - hw * .25, by - hh * .4, bx + hw * .25, by + hh * .1], Object.assign({}, rim, { ol: OLH })); }); }
     { const A = S.acc || {}, fy = hy + hh * .1, eyY = fy + headH * .06, eX = headW * .21, er = headW * .065, sub = Object.assign({}, rim, { ol: OLH });
-      if (A.earrings) [-1, 1].forEach(sd => { g.lineWidth = headW * .016; g.strokeStyle = INK; g.beginPath(); g.arc(sd * hw * .99, hy + hh * .3, headW * .03, 0, 7); g.stroke(); g.lineWidth = headW * .009; g.strokeStyle = A.earrings; g.stroke(); });
+      if (A.earrings) [-1, 1].forEach(sd => { g.lineWidth = headW * .024; g.strokeStyle = INK; g.beginPath(); g.arc(sd * hw * 1.0, hy + hh * .42, headW * .05, 0, 7); g.stroke(); g.lineWidth = headW * .013; g.strokeStyle = A.earrings; g.stroke(); g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.arc(sd * hw * 1.0 - headW * .03, hy + hh * .38, headW * .008, 0, 7); g.fill(); });
       if (A.glasses) { const dark = A.glasses === 'shades', gr2 = er * 1.75; g.lineWidth = headW * .014; g.strokeStyle = A.frame || INK;
         [-1, 1].forEach(sd => { g.beginPath(); if (dark) g.ellipse(sd * eX, eyY + er * .3, gr2 * 1.15, gr2 * .85, 0, 0, 7); else g.arc(sd * eX, eyY + er * .2, gr2, 0, 7); g.fillStyle = dark ? 'rgba(20,14,30,.92)' : 'rgba(220,235,255,.25)'; g.fill(); g.stroke();
           g.save(); g.clip(); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = er * .3; g.beginPath(); g.moveTo(sd * eX - gr2 * .6, eyY - gr2 * .2); g.lineTo(sd * eX - gr2 * .1, eyY - gr2 * .7); g.stroke(); g.restore();
@@ -200,12 +202,16 @@
         const cr = new Path2D(); cr.moveTo(-hw * .72, brimY + hh * .02); cr.bezierCurveTo(-hw * .78, top - hh * .25, hw * .78, top - hh * .25, hw * .72, brimY + hh * .02); cr.quadraticCurveTo(0, brimY + hh * .14, -hw * .72, brimY + hh * .02); cr.closePath(); shade(g, cr, A.hatCol || '#e8c050', [-hw, top - hh * .3, hw, brimY], sub);
         g.save(); g.clip(cr); g.fillStyle = A.bandCol || '#d8302e'; g.fillRect(-hw, brimY - hh * .2, hw * 2, hh * .2); g.strokeStyle = 'rgba(120,80,20,.35)'; g.lineWidth = 3; for (let k = -8; k <= 8; k++) { g.beginPath(); g.moveTo(k * hw * .1, top - hh * .3); g.lineTo(k * hw * .1 + 6, brimY); g.stroke(); } g.restore(); g.lineWidth = OLH; g.strokeStyle = INK; g.stroke(cr);
         g.save(); g.clip(br); g.strokeStyle = 'rgba(120,80,20,.3)'; g.lineWidth = 3; for (let k = 1; k < 4; k++) { g.beginPath(); g.ellipse(0, brimY + hh * .05, hw * (.75 + k * .17), hh * (.1 + k * .03), 0, 0, 7); g.stroke(); } g.restore(); }
-      else if (H === 'fur') { const cr = new Path2D(); cr.moveTo(-hw * 1.02, brimY + hh * .05); cr.bezierCurveTo(-hw * 1.1, top - hh * .6, hw * 1.1, top - hh * .6, hw * 1.02, brimY + hh * .05); cr.closePath(); shade(g, cr, hc2, [-hw, top - hh * .6, hw, brimY], sub);
+      else if (H === 'fur') { const cr = new Path2D(); cr.moveTo(-hw * .98, brimY + hh * .05); cr.bezierCurveTo(-hw * 1.08, top - hh * .62, hw * 1.08, top - hh * .62, hw * .98, brimY + hh * .05); cr.closePath(); shade(g, cr, hc2, [-hw, top - hh * .6, hw, brimY], sub);
         if (A.spots) { g.save(); g.clip(cr); g.fillStyle = A.spots; [[-.5, -.2], [.1, -.45], [.55, -.1], [-.1, .1], [-.75, .15], [.75, .25], [.3, -.15]].forEach(([u, v]) => { g.beginPath(); g.ellipse(u * hw, top + v * hh, hw * .13, hh * .1, u, 0, 7); g.fill(); }); g.restore(); g.lineWidth = OLH; g.strokeStyle = INK; g.stroke(cr); }
-        const bd = new Path2D(); for (let k = 0; k <= 10; k++) { const x = -hw * 1.08 + k * hw * .216; bd.moveTo(x + hh * .12, brimY + hh * .05); bd.arc(x, brimY + hh * .05, hh * .12, 0, 7); } shade(g, bd, '#fbfaf6', [-hw, brimY - hh * .15, hw, brimY + hh * .2], sub); }
-      else if (H === 'cap') { const cr = new Path2D(); cr.moveTo(-hw * 1.0, brimY + hh * .1); cr.bezierCurveTo(-hw * 1.05, top - hh * .25, hw * 1.05, top - hh * .25, hw * 1.0, brimY + hh * .1); cr.closePath(); shade(g, cr, hc, [-hw, top - hh * .3, hw, brimY], sub);
-        const vz = new Path2D(); vz.moveTo(-hw * .8, brimY + hh * .08); vz.quadraticCurveTo(0, brimY + hh * .45, hw * .8, brimY + hh * .08); vz.quadraticCurveTo(0, brimY + hh * .2, -hw * .8, brimY + hh * .08); shade(g, vz, mix(hc, -.2), [-hw, brimY, hw, brimY + hh * .45], sub);
-        g.fillStyle = hc2; g.beginPath(); g.arc(0, top - hh * .22, hh * .06, 0, 7); g.fill(); }
+        const fc = A.furCol || '#f4efe6', fy0 = brimY + hh * .02, rim2 = new Path2D(), N = 22; rim2.moveTo(-hw * 1.14, fy0);
+        for (let k = 0; k <= N; k++) { const u = k / N, x = -hw * 1.14 + u * hw * 2.28; rim2.quadraticCurveTo(x - hw * .05, fy0 - hh * (.26 + (k % 2) * .06), x, fy0 - hh * .18); }
+        for (let k = N; k >= 0; k--) { const u = k / N, x = -hw * 1.14 + u * hw * 2.28; rim2.quadraticCurveTo(x + hw * .05, fy0 + hh * (.18 + (k % 2) * .06), x, fy0 + hh * .12); } rim2.closePath();
+        shade(g, rim2, fc, [-hw * 1.1, fy0 - hh * .3, hw * 1.1, fy0 + hh * .24], sub); g.save(); g.clip(rim2); g.strokeStyle = mix(fc, -.22); g.lineWidth = 3; for (let k = 0; k < 40; k++) { const x = -hw * 1.1 + k * hw * .056; g.beginPath(); g.moveTo(x, fy0 - hh * .14); g.lineTo(x + 6, fy0 + hh * .1); g.stroke(); } g.restore(); }
+      else if (H === 'cap') { const cr = new Path2D(); cr.moveTo(-hw * 1.0, brimY + hh * .08); cr.bezierCurveTo(-hw * 1.05, top - hh * .3, hw * 1.05, top - hh * .3, hw * 1.0, brimY + hh * .08); cr.quadraticCurveTo(0, brimY + hh * .02, -hw * 1.0, brimY + hh * .08); shade(g, cr, hc, [-hw, top - hh * .3, hw, brimY], sub);
+        g.save(); g.clip(cr); g.strokeStyle = mix(hc, -.3); g.lineWidth = 4; [-.45, 0, .45].forEach(u => { g.beginPath(); g.moveTo(0, top - hh * .25); g.quadraticCurveTo(u * hw * 1.2, top + hh * .1, u * hw * 1.4, brimY + hh * .1); g.stroke(); }); g.restore(); g.lineWidth = OLH; g.strokeStyle = INK; g.stroke(cr);
+        const vz = new Path2D(); vz.moveTo(-hw * .92, brimY + hh * .06); vz.bezierCurveTo(-hw * .7, brimY + hh * .42, hw * .7, brimY + hh * .42, hw * .92, brimY + hh * .06); vz.quadraticCurveTo(0, brimY + hh * .2, -hw * .92, brimY + hh * .06); shade(g, vz, A.visorCol || mix(hc, -.15), [-hw, brimY, hw, brimY + hh * .42], sub);
+        g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 4; g.beginPath(); g.moveTo(-hw * .6, brimY + hh * .2); g.quadraticCurveTo(0, brimY + hh * .3, hw * .6, brimY + hh * .2); g.stroke(); const bt = new Path2D(); bt.arc(0, top - hh * .26, hh * .055, 0, 7); shade(g, bt, mix(hc, -.15), [-20, top - hh * .3, 20, top - hh * .2], Object.assign({}, sub, { rim: false })); }
       else if (H === 'beanie') { const cr = new Path2D(); cr.moveTo(-hw * 1.03, brimY); cr.bezierCurveTo(-hw * 1.1, top - hh * .55, hw * 1.1, top - hh * .55, hw * 1.03, brimY); cr.closePath(); shade(g, cr, hc, [-hw, top - hh * .5, hw, brimY], sub);
         g.save(); g.clip(cr); g.strokeStyle = mix(hc, -.25); g.lineWidth = 4; for (let k = -6; k <= 6; k++) { g.beginPath(); g.moveTo(k * hw * .16, top - hh * .5); g.lineTo(k * hw * .16, brimY); g.stroke(); } g.restore(); g.lineWidth = OLH; g.strokeStyle = INK; g.stroke(cr);
         const fo = new Path2D(); fo.roundRect(-hw * 1.07, brimY - hh * .12, hw * 2.14, hh * .26, hh * .1); shade(g, fo, mix(hc, -.1), [-hw, brimY - hh * .12, hw, brimY + hh * .14], sub); const pm = new Path2D(); pm.arc(0, top - hh * .5, hh * .17, 0, 7); shade(g, pm, hc2, [-hh * .2, top - hh * .7, hh * .2, top - hh * .3], sub); }
@@ -219,7 +225,54 @@
         g.save(); g.clip(b); g.fillStyle = 'rgba(255,255,255,.55)'; for (let k = 0; k < 9; k++) { g.beginPath(); g.arc(-hw * .8 + (k % 5) * hw * .4, top + (k > 4 ? hh * .1 : -hh * .15), hh * .05, 0, 7); g.fill(); } g.restore(); g.lineWidth = OLH; g.strokeStyle = INK; g.stroke(b);
         const k2 = new Path2D(); k2.moveTo(-hw * 1.0, brimY); k2.lineTo(-hw * 1.35, brimY + hh * .15); k2.lineTo(-hw * 1.25, brimY - hh * .12); k2.closePath(); shade(g, k2, hc, [-hw * 1.4, brimY - hh * .2, -hw, brimY + hh * .2], sub); } }
     if (o.headDetail) o.headDetail(g, { hw, hh, hy, S });
-    g.restore(); g.restore(); }
+    g.restore();
+    // arms (drawn after the head so raised hands can come in front of it)
+    [[-1, P.armL], [1, P.armR]].forEach(([sd, [a, e, hand]]) => { const s0 = [sd * Math.max(sw, cw * .88) * .95, shY + torH * .16], el = pt(s0, sd * a, armLen * .5), wr = pt(el, sd * (a + e), armLen * .5);
+      noodle(g, s0, el, wr, armR * .95, armR * .78, S.skin, ol); const slv = S.sleeve || (OT === 'dress' ? 'short' : OT ? 'long' : 'short'), scol = OT && OT !== 'dress' ? ocol : S.top, wide = OT === 'robe' ? 1.45 : 1;
+      if (slv !== 'none') { const st = slv === 'long' ? .9 : .5, flare = slv === 'long' ? 1.22 : 1.3, nd = noodle(g, s0, el, wr, armR * 1.12, armR * flare * wide, scol, ol, st, 1);
+        // hem band: a darker band just inside the sleeve end, across the sleeve
+        const Lh = nd.L, Rh = nd.R, n = nd.N, k0 = Math.max(0, n - 4), band = new Path2D(); band.moveTo(Lh[k0][0], Lh[k0][1]); for (let k = k0; k <= n; k++) band.lineTo(Lh[k][0], Lh[k][1]); for (let k = n; k >= k0; k--) band.lineTo(Rh[k][0], Rh[k][1]); band.closePath();
+        g.fillStyle = slv === 'long' && O && O.lining ? O.lining : mix(scol, -.22); g.fill(band); g.strokeStyle = INK; g.lineWidth = ol * .6; g.beginPath(); g.moveTo(Lh[k0][0], Lh[k0][1]); g.lineTo(Rh[k0][0], Rh[k0][1]); g.stroke();
+        // fabric folds: two short creases at the bend (long sleeves) or one under the shoulder (short)
+        const cq = (tt) => qb(s0, [2 * el[0] - (s0[0] + wr[0]) / 2, 2 * el[1] - (s0[1] + wr[1]) / 2], wr, tt); g.strokeStyle = mix(scol, -.38); g.lineWidth = ol * .55; g.lineCap = 'round';
+        (slv === 'long' ? [.42, .52] : [.25]).forEach(tt => { const p0 = cq(tt), p1 = cq(tt + .04); g.beginPath(); g.moveTo(p0[0] - armR * .5, p0[1] - armR * .1); g.quadraticCurveTo(p1[0], p1[1] + armR * .15, p0[0] + armR * .45, p0[1] - armR * .2); g.stroke(); }); }
+      const fa = sd * (a + e), fr2 = headW * .12, f = pt(wr, fa, armR * .5);
+      if (hand === 'open' || hand === 'point') { g.save(); g.translate(f[0], f[1]); g.rotate(-fa); g.scale(sd, 1);   // local frame: fingers point +y (along the forearm), thumb toward -x (the body side)
+        const fing = hand === 'point' ? [[0, 1.35]] : [[-.42, .95], [-.14, 1.1], [.14, 1.08], [.42, .92]];
+        fing.forEach(([fx, L]) => { const fp2 = new Path2D(); fp2.roundRect(fx * fr2 - fr2 * .16, fr2 * .2, fr2 * .32, fr2 * L, fr2 * .16); shade(g, fp2, S.skin, [-fr2, 0, fr2, fr2 * 1.5], Object.assign({}, rim, { rim: false, ol: ol * .8 })); });
+        if (hand === 'point') [[-.3, .55], [0, .6], [.3, .55]].forEach(([fx, L]) => { const k2 = new Path2D(); k2.arc(fx * fr2, fr2 * .5, fr2 * .2, 0, 7); shade(g, k2, S.skin, [-fr2, 0, fr2, fr2], Object.assign({}, rim, { rim: false, ol: ol * .8 })); });
+        const pm = new Path2D(); pm.ellipse(0, fr2 * .15, fr2 * .72, fr2 * .62, 0, 0, 7); shade(g, pm, S.skin, [-fr2, -fr2, fr2, fr2], Object.assign({}, rim, { ol: ol * .9 }));
+        const tb = new Path2D(); tb.ellipse(-fr2 * .72, fr2 * .25, fr2 * .2, fr2 * .42, .7, 0, 7); shade(g, tb, S.skin, [-fr2, 0, 0, fr2], Object.assign({}, rim, { rim: false, ol: ol * .8 }));
+        g.strokeStyle = mix(S.skin, -.4); g.lineWidth = fr2 * .06; g.beginPath(); g.arc(0, fr2 * .05, fr2 * .32, .2, 1.9); g.stroke(); g.restore(); }
+      else { const fp = new Path2D(); fp.ellipse(f[0], f[1], fr2, fr2 * 1.05, 0, 0, 7); shade(g, fp, S.skin, [f[0] - fr2, f[1] - fr2, f[0] + fr2, f[1] + fr2], rim);
+      const th = new Path2D(); th.ellipse(f[0] - sd * fr2 * .8, f[1] - fr2 * .2, fr2 * .34, fr2 * .48, -sd * .4, 0, 7); shade(g, th, S.skin, [f[0] - 40, f[1] - 26, f[0] - 10, f[1] + 10], Object.assign({}, rim, { rim: false }));
+      g.strokeStyle = mix(S.skin, -.45); g.lineWidth = fr2 * .07; g.lineCap = 'round'; for (let k = 0; k < 3; k++) { const yy = f[1] - fr2 * .3 + k * fr2 * .3; g.beginPath(); g.moveTo(f[0] + sd * fr2 * .15, yy); g.quadraticCurveTo(f[0] + sd * fr2 * .5, yy + fr2 * .08, f[0] + sd * fr2 * .72, yy - fr2 * .05); g.stroke(); } } });
+    g.restore(); }
+  // ---- performance (his acting, measured frame by frame): key poses snap in ~0.2 s with a small anticipation dip the other way and a ~10% overshoot,
+  // the forearm trails the upper arm (follow-through), poses hold with a gentle bob, lowering is slower (~0.35 s); each new key gives a little hop;
+  // the face swaps on the same beat as the gesture, with a 2-frame squint between big changes; the mouth flaps while talking.
+  const GEST = { idle: { armL: [.14, -.22, 'fist'], armR: [.1, -.16, 'fist'] }, fistUp: { armL: [.14, -.22, 'fist'], armR: [2.8, .1, 'fist'], lean: -.03, tilt: .05 },
+    cheer: { armL: [2.55, .3, 'fist'], armR: [2.55, .3, 'fist'], tilt: 0 }, palm: { armL: [.14, -.22, 'fist'], armR: [.85, 2.05, 'open'], tilt: -.07, lean: .02 },
+    present: { armL: [.14, -.22, 'fist'], armR: [1.45, .1, 'open'], lean: .03, tilt: .06 }, tada: { armL: [1.3, .3, 'open'], armR: [1.3, .3, 'open'], tilt: 0 },
+    point: { armL: [.14, -.22, 'fist'], armR: [1.65, -.1, 'point'], lean: .04, tilt: -.04 }, think: { armL: [.35, -1.3, 'fist'], armR: [.45, 2.45, 'fist'], tilt: .1 },
+    shrug: { armL: [.75, 1.0, 'open'], armR: [.75, 1.0, 'open'], tilt: .12 }, clasp: { armL: [.3, -1.25, 'fist'], armR: [.3, -1.25, 'fist'] },
+    handsHead: { armL: [2.35, 1.45, 'open'], armR: [2.35, 1.45, 'open'], tilt: .05 }, facepalm: { armL: [.14, -.22, 'fist'], armR: [.55, 2.75, 'open'], tilt: .12, lean: -.02 },
+    wave: { armL: [.14, -.22, 'fist'], armR: [2.2, .55, 'open'], tilt: .06 } };
+  const easeO = u => { const c = 1.9; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };   // back-out: ~10% overshoot
+  const curve = (u) => u < .22 ? -.08 * Math.sin(u / .22 * Math.PI) : easeO((u - .22) / .78);           // anticipation dip, then snap with overshoot
+  const lerpArm = (A0, A1, u, ue) => [A0[0] + (A1[0] - A0[0]) * u, A0[1] + (A1[1] - A0[1]) * ue, (u > .3 ? A1 : A0)[2]];
+  // keys: [[t, gesture, face, { talk: [t0, t1], hold }]...]; returns the props for kaelBase2D at time t
+  function kaelPerform(keys, t) { let i = 0; while (i + 1 < keys.length && keys[i + 1][0] <= t) i++; const K = keys[i], Kp = keys[Math.max(0, i - 1)];
+    const G1 = GEST[K[1]] || GEST.idle, G0 = i ? (GEST[Kp[1]] || GEST.idle) : G1, lowering = (G1.armR[0] + G1.armL[0]) < (G0.armR[0] + G0.armL[0]) - .3, D = lowering ? .34 : .22;
+    const dt = t - K[0], u = Math.min(1, Math.max(0, dt / D)), ue = Math.min(1, Math.max(0, (dt - .05) / D)), c = i ? curve(u) : 1, ce = i ? curve(ue) : 1;
+    const pose = { armL: lerpArm(G0.armL, G1.armL, c, ce), armR: lerpArm(G0.armR, G1.armR, c, ce), tilt: (G0.tilt || 0) + ((G1.tilt || 0) - (G0.tilt || 0)) * c + Math.sin(t * 1.7) * .015, lean: (G0.lean || 0) + ((G1.lean || 0) - (G0.lean || 0)) * c };
+    // the hold: a gentle bob and a little arm drift
+    const hold = Math.max(0, dt - D); pose.armL[0] += Math.sin(t * 2.3) * .03; pose.armR[0] += Math.sin(t * 2.3 + 1) * .03;
+    const hop = (i && dt < .3 ? Math.sin(dt / .3 * Math.PI) * 18 : 0) + Math.abs(Math.sin(t * 2.4)) * 3;
+    const prevFace = Kp[2] || 'neutral', face = K[2] || prevFace, swap = i && face !== prevFace && dt < .067 && !['neutral', 'smile'].includes(face) ? 'sleep' : null;
+    const tk = K[3] && K[3].talk, talking = tk && t >= tk[0] && t < tk[1], talk = talking ? Math.max(0, Math.sin((t - tk[0]) * 19)) * (.6 + .4 * Math.sin(t * 5.3)) : 0;
+    return { pose, face: swap || face, hop, talk, blink: (((t * .45 + .7) % 3.4) < .1) && !swap }; }
+  window.kaelPerform = kaelPerform; window.KAEL_GESTURES = Object.keys(GEST);
   // o.halo: a pale sticker border round the whole figure (as on his coat guy in op10)
   function kaelDraw(g, o) { if (!o.halo) return kaelBase2D(g, o); const W = g.canvas.width, H = g.canvas.height, cv = kaelDraw.cv || (kaelDraw.cv = document.createElement('canvas')); cv.width = W; cv.height = H;
     const c = cv.getContext('2d'); c.setTransform(g.getTransform()); kaelBase2D(c, Object.assign({}, o, { halo: null })); c.setTransform(1, 0, 0, 1, 0, 0);
