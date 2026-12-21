@@ -80,8 +80,12 @@
     const P = Object.assign({ armL: [.14, -.22], armR: [.1, -.16], legL: -.05, legR: .07, kneeL: 0, kneeR: .04, tilt: 0, lean: 0 }, o.pose || {});
     g.save(); g.translate(o.x || 0, o.y || 0); g.scale(o.s || 1, o.s || 1); if (o.flip) g.scale(-1, 1);
     // builds (S.build): each sets the leg length, torso length, head size, the torso widths (shoulders sw, chest cw at 30%, belly bw at 62%, hem hw), limb thickness and arm length
-    const BUILDS = { average: [330, 430, 250, .45, .5, .5, .48, 15, 22, 300, 0], slim: [385, 470, 240, .4, .43, .39, .4, 12, 18, 330, 0], chunky: [265, 470, 250, .38, .56, .74, .64, 21, 26, 290, 0],
-      broad: [380, 520, 240, .72, .86, .68, .58, 25, 34, 380, 0], elder: [255, 400, 262, .36, .48, .54, .5, 13, 18, 270, .14], woman: [300, 440, 245, .33, .39, .42, .45, 10, 17, 280, 0], kid: [180, 240, 330, .3, .36, .42, .38, 13, 18, 185, 0] };
+    // measured on his figures: regular adults have heads ~35% of the height, kids/young heroes ~42-46%, only the tall ones (warrior women, suits, giants) ~22-28%;
+    // torsos are full rounded barrels with round shoulders nearly as wide as the head; men's legs are short thick tubes; arms are thick and reach mid-thigh
+    // [legLen, torH, headH, shoulders sw, chest cw, belly bw, hem hw (half-widths as fractions of the head width), legR, armR, armLen, hunch]
+    const BUILDS = { average: [235, 300, 300, .46, .5, .52, .48, 26, 28, 285, 0], hero: [190, 235, 320, .4, .43, .45, .43, 20, 24, 225, 0], slim: [330, 430, 270, .43, .45, .41, .41, 16, 22, 335, 0],
+      chunky: [210, 350, 300, .5, .63, .8, .68, 29, 31, 285, 0], broad: [380, 520, 260, .82, .92, .74, .63, 33, 41, 420, 0], elder: [190, 270, 300, .37, .43, .52, .5, 14, 20, 230, .14],
+      woman: [265, 380, 280, .36, .4, .42, .48, 12, 19, 290, 0], kid: [160, 220, 330, .33, .37, .43, .4, 17, 19, 190, 0] };
     const Bd = BUILDS[S.build || (kid ? 'kid' : 'average')] || BUILDS.average, [legLen, torH0, headH, sw0, cw0, bw0, hw0, legR, armR, armLen, hunch] = Bd;
     const headW = headH * 1.1, torH = torH0 * (1 - hunch * .4), breath = Math.sin(t * 2.2) * 3, belly = (S.belly || 0) * .12;
     const hipY = -legLen, shY = hipY - torH + breath, ol = 8, rim = { rimCol: S.rimCol, ol };
