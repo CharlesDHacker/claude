@@ -12,8 +12,9 @@
   const hex = c => { c = c.replace('#', ''); return [0, 2, 4].map(i => parseInt(c.substr(i, 2), 16)); };
   const mix = (c, k) => { const [r, g, b] = hex(c), t = k > 0 ? 255 : 0, a = Math.abs(k); return `rgb(${Math.round(r + (t - r) * a)},${Math.round(g + (t - g) * a)},${Math.round(b + (t - b) * a)})`; };
   // fill a path softly (light top-left -> dark bottom-right), add a rim light along one edge, then a thin outline
-  function shade(g, path, col, box, o = {}) { const [x0, y0, x1, y1] = box, gr = g.createLinearGradient(x0, y0, x1 + (x1 - x0) * .2, y1);
-    gr.addColorStop(0, mix(col, .16)); gr.addColorStop(.45, col); gr.addColorStop(1, mix(col, -.34)); g.fillStyle = gr; g.fill(path);
+  function shade(g, path, col, box, o = {}) { const [x0, y0, x1, y1] = box, gr = o.cyl ? g.createLinearGradient(x0, 0, x1, 0) : g.createLinearGradient(x0, y0, x1 + (x1 - x0) * .2, y1);
+    if (o.cyl) { gr.addColorStop(0, mix(col, -.28)); gr.addColorStop(.22, mix(col, .02)); gr.addColorStop(.4, mix(col, .1)); gr.addColorStop(.72, col); gr.addColorStop(1, mix(col, -.38)); }
+    else { gr.addColorStop(0, mix(col, .16)); gr.addColorStop(.45, col); gr.addColorStop(1, mix(col, -.34)); } g.fillStyle = gr; g.fill(path);
     if (o.rim !== false) { g.save(); g.clip(path); const rc = o.rimCol || 'rgba(150,200,255,.55)', rg = g.createLinearGradient(x0, 0, x1, 0); rg.addColorStop(0, 'rgba(0,0,0,0)'); rg.addColorStop(.78, 'rgba(0,0,0,0)'); rg.addColorStop(1, rc);
       g.lineWidth = Math.max(6, (x1 - x0) * .14); g.strokeStyle = rg; g.stroke(path); g.restore(); }
     g.lineWidth = o.ol || 6; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke(path); }
@@ -32,17 +33,24 @@
   const FACES = { neutral: { brow: 0, mouth: 'line' }, smile: { brow: .1, mouth: 'smile' }, happy: { eye: 'arc', brow: .2, mouth: 'open' }, serious: { lid: .5, brow: -.5, mouth: 'line' },
     angry: { lid: .6, brow: -.8, mouth: 'grit' }, shock: { eye: 'wide', brow: .7, mouth: 'o' }, sleep: { eye: 'shut', brow: 0, mouth: 'line' }, smug: { lid: .55, brow: -.2, mouth: 'smirk' },
     sad: { lid: .25, brow: .6, mouth: 'frown' }, laugh: { eye: 'squint', brow: .3, mouth: 'open' }, determined: { lid: .3, brow: -.6, mouth: 'grin' }, worry: { brow: .7, mouth: 'wobble' } };
-  function face(g, cx, cy, W, H, name, o) { const F = Object.assign({}, FACES[name] || FACES.neutral), gap = W * .25, ey = cy + H * .05, er = W * .068; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = INK; g.fillStyle = INK;
+  function face(g, cx, cy, W, H, name, o) { const F = Object.assign({}, FACES[name] || FACES.neutral), gap = W * .2, ey = cy + H * .0, er = W * .062; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = INK; g.fillStyle = INK;
     const blink = o.blink || F.eye === 'shut';
     [-1, 1].forEach(sd => { const x = cx + sd * gap; g.fillStyle = INK;
       if (blink) { g.lineWidth = W * .03; g.beginPath(); g.arc(x, ey - er * .5, er * 1.1, .16 * Math.PI, .84 * Math.PI); g.stroke(); }
       else if (F.eye === 'squint') { g.lineWidth = W * .042; g.beginPath(); g.moveTo(x + sd * er * 1.3, ey - er * 1.05); g.lineTo(x - sd * er * 1.0, ey); g.lineTo(x + sd * er * 1.3, ey + er * 1.05); g.stroke(); }
       else if (F.eye === 'arc') { g.lineWidth = W * .032; g.beginPath(); g.arc(x, ey + er * .7, er * 1.15, 1.16 * Math.PI, 1.84 * Math.PI); g.stroke(); }
-      else { const r = F.eye === 'wide' ? er * 1.35 : er; if (F.eye === 'wide') { g.beginPath(); g.ellipse(x, ey, r * 1.25, r * 1.45, 0, 0, 7); g.fillStyle = '#fbfaf6'; g.fill(); g.lineWidth = W * .02; g.stroke(); g.fillStyle = INK; }
-        g.beginPath(); g.ellipse(x, ey, r * .78 * (F.eye === 'wide' ? .7 : 1), r * 1.1 * (F.eye === 'wide' ? .7 : 1), 0, 0, 7); g.fill();
-        g.fillStyle = '#fff'; g.beginPath(); g.arc(x - r * .26, ey - r * .42, r * .32, 0, 7); g.fill(); g.beginPath(); g.arc(x + r * .25, ey + r * .38, r * .12, 0, 7); g.fill(); g.fillStyle = INK;
-        if (F.lid != null) { const lid = F.lid; g.save(); g.beginPath(); g.ellipse(x, ey, r * 1.6, r * 1.6, 0, 0, 7); g.clip(); g.fillStyle = o.skin || '#f2c49a'; g.beginPath(); g.moveTo(x - r * 1.6, ey - r * 1.6); g.lineTo(x + r * 1.6, ey - r * 1.6); g.lineTo(x + r * 1.6, ey - r * 1.1 + lid * r * 1.6 - sd * F.brow * r * .3); g.lineTo(x - r * 1.6, ey - r * 1.1 + lid * r * 1.6 + sd * F.brow * r * .3); g.closePath(); g.fill(); g.restore();
-          g.lineWidth = W * .026; g.beginPath(); g.moveTo(x - r * 1.15, ey - r * 1.1 + lid * r * 1.6 + sd * F.brow * r * .3); g.lineTo(x + r * 1.15, ey - r * 1.1 + lid * r * 1.6 - sd * F.brow * r * .3); g.stroke(); } } });
+      else if (F.eye === 'wide') { const r = er * 1.35; g.beginPath(); g.ellipse(x, ey, r * 1.25, r * 1.45, 0, 0, 7); g.fillStyle = '#fbfaf6'; g.fill(); g.lineWidth = W * .02; g.stroke(); g.fillStyle = INK;
+        g.beginPath(); g.ellipse(x, ey, r * .55, r * .77, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x - r * .2, ey - r * .3, r * .22, 0, 7); g.fill(); }
+      else { // almond eye: a dark round iris with a glint, a thick upper lid that ends in lash flicks at the outer corner, a short lower line
+        const r = er * .9, lid = F.lid ?? .28, tilt = -sd * (F.brow || 0) * .25, lidY = (u) => ey - r * 1.02 + lid * r * 1.3 + u * tilt * r;
+        g.save(); g.beginPath(); g.ellipse(x, ey, r * 1.25, r * 1.02, 0, 0, 7); g.clip();
+        g.fillStyle = '#fbf8f2'; g.fillRect(x - r * 1.4, ey - r * 1.2, r * 2.8, r * 2.4);
+        const ig = g.createRadialGradient(x - r * .2, ey - r * .2, r * .1, x, ey, r * .95); ig.addColorStop(0, o.iris || '#4a2e22'); ig.addColorStop(1, '#140c10'); g.fillStyle = ig; g.beginPath(); g.arc(x + sd * r * .08, ey + r * .08, r * .82, 0, 7); g.fill();
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(x - r * .22, ey - r * .25, r * .24, 0, 7); g.fill();
+        g.fillStyle = o.skin || '#f6d2b4'; g.beginPath(); g.moveTo(x - r * 1.5, ey - r * 1.4); g.lineTo(x + r * 1.5, ey - r * 1.4); g.lineTo(x + r * 1.5, lidY(sd)); g.lineTo(x - r * 1.5, lidY(-sd)); g.closePath(); g.fill(); g.restore();
+        g.lineWidth = W * .03; g.beginPath(); g.moveTo(x - sd * r * 1.25, lidY(-sd) + r * .25); g.quadraticCurveTo(x, lidY(0) - r * .22, x + sd * r * 1.35, lidY(sd) + r * .05); g.stroke();
+        g.lineWidth = W * .02; const lc = o.lashes ? 2 : 1; for (let k = 0; k < lc; k++) { g.beginPath(); g.moveTo(x + sd * r * (1.15 - k * .25), lidY(sd) + r * (.08 + k * .05)); g.lineTo(x + sd * r * (1.6 - k * .2), lidY(sd) - r * (.25 + k * .2)); g.stroke(); }
+        g.lineWidth = W * .012; g.beginPath(); g.moveTo(x + sd * r * .1, ey + r * 1.0); g.quadraticCurveTo(x + sd * r * .7, ey + r * .95, x + sd * r * 1.05, ey + r * .55); g.stroke(); } });
     // thick short brows
     if (F.brow != null) { const b = F.brow, by = ey - er * 2.3; [-1, 1].forEach(sd => { const x = cx + sd * gap; g.beginPath(); g.moveTo(x - sd * er * 1.2, by + (b < 0 ? -b * er * .2 : -b * er * .7)); g.lineTo(x + sd * er * 1.3, by + (b < 0 ? b * er * 1.1 : 0)); g.lineWidth = W * .045; g.stroke(); }); }
     const my = cy + H * .25, mw = W * .085; g.lineWidth = W * .03;
@@ -59,27 +67,27 @@
     else if (F.mouth === 'grin' || F.mouth === 'grit') { const wd = mw * 1.3, ht = mw * .7; g.beginPath(); g.roundRect(cx - wd, my - ht * .5, wd * 2, ht, ht * .45); g.fillStyle = '#fbfaf6'; g.fill(); g.stroke(); g.lineWidth = W * .012; g.beginPath(); g.moveTo(cx - wd * .9, my); g.lineTo(cx + wd * .9, my); g.stroke(); if (F.mouth === 'grit') for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(cx + k * wd * .35, my - ht * .45); g.lineTo(cx + k * wd * .35, my + ht * .45); g.stroke(); } } }
 
   function kaelBase2D(g, o) { const S = Object.assign({ skin: '#f6d2b4', top: '#3a6ac8', bottom: '#2a3048', shoes: '#2a2026', hair: '#2a1e18', hairStyle: 'short', face: 'neutral', rimCol: 'rgba(150,200,255,.55)' }, o), kid = S.kid || 0, t = o.t || 0;
-    const P = Object.assign({ armL: [.1, -.06], armR: [.1, -.06], legL: 0, legR: 0, kneeL: 0, kneeR: 0, tilt: 0, lean: 0 }, o.pose || {});
+    const P = Object.assign({ armL: [.08, -.62], armR: [.1, -.5], legL: 0, legR: 0, kneeL: 0, kneeR: 0, tilt: 0, lean: 0 }, o.pose || {});
     g.save(); g.translate(o.x || 0, o.y || 0); g.scale(o.s || 1, o.s || 1); if (o.flip) g.scale(-1, 1);
-    const legLen = 330 - kid * 140, torH = 300 - kid * 120, headH = 300 + kid * 90, headW = headH * 1.18, torW = 250 - kid * 70, legR = 40 - kid * 8, armR = 32 - kid * 6, armLen = 250 - kid * 90, breath = Math.sin(t * 2.2) * 3;
+    const legLen = 290 - kid * 120, torH = 340 - kid * 130, headH = 300 + kid * 90, headW = headH * 1.18, torW = headW * (.84 - kid * .2), legR = 15 - kid * 2, armR = 27 - kid * 4, armLen = 215 - kid * 70, breath = Math.sin(t * 2.2) * 3;
     const hipY = -legLen, shY = hipY - torH + breath, ol = 8, rim = { rimCol: S.rimCol, ol };
     g.rotate(P.lean); g.fillStyle = 'rgba(10,8,24,.28)'; g.beginPath(); g.ellipse(0, 4, 150, 22, 0, 0, 7); g.fill();
     // legs (behind the torso): one smooth tube each, small round shoes
-    [[-1, P.legL, P.kneeL], [1, P.legR, P.kneeR]].forEach(([sd, a, k]) => { const h = [sd * torW * .24, hipY + 6], kn = pt(h, a, legLen * .5), ft = pt(kn, a - k, legLen * .5 - 30);
+    [[-1, P.legL, P.kneeL], [1, P.legR, P.kneeR]].forEach(([sd, a, k]) => { const h = [sd * torW * .24, hipY + 6], kn = pt(h, a, legLen * .5), ft = pt(kn, a - k, legLen * .5 - 14);
       limb(g, [h, kn, ft], legR, S.bottom, ol);
-      const sh = new Path2D(); sh.ellipse(ft[0] + sd * 12, ft[1] + 12, legR * 1.5, legR * .85, 0, 0, 7); shade(g, sh, S.shoes, [ft[0] - 40, ft[1] - 20, ft[0] + 50, ft[1] + 36], rim); });
-    // torso: a rounded tapered block, wider at the chest
-    const tw = torW / 2, tp = new Path2D(); tp.moveTo(-tw * .86, hipY + 24); tp.bezierCurveTo(-tw * 1.02, hipY - torH * .4, -tw * 1.1, shY + 40, -tw * .82, shY + 6); tp.quadraticCurveTo(0, shY - 16, tw * .82, shY + 6);
-    tp.bezierCurveTo(tw * 1.1, shY + 40, tw * 1.02, hipY - torH * .4, tw * .86, hipY + 24); tp.quadraticCurveTo(0, hipY + 40, -tw * .86, hipY + 24); tp.closePath();
-    // trousers top over the hips, then the shirt
-    const pp = new Path2D(); pp.moveTo(-tw * .9, hipY - 30); pp.lineTo(tw * .9, hipY - 30); pp.lineTo(tw * .92, hipY + 34); pp.quadraticCurveTo(0, hipY + 50, -tw * .92, hipY + 34); pp.closePath(); shade(g, pp, S.bottom, [-tw, hipY - 30, tw, hipY + 50], rim);
-    const sp = new Path2D(); sp.moveTo(-tw * .9, hipY - 6); sp.bezierCurveTo(-tw * 1.02, hipY - torH * .4, -tw * 1.1, shY + 40, -tw * .82, shY + 6); sp.quadraticCurveTo(0, shY - 16, tw * .82, shY + 6); sp.bezierCurveTo(tw * 1.1, shY + 40, tw * 1.02, hipY - torH * .4, tw * .9, hipY - 6); sp.quadraticCurveTo(0, hipY + 8, -tw * .9, hipY - 6); sp.closePath();
-    shade(g, sp, S.top, [-tw, shY, tw, hipY], rim); g.save(); g.clip(sp); const hs = g.createRadialGradient(0, shY - 10, 10, 0, shY - 10, tw * 1.1); hs.addColorStop(0, 'rgba(20,10,40,.35)'); hs.addColorStop(1, 'rgba(20,10,40,0)'); g.fillStyle = hs; g.fillRect(-tw * 1.2, shY - 30, tw * 2.4, torH * .6); g.restore(); if (o.detail) o.detail(g, { tw, shY, hipY, torH, kid, S });
+      const sh = new Path2D(); sh.ellipse(ft[0] + sd * 8, ft[1] + 10, legR * 2.3, legR * 1.3, 0, 0, 7); shade(g, sh, S.shoes, [ft[0] - 40, ft[1] - 20, ft[0] + 50, ft[1] + 36], rim); });
+    // torso: a tall straight column with rounded shoulders, a little narrower at the hem
+    const tw = torW / 2, col = (y0, y1, k0, k1) => { const p = new Path2D(); p.moveTo(-tw * k1, y1); p.lineTo(-tw * k0 * .98, y0 + tw * .5); p.quadraticCurveTo(-tw * k0, y0, -tw * k0 * .45, y0 - 4); p.quadraticCurveTo(0, y0 - 10, tw * k0 * .45, y0 - 4);
+      p.quadraticCurveTo(tw * k0, y0, tw * k0 * .98, y0 + tw * .5); p.lineTo(tw * k1, y1); p.quadraticCurveTo(0, y1 + 14, -tw * k1, y1); p.closePath(); return p; };
+    const pp = new Path2D(); pp.moveTo(-tw * .9, hipY - 30); pp.lineTo(tw * .9, hipY - 30); pp.lineTo(tw * .9, hipY + 30); pp.quadraticCurveTo(0, hipY + 44, -tw * .9, hipY + 30); pp.closePath(); shade(g, pp, S.bottom, [-tw, hipY - 30, tw, hipY + 44], Object.assign({ cyl: 1 }, rim));
+    const sp = col(shY, hipY, 1, .93);
+    shade(g, sp, S.top, [-tw, shY, tw, hipY], Object.assign({ cyl: 1 }, rim)); g.save(); g.clip(sp); const hs = g.createRadialGradient(0, shY - 10, 10, 0, shY - 10, tw * 1.1); hs.addColorStop(0, 'rgba(20,10,40,.35)'); hs.addColorStop(1, 'rgba(20,10,40,0)'); g.fillStyle = hs; g.fillRect(-tw * 1.2, shY - 30, tw * 2.4, torH * .6); g.restore(); if (o.detail) o.detail(g, { tw, shY, hipY, torH, kid, S });
     // arms: one smooth tube each (sleeve to the elbow), round mitten fists with a thumb
     [[-1, P.armL], [1, P.armR]].forEach(([sd, [a, e]]) => { const s0 = [sd * tw * .84, shY + armR * 1.1], el = pt(s0, sd * a, armLen * .52), wr = pt(el, sd * (a + e), armLen * .48);
       limb(g, [s0, el, wr], armR * .88, S.skin, ol); const sl = [el[0] + (wr[0] - el[0]) * .12, el[1] + (wr[1] - el[1]) * .12]; limb(g, [s0, el, sl], armR, S.top, ol);
-      const f = pt(wr, sd * (a + e), armR * .5), fr2 = armR * 1.2, fp = new Path2D(); fp.arc(f[0], f[1], fr2, 0, 7); shade(g, fp, S.skin, [f[0] - fr2, f[1] - fr2, f[0] + fr2, f[1] + fr2], rim);
-      const th = new Path2D(); th.ellipse(f[0] - sd * fr2 * .78, f[1] - fr2 * .25, fr2 * .36, fr2 * .5, -sd * .4, 0, 7); shade(g, th, S.skin, [f[0] - 40, f[1] - 26, f[0] - 10, f[1] + 10], Object.assign({}, rim, { rim: false })); });
+      const f = pt(wr, sd * (a + e), armR * .7), fr2 = headW * .125, fp = new Path2D(); fp.arc(f[0], f[1], fr2, 0, 7); shade(g, fp, S.skin, [f[0] - fr2, f[1] - fr2, f[0] + fr2, f[1] + fr2], rim);
+      const th = new Path2D(); th.ellipse(f[0] - sd * fr2 * .78, f[1] - fr2 * .25, fr2 * .36, fr2 * .5, -sd * .4, 0, 7); shade(g, th, S.skin, [f[0] - 40, f[1] - 26, f[0] - 10, f[1] + 10], Object.assign({}, rim, { rim: false }));
+      g.strokeStyle = mix(S.skin, -.45); g.lineWidth = fr2 * .07; g.lineCap = 'round'; for (let k = 0; k < 3; k++) { const yy = f[1] - fr2 * .3 + k * fr2 * .3; g.beginPath(); g.moveTo(f[0] + sd * fr2 * .15, yy); g.quadraticCurveTo(f[0] + sd * fr2 * .5, yy + fr2 * .08, f[0] + sd * fr2 * .72, yy - fr2 * .05); g.stroke(); } });
     // head: a wide dumpling (widest low down, broad soft chin, a flatter top), sitting on the shoulders with no neck
     g.save(); const hcY = shY - headH * .4; g.translate(0, shY + 6); g.rotate(P.tilt); g.translate(0, -(shY + 6)); const hw = headW / 2, hh = headH / 2, hy = hcY, OLH = headW * .024;
     const hp = new Path2D(); hp.moveTo(0, hy - hh); hp.bezierCurveTo(hw * .56, hy - hh, hw, hy - hh * .56, hw, hy + hh * .02); hp.bezierCurveTo(hw, hy + hh * .66, hw * .66, hy + hh, 0, hy + hh);
@@ -90,7 +98,7 @@
       { const ao = g.createRadialGradient(-hw * .1, hy - hh * .05, hw * .55, 0, hy, hw * 1.08); ao.addColorStop(0, 'rgba(40,10,30,0)'); ao.addColorStop(1, 'rgba(40,10,30,.3)'); g.fillStyle = ao; g.fillRect(-hw * 1.2, hy - hh * 1.2, hw * 2.4, hh * 2.4); }
       if (S.blush) { g.fillStyle = 'rgba(240,120,130,.28)'; [-1, 1].forEach(sd => { g.beginPath(); g.ellipse(sd * hw * .58, hy + hh * .38, hw * .16, hh * .08, 0, 0, 7); g.fill(); }); } g.restore();
       g.lineWidth = OLH; g.strokeStyle = INK; g.stroke(hp); }
-    face(g, 0, hy + hh * .1, headW, headH, S.face, { skin: S.skin, blink: o.blink ?? (((t * .45 + .7) % 3.4) < .1), talk: o.talk || 0 });
+    face(g, 0, hy + hh * .1, headW, headH, S.face, { skin: S.skin, iris: S.iris, lashes: S.lashes, blink: o.blink ?? (((t * .45 + .7) % 3.4) < .1), talk: o.talk || 0 });
     // hair: one cap over the top ~40% of the head, overhanging its outline a little; fringe 'straight' | 'zigzag' | 'lobes'; it casts a soft dark band on the forehead
     if (S.hairStyle !== 'none') { const fr = hy - hh * (S.kidFringe ?? .2), ow = 1.06, fringe = S.fringe || (S.hairStyle === 'spiky' ? 'zigzag' : 'lobes');
       const cap = new Path2D(); cap.moveTo(-hw * ow, fr + hh * .1);
