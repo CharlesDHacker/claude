@@ -3,10 +3,13 @@
 const g = c.getContext('2d'), q = new URLSearchParams(location.search), view = q.get('view') || 'one';
 const bg = g.createLinearGradient(0, 0, 0, 1920); bg.addColorStop(0, '#0e1636'); bg.addColorStop(1, '#2e3e86'); g.fillStyle = bg; g.fillRect(0, 0, 1080, 1920);
 g.fillStyle = '#3a4a8a'; g.fillRect(0, 1500, 1080, 420);
-if (view === 'one') kaelBase2D(g, { x: 540, y: 1560, s: 1.2, t: 0, blink: false });
-else { const L = [{ x: 200, y: 1250, s: .62 }, { x: 540, y: 1250, s: .62, top: '#d83a3a', bottom: '#3a5aa8', hairStyle: 'spiky', face: 'smug', pose: { armR: [2.6, .9], tilt: -.06 } },
-  { x: 870, y: 1250, s: .62, top: '#f2f0ea', bottom: '#2a2a34', skin: '#c88e6a', hair: '#3a2a22', hairStyle: 'buns', face: 'serious', pose: { armL: [.55, -2.2], armR: [.55, -2.2] } },
-  { x: 300, y: 1800, s: .62, kid: 1, top: '#2a8a5a', bottom: '#5a4a3a', face: 'happy', pose: { armL: [2.5, .3], armR: [2.5, .3] } }, { x: 760, y: 1800, s: .62, kid: 1, top: '#f2c83a', bottom: '#2a3a7a', hair: '#e8a03a', face: 'shock', hairStyle: 'spiky' }];
-  L.forEach(o => kaelBase2D(g, Object.assign({ t: 0, blink: false }, o))); }
+const B = { t: 0, blink: false, halo: 'rgba(225,220,255,.9)' };
+if (view === 'one') kaelDraw(g, Object.assign({}, B, { x: 540, y: 1560, s: 1.2 }));
+else if (view === 'heads') { const L = [{ face: 'laugh', hairStyle: 'spiky', fringe: 'strands', top: '#d83a3a' }, { face: 'serious', fringe: 'straight', hair: '#3a2a22', skin: '#c88e6a', top: '#2a3060' }, { face: 'shock', hair: '#e8a03a', fringe: 'zigzag', hairStyle: 'spiky' }, { face: 'determined', fringe: 'strands', top: '#2a8a5a' }];
+  const i0 = +(q.get('p') || 0); L.slice(i0, i0 + 2).forEach((o, i) => kaelDraw(g, Object.assign({}, B, { x: 270 + i * 540, y: 2350, s: 1.75 }, o))); }
+else { const L = [{ x: 200, y: 1280, s: .62, face: 'smile', fringe: 'strands' }, { x: 540, y: 1280, s: .62, top: '#d83a3a', bottom: '#3a5aa8', hairStyle: 'spiky', fringe: 'strands', face: 'laugh', pose: { armR: [2.6, .9], tilt: -.06 } },
+  { x: 870, y: 1280, s: .62, top: '#2a3060', bottom: '#2a2a34', skin: '#c88e6a', hair: '#3a2a22', hairStyle: 'buns', fringe: 'straight', face: 'serious', pose: { armL: [.55, -2.2], armR: [.55, -2.2] } },
+  { x: 300, y: 1830, s: .62, kid: 1, top: '#2a8a5a', bottom: '#5a4a3a', face: 'happy', pose: { armL: [2.5, .3], armR: [2.5, .3] } }, { x: 760, y: 1830, s: .62, kid: 1, top: '#f2c83a', bottom: '#2a3a7a', hair: '#e8a03a', face: 'shock', hairStyle: 'spiky' }];
+  L.forEach(o => kaelDraw(g, Object.assign({}, B, o))); }
 window.__done = 1;
 </script></body></html>
