@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block;width:540px;height:960px}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas><script src="kael2d.js"></script><script>
+const g = c.getContext('2d'), q = new URLSearchParams(location.search), view = q.get('view') || 'one';
+const bg = g.createLinearGradient(0, 0, 0, 1920); bg.addColorStop(0, '#0e1636'); bg.addColorStop(1, '#2e3e86'); g.fillStyle = bg; g.fillRect(0, 0, 1080, 1920);
+g.fillStyle = '#3a4a8a'; g.fillRect(0, 1500, 1080, 420);
+if (view === 'one') kaelBase2D(g, { x: 540, y: 1560, s: 1.2, t: 0, blink: false });
+else { const L = [{ x: 200, y: 1250, s: .62 }, { x: 540, y: 1250, s: .62, top: '#d83a3a', bottom: '#3a5aa8', hairStyle: 'spiky', face: 'smug', pose: { armR: [2.6, .9], tilt: -.06 } },
+  { x: 870, y: 1250, s: .62, top: '#f2f0ea', bottom: '#2a2a34', skin: '#c88e6a', hair: '#3a2a22', hairStyle: 'buns', face: 'serious', pose: { armL: [.55, -2.2], armR: [.55, -2.2] } },
+  { x: 300, y: 1800, s: .62, kid: 1, top: '#2a8a5a', bottom: '#5a4a3a', face: 'happy', pose: { armL: [2.5, .3], armR: [2.5, .3] } }, { x: 760, y: 1800, s: .62, kid: 1, top: '#f2c83a', bottom: '#2a3a7a', hair: '#e8a03a', face: 'shock', hairStyle: 'spiky' }];
+  L.forEach(o => kaelBase2D(g, Object.assign({ t: 0, blink: false }, o))); }
+window.__done = 1;
+</script></body></html>
