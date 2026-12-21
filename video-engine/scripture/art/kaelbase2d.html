@@ -28,7 +28,7 @@ else if (view === 'clothes') { const L = [{ build: 'slim', outfit: { type: 'suit
   { build: 'woman', outfit: { type: 'dress', col: '#e85a8a', len: .45, pat: 'dots' }, top: '#e85a8a', bottom: '#f2c8a0', hair: '#e8a03a', fringe: 'strands', lashes: 1, face: 'smile' },
   { build: 'kid', outfit: { type: 'coat', col: '#d83a3a', len: .3, open: 1 }, top: '#f4f0e8', bottom: '#3a5aa8', face: 'laugh', hairStyle: 'spiky', fringe: 'strands' }];
   L.forEach((o, i) => kaelDraw(g, Object.assign({}, B, { x: 150 + (i % 4) * 260, y: i < 4 ? 900 : 1800, s: .62 }, o))); }
-else { const L = [{ x: 200, y: 1280, s: .62, face: 'smile', fringe: 'strands' }, { x: 540, y: 1280, s: .62, top: '#d83a3a', bottom: '#3a5aa8', hairStyle: 'spiky', fringe: 'strands', face: 'laugh', pose: { armL: [.22, -.45], armR: [2.5, .7], tilt: -.06 } },
+else if (!['magma', 'fx', 'anim'].includes(view)) { const L = [{ x: 200, y: 1280, s: .62, face: 'smile', fringe: 'strands' }, { x: 540, y: 1280, s: .62, top: '#d83a3a', bottom: '#3a5aa8', hairStyle: 'spiky', fringe: 'strands', face: 'laugh', pose: { armL: [.22, -.45], armR: [2.5, .7], tilt: -.06 } },
   { x: 870, y: 1280, s: .62, top: '#2a3060', bottom: '#2a2a34', skin: '#c88e6a', hair: '#3a2a22', hairStyle: 'buns', fringe: 'straight', face: 'serious', lashes: 1, belly: 1, pose: { armL: [.3, -.9], armR: [.2, -.3], legL: -.06, legR: .1, kneeR: .15 } },
   { x: 300, y: 1830, s: .62, kid: 1, top: '#2a8a5a', bottom: '#5a4a3a', face: 'happy', pose: { armL: [2.5, .3], armR: [2.5, .3] } }, { x: 760, y: 1830, s: .62, kid: 1, top: '#f2c83a', bottom: '#2a3a7a', hair: '#e8a03a', face: 'shock', hairStyle: 'spiky' }];
   L.forEach(o => kaelDraw(g, Object.assign({}, B, o))); }
@@ -38,6 +38,10 @@ if (view === 'anim') { const look = { build: 'average', top: '#3a6ac8', bottom: 
   window.__draw = (t) => { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = bg; g.fillRect(0, 0, 1080, 1920); g.fillStyle = '#3a4a8a'; g.fillRect(0, 1500, 1080, 420);
     const P = kaelPerform(keys, t); kaelDraw(g, Object.assign({}, B, look, { x: 540, y: 1600, s: 1.25, t, pose: P.pose, face: P.face, hop: P.hop, talk: P.talk, blink: P.blink })); };
   window.__draw(0); }
+if (view === 'magma') { const M = { dims: [330, 470, 275, .72, .8, .7, .62, 32, 38, 385, 0], skin: '#e8b68c', hair: '#1a1214', hairStyle: 'none', face: q.get('face') || 'angry',
+    outfit: { type: 'suit', col: '#8a1e2a', shirt: '#c8302e', shirtPat: 'flowers', flower: '#f2a03a', buttons: '#e8c050' }, bottom: '#7a1a26', shoes: '#2a1a1a',
+    acc: { hat: 'navyCap', hatCol2: '#f6f4ee', stripe: '#2a4aa8', beard: '#1a1214', beardType: 'goatee', sideburns: '#1a1214', burn: 'rgba(150,60,50,.35)', rose: '#f2a0b0', capeFront: '#f4f0e6', capeLen: .7, epaulettes: '#e8b64a' }, lava: q.get('lava') === '1' };
+  const P = { armL: [.16, -.25, 'fist'], armR: [.12, -.2, 'fist'] }; kaelDraw(g, Object.assign({}, B, M, { x: 540, y: 1780, s: .92, t: .3, pose: P })); }
 if (view === 'fx') { const look = { build: 'average', top: '#3a6ac8', bottom: '#2a3048', fringe: 'strands', hair: '#2a1e18', acc: { belt: '#4a3020', scarf: '#d8302e' } };
   const keys = [[0, 'idle', 'neutral', { talk: [.3, 1.0] }], [1.0, 'palm', 'smug', { talk: [1.1, 2.1] }], [2.2, 'fistUp', 'shock'], [3.0, 'cheer', 'laugh'], [4.0, 'present', 'smile', { talk: [4.1, 5.1] }],
     [5.2, 'think', 'serious'], [6.2, 'shrug', 'worry', { talk: [6.3, 7.0] }], [7.2, 'handsHead', 'laugh'], [8.2, 'idle', 'smile']];
