@@ -27,13 +27,24 @@
     g.lineCap = 'round'; g.lineJoin = 'round'; path(); g.lineWidth = 2 * r + 2 * ol; g.strokeStyle = INK; g.stroke(); path(); g.lineWidth = 2 * r; g.strokeStyle = col; g.stroke();
     g.save(); g.translate(r * .4, r * .1); path(); g.lineWidth = r * .7; g.strokeStyle = mix(col, -.2); g.globalAlpha = .55; g.filter = `blur(${r * .15}px)`; g.stroke(); g.restore(); g.filter = 'none';
     g.save(); g.translate(-r * .4, -r * .05); path(); g.lineWidth = r * .5; g.strokeStyle = mix(col, .1); g.globalAlpha = .35; g.filter = `blur(${r * .12}px)`; g.stroke(); g.restore(); g.filter = 'none'; }
+  const qb = (a, c, b, t) => [(1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1]];
+  // a soft noodle limb from a through the joint j to b (no hard elbow): radius r0 at a tapering to r1 at b; t1 < 1 draws only the first part (a sleeve)
+  function noodle(g, a, j, b, r0, r1, col, ol, t1 = 1) { const c = [2 * j[0] - (a[0] + b[0]) / 2, 2 * j[1] - (a[1] + b[1]) / 2], N = 28, L = [], R = [], C = [];
+    for (let i = 0; i <= N; i++) { const t = t1 * i / N, p = qb(a, c, b, t), q = qb(a, c, b, Math.min(1, t + .01)), p0 = qb(a, c, b, Math.max(0, t - .01)), dx = q[0] - p0[0], dy = q[1] - p0[1], d = Math.hypot(dx, dy) || 1, r = r0 + (r1 - r0) * t;
+      L.push([p[0] - dy / d * r, p[1] + dx / d * r]); R.push([p[0] + dy / d * r, p[1] - dx / d * r]); C.push(p); }
+    const e0 = C[0], e1 = C[N], pa = new Path2D(); pa.moveTo(L[0][0], L[0][1]); L.forEach(([x, y]) => pa.lineTo(x, y));
+    const ang1 = Math.atan2(L[N][1] - e1[1], L[N][0] - e1[0]), rr1 = Math.hypot(L[N][0] - e1[0], L[N][1] - e1[1]); pa.arc(e1[0], e1[1], rr1, ang1, ang1 + Math.PI, true);
+    R.slice().reverse().forEach(([x, y]) => pa.lineTo(x, y)); const ang0 = Math.atan2(R[0][1] - e0[1], R[0][0] - e0[0]), rr0 = Math.hypot(R[0][0] - e0[0], R[0][1] - e0[1]); pa.arc(e0[0], e0[1], rr0, ang0, ang0 + Math.PI, true); pa.closePath();
+    const mx = (L[N >> 1][0] + R[N >> 1][0]) / 2, gr = g.createLinearGradient(L[N >> 1][0], L[N >> 1][1], R[N >> 1][0], R[N >> 1][1]); const lx = L[N >> 1][0] < R[N >> 1][0];
+    gr.addColorStop(0, mix(col, lx ? .08 : -.3)); gr.addColorStop(.45, col); gr.addColorStop(1, mix(col, lx ? -.3 : .08)); g.fillStyle = gr; g.fill(pa);
+    g.lineWidth = ol; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke(pa); return { path: pa, end: e1, c }; }
   const pt = (o, ang, len) => [o[0] + Math.sin(ang) * len, o[1] + Math.cos(ang) * len];   // angle 0 = straight down
   // the face: drawn in head units (W wide, H tall) centred at (cx, cy)
   // faces at main-character size: bigger dark eyes with a strong glint, thick short brows, expressive mouths (teeth + tongue)
   const FACES = { neutral: { brow: 0, mouth: 'line' }, smile: { brow: .1, mouth: 'smile' }, happy: { eye: 'arc', brow: .2, mouth: 'open' }, serious: { lid: .5, brow: -.5, mouth: 'line' },
     angry: { lid: .6, brow: -.8, mouth: 'grit' }, shock: { eye: 'wide', brow: .7, mouth: 'o' }, sleep: { eye: 'shut', brow: 0, mouth: 'line' }, smug: { lid: .55, brow: -.2, mouth: 'smirk' },
     sad: { lid: .25, brow: .6, mouth: 'frown' }, laugh: { eye: 'squint', brow: .3, mouth: 'open' }, determined: { lid: .3, brow: -.6, mouth: 'grin' }, worry: { brow: .7, mouth: 'wobble' } };
-  function face(g, cx, cy, W, H, name, o) { const F = Object.assign({}, FACES[name] || FACES.neutral), gap = W * .2, ey = cy + H * .0, er = W * .062; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = INK; g.fillStyle = INK;
+  function face(g, cx, cy, W, H, name, o) { const F = Object.assign({}, FACES[name] || FACES.neutral), gap = W * .21, ey = cy + H * .06, er = W * .065; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = INK; g.fillStyle = INK;
     const blink = o.blink || F.eye === 'shut';
     [-1, 1].forEach(sd => { const x = cx + sd * gap; g.fillStyle = INK;
       if (blink) { g.lineWidth = W * .03; g.beginPath(); g.arc(x, ey - er * .5, er * 1.1, .16 * Math.PI, .84 * Math.PI); g.stroke(); }
@@ -41,19 +52,17 @@
       else if (F.eye === 'arc') { g.lineWidth = W * .032; g.beginPath(); g.arc(x, ey + er * .7, er * 1.15, 1.16 * Math.PI, 1.84 * Math.PI); g.stroke(); }
       else if (F.eye === 'wide') { const r = er * 1.35; g.beginPath(); g.ellipse(x, ey, r * 1.25, r * 1.45, 0, 0, 7); g.fillStyle = '#fbfaf6'; g.fill(); g.lineWidth = W * .02; g.stroke(); g.fillStyle = INK;
         g.beginPath(); g.ellipse(x, ey, r * .55, r * .77, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x - r * .2, ey - r * .3, r * .22, 0, 7); g.fill(); }
-      else { // almond eye: a dark round iris with a glint, a thick upper lid that ends in lash flicks at the outer corner, a short lower line
-        const r = er * .9, lid = F.lid ?? .28, tilt = -sd * (F.brow || 0) * .25, lidY = (u) => ey - r * 1.02 + lid * r * 1.3 + u * tilt * r;
-        g.save(); g.beginPath(); g.ellipse(x, ey, r * 1.25, r * 1.02, 0, 0, 7); g.clip();
-        g.fillStyle = '#fbf8f2'; g.fillRect(x - r * 1.4, ey - r * 1.2, r * 2.8, r * 2.4);
-        const ig = g.createRadialGradient(x - r * .2, ey - r * .2, r * .1, x, ey, r * .95); ig.addColorStop(0, o.iris || '#4a2e22'); ig.addColorStop(1, '#140c10'); g.fillStyle = ig; g.beginPath(); g.arc(x + sd * r * .08, ey + r * .08, r * .82, 0, 7); g.fill();
-        g.fillStyle = '#fff'; g.beginPath(); g.arc(x - r * .22, ey - r * .25, r * .24, 0, 7); g.fill();
-        g.fillStyle = o.skin || '#f6d2b4'; g.beginPath(); g.moveTo(x - r * 1.5, ey - r * 1.4); g.lineTo(x + r * 1.5, ey - r * 1.4); g.lineTo(x + r * 1.5, lidY(sd)); g.lineTo(x - r * 1.5, lidY(-sd)); g.closePath(); g.fill(); g.restore();
-        g.lineWidth = W * .03; g.beginPath(); g.moveTo(x - sd * r * 1.25, lidY(-sd) + r * .25); g.quadraticCurveTo(x, lidY(0) - r * .22, x + sd * r * 1.35, lidY(sd) + r * .05); g.stroke();
-        g.lineWidth = W * .02; const lc = o.lashes ? 2 : 1; for (let k = 0; k < lc; k++) { g.beginPath(); g.moveTo(x + sd * r * (1.15 - k * .25), lidY(sd) + r * (.08 + k * .05)); g.lineTo(x + sd * r * (1.6 - k * .2), lidY(sd) - r * (.25 + k * .2)); g.stroke(); }
-        g.lineWidth = W * .012; g.beginPath(); g.moveTo(x + sd * r * .1, ey + r * 1.0); g.quadraticCurveTo(x + sd * r * .7, ey + r * .95, x + sd * r * 1.05, ey + r * .55); g.stroke(); } });
+      else { // his main-character eye: a thick dark upper lid arc, a dark iris half-disc hanging under it, a tiny glint, a hint of white at the corners
+        const r = er, lid = F.lid ?? .15, tilt = -sd * (F.brow || 0) * .3, ly = ey - r * .15 + lid * r * .8;
+        g.save(); g.beginPath(); g.moveTo(x - r * 1.25, ly + tilt * -sd * r * .2); g.quadraticCurveTo(x, ly - r * .5, x + r * 1.25, ly + tilt * sd * r * .2); g.quadraticCurveTo(x + r * .4, ey + r * 1.15, x - r * .1, ey + r * 1.1); g.quadraticCurveTo(x - r * .9, ey + r * .95, x - r * 1.25, ly); g.closePath();
+        g.fillStyle = '#f4efe6'; g.fill(); g.clip(); const ig = g.createRadialGradient(x, ly + r * .2, r * .1, x, ly + r * .3, r * 1.0); ig.addColorStop(0, o.iris || '#3a2218'); ig.addColorStop(1, '#100a0c'); g.fillStyle = ig;
+        g.beginPath(); g.arc(x + sd * r * .05, ly + r * .05, r * .92, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x - r * .25, ly + r * .45, r * .17, 0, 7); g.fill(); g.restore();
+        g.lineWidth = W * .045; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - r * 1.35, ly + r * .12 + tilt * -sd * r * .2); g.quadraticCurveTo(x, ly - r * .62, x + r * 1.4, ly + r * .05 + tilt * sd * r * .2); g.stroke();
+        if (o.lashes) { g.lineWidth = W * .022; [[1.25, -.15, 1.75, -.55], [1.0, -.35, 1.4, -.8]].forEach(([a1, b1, a2, b2]) => { g.beginPath(); g.moveTo(x + sd * r * a1, ly + r * b1); g.lineTo(x + sd * r * a2, ly + r * b2); g.stroke(); }); }
+        g.lineWidth = W * .012; g.beginPath(); g.moveTo(x - sd * r * .2, ey + r * 1.12); g.quadraticCurveTo(x + sd * r * .6, ey + r * 1.15, x + sd * r * 1.05, ey + r * .7); g.stroke(); } });
     // thick short brows
     if (F.brow != null) { const b = F.brow, by = ey - er * 2.3; [-1, 1].forEach(sd => { const x = cx + sd * gap; g.beginPath(); g.moveTo(x - sd * er * 1.2, by + (b < 0 ? -b * er * .2 : -b * er * .7)); g.lineTo(x + sd * er * 1.3, by + (b < 0 ? b * er * 1.1 : 0)); g.lineWidth = W * .045; g.stroke(); }); }
-    const my = cy + H * .25, mw = W * .085; g.lineWidth = W * .03;
+    const my = cy + H * .29, mw = W * .085; g.lineWidth = W * .03;
     const openM = (wd, ht) => { g.beginPath(); g.moveTo(cx - wd, my - ht * .2); g.lineTo(cx + wd, my - ht * .2); g.bezierCurveTo(cx + wd * 1.0, my + ht * .55, cx + wd * .6, my + ht, cx, my + ht); g.bezierCurveTo(cx - wd * .6, my + ht, cx - wd * 1.0, my + ht * .55, cx - wd, my - ht * .2); g.closePath();
       g.fillStyle = '#4a1420'; g.fill(); g.save(); g.clip(); g.fillStyle = '#fbfaf6'; g.fillRect(cx - wd, my - ht * .3, wd * 2, ht * .36); g.fillStyle = '#e8606a'; g.beginPath(); g.ellipse(cx, my + ht * .9, wd * .62, ht * .42, 0, 0, 7); g.fill(); g.restore(); g.stroke(); };
     if (o.talk > .15 && !['open', 'o', 'grin'].includes(F.mouth)) { openM(mw * .9, H * .06 * o.talk + H * .02); return; }
@@ -67,26 +76,30 @@
     else if (F.mouth === 'grin' || F.mouth === 'grit') { const wd = mw * 1.3, ht = mw * .7; g.beginPath(); g.roundRect(cx - wd, my - ht * .5, wd * 2, ht, ht * .45); g.fillStyle = '#fbfaf6'; g.fill(); g.stroke(); g.lineWidth = W * .012; g.beginPath(); g.moveTo(cx - wd * .9, my); g.lineTo(cx + wd * .9, my); g.stroke(); if (F.mouth === 'grit') for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(cx + k * wd * .35, my - ht * .45); g.lineTo(cx + k * wd * .35, my + ht * .45); g.stroke(); } } }
 
   function kaelBase2D(g, o) { const S = Object.assign({ skin: '#f6d2b4', top: '#3a6ac8', bottom: '#2a3048', shoes: '#2a2026', hair: '#2a1e18', hairStyle: 'short', face: 'neutral', rimCol: 'rgba(150,200,255,.55)' }, o), kid = S.kid || 0, t = o.t || 0;
-    const P = Object.assign({ armL: [.08, -.62], armR: [.1, -.5], legL: 0, legR: 0, kneeL: 0, kneeR: 0, tilt: 0, lean: 0 }, o.pose || {});
+    const P = Object.assign({ armL: [.22, -.45], armR: [.18, -.35], legL: -.05, legR: .07, kneeL: 0, kneeR: .04, tilt: 0, lean: 0 }, o.pose || {});
     g.save(); g.translate(o.x || 0, o.y || 0); g.scale(o.s || 1, o.s || 1); if (o.flip) g.scale(-1, 1);
-    const legLen = 290 - kid * 120, torH = 340 - kid * 130, headH = 300 + kid * 90, headW = headH * 1.18, torW = headW * (.84 - kid * .2), legR = 15 - kid * 2, armR = 27 - kid * 4, armLen = 215 - kid * 70, breath = Math.sin(t * 2.2) * 3;
+    const legLen = 290 - kid * 120, torH = 340 - kid * 130, headH = 300 + kid * 90, headW = headH * 1.18, torW = headW * (.84 - kid * .2), legR = 17 - kid * 2, armR = 24 - kid * 4, armLen = 230 - kid * 75, breath = Math.sin(t * 2.2) * 3;
     const hipY = -legLen, shY = hipY - torH + breath, ol = 8, rim = { rimCol: S.rimCol, ol };
     g.rotate(P.lean); g.fillStyle = 'rgba(10,8,24,.28)'; g.beginPath(); g.ellipse(0, 4, 150, 22, 0, 0, 7); g.fill();
-    // legs (behind the torso): one smooth tube each, small round shoes
-    [[-1, P.legL, P.kneeL], [1, P.legR, P.kneeR]].forEach(([sd, a, k]) => { const h = [sd * torW * .24, hipY + 6], kn = pt(h, a, legLen * .5), ft = pt(kn, a - k, legLen * .5 - 14);
-      limb(g, [h, kn, ft], legR, S.bottom, ol);
-      const sh = new Path2D(); sh.ellipse(ft[0] + sd * 8, ft[1] + 10, legR * 2.3, legR * 1.3, 0, 0, 7); shade(g, sh, S.shoes, [ft[0] - 40, ft[1] - 20, ft[0] + 50, ft[1] + 36], rim); });
-    // torso: a tall straight column with rounded shoulders, a little narrower at the hem
-    const tw = torW / 2, col = (y0, y1, k0, k1) => { const p = new Path2D(); p.moveTo(-tw * k1, y1); p.lineTo(-tw * k0 * .98, y0 + tw * .5); p.quadraticCurveTo(-tw * k0, y0, -tw * k0 * .45, y0 - 4); p.quadraticCurveTo(0, y0 - 10, tw * k0 * .45, y0 - 4);
-      p.quadraticCurveTo(tw * k0, y0, tw * k0 * .98, y0 + tw * .5); p.lineTo(tw * k1, y1); p.quadraticCurveTo(0, y1 + 14, -tw * k1, y1); p.closePath(); return p; };
-    const pp = new Path2D(); pp.moveTo(-tw * .9, hipY - 30); pp.lineTo(tw * .9, hipY - 30); pp.lineTo(tw * .9, hipY + 30); pp.quadraticCurveTo(0, hipY + 44, -tw * .9, hipY + 30); pp.closePath(); shade(g, pp, S.bottom, [-tw, hipY - 30, tw, hipY + 44], Object.assign({ cyl: 1 }, rim));
-    const sp = col(shY, hipY, 1, .93);
-    shade(g, sp, S.top, [-tw, shY, tw, hipY], Object.assign({ cyl: 1 }, rim)); g.save(); g.clip(sp); const hs = g.createRadialGradient(0, shY - 10, 10, 0, shY - 10, tw * 1.1); hs.addColorStop(0, 'rgba(20,10,40,.35)'); hs.addColorStop(1, 'rgba(20,10,40,0)'); g.fillStyle = hs; g.fillRect(-tw * 1.2, shY - 30, tw * 2.4, torH * .6); g.restore(); if (o.detail) o.detail(g, { tw, shY, hipY, torH, kid, S });
-    // arms: one smooth tube each (sleeve to the elbow), round mitten fists with a thumb
-    [[-1, P.armL], [1, P.armR]].forEach(([sd, [a, e]]) => { const s0 = [sd * tw * .84, shY + armR * 1.1], el = pt(s0, sd * a, armLen * .52), wr = pt(el, sd * (a + e), armLen * .48);
-      limb(g, [s0, el, wr], armR * .88, S.skin, ol); const sl = [el[0] + (wr[0] - el[0]) * .12, el[1] + (wr[1] - el[1]) * .12]; limb(g, [s0, el, sl], armR, S.top, ol);
-      const f = pt(wr, sd * (a + e), armR * .7), fr2 = headW * .125, fp = new Path2D(); fp.arc(f[0], f[1], fr2, 0, 7); shade(g, fp, S.skin, [f[0] - fr2, f[1] - fr2, f[0] + fr2, f[1] + fr2], rim);
-      const th = new Path2D(); th.ellipse(f[0] - sd * fr2 * .78, f[1] - fr2 * .25, fr2 * .36, fr2 * .5, -sd * .4, 0, 7); shade(g, th, S.skin, [f[0] - 40, f[1] - 26, f[0] - 10, f[1] + 10], Object.assign({}, rim, { rim: false }));
+    const bw = headW * (.46 + (S.belly || 0) * .12 - kid * .08), sw = headW * (.3 - kid * .05), sway = Math.sin(t * 1.6) * 4;
+    // legs (behind the torso): thin soft noodles with a little curve, small rounded feet
+    [[-1, P.legL, P.kneeL], [1, P.legR, P.kneeR]].forEach(([sd, a, k]) => { const h = [sd * bw * .36, hipY], ftp = pt(h, a + sd * .04, legLen - 16), kn = [(h[0] + ftp[0]) / 2 + sd * (6 + k * 60), (h[1] + ftp[1]) / 2 - k * 20];
+      const ft = k ? pt(kn, a - k, legLen * .5 - 8) : ftp; noodle(g, h, kn, ft, legR * 1.15, legR * .85, S.bottom, ol);
+      const sh = new Path2D(); sh.ellipse(ft[0] + sd * 10, ft[1] + 8, legR * 2.0, legR * 1.15, sd * .08, 0, 7); shade(g, sh, S.shoes, [ft[0] - 40, ft[1] - 20, ft[0] + 50, ft[1] + 36], rim); });
+    // torso: a soft bean: narrow sloping shoulders right under the head, widening to a rounded belly, a round bottom
+    const bot = hipY + 24, mid = shY + torH * .62, tp = new Path2D(); tp.moveTo(0, shY - 8); tp.bezierCurveTo(sw * .7, shY - 8, sw, shY + 6, sw * 1.05 + sway * .2, shY + torH * .18);
+    tp.bezierCurveTo(bw * .98, shY + torH * .34, bw * 1.02, mid, bw * .95, mid + torH * .14); tp.bezierCurveTo(bw * .86, bot + 6, bw * .45, bot + 14, 0, bot + 14);
+    tp.bezierCurveTo(-bw * .45, bot + 14, -bw * .86, bot + 6, -bw * .95, mid + torH * .14); tp.bezierCurveTo(-bw * 1.02, mid, -bw * .98, shY + torH * .34, -sw * 1.05 + sway * .2, shY + torH * .18);
+    tp.bezierCurveTo(-sw, shY + 6, -sw * .7, shY - 8, 0, shY - 8); tp.closePath();
+    shade(g, tp, S.top, [-bw, shY, bw, bot], Object.assign({ cyl: 1 }, rim));
+    g.save(); g.clip(tp); if (S.bottom !== S.top) { const pb = new Path2D(); pb.rect(-bw * 1.2, hipY - 18, bw * 2.4, 80); const gb = g.createLinearGradient(-bw, 0, bw, 0); gb.addColorStop(0, mix(S.bottom, -.28)); gb.addColorStop(.35, mix(S.bottom, .08)); gb.addColorStop(1, mix(S.bottom, -.38)); g.fillStyle = gb; g.fill(pb); g.strokeStyle = INK; g.lineWidth = ol * .7; g.beginPath(); g.moveTo(-bw * 1.2, hipY - 18); g.quadraticCurveTo(0, hipY - 10, bw * 1.2, hipY - 18); g.stroke(); }
+      const hs = g.createRadialGradient(0, shY - 10, 10, 0, shY - 10, bw * 1.0); hs.addColorStop(0, 'rgba(20,10,40,.38)'); hs.addColorStop(1, 'rgba(20,10,40,0)'); g.fillStyle = hs; g.fillRect(-bw * 1.2, shY - 30, bw * 2.4, torH * .6); g.restore();
+    g.lineWidth = ol; g.strokeStyle = INK; g.stroke(tp); const tw = bw; if (o.detail) o.detail(g, { tw: bw, sw, shY, hipY, torH, kid, S });
+    // arms: soft noodles from the sloping shoulders, sleeve over the upper part, big round fists with finger creases
+    [[-1, P.armL], [1, P.armR]].forEach(([sd, [a, e]]) => { const s0 = [sd * sw * .9, shY + torH * .16], el = pt(s0, sd * a, armLen * .5), wr = pt(el, sd * (a + e), armLen * .5);
+      noodle(g, s0, el, wr, armR * .95, armR * .78, S.skin, ol); noodle(g, s0, el, wr, armR * 1.08, armR * 1.0, S.top, ol, .55);
+      const f = pt(wr, sd * (a + e) * .6, armR * .5), fr2 = headW * .12, fp = new Path2D(); fp.ellipse(f[0], f[1], fr2, fr2 * 1.05, 0, 0, 7); shade(g, fp, S.skin, [f[0] - fr2, f[1] - fr2, f[0] + fr2, f[1] + fr2], rim);
+      const th = new Path2D(); th.ellipse(f[0] - sd * fr2 * .8, f[1] - fr2 * .2, fr2 * .34, fr2 * .48, -sd * .4, 0, 7); shade(g, th, S.skin, [f[0] - 40, f[1] - 26, f[0] - 10, f[1] + 10], Object.assign({}, rim, { rim: false }));
       g.strokeStyle = mix(S.skin, -.45); g.lineWidth = fr2 * .07; g.lineCap = 'round'; for (let k = 0; k < 3; k++) { const yy = f[1] - fr2 * .3 + k * fr2 * .3; g.beginPath(); g.moveTo(f[0] + sd * fr2 * .15, yy); g.quadraticCurveTo(f[0] + sd * fr2 * .5, yy + fr2 * .08, f[0] + sd * fr2 * .72, yy - fr2 * .05); g.stroke(); } });
     // head: a wide dumpling (widest low down, broad soft chin, a flatter top), sitting on the shoulders with no neck
     g.save(); const hcY = shY - headH * .4; g.translate(0, shY + 6); g.rotate(P.tilt); g.translate(0, -(shY + 6)); const hw = headW / 2, hh = headH / 2, hy = hcY, OLH = headW * .024;
@@ -100,7 +113,7 @@
       g.lineWidth = OLH; g.strokeStyle = INK; g.stroke(hp); }
     face(g, 0, hy + hh * .1, headW, headH, S.face, { skin: S.skin, iris: S.iris, lashes: S.lashes, blink: o.blink ?? (((t * .45 + .7) % 3.4) < .1), talk: o.talk || 0 });
     // hair: one cap over the top ~40% of the head, overhanging its outline a little; fringe 'straight' | 'zigzag' | 'lobes'; it casts a soft dark band on the forehead
-    if (S.hairStyle !== 'none') { const fr = hy - hh * (S.kidFringe ?? .2), ow = 1.06, fringe = S.fringe || (S.hairStyle === 'spiky' ? 'zigzag' : 'lobes');
+    if (S.hairStyle !== 'none') { const fr = hy - hh * (S.kidFringe ?? .36), ow = 1.06, fringe = S.fringe || (S.hairStyle === 'spiky' ? 'zigzag' : 'lobes');
       const cap = new Path2D(); cap.moveTo(-hw * ow, fr + hh * .1);
       if (S.hairStyle === 'spiky') { const N = 9; for (let i = 0; i <= N; i++) { const a = Math.PI * (1.08 + i * .84 / N), rr = (i % 2 ? 1.3 : 1.04) * (i === 0 || i === N ? .98 : 1), sk = (i % 2 ? (i < N / 2 ? -.12 : .12) : 0);
           cap.lineTo(Math.cos(a + sk) * hw * rr * 1.02, hy - hh * .1 + Math.sin(a + sk) * hh * rr * 1.0); } cap.lineTo(hw * ow, fr + hh * .1); }
