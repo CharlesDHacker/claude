@@ -253,9 +253,9 @@
   // the face swaps on the same beat as the gesture, with a 2-frame squint between big changes; the mouth flaps while talking.
   const GEST = { idle: { armL: [.14, -.22, 'fist'], armR: [.1, -.16, 'fist'] }, fistUp: { armL: [.14, -.22, 'fist'], armR: [2.8, .1, 'fist'], lean: -.03, tilt: .05 },
     cheer: { armL: [2.55, .3, 'fist'], armR: [2.55, .3, 'fist'], tilt: 0 }, palm: { armL: [.14, -.22, 'fist'], armR: [.85, 2.05, 'open'], tilt: -.07, lean: .02 },
-    present: { armL: [.14, -.22, 'fist'], armR: [1.45, .1, 'open'], lean: .03, tilt: .06 }, tada: { armL: [1.3, .3, 'open'], armR: [1.3, .3, 'open'], tilt: 0 },
+    present: { armL: [.14, -.22, 'fist'], armR: [1.2, .45, 'open'], lean: .03, tilt: .06 }, tada: { armL: [1.3, .3, 'open'], armR: [1.3, .3, 'open'], tilt: 0 },
     point: { armL: [.14, -.22, 'fist'], armR: [1.65, -.1, 'point'], lean: .04, tilt: -.04 }, think: { armL: [.35, -1.3, 'fist'], armR: [.45, 2.45, 'fist'], tilt: .1 },
-    shrug: { armL: [.75, 1.0, 'open'], armR: [.75, 1.0, 'open'], tilt: .12 }, clasp: { armL: [.3, -1.25, 'fist'], armR: [.3, -1.25, 'fist'] },
+    shrug: { armL: [.55, 1.55, 'open'], armR: [.55, 1.55, 'open'], tilt: .12 }, clasp: { armL: [.3, -1.25, 'fist'], armR: [.3, -1.25, 'fist'] },
     handsHead: { armL: [2.35, 1.45, 'open'], armR: [2.35, 1.45, 'open'], tilt: .05 }, facepalm: { armL: [.14, -.22, 'fist'], armR: [.55, 2.75, 'open'], tilt: .12, lean: -.02 },
     wave: { armL: [.14, -.22, 'fist'], armR: [2.2, .55, 'open'], tilt: .06 } };
   const easeO = u => { const c = 1.9; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };   // back-out: ~10% overshoot

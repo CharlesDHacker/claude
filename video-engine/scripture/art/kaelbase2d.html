@@ -32,5 +32,11 @@ else { const L = [{ x: 200, y: 1280, s: .62, face: 'smile', fringe: 'strands' },
   { x: 870, y: 1280, s: .62, top: '#2a3060', bottom: '#2a2a34', skin: '#c88e6a', hair: '#3a2a22', hairStyle: 'buns', fringe: 'straight', face: 'serious', lashes: 1, belly: 1, pose: { armL: [.3, -.9], armR: [.2, -.3], legL: -.06, legR: .1, kneeR: .15 } },
   { x: 300, y: 1830, s: .62, kid: 1, top: '#2a8a5a', bottom: '#5a4a3a', face: 'happy', pose: { armL: [2.5, .3], armR: [2.5, .3] } }, { x: 760, y: 1830, s: .62, kid: 1, top: '#f2c83a', bottom: '#2a3a7a', hair: '#e8a03a', face: 'shock', hairStyle: 'spiky' }];
   L.forEach(o => kaelDraw(g, Object.assign({}, B, o))); }
+if (view === 'anim') { const look = { build: 'average', top: '#3a6ac8', bottom: '#2a3048', fringe: 'strands', hair: '#2a1e18', acc: { belt: '#4a3020' } };
+  const keys = [[0, 'idle', 'neutral', { talk: [.2, 1.0] }], [1.0, 'palm', 'smug', { talk: [1.1, 2.1] }], [2.2, 'fistUp', 'shock'], [3.0, 'cheer', 'laugh'], [4.0, 'present', 'smile', { talk: [4.1, 5.1] }],
+    [5.2, 'think', 'serious'], [6.2, 'shrug', 'worry', { talk: [6.3, 7.0] }], [7.2, 'handsHead', 'laugh'], [8.2, 'idle', 'smile']];
+  window.__draw = (t) => { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = bg; g.fillRect(0, 0, 1080, 1920); g.fillStyle = '#3a4a8a'; g.fillRect(0, 1500, 1080, 420);
+    const P = kaelPerform(keys, t); kaelDraw(g, Object.assign({}, B, look, { x: 540, y: 1600, s: 1.25, t, pose: P.pose, face: P.face, hop: P.hop, talk: P.talk, blink: P.blink })); };
+  window.__draw(0); }
 window.__done = 1;
 </script></body></html>
