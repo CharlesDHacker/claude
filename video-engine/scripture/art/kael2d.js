@@ -9,7 +9,7 @@
 // Use: kaelBase2D(g, { x, y (feet), s (scale; 1 = 1000 px tall), skin, top, bottom, shoes, hair, hairStyle, kid, face, pose... })
 (function () {
   const INK = '#1c1626';
-  const hex = c => { c = c.replace('#', ''); return [0, 2, 4].map(i => parseInt(c.substr(i, 2), 16)); };
+  const hex = c => { if (c.startsWith('rgb')) return c.match(/[\d.]+/g).slice(0, 3).map(Number); c = c.replace('#', ''); if (c.length === 3) c = c.split('').map(h => h + h).join(''); return [0, 2, 4].map(i => parseInt(c.substr(i, 2), 16)); };
   const mix = (c, k) => { const [r, g, b] = hex(c), t = k > 0 ? 255 : 0, a = Math.abs(k); return `rgb(${Math.round(r + (t - r) * a)},${Math.round(g + (t - g) * a)},${Math.round(b + (t - b) * a)})`; };
   // fill a path softly (light top-left -> dark bottom-right), add a rim light along one edge, then a thin outline
   function shade(g, path, col, box, o = {}) { const [x0, y0, x1, y1] = box, gr = o.cyl ? g.createLinearGradient(x0, 0, x1, 0) : g.createLinearGradient(x0, y0, x1 + (x1 - x0) * .2, y1);
@@ -86,6 +86,13 @@
     const hipY = -legLen, shY = hipY - torH + breath, ol = 8, rim = { rimCol: S.rimCol, ol };
     g.rotate(P.lean); g.fillStyle = 'rgba(10,8,24,.28)'; g.beginPath(); g.ellipse(0, 4, headW * .48, 22, 0, 0, 7); g.fill();
     const sw = headW * sw0, cw = headW * cw0, bw = headW * (bw0 + belly), hwd = headW * hw0, sway = Math.sin(t * 1.6) * 4;
+    // ---- outfit (S.outfit = { type: 'coat' | 'suit' | 'dress' | 'robe', col, lining, len (hem, as a fraction of the leg), open, tie, shirt, sash, pat, pat2, buttons })
+    const O = S.outfit || null, OT = O && O.type, ocol = O && (O.col || S.top), hemY = (fr) => hipY + legLen * fr, c30y = shY + torH * .3, midY = shY + torH * .62, botY = hipY + 24;
+    const panel = (path, col, box, extra) => { shade(g, path, col, box, Object.assign({ cyl: 1 }, rim, extra || {})); if (O && O.pat) { g.save(); g.clip(path); g.fillStyle = O.pat2 || 'rgba(255,255,255,.22)';
+        const st = headW * .07; for (let y = box[1]; y < box[3]; y += st) for (let x = box[0] + ((y / st) % 2) * st / 2; x < box[2]; x += st) { g.beginPath(); if (O.pat === 'stripes') g.rect(x, box[1], st * .18, box[3] - box[1]); else g.arc(x, y, st * .12, 0, 7); g.fill(); } g.restore(); g.lineWidth = ol; g.strokeStyle = INK; g.stroke(path); } };
+    if (OT === 'coat' || OT === 'robe') { const hy2 = hemY(O.len ?? (OT === 'robe' ? .92 : .72)), fl = headW * (OT === 'robe' ? .1 : .16), bk = new Path2D();
+      bk.moveTo(-sw, shY + 6); bk.bezierCurveTo(-cw * 1.1, c30y, -bw * 1.1, midY, -(Math.max(hwd, bw) * 1.05 + fl), hy2); bk.quadraticCurveTo(0, hy2 + 14, Math.max(hwd, bw) * 1.05 + fl, hy2); bk.bezierCurveTo(bw * 1.1, midY, cw * 1.1, c30y, sw, shY + 6); bk.closePath();
+      shade(g, bk, mix(ocol, -.25), [-bw - fl, shY, bw + fl, hy2], Object.assign({ cyl: 1 }, rim)); }
     // legs (behind the torso): thin soft noodles with a little curve, small rounded feet
     [[-1, P.legL, P.kneeL], [1, P.legR, P.kneeR]].forEach(([sd, a, k]) => { const h = [sd * Math.min(bw, hwd) * .4, hipY], ftp = pt(h, a + sd * .04, legLen - 16), kn = [(h[0] + ftp[0]) / 2 + sd * (6 + k * 60), (h[1] + ftp[1]) / 2 - k * 20];
       const ft = k ? pt(kn, a - k, legLen * .5 - 8) : ftp; noodle(g, h, kn, ft, legR * 1.15, legR * .85, S.bottom, ol);
@@ -99,10 +106,32 @@
     const tW = Math.max(bw, cw, hwd); shade(g, tp, S.top, [-tW, shY, tW, bot], Object.assign({ cyl: 1 }, rim));
     g.save(); g.clip(tp); if (S.bottom !== S.top) { const pb = new Path2D(); pb.rect(-bw * 1.2, hipY - 18, bw * 2.4, 80); const gb = g.createLinearGradient(-bw, 0, bw, 0); gb.addColorStop(0, mix(S.bottom, -.28)); gb.addColorStop(.35, mix(S.bottom, .08)); gb.addColorStop(1, mix(S.bottom, -.38)); g.fillStyle = gb; g.fill(pb); g.strokeStyle = INK; g.lineWidth = ol * .7; g.beginPath(); g.moveTo(-bw * 1.2, hipY - 18); g.quadraticCurveTo(0, hipY - 10, bw * 1.2, hipY - 18); g.stroke(); }
       const hs = g.createRadialGradient(0, shY - 10, 10, 0, shY - 10, bw * 1.0); hs.addColorStop(0, 'rgba(20,10,40,.38)'); hs.addColorStop(1, 'rgba(20,10,40,0)'); g.fillStyle = hs; g.fillRect(-bw * 1.2, shY - 30, bw * 2.4, torH * .6); g.restore();
-    g.lineWidth = ol; g.strokeStyle = INK; g.stroke(tp); const tw = bw; if (o.detail) o.detail(g, { tw: bw, sw, shY, hipY, torH, kid, S });
+    g.lineWidth = ol; g.strokeStyle = INK; g.stroke(tp); const tw = bw;
+    if (OT === 'dress') { const wy = midY - torH * .08, hy2 = hemY(O.len ?? .55), fl = headW * .12, sk = new Path2D(); sk.moveTo(-bw * .9, wy); sk.bezierCurveTo(-bw * 1.05, wy + 40, -(hwd + fl) * 1.05, hy2 - 60, -(hwd + fl), hy2);
+      for (let k = 0; k <= 6; k++) sk.quadraticCurveTo(-(hwd + fl) + (k + .5) * (hwd + fl) * 2 / 7, hy2 + 14, -(hwd + fl) + (k + 1) * (hwd + fl) * 2 / 7, hy2); sk.bezierCurveTo((hwd + fl) * 1.05, hy2 - 60, bw * 1.05, wy + 40, bw * .9, wy); sk.quadraticCurveTo(0, wy + 10, -bw * .9, wy); sk.closePath();
+      panel(sk, ocol, [-(hwd + fl), wy, hwd + fl, hy2]); g.save(); g.clip(sk); g.strokeStyle = mix(ocol, -.3); g.lineWidth = 5; [-.5, 0, .5].forEach(u => { g.beginPath(); g.moveTo(u * bw * .5, wy + 30); g.quadraticCurveTo(u * (hwd + fl) * .7, (wy + hy2) / 2, u * (hwd + fl) * .9, hy2); g.stroke(); }); g.restore();
+      if (O.sash) { const sb = new Path2D(); sb.moveTo(-bw * .95, wy - 14); sb.quadraticCurveTo(0, wy - 4, bw * .95, wy - 14); sb.lineTo(bw * .93, wy + 12); sb.quadraticCurveTo(0, wy + 22, -bw * .93, wy + 12); sb.closePath(); shade(g, sb, O.sash, [-bw, wy - 14, bw, wy + 22], rim); } }
+    if (OT === 'coat' || OT === 'suit' || OT === 'robe') { const suit = OT === 'suit', robe = OT === 'robe', hy2 = suit ? botY + 30 : hemY(O.len ?? (robe ? .92 : .72)), fl = suit ? 0 : headW * (robe ? .1 : .16), op = O.open ?? (suit || robe ? 0 : .5);
+      // what shows in the opening: a shirt (and a tie) for a suit, the top colour for a coat
+      if (suit) { const vs = new Path2D(); vs.moveTo(-sw * .45, shY - 2); vs.lineTo(sw * .45, shY - 2); vs.lineTo(0, midY - torH * .05); vs.closePath(); g.fillStyle = O.shirt || '#f4f2ee'; g.fill(vs);
+        const tie = new Path2D(); tie.moveTo(-headW * .035, shY + 6); tie.lineTo(headW * .035, shY + 6); tie.lineTo(headW * .05, midY - torH * .12); tie.lineTo(0, midY - torH * .05); tie.lineTo(-headW * .05, midY - torH * .12); tie.closePath(); if (O.tie) shade(g, tie, O.tie, [-30, shY, 30, midY], Object.assign({}, rim, { rim: false })); }
+      (robe ? [1, -1] : [-1, 1]).forEach(k => { const fp = new Path2D(), x = v => k * v, inner = suit ? 0 : robe ? -bw * .3 : headW * .08 * op;
+        fp.moveTo(x(sw * .3), shY - 4); fp.bezierCurveTo(x(sw * .8), shY - 6, x(sw * 1.02), shY + 2, x(Math.max(sw, cw * .9) * 1.04), shY + torH * .14);
+        fp.bezierCurveTo(x(cw * 1.08), c30y, x(bw * 1.08), midY - torH * .1, x(bw * 1.08), midY + torH * .1); fp.bezierCurveTo(x(Math.max(hwd, bw) * 1.08 + fl * .4), (midY + hy2) / 2, x(Math.max(hwd, bw) * 1.04 + fl), hy2 - 30, x(Math.max(hwd, bw) * 1.02 + fl), hy2);
+        fp.quadraticCurveTo(x((Math.max(hwd, bw) + fl) * .5), hy2 + 10, x(inner), hy2 + (suit ? 6 : 0));
+        if (suit) { fp.lineTo(0, midY - torH * .05); } else fp.bezierCurveTo(x(inner), midY, x(inner + (robe ? 0 : headW * .04)), c30y, x(robe ? -sw * .15 : sw * .2), shY + 4);
+        fp.closePath(); panel(fp, ocol, [-bw - fl, shY, bw + fl, hy2]);
+        // lapels: a folded triangle in the lining colour
+        if (!robe) { const lp = new Path2D(); lp.moveTo(x(sw * .32), shY - 2); lp.lineTo(x(cw * .62), c30y - torH * .02); lp.lineTo(x(suit ? headW * .09 : inner + headW * .03), midY - torH * (suit ? .1 : .2)); lp.closePath(); shade(g, lp, O.lining || mix(ocol, -.22), [x(sw * .3) - 40, shY, x(cw * .6) + 40, midY], Object.assign({}, rim, { rim: false })); } });
+      if (robe) { const rp = new Path2D(); rp.moveTo(sw * .5, shY - 2); rp.bezierCurveTo(cw * .4, c30y, -bw * .2, midY - torH * .05, -bw * .5, midY + torH * .05); g.lineWidth = ol; g.strokeStyle = INK; g.stroke(rp);
+        if (O.sash) { const wy = midY, sb = new Path2D(); sb.moveTo(-bw * 1.06, wy - 22); sb.quadraticCurveTo(0, wy - 8, bw * 1.06, wy - 22); sb.lineTo(bw * 1.04, wy + 18); sb.quadraticCurveTo(0, wy + 32, -bw * 1.04, wy + 18); sb.closePath(); shade(g, sb, O.sash, [-bw, wy - 22, bw, wy + 32], rim); } }
+      if (suit || O.buttons) { g.fillStyle = O.buttons || mix(ocol, -.45); [0, 1].forEach(i => { g.beginPath(); g.arc(suit ? 0 : -headW * .08 * op - 14, midY + torH * (.02 + i * .15), headW * .018, 0, 7); g.fill(); }); } }
+    if (o.detail) o.detail(g, { tw: bw, sw, shY, hipY, torH, kid, S });
     // arms: soft noodles from the sloping shoulders, sleeve over the upper part, big round fists with finger creases
     [[-1, P.armL], [1, P.armR]].forEach(([sd, [a, e]]) => { const s0 = [sd * Math.max(sw, cw * .88) * .95, shY + torH * .16], el = pt(s0, sd * a, armLen * .5), wr = pt(el, sd * (a + e), armLen * .5);
-      noodle(g, s0, el, wr, armR * .95, armR * .78, S.skin, ol); noodle(g, s0, el, wr, armR * 1.08, armR * 1.0, S.top, ol, .55);
+      noodle(g, s0, el, wr, armR * .95, armR * .78, S.skin, ol); const slv = S.sleeve || (OT === 'dress' ? 'short' : OT ? 'long' : 'short'), scol = OT && OT !== 'dress' ? ocol : S.top, wide = OT === 'robe' ? 1.45 : 1;
+      if (slv !== 'none') { const st = slv === 'long' ? .92 : .55; noodle(g, s0, el, wr, armR * 1.1, armR * (slv === 'long' ? 1.05 : 1.0) * wide, scol, ol, st);
+        if (slv === 'long' && O && !wide !== 1) { const cq = qb(s0, [2 * el[0] - (s0[0] + wr[0]) / 2, 2 * el[1] - (s0[1] + wr[1]) / 2], wr, st), cf = new Path2D(); cf.ellipse(cq[0], cq[1], armR * 1.1 * wide, armR * .45, 0, 0, 7); shade(g, cf, O.lining || mix(scol, -.2), [cq[0] - 40, cq[1] - 15, cq[0] + 40, cq[1] + 15], Object.assign({}, rim, { rim: false })); } }
       const f = pt(wr, sd * (a + e) * .6, armR * .5), fr2 = headW * .12, fp = new Path2D(); fp.ellipse(f[0], f[1], fr2, fr2 * 1.05, 0, 0, 7); shade(g, fp, S.skin, [f[0] - fr2, f[1] - fr2, f[0] + fr2, f[1] + fr2], rim);
       const th = new Path2D(); th.ellipse(f[0] - sd * fr2 * .8, f[1] - fr2 * .2, fr2 * .34, fr2 * .48, -sd * .4, 0, 7); shade(g, th, S.skin, [f[0] - 40, f[1] - 26, f[0] - 10, f[1] + 10], Object.assign({}, rim, { rim: false }));
       g.strokeStyle = mix(S.skin, -.45); g.lineWidth = fr2 * .07; g.lineCap = 'round'; for (let k = 0; k < 3; k++) { const yy = f[1] - fr2 * .3 + k * fr2 * .3; g.beginPath(); g.moveTo(f[0] + sd * fr2 * .15, yy); g.quadraticCurveTo(f[0] + sd * fr2 * .5, yy + fr2 * .08, f[0] + sd * fr2 * .72, yy - fr2 * .05); g.stroke(); } });
