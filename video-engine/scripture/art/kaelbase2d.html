@@ -40,8 +40,8 @@ if (view === 'anim') { const look = { build: 'average', top: '#3a6ac8', bottom: 
   window.__draw(0); }
 if (view === 'magma') { const M = { skin: '#e8b68c', hair: '#1a1214', hairStyle: 'none', face: q.get('face') || 'angry',
     outfit: { type: 'suit', col: '#8a1e2a', shirt: '#c8302e', shirtPat: 'flowers', flower: '#f2a03a', buttons: '#e8c050' }, bottom: '#7a1a26', shoes: '#2a1a1a',
-    acc: { hat: 'navyCap', hatCol2: '#f6f4ee', stripe: '#2a4aa8', beard: '#1a1214', beardType: 'goatee', sideburns: '#1a1214', burn: 'rgba(150,60,50,.35)', rose: '#f2a0b0', capeFront: '#f4f0e6', capeLen: .7, epaulettes: '#e8b64a' }, lava: q.get('lava') === '1' };
-  const P = { armL: [.16, -.25, 'fist'], armR: [.12, -.2, 'fist'] }; kaelDraw(g, Object.assign({}, B, M, { x: 540, y: 1700, s: 1.25, t: .3, pose: P })); }
+    acc: { hat: 'navyCap', hatCol2: '#f6f4ee', stripe: '#2a4aa8', beard: '#1a1214', beardType: 'goatee', stubble: 1, rugged: 1, sideburns: '#1a1214', burn: 'rgba(150,60,50,.4)', rose: '#f2a0b0', capeFront: '#f4f0e6', capeLen: .7, epaulettes: '#e8b64a' }, lava: q.get('lava') === '1' };
+  const P = { armL: [.16, -.25, 'fist'], armR: [.12, -.2, 'fist'] }; const zoom = q.get('zoom') === '1'; kaelDraw(g, Object.assign({}, B, M, { x: 540, y: zoom ? 2700 : 1700, s: zoom ? 2.4 : 1.25, t: .3, pose: P })); }
 if (view === 'same') { const L = [{ top: '#3a6ac8', bottom: '#2a3048', fringe: 'strands' }, { outfit: { type: 'coat', col: '#2a3a8a', lining: '#e8d26a' }, top: '#f2c83a', bottom: '#e8dcc0', face: 'smug', hair: '#3a2a22', acc: { hat: 'fur', hatCol2: '#8a5a3a' } },
     { outfit: { type: 'suit', col: '#1e2230', tie: '#1e1e26' }, bottom: '#1e2230', face: 'smug', hair: '#e8c050', fringe: 'strands' }, { outfit: { type: 'dress', col: '#8a2ad0', len: .7 }, top: '#8a2ad0', skin: '#e8b48c', hair: '#5a3418', fringe: 'straight', lashes: 1, face: 'serious' },
     { acc: { hat: 'straw', bandCol: '#2a6ac8' }, top: '#5aa84a', bottom: '#8a6a44', face: 'laugh', hair: '#8a4a22' }, { huge: 1, outfit: { type: 'robe', col: '#3a2a4a', sash: '#c8a040' }, face: 'angry', hairStyle: 'spiky', skin: '#e0b090' }];
