@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block;width:540px;height:960px}</style></head><body>
-<canvas id="c" width="1080" height="1920"></canvas><script src="kael2d.js"></script><script>
+<style>@font-face{font-family:Anton;src:url(../fonts/anton-latin-400-normal.woff2)}</style><canvas id="c" width="1080" height="1920"></canvas><script src="kael2d.js"></script><script src="kaelfx.js"></script><script>
 const g = c.getContext('2d'), q = new URLSearchParams(location.search), view = q.get('view') || 'one';
 const bg = g.createLinearGradient(0, 0, 0, 1920); bg.addColorStop(0, '#0e1636'); bg.addColorStop(1, '#2e3e86'); g.fillStyle = bg; g.fillRect(0, 0, 1080, 1920);
 g.fillStyle = '#3a4a8a'; g.fillRect(0, 1500, 1080, 420);
@@ -38,5 +38,28 @@ if (view === 'anim') { const look = { build: 'average', top: '#3a6ac8', bottom: 
   window.__draw = (t) => { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = bg; g.fillRect(0, 0, 1080, 1920); g.fillStyle = '#3a4a8a'; g.fillRect(0, 1500, 1080, 420);
     const P = kaelPerform(keys, t); kaelDraw(g, Object.assign({}, B, look, { x: 540, y: 1600, s: 1.25, t, pose: P.pose, face: P.face, hop: P.hop, talk: P.talk, blink: P.blink })); };
   window.__draw(0); }
+if (view === 'fx') { const look = { build: 'average', top: '#3a6ac8', bottom: '#2a3048', fringe: 'strands', hair: '#2a1e18', acc: { belt: '#4a3020', scarf: '#d8302e' } };
+  const keys = [[0, 'idle', 'neutral', { talk: [.3, 1.0] }], [1.0, 'palm', 'smug', { talk: [1.1, 2.1] }], [2.2, 'fistUp', 'shock'], [3.0, 'cheer', 'laugh'], [4.0, 'present', 'smile', { talk: [4.1, 5.1] }],
+    [5.2, 'think', 'serious'], [6.2, 'shrug', 'worry', { talk: [6.3, 7.0] }], [7.2, 'handsHead', 'laugh'], [8.2, 'idle', 'smile']];
+  const sky = g.createLinearGradient(0, 0, 0, 1920); sky.addColorStop(0, '#0a0f2e'); sky.addColorStop(.6, '#1e2a6a'); sky.addColorStop(1, '#3a2a7a');
+  window.__draw = (t) => { g.setTransform(1, 0, 0, 1, 0, 0); const [sx, sy] = [2.2, 3.0, 7.2].reduce((acc, tb) => { const s2 = KFX.shake(t, tb); return [acc[0] + s2[0], acc[1] + s2[1]]; }, [0, 0]);
+    g.fillStyle = sky; g.fillRect(0, 0, 1080, 1920); g.translate(sx, sy); g.fillStyle = '#2a2a6a'; g.fillRect(-60, 1500, 1200, 480); g.fillStyle = 'rgba(120,160,255,.15)'; g.beginPath(); g.ellipse(540, 1560, 420, 60, 0, 0, 7); g.fill();
+    for (let i = 0; i < 30; i++) { const x = (i * 197) % 1080, y = (i * 311) % 900; g.fillStyle = `rgba(255,255,255,${.3 + .3 * Math.sin(t * 2 + i)})`; g.beginPath(); g.arc(x, y, 2.5, 0, 7); g.fill(); }
+    const P = kaelPerform(keys, t), out = {}, X = 470, Y = 1580, at = (tb) => t - tb;
+    // behind the figure
+    const chestY = 980; if (t >= 2.2 && t < 3.1) KFX.zigzag(g, { t: at(2.2), x: X, y: chestY + 40, s: 1 }); [2.2, 2.32, 2.44].forEach(tb => { if (t >= tb) KFX.ring(g, { t: at(tb), x: X, y: chestY + 40, s: 1 }); });
+    if (t >= 5.2 && t < 6.3 && kaelDraw.cv) KFX.aura(g, { t: at(5.2), sil: kaelDraw.cv, x: X, y: Y, w: 500, h: 1100, col: '#9ad8ff' });
+    kaelDraw(g, Object.assign({}, B, look, { x: X, y: Y, s: 1.05, t, pose: P.pose, face: P.face, hop: P.hop, talk: P.talk, blink: P.blink, out }));
+    // in front
+    if (t >= 1.1 && t < 2.25) KFX.orb(g, { t: at(1.1), x: out.handR[0], y: out.handR[1] - 70, s: 1 });
+    if (t >= 2.2 && t < 2.9) KFX.focus(g, { t: at(2.2), x: X, y: chestY + 40, inner: 480 });
+    if (t >= 3.15 && t < 3.9) [['handL', 11], ['handR', 23]].forEach(([h, sd]) => { KFX.bolt(g, { t: at(3.15), x0: out[h][0] + (sd - 17) * 20, y0: -40, x1: out[h][0], y1: out[h][1], seed: sd, life: .7 }); });
+    if (t >= 3.15 && t < 3.6) [out.handL, out.handR].forEach(p => KFX.impact(g, { t: at(3.15), x: p[0], y: p[1], s: .6 }));
+    if (t >= 3.1 && t < 4.0) KFX.sparkles(g, { t: at(3.1), x: X, y: 700, w: 800, h: 500, n: 14 });
+    if (t >= 4.15 && t < 5.2) KFX.beam(g, { t: at(4.15), x: out.handR[0] + 40, y: out.handR[1] - 30, x1: 1120, y1: out.handR[1] - 220, col: '#c8a0ff', life: 1.05 });
+    if (t >= 5.3 && t < 6.3) KFX.sparkles(g, { t: at(5.3), x: X, y: 900, w: 600, h: 900, n: 12, col: '#9ad8ff', seed: 9 });
+    if (t >= 7.25 && t < 8.1) { KFX.slash(g, { t: at(7.25), x: X, y: 1150, rot: -.2 }); KFX.impact(g, { t: at(7.25), x: X + 200, y: 1100, s: .8 }); }
+    if (t < 2.2) KFX.nameTag(g, { t, x: X, y: 330, text: 'THE WANDERER', size: 120, life: 2.2 }); };
+  document.fonts.load('120px Anton').then(() => window.__draw(0)); }
 window.__done = 1;
 </script></body></html>

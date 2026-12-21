@@ -224,6 +224,7 @@
       else if (H === 'bandana') { const b = new Path2D(); b.moveTo(-hw * 1.05, brimY + hh * .08); b.bezierCurveTo(-hw * 1.1, top - hh * .3, hw * 1.1, top - hh * .3, hw * 1.05, brimY + hh * .08); b.quadraticCurveTo(0, brimY - hh * .02, -hw * 1.05, brimY + hh * .08); shade(g, b, hc, [-hw, top - hh * .3, hw, brimY], sub);
         g.save(); g.clip(b); g.fillStyle = 'rgba(255,255,255,.55)'; for (let k = 0; k < 9; k++) { g.beginPath(); g.arc(-hw * .8 + (k % 5) * hw * .4, top + (k > 4 ? hh * .1 : -hh * .15), hh * .05, 0, 7); g.fill(); } g.restore(); g.lineWidth = OLH; g.strokeStyle = INK; g.stroke(b);
         const k2 = new Path2D(); k2.moveTo(-hw * 1.0, brimY); k2.lineTo(-hw * 1.35, brimY + hh * .15); k2.lineTo(-hw * 1.25, brimY - hh * .12); k2.closePath(); shade(g, k2, hc, [-hw * 1.4, brimY - hh * .2, -hw, brimY + hh * .2], sub); } }
+    if (o.out) { const m = g.getTransform(); o.out.head = [m.e, m.b * 0 + m.d * hy + m.f]; o.out.chest = [m.e, m.d * (shY + torH * .35) + m.f]; }
     if (o.headDetail) o.headDetail(g, { hw, hh, hy, S });
     g.restore();
     // arms (drawn after the head so raised hands can come in front of it)
@@ -236,7 +237,7 @@
         // fabric folds: two short creases at the bend (long sleeves) or one under the shoulder (short)
         const cq = (tt) => qb(s0, [2 * el[0] - (s0[0] + wr[0]) / 2, 2 * el[1] - (s0[1] + wr[1]) / 2], wr, tt); g.strokeStyle = mix(scol, -.38); g.lineWidth = ol * .55; g.lineCap = 'round';
         (slv === 'long' ? [.42, .52] : [.25]).forEach(tt => { const p0 = cq(tt), p1 = cq(tt + .04); g.beginPath(); g.moveTo(p0[0] - armR * .5, p0[1] - armR * .1); g.quadraticCurveTo(p1[0], p1[1] + armR * .15, p0[0] + armR * .45, p0[1] - armR * .2); g.stroke(); }); }
-      const fa = sd * (a + e), fr2 = headW * .12, f = pt(wr, fa, armR * .5);
+      const fa = sd * (a + e), fr2 = headW * .12, f = pt(wr, fa, armR * .5); if (o.out) { const m = g.getTransform(), q = [f[0], f[1] + fr2 * .4]; o.out[sd < 0 ? 'handL' : 'handR'] = [m.a * q[0] + m.c * q[1] + m.e, m.b * q[0] + m.d * q[1] + m.f]; }
       if (hand === 'open' || hand === 'point') { g.save(); g.translate(f[0], f[1]); g.rotate(-fa); g.scale(sd, 1);   // local frame: fingers point +y (along the forearm), thumb toward -x (the body side)
         const fing = hand === 'point' ? [[0, 1.35]] : [[-.42, .95], [-.14, 1.1], [.14, 1.08], [.42, .92]];
         fing.forEach(([fx, L]) => { const fp2 = new Path2D(); fp2.roundRect(fx * fr2 - fr2 * .16, fr2 * .2, fr2 * .32, fr2 * L, fr2 * .16); shade(g, fp2, S.skin, [-fr2, 0, fr2, fr2 * 1.5], Object.assign({}, rim, { rim: false, ol: ol * .8 })); });
