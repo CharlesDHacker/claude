@@ -6,7 +6,7 @@ tags: [style, characters, pipeline]
 # Our style: drawn parts, rigged in a lit 3D world
 
 Settled after a long day of tests on the room surgeon (`vault/Log/feedback-and-decisions.md`, 2026-12-14). What worked:
-a parts sheet drawn by an image model in Kael's look (`docs/ref/kael/surgeon_parts_sheet.jpg`), cut and rigged by us
+a parts sheet drawn by an image model (`docs/ref/kael/surgeon_parts_sheet.jpg`; NOTE 2026-12-21, user: this sheet and the warden are NOT Kael's style; his real look is in his videos, `docs/ref/up2/ref.mp4`), cut and rigged by us
 (`docs/design/room_surgeon_cutout_v1.jpg`). What failed every time: characters drawn in code (traced cards, egg bodies,
 canvas painting). The image model draws; Claude cuts, rigs, acts, lights, films and adds the effects.
 

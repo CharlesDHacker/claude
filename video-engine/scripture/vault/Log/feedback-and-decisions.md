@@ -526,3 +526,10 @@ User wanted a new series ("Like aliens?" then "Alien Visits History"), then shap
 
 ## 2026-12-21: AV01 audio and delivery
 "When it mentions 1943 it bugs", "The clapping gets anno", "Alot of the audio is screwed up": digits were dropped by the aligner so the line cuts slipped; re-split with numbers spelled out, cheers cut to one. "Btw just give me only the tiktok copy": send only the TikTok copy from now on.
+
+## 2026-12-21: what Kael's style really is
+"That isnt kaels artstyle btw i gave you videos of his", "The warden isnt even remotely accurate to the style btw". The surgeon and warden
+parts sheets (`docs/ref/kael/`) are NOT Kael's style and must not be used as his reference. His style, from his own videos
+(`docs/ref/up2/ref.mp4`, `docs/ref/op10/creator_living_world.mp4`): chibi figures that read as soft 3D toys (big round heads, tiny blocky
+bodies, small limbs), minimal faces (shut-eye arcs, dot eyes, a small mouth), smooth soft shading with a thin outline and coloured rim light,
+plain colour-block clothes; stylized clean 3D sets, deep navy or bright day, neon glow bars, rings and auras, heavy motion blur and whips.
