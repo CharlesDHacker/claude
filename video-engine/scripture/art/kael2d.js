@@ -78,31 +78,36 @@
   function kaelBase2D(g, o) { const S = Object.assign({ skin: '#f6d2b4', top: '#3a6ac8', bottom: '#2a3048', shoes: '#2a2026', hair: '#2a1e18', hairStyle: 'short', face: 'neutral', rimCol: 'rgba(150,200,255,.55)' }, o), kid = S.kid || 0, t = o.t || 0;
     const P = Object.assign({ armL: [.22, -.45], armR: [.18, -.35], legL: -.05, legR: .07, kneeL: 0, kneeR: .04, tilt: 0, lean: 0 }, o.pose || {});
     g.save(); g.translate(o.x || 0, o.y || 0); g.scale(o.s || 1, o.s || 1); if (o.flip) g.scale(-1, 1);
-    const legLen = 290 - kid * 120, torH = 340 - kid * 130, headH = 300 + kid * 90, headW = headH * 1.18, torW = headW * (.84 - kid * .2), legR = 17 - kid * 2, armR = 24 - kid * 4, armLen = 230 - kid * 75, breath = Math.sin(t * 2.2) * 3;
+    // builds (S.build): each sets the leg length, torso length, head size, the torso widths (shoulders sw, chest cw at 30%, belly bw at 62%, hem hw), limb thickness and arm length
+    const BUILDS = { average: [290, 340, 300, .30, .42, .46, .42, 17, 24, 230, 0], slim: [370, 390, 280, .25, .33, .32, .31, 13, 19, 265, 0], chunky: [250, 360, 300, .31, .52, .68, .58, 22, 28, 225, 0],
+      broad: [320, 410, 285, .42, .74, .52, .42, 23, 35, 275, 0], elder: [240, 320, 300, .27, .42, .5, .45, 15, 20, 210, .14], woman: [300, 380, 288, .23, .35, .37, .52, 13, 19, 225, 0], kid: [175, 215, 390, .22, .33, .4, .35, 15, 20, 158, 0] };
+    const Bd = BUILDS[S.build || (kid ? 'kid' : 'average')] || BUILDS.average, [legLen, torH0, headH, sw0, cw0, bw0, hw0, legR, armR, armLen, hunch] = Bd;
+    const headW = headH * 1.18, torH = torH0 * (1 - hunch * .4), breath = Math.sin(t * 2.2) * 3, belly = (S.belly || 0) * .12;
     const hipY = -legLen, shY = hipY - torH + breath, ol = 8, rim = { rimCol: S.rimCol, ol };
-    g.rotate(P.lean); g.fillStyle = 'rgba(10,8,24,.28)'; g.beginPath(); g.ellipse(0, 4, 150, 22, 0, 0, 7); g.fill();
-    const bw = headW * (.46 + (S.belly || 0) * .12 - kid * .08), sw = headW * (.3 - kid * .05), sway = Math.sin(t * 1.6) * 4;
+    g.rotate(P.lean); g.fillStyle = 'rgba(10,8,24,.28)'; g.beginPath(); g.ellipse(0, 4, headW * .48, 22, 0, 0, 7); g.fill();
+    const sw = headW * sw0, cw = headW * cw0, bw = headW * (bw0 + belly), hwd = headW * hw0, sway = Math.sin(t * 1.6) * 4;
     // legs (behind the torso): thin soft noodles with a little curve, small rounded feet
-    [[-1, P.legL, P.kneeL], [1, P.legR, P.kneeR]].forEach(([sd, a, k]) => { const h = [sd * bw * .36, hipY], ftp = pt(h, a + sd * .04, legLen - 16), kn = [(h[0] + ftp[0]) / 2 + sd * (6 + k * 60), (h[1] + ftp[1]) / 2 - k * 20];
+    [[-1, P.legL, P.kneeL], [1, P.legR, P.kneeR]].forEach(([sd, a, k]) => { const h = [sd * Math.min(bw, hwd) * .4, hipY], ftp = pt(h, a + sd * .04, legLen - 16), kn = [(h[0] + ftp[0]) / 2 + sd * (6 + k * 60), (h[1] + ftp[1]) / 2 - k * 20];
       const ft = k ? pt(kn, a - k, legLen * .5 - 8) : ftp; noodle(g, h, kn, ft, legR * 1.15, legR * .85, S.bottom, ol);
       const sh = new Path2D(); sh.ellipse(ft[0] + sd * 10, ft[1] + 8, legR * 2.0, legR * 1.15, sd * .08, 0, 7); shade(g, sh, S.shoes, [ft[0] - 40, ft[1] - 20, ft[0] + 50, ft[1] + 36], rim); });
     // torso: a soft bean: narrow sloping shoulders right under the head, widening to a rounded belly, a round bottom
-    const bot = hipY + 24, mid = shY + torH * .62, tp = new Path2D(); tp.moveTo(0, shY - 8); tp.bezierCurveTo(sw * .7, shY - 8, sw, shY + 6, sw * 1.05 + sway * .2, shY + torH * .18);
-    tp.bezierCurveTo(bw * .98, shY + torH * .34, bw * 1.02, mid, bw * .95, mid + torH * .14); tp.bezierCurveTo(bw * .86, bot + 6, bw * .45, bot + 14, 0, bot + 14);
-    tp.bezierCurveTo(-bw * .45, bot + 14, -bw * .86, bot + 6, -bw * .95, mid + torH * .14); tp.bezierCurveTo(-bw * 1.02, mid, -bw * .98, shY + torH * .34, -sw * 1.05 + sway * .2, shY + torH * .18);
-    tp.bezierCurveTo(-sw, shY + 6, -sw * .7, shY - 8, 0, shY - 8); tp.closePath();
-    shade(g, tp, S.top, [-bw, shY, bw, bot], Object.assign({ cyl: 1 }, rim));
+    const bot = hipY + 24, c30 = shY + torH * .3, mid = shY + torH * .62, tp = new Path2D(), side = (k) => { const x = (v) => k * v;
+      return [[x(sw * .7), shY - 8, x(sw), shY + 4, x(Math.max(sw, cw * .9) * 1.02), shY + torH * .14], [x(cw * 1.02), c30 - torH * .08, x(cw * 1.0), c30 + torH * .05, x((cw + bw) / 2 * 1.02), (c30 + mid) / 2],
+        [x(bw * 1.02), mid - torH * .08, x(bw * 1.02), mid + torH * .06, x((bw + hwd) / 2), mid + torH * .2], [x(hwd * 1.04), bot - 6, x(hwd * .6), bot + 14, 0, bot + 14]]; };
+    tp.moveTo(0, shY - 8); side(1).forEach(c => tp.bezierCurveTo(...c)); side(-1).reverse().forEach((c, i, A) => { const prev = i + 1 < A.length ? A[i + 1] : null; tp.bezierCurveTo(c[2], c[3], c[0], c[1], prev ? prev[4] : 0, prev ? prev[5] : shY - 8); });
+    tp.closePath();
+    const tW = Math.max(bw, cw, hwd); shade(g, tp, S.top, [-tW, shY, tW, bot], Object.assign({ cyl: 1 }, rim));
     g.save(); g.clip(tp); if (S.bottom !== S.top) { const pb = new Path2D(); pb.rect(-bw * 1.2, hipY - 18, bw * 2.4, 80); const gb = g.createLinearGradient(-bw, 0, bw, 0); gb.addColorStop(0, mix(S.bottom, -.28)); gb.addColorStop(.35, mix(S.bottom, .08)); gb.addColorStop(1, mix(S.bottom, -.38)); g.fillStyle = gb; g.fill(pb); g.strokeStyle = INK; g.lineWidth = ol * .7; g.beginPath(); g.moveTo(-bw * 1.2, hipY - 18); g.quadraticCurveTo(0, hipY - 10, bw * 1.2, hipY - 18); g.stroke(); }
       const hs = g.createRadialGradient(0, shY - 10, 10, 0, shY - 10, bw * 1.0); hs.addColorStop(0, 'rgba(20,10,40,.38)'); hs.addColorStop(1, 'rgba(20,10,40,0)'); g.fillStyle = hs; g.fillRect(-bw * 1.2, shY - 30, bw * 2.4, torH * .6); g.restore();
     g.lineWidth = ol; g.strokeStyle = INK; g.stroke(tp); const tw = bw; if (o.detail) o.detail(g, { tw: bw, sw, shY, hipY, torH, kid, S });
     // arms: soft noodles from the sloping shoulders, sleeve over the upper part, big round fists with finger creases
-    [[-1, P.armL], [1, P.armR]].forEach(([sd, [a, e]]) => { const s0 = [sd * sw * .9, shY + torH * .16], el = pt(s0, sd * a, armLen * .5), wr = pt(el, sd * (a + e), armLen * .5);
+    [[-1, P.armL], [1, P.armR]].forEach(([sd, [a, e]]) => { const s0 = [sd * Math.max(sw, cw * .88) * .95, shY + torH * .16], el = pt(s0, sd * a, armLen * .5), wr = pt(el, sd * (a + e), armLen * .5);
       noodle(g, s0, el, wr, armR * .95, armR * .78, S.skin, ol); noodle(g, s0, el, wr, armR * 1.08, armR * 1.0, S.top, ol, .55);
       const f = pt(wr, sd * (a + e) * .6, armR * .5), fr2 = headW * .12, fp = new Path2D(); fp.ellipse(f[0], f[1], fr2, fr2 * 1.05, 0, 0, 7); shade(g, fp, S.skin, [f[0] - fr2, f[1] - fr2, f[0] + fr2, f[1] + fr2], rim);
       const th = new Path2D(); th.ellipse(f[0] - sd * fr2 * .8, f[1] - fr2 * .2, fr2 * .34, fr2 * .48, -sd * .4, 0, 7); shade(g, th, S.skin, [f[0] - 40, f[1] - 26, f[0] - 10, f[1] + 10], Object.assign({}, rim, { rim: false }));
       g.strokeStyle = mix(S.skin, -.45); g.lineWidth = fr2 * .07; g.lineCap = 'round'; for (let k = 0; k < 3; k++) { const yy = f[1] - fr2 * .3 + k * fr2 * .3; g.beginPath(); g.moveTo(f[0] + sd * fr2 * .15, yy); g.quadraticCurveTo(f[0] + sd * fr2 * .5, yy + fr2 * .08, f[0] + sd * fr2 * .72, yy - fr2 * .05); g.stroke(); } });
     // head: a wide dumpling (widest low down, broad soft chin, a flatter top), sitting on the shoulders with no neck
-    g.save(); const hcY = shY - headH * .4; g.translate(0, shY + 6); g.rotate(P.tilt); g.translate(0, -(shY + 6)); const hw = headW / 2, hh = headH / 2, hy = hcY, OLH = headW * .024;
+    g.save(); const hcY = shY - headH * (.4 - hunch * .5); g.translate(0, shY + 6); g.rotate(P.tilt); g.translate(0, -(shY + 6)); const hw = headW / 2, hh = headH / 2, hy = hcY, OLH = headW * .024;
     const hp = new Path2D(); hp.moveTo(0, hy - hh); hp.bezierCurveTo(hw * .56, hy - hh, hw, hy - hh * .56, hw, hy + hh * .02); hp.bezierCurveTo(hw, hy + hh * .66, hw * .66, hy + hh, 0, hy + hh);
     hp.bezierCurveTo(-hw * .66, hy + hh, -hw, hy + hh * .66, -hw, hy + hh * .02); hp.bezierCurveTo(-hw, hy - hh * .56, -hw * .56, hy - hh, 0, hy - hh); hp.closePath();
         { const gr = g.createLinearGradient(0, hy - hh, 0, hy + hh); gr.addColorStop(0, mix(S.skin, .1)); gr.addColorStop(.55, S.skin); gr.addColorStop(1, mix(S.skin, -.22)); g.fillStyle = gr; g.fill(hp);
