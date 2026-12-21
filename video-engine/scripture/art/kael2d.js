@@ -90,7 +90,7 @@
       chunky: [210, 350, 300, .5, .63, .8, .68, 29, 31, 285, 0], broad: [380, 520, 260, .82, .92, .74, .63, 33, 41, 420, 0], elder: [190, 270, 300, .37, .43, .52, .5, 14, 20, 230, .14],
       woman: [265, 380, 280, .36, .4, .42, .48, 12, 19, 290, 0], kid: [160, 220, 330, .33, .37, .43, .4, 17, 19, 190, 0] };
     // user (2026-12-21): every character uses the SAME build; only a visibly huge character gets the huge version (same proportions, broader, scaled up by the caller)
-    const STD = [235, 300, 300, .46, .5, .52, .48, 26, 28, 285, 0], HUGE = [250, 330, 300, .6, .66, .66, .58, 32, 36, 305, 0];
+    const STD = [250, 390, 300, .4, .56, .62, .38, 24, 27, 300, 0], HUGE = [265, 430, 300, .52, .74, .82, .52, 30, 34, 320, 0];   // his torsos are round: a tall oval (egg), widest a little below the middle
     const Bd = S.huge ? HUGE : STD, [legLen, torH0, headH, sw0, cw0, bw0, hw0, legR, armR, armLen, hunch] = Bd;
     const headW = headH * 1.1, torH = torH0 * (1 - hunch * .4), breath = Math.sin(t * 2.2) * 3, belly = (S.belly || 0) * .12;
     const hipY = -legLen, shY = hipY - torH + breath, ol = 8, rim = { rimCol: S.rimCol, ol };
@@ -114,7 +114,8 @@
     const bot = hipY + 24, c30 = shY + torH * .3, mid = shY + torH * .62, tp = new Path2D(), side = (k) => { const x = (v) => k * v;
       return [[x(sw * .7), shY - 8, x(sw), shY + 4, x(Math.max(sw, cw * .9) * 1.02), shY + torH * .14], [x(cw * 1.02), c30 - torH * .08, x(cw * 1.0), c30 + torH * .05, x((cw + bw) / 2 * 1.02), (c30 + mid) / 2],
         [x(bw * 1.02), mid - torH * .08, x(bw * 1.02), mid + torH * .06, x((bw + hwd) / 2), mid + torH * .2], [x(hwd * 1.04), bot - 6, x(hwd * .6), bot + 14, 0, bot + 14]]; };
-    tp.moveTo(0, shY - 8); side(1).forEach(c => tp.bezierCurveTo(...c)); side(-1).reverse().forEach((c, i, A) => { const prev = i + 1 < A.length ? A[i + 1] : null; tp.bezierCurveTo(c[2], c[3], c[0], c[1], prev ? prev[4] : 0, prev ? prev[5] : shY - 8); });
+    { const top0 = shY - 10, bot0 = hipY + 26, wy = top0 + (bot0 - top0) * .56, rx = Math.max(bw, cw) * 1.02, k = .56; tp.moveTo(0, top0);
+      tp.bezierCurveTo(rx * k, top0, rx, wy - (wy - top0) * k, rx, wy); tp.bezierCurveTo(rx, wy + (bot0 - wy) * k, rx * k, bot0, 0, bot0); tp.bezierCurveTo(-rx * k, bot0, -rx, wy + (bot0 - wy) * k, -rx, wy); tp.bezierCurveTo(-rx, wy - (wy - top0) * k, -rx * k, top0, 0, top0); }
     tp.closePath();
     const tW = Math.max(bw, cw, hwd); shade(g, tp, S.top, [-tW, shY, tW, bot], Object.assign({ cyl: 1 }, rim));
     g.save(); g.clip(tp); if (S.bottom !== S.top) { const pb = new Path2D(); pb.rect(-bw * 1.2, hipY - 18, bw * 2.4, 80); const gb = g.createLinearGradient(-bw, 0, bw, 0); gb.addColorStop(0, mix(S.bottom, -.28)); gb.addColorStop(.35, mix(S.bottom, .08)); gb.addColorStop(1, mix(S.bottom, -.38)); g.fillStyle = gb; g.fill(pb); g.strokeStyle = INK; g.lineWidth = ol * .7; g.beginPath(); g.moveTo(-bw * 1.2, hipY - 18); g.quadraticCurveTo(0, hipY - 10, bw * 1.2, hipY - 18); g.stroke(); }
@@ -132,8 +133,8 @@
           g.strokeStyle = INK; g.lineWidth = ol * .7; g.stroke(vs); }
         const tie = new Path2D(); tie.moveTo(-headW * .035, shY + 6); tie.lineTo(headW * .035, shY + 6); tie.lineTo(headW * .05, midY - torH * .12); tie.lineTo(0, midY - torH * .05); tie.lineTo(-headW * .05, midY - torH * .12); tie.closePath(); if (O.tie) shade(g, tie, O.tie, [-30, shY, 30, midY], Object.assign({}, rim, { rim: false })); }
       (robe ? [1, -1] : [-1, 1]).forEach(k => { const fp = new Path2D(), x = v => k * v, inner = suit ? 0 : robe ? -bw * .3 : headW * .08 * op;
-        fp.moveTo(x(sw * .3), shY - 4); fp.bezierCurveTo(x(sw * .8), shY - 6, x(sw * 1.02), shY + 2, x(Math.max(sw, cw * .9) * 1.04), shY + torH * .14);
-        fp.bezierCurveTo(x(cw * 1.08), c30y, x(bw * 1.08), midY - torH * .1, x(bw * 1.08), midY + torH * .1); fp.bezierCurveTo(x(Math.max(hwd, bw) * 1.08 + fl * .4), (midY + hy2) / 2, x(Math.max(hwd, bw) * 1.04 + fl), hy2 - 30, x(Math.max(hwd, bw) * 1.02 + fl), hy2);
+        { const top0 = shY - 10, bot0 = hipY + 26, wy = top0 + (bot0 - top0) * .56, rx = Math.max(bw, cw) * 1.06, k2 = .56; fp.moveTo(x(rx * .32), top0 + 4); fp.bezierCurveTo(x(rx * .62), top0, x(rx), wy - (wy - top0) * k2, x(rx), wy);
+          if (hy2 <= bot0 + 40) fp.bezierCurveTo(x(rx), wy + (hy2 - wy) * .6, x(rx * .8), hy2, x(rx * .5), hy2); else fp.bezierCurveTo(x(rx * 1.02 + fl * .3), (wy + hy2) / 2, x(rx * .98 + fl), hy2 - 30, x(rx * .96 + fl), hy2); }
         fp.quadraticCurveTo(x((Math.max(hwd, bw) + fl) * .5), hy2 + 10, x(inner), hy2 + (suit ? 6 : 0));
         if (suit) { fp.lineTo(0, midY - torH * .05); } else fp.bezierCurveTo(x(inner), midY, x(inner + (robe ? 0 : headW * .04)), c30y, x(robe ? -sw * .15 : sw * .2), shY + 4);
         fp.closePath(); panel(fp, ocol, [-bw - fl, shY, bw + fl, hy2]);
@@ -261,7 +262,7 @@
           shade(g, dp, A.capeFront, [x(shx * .5), shY, x(shx * 1.6), cy2], Object.assign({ cyl: 1 }, rim)); g.save(); g.clip(dp); g.strokeStyle = mix(A.capeFront, -.18); g.lineWidth = 5; [.35, .7].forEach(u => { g.beginPath(); g.moveTo(x(shx * (1.1 + u * .3)), shy0 + torH * .3); g.quadraticCurveTo(x(shx * (1.15 + u * .3)), (shy0 + cy2) / 2, x(shx * (1.1 + u * .35) + 20) + sway2, cy2); g.stroke(); }); g.restore(); }); }
     }
     // arms (drawn after the head so raised hands can come in front of it)
-    [[-1, P.armL], [1, P.armR]].forEach(([sd, [a, e, hand]]) => { const s0 = [sd * Math.max(sw, cw * .88) * .95, shY + torH * .16], el = pt(s0, sd * a, armLen * .5), wr = pt(el, sd * (a + e), armLen * .5);
+    [[-1, P.armL], [1, P.armR]].forEach(([sd, [a, e, hand]]) => { const s0 = [sd * sw * 1.02, shY + torH * .13], el = pt(s0, sd * a, armLen * .5), wr = pt(el, sd * (a + e), armLen * .5);
       noodle(g, s0, el, wr, armR * .95, armR * .78, S.skin, ol); const slv = S.sleeve || (OT === 'dress' ? 'short' : OT ? 'long' : 'short'), scol = OT && OT !== 'dress' ? ocol : S.top, wide = OT === 'robe' ? 1.45 : 1;
       if (slv !== 'none') { const st = slv === 'long' ? .9 : .5, flare = slv === 'long' ? 1.22 : 1.3, nd = noodle(g, s0, el, wr, armR * 1.12, armR * flare * wide, scol, ol, st, 1);
         // hem band: a darker band just inside the sleeve end, across the sleeve
