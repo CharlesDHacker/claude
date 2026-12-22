@@ -533,3 +533,8 @@ parts sheets (`docs/ref/kael/`) are NOT Kael's style and must not be used as his
 (`docs/ref/up2/ref.mp4`, `docs/ref/op10/creator_living_world.mp4`): chibi figures that read as soft 3D toys (big round heads, tiny blocky
 bodies, small limbs), minimal faces (shut-eye arcs, dot eyes, a small mouth), smooth soft shading with a thin outline and coloured rim light,
 plain colour-block clothes; stylized clean 3D sets, deep navy or bright day, neon glow bars, rings and auras, heavy motion blur and whips.
+
+## 2026-12-22: the ink3d look, and a new series "How you'd escape"
+After rejecting the code-drawn 2D characters ("Jesus thats horrible bro"), the user sent a new reference (naturally proportioned 3D people, flat paint tones, black ink lines) and asked for "just a character recreated in that exact style". The sculpted figure in `ink3d/` got "Not bad actually", so this is the look for the new series (not for Zib: "Not for zib").
+Niche: "how you would escape is alot better". The host keeps the "time traveler archeologist" flavour as "our own identity": wrist countdown timer, brass goggles, white streak, nose plaster. "Have him change outfits depending on the setting": costumes live in `FITS` in `ink3d/escape.js` (tomb, Alcatraz, Titanic, Pompeii, avalanche); the four signature items and something mustard yellow never change.
+Motion test: `ink3d/tombrun.html` (tomb sprint, timer check, slide under a closing door), rendered with `ink3d/rec.js`, sound from `ink3d/tombrun_audio.py`. Lessons: a sprint needs a clear forward lean and high fists; dust must be many small puffs inked only round the outside, or it looks like eggs and boulders.

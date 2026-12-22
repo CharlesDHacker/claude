@@ -20,6 +20,10 @@ tags: [log, ideas]
 - The straw hat's lineage: Roger to Shanks to Luffy.
 - More "why did X do Y" paradox topics in the OP06 format.
 
+## How you'd escape (ink3d look)
+
+- A sealed pyramid (suggested first: the timer is his air running out), Alcatraz, a sinking car, quicksand, the Titanic, Pompeii, an avalanche.
+
 ## Unfinished work
 
 - [MR04 Final Destination](../Videos/movie-recaps/mr04-final.md): script written, shots and render to do.
