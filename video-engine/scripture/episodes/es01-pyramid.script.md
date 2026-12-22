@@ -2,20 +2,17 @@
 
 Title card: **SEALED IN A PYRAMID?!** (returns at the end)
 
-1. You're sealed inside the Great Pyramid, and running out of air is the last thing you should worry about.
-2. Three granite plugs just slid down and blocked the way out, and each one weighs about seven tons.
-3. So you run up to the King's Chamber, which is so big that one person could breathe in there for weeks.
-4. But there isn't a drop of water, so you've really got about three days.
-5. First idea, the air shafts. They point at the sky, but they're only eight inches wide.
-6. Second idea, smash the plugs. But granite laughs at your chisel.
-7. The men who broke in around 820 didn't smash them either. They dug around them, through softer limestone.
-8. But they had a whole crew, and you've got a rope.
-9. Then the twist: whoever dropped those plugs may have been stuck in here too.
-10. And at the bottom of the Grand Gallery, there's a hole in the wall.
-11. So you climb down a rough, twisting shaft until it drops you into another tunnel, below the plugs.
-12. Now you crawl uphill to the entrance, where an ancient writer said one stone could be moved.
-13. You push, and you're standing fifty-five feet up the side of a pyramid.
-14. They built a tomb nobody could break into. They just forgot about breaking out.
+1. You're sealed inside the Great Pyramid, and running out of air is the least of your problems.
+2. Three granite plugs just blocked the way out, seven tons each.
+3. The King's Chamber holds weeks of air, but there's no water, so you've got about three days.
+4. The air shafts? Eight inches wide. Smash the plugs? Granite laughs at your chisel.
+5. The men who broke in around 820 dug around them, through softer limestone. But they had a crew, and you've got a rope.
+6. Then the twist: whoever dropped those plugs may have been trapped too.
+7. And at the bottom of the Grand Gallery, there's a hole in the wall.
+8. So you climb down a twisting shaft, into a tunnel below the plugs.
+9. You crawl uphill to the entrance, where an ancient writer said one stone could move.
+10. You push, and you're fifty-five feet up the side of a pyramid.
+11. They built a tomb nobody could break into. They just forgot about breaking out.
 
 ## Facts and how sure they are
 - Three granite plugs, about 7 tons each, still in place: ancientegyptonline.co.uk/great-pyramid
