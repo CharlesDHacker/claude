@@ -1,6 +1,6 @@
 # Sound for the tomb run test: footsteps on the run cycle, falling stone, rumble, timer ticks, whoosh, slide scrape, door slam, breathing room at the end.
 import numpy as np, subprocess, sys
-SR=44100; N=int(8.9*SR); out=np.zeros((N,2)); rng=np.random.default_rng(4)
+SR=44100; N=int(9.6*SR); out=np.zeros((N,2)); rng=np.random.default_rng(4)
 def load(n,g,mx=3.):
     a=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'audio/sfx4/{n}.wav','-ac','2','-ar',str(SR),'-t',str(mx),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).reshape(-1,2).astype(float); return a/max(1e-6,np.abs(a).max())*g
 def put(a,t,pan=0.):
@@ -15,7 +15,7 @@ def step(g):
 T=.56; k=0
 while k*T/2<5.1:
     put(step(.5 if not 3.9<=k*T/2<4.65 else .22),k*T/2+.02,.2*(-1)**k); k+=1
-ru=lp(noise(8.9),95); e=np.interp(np.arange(N)/SR,[0,.5,3.8,4.4,5.9,6.4,8,8.9],[.5,1,.8,.9,1.2,.25,.08,.03]); out+=ru/np.abs(ru).max()*e[:,None]*.5
+ru=lp(noise(9.6),95); e=np.interp(np.arange(N)/SR,[0,.5,3.8,4.4,5.9,6.4,8,8.9],[.5,1,.8,.9,1.2,.25,.08,.03]); out+=ru/np.abs(ru).max()*e[:,None]*.5
 st=load('impact_medium',.3,1.); hv=load('impact_heavy',.34,1.2)
 for i in range(13):
     t=-.2+i*.31+.79
@@ -27,4 +27,8 @@ s=noise(1.2); sc=lp(s,3200)-lp(s,500); tt=np.arange(len(sc))/SR; put(sc/np.abs(s
 g=noise(1.6); gr=lp(g,420); tt=np.arange(len(gr))/SR; put(gr/np.abs(gr).max()*(.5+.5*np.sin(tt*70))[:,None]*.42,4.4)   # stone grinding down
 put(load('impact_deep',.95),5.97); put(load('boom',.75),5.97); put(load('impact_heavy',.6),5.98)
 for i in range(9): put(st*(.32-.03*i),6.15+i*.17+rng.random()*.1,rng.random()*1.2-.6)
+put(load('impact_soft',.5) if __import__('os').path.exists('audio/sfx4/impact_soft.wav') else st*1.5,8.57); put(load('impact_medium',.35,.6),8.57)
+for t in np.arange(6.62,8.15,.4833):   # panting: a short breathy in and out
+    for dt,f0,g in [(0,1900,.10),(.23,1100,.13)]:
+        x=noise(.2); x=lp(x,f0)-lp(x,f0*.35); q=np.arange(len(x))/len(x); put(x/np.abs(x).max()*(np.sin(np.pi*q)**1.5)[:,None]*g,t+dt)
 put(load('drum_big',.5),0); out=np.tanh(out*1.15); subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-',sys.argv[1]],input=out.astype(np.float32).tobytes(),check=True)
