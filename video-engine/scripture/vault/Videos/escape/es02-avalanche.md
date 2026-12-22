@@ -1,7 +1,7 @@
 ---
 title: "ES02: BURIED BY AN AVALANCHE?!"
-date: 2026-12-10
-tags: [video, es, in-progress]
+date: 2026-12-22
+tags: [video, es, published]
 aliases: ["BURIED BY AN AVALANCHE?!"]
 ---
 
@@ -10,9 +10,9 @@ aliases: ["BURIED BY AN AVALANCHE?!"]
 | | |
 |---|---|
 | Series | How You'd Escape |
-| Status | in-progress |
+| Status | published |
 | Voices | nar (Clancy) |
-| Video | not rendered yet |
+| Video | `videos/es02-avalanche-tiktok.mp4` (60.4 s, 18 MB) |
 | Script | `episodes/es02-avalanche.lines.json` |
 
 ## Script (11 lines, 203 words)
