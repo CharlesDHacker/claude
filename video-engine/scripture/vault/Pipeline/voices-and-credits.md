@@ -26,5 +26,6 @@ tags: [pipeline, voice, elevenlabs]
 | OP11 narration take (205 words, 61.7 s) | 1,149 | 1,449 left |
 | OP12 narration take (175 words, 54.3 s) | 1,018 | about 430 left (resets about January 10) |
 | New account (2026-12-18), JP19 Kon + Mio takes | 1,401 | about 8,600 left |
+| ES01 sealed pyramid, Clancy, one take (852 characters, 48.2 s) | 852 | about 12 left (resets January 15, 2027) |
 
 Related: [narration rules](narration-rules.md), [environment limits](../Log/environment-limits.md)

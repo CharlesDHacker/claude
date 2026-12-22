@@ -19,6 +19,7 @@ SERIES = {
     "ut": ("game-lore", "Game Lore", "The Lorekeeper explains the lore of a game character."),
     "an": ("anime-explainers", "Anime Explainers", "Anime power explainers (AN01 was scrapped before delivery)."),
     "av": ("time-tours", "Zib's Time Tours", "Zib, a stern alien, and Rivet, his little blue droid, travel to the real past to check the stories Earth tells."),
+    "es": ("escape", "How You'd Escape", "The Escape Guy, in a new outfit each time, gets out of a famous impossible place (3D ink look)."),
     "mr": ("movie-recaps", "Movie Recaps", "Ollie and Kern recap a whole movie."),
     "op": ("one-piece", "One Piece Explained", "Anime explainers in the reference creator's style, single narrator."),
     "x":  ("kids-books", "Kids' Books", "Graphic-novel comparisons and rankings."),
@@ -39,6 +40,7 @@ VIDEO = {
     "op01-katakuri": "op01-katakuri", "op02-usopp": "op02-usopp", "op03-chopper": "op03-chopper",
     "op04-vegapunk": "op04-vegapunk", "op05-beasts": "op05-beasts-pirates",
     "op06-kuma": "op06-kuma-nothing-happened",
+    "es01-pyramid": "es01-pyramid-tiktok",
     "x01-bookbrawl": "book-brawl-big-nate-vs-wimpy-kid", "x02-bignate": "big-nate-vs-wimpy-kid-essay",
     "x03-top10q": "top-10-graphic-novels", "x04-creators": "people-behind-the-top-10",
 }
