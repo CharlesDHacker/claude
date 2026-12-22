@@ -545,3 +545,9 @@ Lessons: in a portrait frame a sloped passage needs the camera rolled so the slo
 
 ## 2026-12-22: ES02 avalanche, profile picture and banner
 User swapped to a new ElevenLabs account ("I have it") for ES02. Also asked "What should the name of the guy be ?" (suggested Skip; backups Dodge and Nick O'Time; not picked yet), "Make a pfp for him" (`brand/escape-guy-pfp.png`) and "a tiktok banner" (`brand/how-youd-escape-banner.jpg`).
+
+## 2026-12-22: picking a topic is the go-ahead
+"Obviously when i said alcatraz i want you to lock it in": when the user picks a topic, check the facts, write the script, record it and finish the video without stopping for a script OK.
+
+## 2026-12-22: ES03 Alcatraz, picture and sound built before the voice
+The recording service refused the narration run twice with a server error (code 411); nothing was made or charged. The picture (`ink3d/es03.html`, 43 shots) and the sound (`ink3d/es03_audio.py`) are built on stand-in word times (`ink3d/es03.words.json`, marked `standin`). Swap in the real word times and both re-time themselves. A third run waits for the user's OK.

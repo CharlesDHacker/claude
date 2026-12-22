@@ -1,4 +1,4 @@
-# ES03: How you'd escape Alcatraz (draft, waiting for the user's OK)
+# ES03: How you'd escape Alcatraz
 
 Title card: **LOCKED IN ALCATRAZ?!** (returns at the end)
 
