@@ -56,7 +56,7 @@ put(load('record_scratch',.3,.7),L(7)-.02); put(load('gong',.24,2.),w(7,3)); pop
 wf(L(8),.4); [crunch(L(8)+.1+i*.32,.42,.2) for i in range(5)]; pop(w(8,4),.25); put(load('burst',.25,.6),w(8,6)); put(load('harp_gliss',.14,1.3),w(8,6)+.1); [pop(w(8,7)-.05+i*(w(8,9)+.25-w(8,7))/9,.12) for i in range(9)]
 put(load('power_down',.16,.9),w(8,11)+.45); [crunch(w(8,12)+i*.32,.32,.2) for i in range(8)]; [beep(w(8,12)+i*.13,.05) for i in range(6)]; put(load('impact_deep',.45),w(8,19)-.08)
 # L09
-put(load('swish',.3,.4),L(9)-.05); pop(w(9,4)+.1,.25); put(load('zip_away',.18,.5),w(9,4)+.35); put(st*.35,w(9,4)+.45); put(load('wink_sparkle',.15,1.),w(9,9)); [ping(w(9,9)+i*.42,.15) for i in range(4)]; wind(w(9,11),L(10),.08); runs(w(9,11),w(9,16),.42,.2)
+put(load('swish',.3,.4),L(9)-.05); pop(w(9,4)+.1,.25); put(load('zip_away',.18,.5),w(9,4)+.35); put(st*.35,w(9,4)+.45); put(load('jump_cartoon',.12,.5),w(9,7)-.05); put(load('wink_sparkle',.15,1.),w(9,9)); [ping(w(9,9)+i*.42,.15) for i in range(4)]; wind(w(9,11),L(10),.08); runs(w(9,11),w(9,16),.42,.2)
 [ping(w(9,11)+.1+x,.06+.008*k) for k,x in enumerate(np.cumsum([.36,.32,.28,.24,.2,.17]))]; put(load('whoosh_medium',.3),w(9,18)+.1); put(load('bonk_metal',.32,.6),w(9,19)); put(load('bonk_metal',.2,.6),w(9,19)+.08)
 # L10
 wf(L(10),.4); [crunch(w(10,2)+i*.24,.3,.18) for i in range(int((w(10,12)-w(10,2))/.24))]; put(load('balloon_inflate',.16,.7),w(10,4)-.1); put(load('bounce_rubberball',.35,.7),w(10,5)); pop(w(10,10),.3); [beep(w(10,12)+i*.11,.05,900+i*30) for i in range(11)]; put(load('wink_sparkle',.12,1.),w(10,17)+.1)

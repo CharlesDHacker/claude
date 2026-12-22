@@ -542,3 +542,6 @@ Motion test: `ink3d/tombrun.html` (tomb sprint, timer check, slide under a closi
 Tomb run v2 (all five fixes) got "Very nice". ES01 script was too long for the credits left: "Cut the script". Going 852 characters, one take, no retries.
 How ES01 is built: `ink3d/es01.html` (shot list keyed to word times), `sets.js` (the rooms), `cast.js` (extras), `poses.js` (acting), `es01ui.js` (captions, signs, map), `es01_audio.py` (sound).
 Lessons: in a portrait frame a sloped passage needs the camera rolled so the slope runs corner to corner; torch glow cards must fade near the camera or they wash the shot out; keep face shine almost off or it paints white blobs by the eyes; signs go above the head, never over it.
+
+## 2026-12-22: ES02 avalanche, profile picture and banner
+User swapped to a new ElevenLabs account ("I have it") for ES02. Also asked "What should the name of the guy be ?" (suggested Skip; backups Dodge and Nick O'Time; not picked yet), "Make a pfp for him" (`brand/escape-guy-pfp.png`) and "a tiktok banner" (`brand/how-youd-escape-banner.jpg`).

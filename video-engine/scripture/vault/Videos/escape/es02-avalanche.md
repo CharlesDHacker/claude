@@ -31,6 +31,10 @@ aliases: ["BURIED BY AN AVALANCHE?!"]
 
 ## Production notes
 
-_Nothing logged yet. Add notes here; the build script keeps this section._
+- Look: ink3d. Page `ink3d/es02.html` (shot list keyed to `ink3d/es02.words.json`), snow sets in `ink3d/snow.js`, poses in `ink3d/poses.js`. Rendered with `node ink3d/rec.js es02.html <dir> --secs 60.39 --workers 4`, sound from `ink3d/es02_audio.py` (music: `beatgen.py build/es02.music0.wav 62 11 112 hype`).
+- Facts and how sure we are of each: `episodes/es02-avalanche.script.md`. The skier is real and is not named in the video.
+- Voice: one Clancy take, 1,038 credits, no retries.
+- Sound goes almost silent when he is buried (line 5) and the music drops out on the twist (line 7).
+- Lessons: a low rumble hides short words, so keep avalanche roar about half as loud as it wants to be; a caption sits at about three quarters down, so a small buried figure must be above it; a cabin shot with only props moving reads as frozen, give the person a second action.
 
 Related: [series index](INDEX.md), [previous: es01-pyramid](es01-pyramid.md), [pipeline](../../Pipeline/pipeline-overview.md)
