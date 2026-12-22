@@ -15,6 +15,9 @@
   function shade(g, path, col, box, o = {}) { const [x0, y0, x1, y1] = box, gr = o.cyl ? g.createLinearGradient(x0, 0, x1, 0) : g.createLinearGradient(x0, y0, x1 + (x1 - x0) * .2, y1);
     if (o.cyl) { gr.addColorStop(0, mix(col, -.28)); gr.addColorStop(.22, mix(col, .02)); gr.addColorStop(.4, mix(col, .1)); gr.addColorStop(.72, col); gr.addColorStop(1, mix(col, -.38)); }
     else { gr.addColorStop(0, mix(col, .16)); gr.addColorStop(.45, col); gr.addColorStop(1, mix(col, -.34)); } g.fillStyle = gr; g.fill(path);
+    if (o.pillow !== false) { const w = Math.max(20, x1 - x0), h = Math.max(20, y1 - y0), m = Math.min(w, h); g.save(); g.clip(path);
+      g.filter = `blur(${m * .09}px)`; g.translate(m * .07, m * .06); g.lineWidth = m * .34; g.strokeStyle = 'rgba(24,10,40,.42)'; g.stroke(path); g.translate(-m * .07, -m * .06);
+      const hl = g.createRadialGradient(x0 + w * .32, y0 + h * .26, 0, x0 + w * .32, y0 + h * .26, m * .6); hl.addColorStop(0, 'rgba(255,250,240,.22)'); hl.addColorStop(1, 'rgba(255,250,240,0)'); g.filter = 'none'; g.fillStyle = hl; g.fillRect(x0, y0, w, h); g.restore(); }
     if (o.rim !== false) { g.save(); g.clip(path); const rc = o.rimCol || 'rgba(150,200,255,.55)', rg = g.createLinearGradient(x0, 0, x1, 0); rg.addColorStop(0, 'rgba(0,0,0,0)'); rg.addColorStop(.78, 'rgba(0,0,0,0)'); rg.addColorStop(1, rc);
       g.lineWidth = Math.max(6, (x1 - x0) * .14); g.strokeStyle = rg; g.stroke(path); g.restore(); }
     g.lineWidth = o.ol || 6; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke(path); }
@@ -37,6 +40,7 @@
     R.slice().reverse().forEach(([x, y]) => pa.lineTo(x, y)); const ang0 = Math.atan2(R[0][1] - e0[1], R[0][0] - e0[0]), rr0 = Math.hypot(R[0][0] - e0[0], R[0][1] - e0[1]); pa.arc(e0[0], e0[1], rr0, ang0, ang0 + Math.PI, true); pa.closePath();
     const mx = (L[N >> 1][0] + R[N >> 1][0]) / 2, gr = g.createLinearGradient(L[N >> 1][0], L[N >> 1][1], R[N >> 1][0], R[N >> 1][1]); const lx = L[N >> 1][0] < R[N >> 1][0];
     gr.addColorStop(0, mix(col, lx ? .08 : -.3)); gr.addColorStop(.45, col); gr.addColorStop(1, mix(col, lx ? -.3 : .08)); g.fillStyle = gr; g.fill(pa);
+    { const m = Math.max(r0, r1) * 2; g.save(); g.clip(pa); g.filter = `blur(${m * .12}px)`; g.translate(m * .1, m * .08); g.lineWidth = m * .4; g.strokeStyle = 'rgba(24,10,40,.38)'; g.stroke(pa); g.restore(); }
     g.lineWidth = ol; g.strokeStyle = INK; g.lineJoin = 'round'; if (!nc) g.stroke(pa); else { const sp = new Path2D(); sp.moveTo(L[2][0], L[2][1]); L.slice(2).forEach(([x, y]) => sp.lineTo(x, y)); sp.arc(e1[0], e1[1], rr1, ang1, ang1 + Math.PI, true); R.slice(2).reverse().forEach(([x, y]) => sp.lineTo(x, y)); g.stroke(sp); }
     return { path: pa, end: e1, c, L, R, N }; }
   const pt = (o, ang, len) => [o[0] + Math.sin(ang) * len, o[1] + Math.cos(ang) * len];   // angle 0 = straight down
@@ -90,7 +94,7 @@
       chunky: [210, 350, 300, .5, .63, .8, .68, 29, 31, 285, 0], broad: [380, 520, 260, .82, .92, .74, .63, 33, 41, 420, 0], elder: [190, 270, 300, .37, .43, .52, .5, 14, 20, 230, .14],
       woman: [265, 380, 280, .36, .4, .42, .48, 12, 19, 290, 0], kid: [160, 220, 330, .33, .37, .43, .4, 17, 19, 190, 0] };
     // user (2026-12-21): every character uses the SAME build; only a visibly huge character gets the huge version (same proportions, broader, scaled up by the caller)
-    const STD = [250, 390, 300, .4, .56, .62, .38, 24, 27, 300, 0], HUGE = [265, 430, 300, .52, .74, .82, .52, 30, 34, 320, 0];   // his torsos are round: a tall oval (egg), widest a little below the middle
+    const STD = [300, 310, 300, .3, .34, .35, .33, 18, 21, 285, 0], HUGE = [300, 360, 300, .42, .5, .54, .48, 24, 28, 310, 0];   // Rick's bean body (the torso rounding Kael uses): about 0.6-0.7 of the head width, about as tall as the head, straight-ish sides, round shoulders and bottom
     const Bd = S.huge ? HUGE : STD, [legLen, torH0, headH, sw0, cw0, bw0, hw0, legR, armR, armLen, hunch] = Bd;
     const headW = headH * 1.1, torH = torH0 * (1 - hunch * .4), breath = Math.sin(t * 2.2) * 3, belly = (S.belly || 0) * .12;
     const hipY = -legLen, shY = hipY - torH + breath, ol = 8, rim = { rimCol: S.rimCol, ol };
@@ -114,8 +118,10 @@
     const bot = hipY + 24, c30 = shY + torH * .3, mid = shY + torH * .62, tp = new Path2D(), side = (k) => { const x = (v) => k * v;
       return [[x(sw * .7), shY - 8, x(sw), shY + 4, x(Math.max(sw, cw * .9) * 1.02), shY + torH * .14], [x(cw * 1.02), c30 - torH * .08, x(cw * 1.0), c30 + torH * .05, x((cw + bw) / 2 * 1.02), (c30 + mid) / 2],
         [x(bw * 1.02), mid - torH * .08, x(bw * 1.02), mid + torH * .06, x((bw + hwd) / 2), mid + torH * .2], [x(hwd * 1.04), bot - 6, x(hwd * .6), bot + 14, 0, bot + 14]]; };
-    { const top0 = shY - 10, bot0 = hipY + 26, wy = top0 + (bot0 - top0) * .56, rx = Math.max(bw, cw) * 1.02, k = .56; tp.moveTo(0, top0);
-      tp.bezierCurveTo(rx * k, top0, rx, wy - (wy - top0) * k, rx, wy); tp.bezierCurveTo(rx, wy + (bot0 - wy) * k, rx * k, bot0, 0, bot0); tp.bezierCurveTo(-rx * k, bot0, -rx, wy + (bot0 - wy) * k, -rx, wy); tp.bezierCurveTo(-rx, wy - (wy - top0) * k, -rx * k, top0, 0, top0); }
+    { const top0 = shY - 10, bot0 = hipY + 26, rx = Math.max(bw, cw) * 1.0, rs = rx * .78, rb = rx * .95, bow = rx * .04;   // Rick's bean
+      tp.moveTo(0, top0); tp.bezierCurveTo(rs * .56, top0, rx, top0 + rs * .44, rx, top0 + rs); tp.quadraticCurveTo(rx + bow, (top0 + rs + bot0 - rb) / 2, rx, bot0 - rb); tp.bezierCurveTo(rx, bot0 - rb * .44, rb * .56, bot0, 0, bot0);
+      tp.bezierCurveTo(-rb * .56, bot0, -rx, bot0 - rb * .44, -rx, bot0 - rb); tp.quadraticCurveTo(-rx - bow, (top0 + rs + bot0 - rb) / 2, -rx, top0 + rs); tp.bezierCurveTo(-rx, top0 + rs * .44, -rs * .56, top0, 0, top0); }
+    { g.save(); g.translate(-headW * .02, headW * .012); g.scale(1.03, 1.01); g.fillStyle = INK; g.fill(tp); g.restore(); }
     tp.closePath();
     const tW = Math.max(bw, cw, hwd); shade(g, tp, S.top, [-tW, shY, tW, bot], Object.assign({ cyl: 1 }, rim));
     g.save(); g.clip(tp); if (S.bottom !== S.top) { const pb = new Path2D(); pb.rect(-bw * 1.2, hipY - 18, bw * 2.4, 80); const gb = g.createLinearGradient(-bw, 0, bw, 0); gb.addColorStop(0, mix(S.bottom, -.28)); gb.addColorStop(.35, mix(S.bottom, .08)); gb.addColorStop(1, mix(S.bottom, -.38)); g.fillStyle = gb; g.fill(pb); g.strokeStyle = INK; g.lineWidth = ol * .7; g.beginPath(); g.moveTo(-bw * 1.2, hipY - 18); g.quadraticCurveTo(0, hipY - 10, bw * 1.2, hipY - 18); g.stroke(); }
