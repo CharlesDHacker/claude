@@ -33,7 +33,7 @@ export const FITS = {
   titanic: { top: 0x232a44, pants: 0x1d2238, paint: 'suit', vest: 1, bow: 1, shoe: 0x17151c, sky: ['#060d24', '#2c6a80', '#6b4a32'] },
   pompeii: { top: 0xf1e6cc, pants: 0xffffff, tunic: 1, sky: ['#3a1014', '#ff7a2a', '#8a6458'] },
   avalanche: { top: 0xd9402a, pants: 0x2b3350, parka: 1, boots: 0x2f3038, hand: 0xf4b223, sky: ['#6fa8dc', '#eef7ff', '#e6f0fa'] } };
-Object.assign(parts, { limbs, tunic, belt, sash, shinstrap, T, mx });
+Object.assign(parts, { limbs, tunic, belt, sash, shinstrap, T, mx, parka, snowp, fur, boot, shaft });
 const C = {}; const once = (k, f) => C[k] || (C[k] = f());
 
 export function escapeGuy(mat, fit = 'tomb') { const O = FITS[fit], F = new Figure({ top: O.top, pants: O.pants, hand: O.hand, shoe: O.shoe || (O.tunic ? '#e9ad80' : undefined), sole: O.tunic ? 0x7a4424 : O.shoe ? 0x0f0d10 : undefined, hair: 0x5c2c16, skin: '#e9ad80', plaster: 1, pantsCut: O.boots ? .27 : 0, tuft: .82, mat: (c, o = {}) => { F_n++; return mat(c, Object.assign({}, o, F_n === 1 ? { paint: O.paint || (O.gear ? 'jacket' : 'zip') } : F_n === 2 ? { paint: O.gear ? 'pants' : '' } : c === 0x5c2c16 ? { paint: 'hair', gloss: .3 } : {})); } }), B = F.B;
