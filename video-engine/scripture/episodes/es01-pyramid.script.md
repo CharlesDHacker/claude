@@ -6,12 +6,12 @@ Title card: **SEALED IN A PYRAMID?!** (returns at the end)
 2. Three granite plugs just blocked the way out, seven tons each.
 3. The King's Chamber holds weeks of air, but there's no water, so you've got about three days.
 4. The air shafts? Eight inches wide. Smash the plugs? Granite laughs at your chisel.
-5. The men who broke in around 820 dug around them, but they had a crew. You've got a rope.
+5. The men who broke in around eight-twenty dug around them, but they had a crew. You've got a rope.
 6. Then the twist: whoever dropped those plugs may have been trapped too.
 7. And at the bottom of the Grand Gallery, there's a hole in the wall.
 8. So you climb down a twisting shaft, into a tunnel below the plugs.
-9. You crawl up to the entrance, where an ancient writer said one stone could move.
-10. You push, and you're fifty-five feet up the side of a pyramid.
+9. Crawl up to the entrance, where an ancient writer said one stone could move.
+10. Push, and you're fifty-five feet up the side of a pyramid.
 11. They built a tomb nobody could break into. They just forgot about breaking out.
 
 ## Facts and how sure they are
