@@ -1,0 +1,72 @@
+{
+ "title": "LOCKED IN ALCATRAZ?!",
+ "series": "How you'd escape",
+ "voices": {
+  "nar": {
+   "name": "Clancy",
+   "voice_id": "FLpz0UhC9a7CIfUSBo6S"
+  }
+ },
+ "lines": [
+  {
+   "id": "L01",
+   "who": "nar",
+   "say": "You're locked up on Alcatraz, and the wall is the easiest part of getting out."
+  },
+  {
+   "id": "L02",
+   "who": "nar",
+   "say": "First, you dig around your air vent with sharpened spoons from the cafeteria."
+  },
+  {
+   "id": "L03",
+   "who": "nar",
+   "say": "Too slow? Build a drill out of a broken vacuum cleaner, and have your buddy play accordion over the noise."
+  },
+  {
+   "id": "L04",
+   "who": "nar",
+   "say": "Guards check the beds all night, so leave them a head. Plaster, paint, and real human hair."
+  },
+  {
+   "id": "L05",
+   "who": "nar",
+   "say": "Then squeeze through the wall, climb to the roof, and sneak down to the water with a raft made of prison raincoats."
+  },
+  {
+   "id": "L06",
+   "who": "nar",
+   "say": "One guy couldn't get his vent open in time, so he got left behind, and told the FBI the whole plan."
+  },
+  {
+   "id": "L07",
+   "who": "nar",
+   "say": "Sharks? The ones in that bay aren't interested in you. The fifty-four degree water is."
+  },
+  {
+   "id": "L08",
+   "who": "nar",
+   "say": "Then the twist: what saves you is the clock. Scientists simulated the tides, and if you launch too early, you're dragged out into the Pacific."
+  },
+  {
+   "id": "L09",
+   "who": "nar",
+   "say": "Leave right before midnight, and you could wash up by the Golden Gate Bridge."
+  },
+  {
+   "id": "L10",
+   "who": "nar",
+   "say": "Nobody ever found the three men who tried it. But six months later, another prisoner really did swim to shore."
+  },
+  {
+   "id": "L11",
+   "who": "nar",
+   "say": "Some teenagers found him half frozen, and he got sent right back."
+  },
+  {
+   "id": "L12",
+   "who": "nar",
+   "say": "So getting off Alcatraz was possible. Staying off was the hard part."
+  }
+ ]
+}

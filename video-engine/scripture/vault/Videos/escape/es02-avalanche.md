@@ -37,4 +37,4 @@ aliases: ["BURIED BY AN AVALANCHE?!"]
 - Sound goes almost silent when he is buried (line 5) and the music drops out on the twist (line 7).
 - Lessons: a low rumble hides short words, so keep avalanche roar about half as loud as it wants to be; a caption sits at about three quarters down, so a small buried figure must be above it; a cabin shot with only props moving reads as frozen, give the person a second action.
 
-Related: [series index](INDEX.md), [previous: es01-pyramid](es01-pyramid.md), [pipeline](../../Pipeline/pipeline-overview.md)
+Related: [series index](INDEX.md), [previous: es01-pyramid](es01-pyramid.md), [next: es03-alcatraz](es03-alcatraz.md), [pipeline](../../Pipeline/pipeline-overview.md)
