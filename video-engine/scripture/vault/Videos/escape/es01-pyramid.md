@@ -36,4 +36,4 @@ aliases: ["SEALED IN A PYRAMID?!"]
 - "Weeks of air" is our own estimate; the workers' escape through the shaft is disputed, so the line says "may have".
 - Voice: one Clancy take, cut script, no retries.
 
-Related: [series index](INDEX.md), [pipeline](../../Pipeline/pipeline-overview.md)
+Related: [series index](INDEX.md), [next: es02-avalanche](es02-avalanche.md), [pipeline](../../Pipeline/pipeline-overview.md)

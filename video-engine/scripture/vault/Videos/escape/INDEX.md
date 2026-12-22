@@ -11,6 +11,7 @@ The Escape Guy, in a new outfit each time, gets out of a famous impossible place
 | Episode | Title | Status | Length |
 |---|---|---|---|
 | [es01-pyramid](es01-pyramid.md) | SEALED IN A PYRAMID?! | published | 47 s |
+| [es02-avalanche](es02-avalanche.md) | BURIED BY AN AVALANCHE?! | in-progress |  |
 
 Read an episode note for its script, cast, sets, files and production notes.
 
