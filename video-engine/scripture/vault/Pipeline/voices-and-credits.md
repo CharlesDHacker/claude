@@ -32,5 +32,6 @@ tags: [pipeline, voice, elevenlabs]
 | HO01 attic: Clancy (1,171), Callum as the man (117), Eric as the officer (43), one take each | 1,331 | about 6,500 left of 10,000 |
 | HO01 version 2: CJ storyteller narration, one take (1,163), 30 s eerie drone (100). The man and the officer reuse the first take | 1,263 | about 5,240 left of 10,000 |
 | JP23 One-Inch Boy: Kon (985) and Mio (245), one take each | 1,230 | about 4,010 left of 10,000 |
+| JP24 Kachi-kachi Yama: Kon (898) and Mio (280), one take each | 1,178 | about 2,835 left of 10,000 |
 
 Related: [narration rules](narration-rules.md), [environment limits](../Log/environment-limits.md)

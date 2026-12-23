@@ -17,3 +17,11 @@ New from scratch, 2026-12-23. Flat 2D drawing (canvas), no 3D and none of the ol
 
 ## Making an episode
 `timeline.py` (voice clips to one clock) → page like `jp23.html` built on `stage.js` → `board.js` (contact sheet, two frames per shot, or given times) → `film.js` (frames; optional first and last frame) → `mix.py` (voice + effects list, -14 LUFS). Side views: `side(c, who, {ph, run})` in `jp23cast.js`; `ph` = distance / (stride) * 2π.
+
+## Checks and finish (every episode)
+
+- Voice: `python3 tools/cutcheck.py <master take.wav> audio/<a>/<take>` says whether any clip starts or ends inside a word, or loses a sound. Run it before the timeline.
+- Contact sheet: `node cutout/board.js <page> sheet.jpg 12`. Then a second one with the times of every transition and strips of the fast actions.
+- Finish: `bash cutout/finish.sh <framesdir> <mix.wav> videos/<name>-tiktok.mp4` encodes the TikTok copy and prints length, loudness, black and frozen parts.
+- Scene changes in `stage.js` `mixShots`: whip, portal, spin, cloud, flash, fire (wall of flames), wave (wall of water), leaf (blown maple leaves). Never the same one twice in a row.
+- Shared shot pieces to copy: `cutout/jp24.html` (pot, rope, boats, book with a turning page, fists up close, shadow screen), `cutout/jp24sets.js` (mountain path that scrolls, field, hut, moon, green cave, lake; three of them by day and by night).

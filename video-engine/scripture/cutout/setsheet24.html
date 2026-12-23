@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf8><canvas id=v></canvas><script type=module>
+import { SET } from './jp23sets.js'; import './jp24sets.js'; import { S, lay, water, world } from './stage.js';
+const N = ['trail', 'field:day', 'field', 'hearth:day', 'hearth', 'moon', 'den', 'lake:day', 'lake'], c = v.getContext('2d'); v.width = 9 * 300; v.height = 533; const b = document.createElement('canvas'); b.width = 1080; b.height = 1920; S.c = b.getContext('2d'); S.cam = [540, 960, 1, 0];
+N.forEach((n, i) => { S.c.fillStyle = '#000'; S.c.fillRect(0, 0, 1080, 1920); const s = SET(n); s.lay.forEach(([x, p]) => lay(x, p)); if (n[0] == 'l') world(c => water(c, 1180, 1920, 7, i == 7 ? ['#3fc0c8', '#2fa8b8', '#6fd8d0'] : ['#8a4a96', '#74408a', '#b0608e'])); c.drawImage(b, i * 300, 0, 300, 533); }); document.title = 'ok';
+</script>
