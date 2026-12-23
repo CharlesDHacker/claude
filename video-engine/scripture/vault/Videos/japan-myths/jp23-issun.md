@@ -52,4 +52,4 @@ First full episode in the cut-out look (`cutout/`). Page `cutout/jp23.html` (35 
 - User: "Audio glitches on villain". The splitter cut L11 in the middle of "villain" and glued the rest onto L14. Re-cut from the same take, no credits. `tools/align_split.py` now warns and moves any cut that is not in silence; also audit every clip's edges before a render.
 - Transition test: render the midpoint of every transition before a full render (a crash in the cloud wipe cost one restart).
 
-Related: [series index](INDEX.md), [previous: jp22-momotaro](jp22-momotaro.md), [pipeline](../../Pipeline/pipeline-overview.md)
+Related: [series index](INDEX.md), [previous: jp22-momotaro](jp22-momotaro.md), [next: jp24-kachikachi](jp24-kachikachi.md), [pipeline](../../Pipeline/pipeline-overview.md)

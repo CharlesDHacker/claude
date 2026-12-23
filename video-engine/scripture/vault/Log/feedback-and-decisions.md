@@ -601,3 +601,6 @@ Made without stopping, as offered: script from the older tale (he frames the pri
 
 JP23 finished and delivered (`videos/jp23-issun-tiktok.mp4`, 82.6 s, 24 MB, -13.9 LUFS). Waiting for the user's reaction.
 "Audio glitches on villain": fixed (bad cut, not a bad recording). "After this do another": JP24 is Kachi-kachi Yama, the rabbit's revenge.
+
+## 2026-12-23: JP24 Kachi-kachi Yama
+Finished and delivered (`videos/jp24-kachikachi-tiktok.mp4`, 77.9 s, 23 MB, -14.0 LUFS). Notes: [JP24](../Videos/japan-myths/jp24-kachikachi.md). Waiting for the user's reaction.
