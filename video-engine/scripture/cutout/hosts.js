@@ -1,13 +1,13 @@
 // Mio and Kon, our own hosts, in the cut-out look. Import this file once; draw(c, 'mio' | 'kon', pose, opts).
-import { INK, shape, flip, ell, join, strip, card, line, brush, glow, face, strands, gloss } from './core.js';
+import { INK, shape, flip, ell, join, strip, card, line, brush, glow, face, strands, gloss, faceFx } from './core.js';
 import { CAST, STD, POSE, setup, legs, bean } from './cast.js';
 
 export const blossom = (d, x, y, r, col = '#fff1ea', rot = 0, mid = '#f2b84c') => { d.fillStyle = col; for (let i = 0; i < 5; i++) { const a = rot + i * 1.2566; d.fill(ell(x + Math.sin(a) * r * .62, y - Math.cos(a) * r * .62, r * .36, r * .5, a)); } if (mid) { d.fillStyle = mid; d.fill(ell(x, y, r * .2)); } };
 const RED = '#e02f35', TEAL = '#17736c', GOLD = '#f4c23c';
 
-CAST.mio = { key: 'mio', ownBack: 1, B: { ...STD, sh: 62, belly: 72, foot: 566 }, skin: '#ffdcba', F: { iris: '#8a4a24', brow: '#1c1428', browW: 7, blush: '255,110,100', after(c) { // freckles and a tiny nose
+CAST.mio = { key: 'mio', ownBack: 1, B: { ...STD, sh: 62, belly: 72, foot: 566 }, skin: '#ffdcba', F: { fringe: 1, iris: '#8a4a24', brow: '#1c1428', browW: 7, blush: '255,110,100', after(c) { // freckles and a tiny nose
     for (const s of [-1, 1]) for (const [x, y] of [[58, 37], [68, 43], [76, 36]]) { c.fillStyle = '#d9714f'; c.fill(ell(s * x, y, 2.6)); } } },
-  draw(c, p) { const { B, skin } = this; this.hair(c, 0);
+  draw(c, p) { const { B, skin } = this; c.save(); c.translate(0, 70); c.rotate(-(p.sw || 0) * .8); c.translate(0, -70); this.hair(c, 0); c.restore();
     legs(c, { ...B, legW: 22, legX: 30 }, '#fff6ec', { shoe: '#fffaf2', sole: '#8a4a26', spread: 5 });
     for (const s of [-1, 1]) { const x = s * 35 + (c.STANCE?.[s > 0 ? 1 : 0] || 0); line(c, flip([[x * s + 8, B.foot - 26], [x * s + 24, B.foot - 9]], s), 6, RED); }
     const body = () => {
@@ -34,6 +34,7 @@ setup(CAST.mio);
 
 // ---------------------------------------------------------------- Kon. Drawn facing right with his feet on y = B.foot; flip: 1 turns him around
 const W = '#fdf8f2', KR = '#dc2c30';
+const KHEAD = [[-101, -14], [-90, -58], [-50, -90], [6, -99], [60, -90], [96, -58], [108, -20], [132, -8], [144, 10], [134, 30], [106, 42], [74, 62], [30, 80], [-20, 82], [-60, 72], [-78, 66, 1], [-108, 92, 1], [-100, 60, 1], [-130, 56, 1], [-106, 32, 1], [-124, 16, 1]];
 CAST.kon = { key: 'kon', B: { ...STD, hip: 566, foot: 566 },
   F: { iris: '#f0a01c', brow: KR, browW: 13, liner: KR, noMouth: 1, eyeAt: [[-14, 2, 1.14], [62, 0, .94, 1.1]] },
   draw(c, p) { c.save(); c.translate(0, this.B.foot); if (p.flip) { c.scale(-1, 1); c.FL = -1; } const t = p.t || 0, wag = p.wag ?? 1;
@@ -56,12 +57,12 @@ CAST.kon = { key: 'kon', B: { ...STD, hip: 566, foot: 566 },
     card(c, ell(40, -158, 14), GOLD, { lw: 5, edge: .35, rim: .5, band: 4 }); line(c, [[28, -156], [52, -156]], 2.8); c.fillStyle = INK; c.fill(ell(40, -150, 3.4));
     this.kHead(c, p); c.FL = 1; c.restore(); },
   kHead(c, p) { const f = p.face || {}, t = p.t || 0; c.save(); c.translate(24 + (p.hx || 0), -318 + (p.hy || 0)); c.translate(0, 70); c.rotate((p.tilt || 0)); c.translate(0, -70);
-    const ea = p.ear || 0; [[-1, [[-86, -38, 1], [-94, -110], [-80, -186, 1], [-44, -140], [-8, -84, 1]]], [1, [[24, -84, 1], [44, -140], [80, -192, 1], [92, -116], [88, -42, 1]]]].forEach(([s, e]) => { c.save(); c.translate(s * 40, -70); c.rotate(s * .04 + ea * s); c.translate(-s * 40, 70);
+    const ea = (p.ear || 0) + ({ worry: .42, sad: .34, fury: .5, high: -.12 }[f.brow] || 0); [[-1, [[-86, -38, 1], [-94, -110], [-80, -186, 1], [-44, -140], [-8, -84, 1]]], [1, [[24, -84, 1], [44, -140], [80, -192, 1], [92, -116], [88, -42, 1]]]].forEach(([s, e]) => { c.save(); c.translate(s * 40, -70); c.rotate(s * .04 + ea * s); c.translate(-s * 40, 70);
       card(c, shape(e), W, { detail: d => { const cx = s < 0 ? -52 : 56, q = shape(e.map(([x, y, z]) => [cx + (x - cx) * .52 + (s < 0 ? -4 : 4), -70 + (y + 70) * .74, z])); d.fillStyle = '#f7a8b0'; d.fill(q); const T = s < 0 ? [[-120, -128], [-86, -122], [-74, -138], [-62, -120], [-20, -140]] : [[20, -140], [56, -124], [68, -142], [80, -126], [120, -134]]; d.fillStyle = KR; d.beginPath(); T.forEach(v => d.lineTo(...v)); d.lineTo(s * 130, -240); d.lineTo(-s * 10, -240); d.closePath(); d.fill(); d.strokeStyle = INK; d.lineWidth = 3.6; d.beginPath(); T.forEach(v => d.lineTo(...v)); d.stroke(); } }); c.restore(); });
-    const op = f.mouth == 'grin' ? .75 : f.mouth == 'o' ? .9 : f.mouth == 'talk' ? f.open ?? .6 : 0;
+    const op = { grin: .75, o: .9, laugh: 1.05, yell: 1.15, sob: .8, gasp: 1.1, evil: .45, chatter: .3 + .12 * Math.sin(t * 38), tongue: .35, ew: .3 }[f.mouth] ?? (f.mouth == 'talk' ? f.open ?? .6 : 0);
     if (op > .05) card(c, shape([[40, 50, 1], [120, 30, 1], [124, 44 + 30 * op], [100, 70 + 46 * op], [56, 78 + 36 * op], [36, 72, 1]]), W, { lw: 6, edge: .5, rim: .5, band: 6, detail: d => { d.fillStyle = '#5a1024'; const q = shape([[48, 30, 1], [120, 20, 1], [115, 38 + 28 * op], [96, 58 + 42 * op], [66, 64 + 33 * op], [48, 60, 1]]); d.fill(q); d.save(); d.clip(q); d.fillStyle = '#ff6f7d'; d.fill(ell(88, 62 + 44 * op, 25, 15, -.25)); d.restore(); d.strokeStyle = INK; d.lineWidth = 3.6; d.stroke(q); } });
-    card(c, shape([[-101, -14], [-90, -58], [-50, -90], [6, -99], [60, -90], [96, -58], [108, -20], [132, -8], [144, 10], [134, 30], [106, 42], [74, 62], [30, 80], [-20, 82], [-60, 72], [-78, 66, 1], [-108, 92, 1], [-100, 60, 1], [-130, 56, 1], [-106, 32, 1], [-124, 16, 1]]), W, { lw: 7, edge: 1.1, band: 14, over: d => { glow(d, -30, 42, 30, 'rgba(255,120,110,.6)', .7); glow(d, 82, 34, 22, 'rgba(255,120,110,.6)', .6); } });
-    c.save(); const F = this.F; face(c, { ...f, turn: 0, brow: f.brow || 'flat' }, F); c.restore();
-    line(c, [[140, 14], [134, 24]], 4.5); if (op <= .05) { if (f.mouth == 'frown') brush(c, [[76, 52], [94, 42], [116, 38], [134, 25]], 6.5, INK, 1, .5, .8); else brush(c, [[62, f.mouth == 'smirk' ? 34 : 40], [76, 52], [104, 48], [134, 25]], 6.5, INK, 1, .5, .8); if (f.mouth == 'smirk' || f.mouth == 'smile') { c.fillStyle = '#fff'; const q = shape([[98, 48, 1], [110, 43, 1], [106, 60, 1]]); c.fill(q); c.strokeStyle = INK; c.lineWidth = 3; c.stroke(q); } } else { brush(c, [[52, 40], [80, 48], [112, 40], [134, 25]], 6.5, INK, 1, .7, .8); c.fillStyle = '#fff'; const q = shape([[96, 45, 1], [109, 41, 1], [105, 60, 1]]); c.fill(q); c.strokeStyle = INK; c.lineWidth = 3; c.stroke(q); }
+    card(c, shape(KHEAD), W, { lw: 7, edge: 1.1, band: 14, over: d => { glow(d, -30, 42, 30, 'rgba(255,120,110,.6)', .7); glow(d, 82, 34, 22, 'rgba(255,120,110,.6)', .6); } });
+    c.save(); const F = this.F; face(c, { ...f, turn: 0, brow: f.brow || 'flat', skin: W, tint: shape(KHEAD) }, F); c.restore(); if (f.fx) { c.save(); c.translate(6, -14); faceFx(c, f, t, 1); c.restore(); }
+    line(c, [[140, 14], [134, 24]], 4.5); if (op <= .05) { if (f.mouth == 'frown' || f.mouth == 'pout' || f.mouth == 'wavy') brush(c, [[76, 52], [94, 42], [116, 38], [134, 25]], 6.5, INK, 1, .5, .8); else brush(c, [[62, f.mouth == 'smirk' ? 34 : 40], [76, 52], [104, 48], [134, 25]], 6.5, INK, 1, .5, .8); if (f.mouth == 'smirk' || f.mouth == 'smile') { c.fillStyle = '#fff'; const q = shape([[98, 48, 1], [110, 43, 1], [106, 60, 1]]); c.fill(q); c.strokeStyle = INK; c.lineWidth = 3; c.stroke(q); } } else { brush(c, [[52, 40], [80, 48], [112, 40], [134, 25]], 6.5, INK, 1, .7, .8); c.fillStyle = '#fff'; const q = shape([[96, 45, 1], [109, 41, 1], [105, 60, 1]]); c.fill(q); c.strokeStyle = INK; c.lineWidth = 3; c.stroke(q); }
     const n = shape([[122, -14], [142, -18], [156, -6], [150, 10], [134, 12], [122, 2]]); c.fillStyle = INK; c.fill(n); c.fillStyle = 'rgba(255,255,255,.75)'; c.fill(ell(139, -9, 5, 3, -.2)); c.restore(); } };
 POSE.sit = () => ({});

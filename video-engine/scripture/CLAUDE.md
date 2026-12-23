@@ -7,6 +7,10 @@ big people, sleeves as their own cloth. Mio and Kon live in `cutout/hosts.js`, a
 scene in `cutout/talk.html` (approved too: "Fucking AMAZING"; match its acting, camera and captions), render with `node cutout/film.js <page> <dir>`. The older notes on image-model parts sheets and 3D
 paper figures are history; the motion, pacing, sound and horror rules still apply.
 
+**Faces and acting (user, 2026-12-23: "for characters add more facial expressions. And see how we could improve animation").** Use the named
+expressions, `emo('...')` in `cutout/act.js` (38 of them, sheet in `docs/design/expressions_v1.jpg`): a new one on every beat of the line, the
+listener reacts too, never the same one twice in a row for one character. Details in `cutout/README.md`.
+
 **Captions (user, 2026-12-23: "raise it so it sits comfortably and not be infront of text make sure of it").** Bottom edge above y 1436
 (TikTok covers the last 484 px), at most 800 px wide, one steady height (baseline 1400), never over other words or a face, and only one
 caption at a time. After `timeline.py` and the final shots run `node cutout/capfix.js <page>`: it measures every caption, saves the

@@ -31,7 +31,7 @@ const eboshi = c => { card(c, shape([[-78, -84, 1], [78, -84, 1], [70, -120], [5
 
 // ---- the princess: floor-length violet hair, parted; layered pink and lilac robes
 CAST.hime = { key: 'hime', ownBack: 1, B: { ...STD, sh: 62, belly: 72, foot: 600 }, skin: '#ffe2cc', F: { iris: '#8a4ac0', brow: '#3a1f5a', browW: 7, blush: '255,120,150' },
-  draw(c, p) { const { B, skin } = this; this.hair(c, 0);
+  draw(c, p) { const { B, skin } = this; c.save(); c.translate(0, 70); c.rotate(-(p.sw || 0) * .8); c.translate(0, -70); this.hair(c, 0); c.restore();
     const body = () => { card(c, shape([[-70, 300], [-104, 420], [-132, 560, 1], [-150, 604, 1], [0, 610], [150, 604, 1], [132, 560, 1], [104, 420], [70, 300]]), '#8d62c9', { detail: d => { d.fillStyle = '#ffd36b'; d.fillRect(-200, 586, 400, 40); line(d, [[-200, 586], [200, 586]], 4); } });
       card(c, shape([[-34, 68, 1], [34, 68, 1], [60, 100], [74, 150], [80, 290], [104, 430], [128, 572, 1], [60, 580], [22, 574, 1], [-18, 574, 1], [-60, 582], [-128, 570, 1], [-105, 430], [-81, 290], [-74, 150], [-60, 100]]), '#f2609c', { top: [84, 184, .45], detail: d => { for (const [x, y, r] of [[-56, 350, 22], [62, 420, 24], [-70, 480, 26], [84, 530, 20], [-46, 150, 13], [54, 330, 14]]) blossom(d, x, y, r, '#ffd9ea', x, GOLD); q4(d, [[-22, 300, 1], [22, 300, 1], [40, 600, 1], [-40, 600, 1]], '#fff1f6', 3.6); d.fillStyle = GOLD; d.fillRect(-140, 556, 280, 11);
         for (const [w, col] of [[0, '#fff8ee'], [13, '#b48be8'], [26, '#ffd36b']]) for (const s of [1, -1]) q4(d, flip([[18 + w * .8, 60, 1], [34 + w * .8, 60, 1], [6 + w * .3, 168 + w, 1], [-10, 168 + w, 1]], s), col, 3); } });

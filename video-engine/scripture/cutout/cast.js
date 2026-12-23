@@ -1,5 +1,5 @@
 // Our own cast, built on the cut-out painter. One standard lean build for everybody; `big` only for visibly big people.
-import { INK, shape, flip, ell, join, strip, curve, card, line, brush, glow, hand, face, strands, gloss } from './core.js';
+import { INK, shape, flip, ell, join, strip, curve, card, line, brush, glow, hand, face, faceTop, strands, gloss } from './core.js';
 
 export const STD = { neck: 34, sh: 68, belly: 79, top: 84, hip: 306, legX: 37, legW: 28, foot: 612, shY: 128 };
 export const BIG = { neck: 48, sh: 128, belly: 166, top: 78, hip: 372, legX: 66, legW: 45, foot: 612, shY: 142 };
@@ -93,7 +93,7 @@ export const HEAD = [[-101, -8], [-92, -56], [-54, -92], [2, -101], [58, -91], [
 export function head(c, skin, F, f, o = {}) {
   globalThis.HEADS?.push(c.getTransform());
   card(c, shape(HEAD), skin, { lw: 7, edge: 1.15, band: 13, detail: o.under, over: d => { const T = (f.turn || 0) * 40; for (const s of [-1, 1]) glow(d, T + s * 63, 40, 27, `rgba(${F.blush || '244,92,92'},.62)`, .7); } });
-  if (o.beard) o.beard(c); face(c, f, F); if (o.over) o.over(c);
+  if (o.beard) o.beard(c); face(c, { ...f, skin }, F); if (o.over) o.over(c);
 }
 
 // ---------------------------------------------------------------- the cast
@@ -190,7 +190,7 @@ export const CAST = {
 };
 export function setup(C) { const k = C.key;
   C.arms = function (c, p, S, body) { const b = this.big, A = [p.L, p.R]; [-1, 1].forEach((s, i) => { if (A[i].back || (S.type == 'short' && !A[i].front)) arm(c, this.B, s, A[i], S); }); body(); [-1, 1].forEach((s, i) => { if (!A[i].back && !A[i].top && !(S.type == 'short' && !A[i].front)) arm(c, this.B, s, A[i], S); }); this._late = () => [-1, 1].forEach((s, i) => { if (A[i].top) arm(c, this.B, s, A[i], S); }); };
-  C.head = function (c, p) { c.save(); c.translate(0, 88); c.rotate((p.tilt || 0)); c.translate(p.hx || 0, -88 + (p.hy || 0)); if (!C.ownBack) this.hair(c, 0); head(c, this.skin, this.F, p.face || {}, { beard: this.beard && (d => { d.save(); d.translate((p.face?.turn || 0) * (k == 'voss' ? 40 : 8), 0); this.beard(d); d.restore(); }) }); this.hair(c, 1); c.restore(); this._late(); }; }
+  C.head = function (c, p) { c.save(); c.translate(0, 88); c.rotate((p.tilt || 0)); c.translate(p.hx || 0, -88 + (p.hy || 0)); if (!C.ownBack) { c.save(); c.rotate(-(p.sw || 0)); this.hair(c, 0); c.restore(); } head(c, this.skin, this.F, p.face || {}, { beard: this.beard && (d => { d.save(); d.translate((p.face?.turn || 0) * (k == 'voss' ? 40 : 8), 0); this.beard(d); d.restore(); }) }); this.hair(c, 1); faceTop(c, p.face || {}, this.F, this.skin); c.restore(); this._late(); }; }
 CAST.mara.ownBack = 1; for (const k in CAST) { CAST[k].key = k; setup(CAST[k]); }
 
 // ---- poses (screen left arm = L, right arm = R)

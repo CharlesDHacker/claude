@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf8><style>@font-face{font-family:Nun;src:url(../fonts/nunito-900.ttf)}body{margin:0;background:#111}canvas{display:block}</style><canvas id=v></canvas><script type=module>
+// every named expression on one head: node cutout/snap.js faces out.jpg who=mio
+import { draw } from './cast.js'; import './hosts.js'; import './ut02cast.js'; import { EMO, emo, act } from './act.js'; import { INK, shape } from './core.js';
+const q = new URLSearchParams(location.search), who = q.get('who') || 'mio', N = Object.keys(EMO), cols = +(q.get('cols') || 7), w = 300, h = 330; v.width = cols * w; v.height = Math.ceil(N.length / cols) * h; const c = v.getContext('2d'); await document.fonts.load('40px Nun'); await document.fonts.ready; c.fillStyle = '#241a38'; c.fillRect(0, 0, v.width, v.height);
+const P = ['#ffb35c', '#7fc8f0', '#f58aa8', '#8fd694', '#b79cf2', '#ffd65c', '#6fd0c4'];
+N.forEach((n, i) => { const x = i % cols * w, y = (i / cols | 0) * h, o = document.createElement('canvas'); o.width = w; o.height = h; const d = o.getContext('2d'); d.fillStyle = P[(i + (i / cols | 0) * 2) % 7]; d.fillRect(0, 0, w, h); d.save(); d.translate(w / 2 - (who == 'kon' ? 20 : 0), who == 'kon' ? -62 : 156); d.scale(.98, .98); const p = act(who, [{ at: 0, pose: who == 'kon' ? 'sit' : 'hang', face: emo(n), still: 1 }], .62 + i * .07, 0, 0); p.face.blink = 0; draw(d, who, p, p); d.restore(); d.font = '30px Nun'; d.textAlign = 'center'; d.lineJoin = 'round'; d.strokeStyle = INK; d.lineWidth = 9; d.strokeText(n, w / 2, h - 14); d.fillStyle = '#fff'; d.fillText(n, w / 2, h - 14); c.drawImage(o, x, y); });
+document.title = 'ok';
+</script>
