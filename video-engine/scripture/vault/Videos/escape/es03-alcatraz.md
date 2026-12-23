@@ -32,6 +32,10 @@ aliases: ["LOCKED IN ALCATRAZ?!"]
 
 ## Production notes
 
-_Nothing logged yet. Add notes here; the build script keeps this section._
+- Look: ink3d. Page `ink3d/es03.html` (43 shots keyed to `ink3d/es03.words.json`), prison, roof, sea and bridge sets plus props in `ink3d/rock.js`, new poses in `ink3d/poses.js`, plain people in `ink3d/cast.js` (`kind: 'plain'`). Rendered with `node ink3d/rec.js es03.html <dir> --secs 62.34 --workers 4`, sound from `ink3d/es03_audio.py` (music: `beatgen.py build/es03.music0.wav 72 31 96 mystery`; the accordion tune is our own, made in the script).
+- Facts and how sure we are of each: `episodes/es03-alcatraz.script.md`. The real prisoners are not named, and the video never says the three made it.
+- Voice: one Clancy take, 1,125 credits. Two earlier runs were refused by the server and cost nothing.
+- Built on stand-in word times first, so the picture was ready before the voice. The real word times went in without changing a shot.
+- Lessons: a light near the lens burns out a face that stands closer than the set, so turn it down per shot; cut a few bars out of a grille when a face must read through it; a sign needs clear sky above the hair, also at the top of a jump.
 
 Related: [series index](INDEX.md), [previous: es02-avalanche](es02-avalanche.md), [pipeline](../../Pipeline/pipeline-overview.md)
