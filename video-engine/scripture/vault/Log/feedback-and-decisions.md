@@ -562,3 +562,15 @@ Delivered the TikTok copy only (`videos/es03-alcatraz-tiktok.mp4`, 62.3 s, 19 MB
 - ink3d pages use the second look (`inker(..., 1)`): lifted shadows, glow, soft far background, coloured edge light, halftone corners, a comic burst on punch words, small zoom punches on key words, and a colour script per mood.
 Why it looked dull: grey-green walls, greyish clothes, faces in the shadow step, one weak light, a heavy dark vignette and empty backgrounds.
 Bug found on the way: a switched-off crumble effect (`stream(-9)`) left its stones frozen in mid-air. Fixed.
+
+Version 2 rendered and delivered (62.3 s, 19 MB, -14.1 LUFS, no black or frozen stretches). Effects stay at least 6 dB under every word.
+
+## 2026-12-23: the host is Nick, and a horror scenario series
+"Our next video should be like these horror scenarios. Its pulled videos well over millions of views can you try replicating them in our like style" and "Change the guys design to be more normal for this video but still label him as nick". So the host's name is Nick. HO01 is our own story (a man living in the attic), not a copy of the reference videos.
+What the references do: second person, present tense; the threat inside two seconds; numbered rules; a clock; "you choose" moments where one choice kills you; a fake rescue; an ending that loops.
+
+Feedback on the first, bright version:
+- "I feel like the man upstairs should have more dull clothes": faded, stained mustard hoodie, grimy trousers, old shoes.
+- "Also all the like sun rays in the back cut it out. The coloring should like fit this type of video": no bursts; cold, dark, low-colour grade.
+- "Make the videos feel more eerie instead of your classic comedy": no stickers, waving, bouncing or cartoon sounds. Slow camera, stillness, quiet.
+These are standing rules for every horror video (see `CLAUDE.md`).

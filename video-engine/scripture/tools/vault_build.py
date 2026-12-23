@@ -20,6 +20,7 @@ SERIES = {
     "an": ("anime-explainers", "Anime Explainers", "Anime power explainers (AN01 was scrapped before delivery)."),
     "av": ("time-tours", "Zib's Time Tours", "Zib, a stern alien, and Rivet, his little blue droid, travel to the real past to check the stories Earth tells."),
     "es": ("escape", "How You'd Escape", "The Escape Guy, in a new outfit each time, gets out of a famous impossible place (3D ink look)."),
+    "ho": ("horror", "Horror Scenarios", "You are Nick, a normal guy, and something is wrong in your house. Second person, with rules and a clock (dark 3D ink look)."),
     "mr": ("movie-recaps", "Movie Recaps", "Ollie and Kern recap a whole movie."),
     "op": ("one-piece", "One Piece Explained", "Anime explainers in the reference creator's style, single narrator."),
     "x":  ("kids-books", "Kids' Books", "Graphic-novel comparisons and rankings."),
@@ -40,7 +41,7 @@ VIDEO = {
     "op01-katakuri": "op01-katakuri", "op02-usopp": "op02-usopp", "op03-chopper": "op03-chopper",
     "op04-vegapunk": "op04-vegapunk", "op05-beasts": "op05-beasts-pirates",
     "op06-kuma": "op06-kuma-nothing-happened",
-    "es01-pyramid": "es01-pyramid-tiktok", "es02-avalanche": "es02-avalanche-tiktok", "es03-alcatraz": "es03-alcatraz-tiktok",
+    "es01-pyramid": "es01-pyramid-tiktok", "es02-avalanche": "es02-avalanche-tiktok", "es03-alcatraz": "es03-alcatraz-tiktok", "ho01-attic": "ho01-attic-tiktok",
     "x01-bookbrawl": "book-brawl-big-nate-vs-wimpy-kid", "x02-bignate": "big-nate-vs-wimpy-kid-essay",
     "x03-top10q": "top-10-graphic-novels", "x04-creators": "people-behind-the-top-10",
 }

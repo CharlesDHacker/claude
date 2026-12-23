@@ -122,6 +122,12 @@ Captions transcribe the audio, so swap names one word for one word (he, the gian
   (clears mud, adds presence and air, evens the level) and check that effects stay at least 6 dB under every word.
 - ink3d look: bright by default. New pages call `inker(R, W, H, cam, 1)` and set a `LOOK` per mood (see `ink3d/es03.html`): saturated sets, faces in light,
   soft far background, coloured edge light, a comic burst behind the cast on punch words. No grey-green walls, no faces in shadow.
+- **Horror scenarios (series HO, from `ink3d/ho01.html`) override the bright and busy rules above** (user, 2026-12-23: "Make the videos feel more
+  eerie instead of your classic comedy", "all the like sun rays in the back cut it out", "the man upstairs should have more dull clothes"):
+  `inker(R, W, H, cam, 1, 1)` (cold, dark, desaturated, grain, vignette) with a tint per `LOOK`; no bursts, stickers, bouncing, waving or cartoon sounds;
+  a slow drifting camera with plain cuts and dips to black; quiet Oswald lettering; the villain in faded, stained clothes, mostly standing still and staring.
+  Sound is real-world only: creaks, breath, a clock, knocks, long quiet. Second person, present tense, threat in the first two seconds, RULE cards,
+  a clock, a YOU CHOOSE moment, a twist, and an ending that loops to the first line. Host: Nick, a normal guy in a red hoodie, labelled NICK.
 - Narration: follow `docs/narration-analysis.md` (measured from the reference creator): paradox hook + matching "?!" title
   card, one question answered as a so/but/then chain, ~195 words at ~3 words/s, no pause tags or "..." breaks, hard
   numbers, a turn phrase at the twist, and a two-line callback ending that flips the hook. Dry and quick, not trailer voice.
