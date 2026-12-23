@@ -28,5 +28,6 @@ tags: [pipeline, voice, elevenlabs]
 | New account (2026-12-18), JP19 Kon + Mio takes | 1,401 | about 8,600 left |
 | ES01 sealed pyramid, Clancy, one take (852 characters, 48.2 s) | 852 | about 12 left (resets January 15, 2027) |
 | New account (2026-12-22), ES02 avalanche, Clancy, one take (1,038 characters, 61.8 s) | 1,038 | about 8,960 left of 10,000 |
+| ES03 Alcatraz, Clancy, one take (1,125 characters, 63.4 s). Two earlier runs were refused with server error 411 and cost nothing | 1,125 | about 7,840 left of 10,000 |
 
 Related: [narration rules](narration-rules.md), [environment limits](../Log/environment-limits.md)

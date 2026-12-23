@@ -46,20 +46,20 @@ def splash(t,g=.2,d=.3): x=noise(d); q=np.arange(len(x))/SR; put(norm(lp(x,2600)
 def rows(a,b,g=.17): [splash(a+i*.77,g) for i in range(int((b-a)/.77)+1)]
 whip=lambda t: wf(t,.32)
 # L01
-steps(.02,.42,.17,.3); clang(.3,.9); [put(load('bonk_metal',.1,.2),.55+i*.18) for i in range(4)]; pop(w(1,1)+.12,.25); wf(w(1,4)-.1,.3); water(w(1,4)-.1,w(1,6)-.1,.08); put(load('gong',.12,1.4),w(1,4)); whip(w(1,6)-.12)
+steps(.02,.42,.17,.3); clang(.08,.55); [put(load('bonk_metal',.1,.2),.55+i*.18) for i in range(4)]; pop(w(1,1)+.12,.25); wf(w(1,4)-.1,.3); water(w(1,4)-.1,w(1,6)-.1,.08); put(load('gong',.12,1.4),w(1,4)); whip(w(1,6)-.12)
 [put(st*.2,w(1,6)+.05+i*.33) for i in range(4)]; h=w(1,9)+.18; put(load('impact_heavy',.5,.8),h); [put(st*(.25-.04*i),h+.2+i*.1) for i in range(4)]; put(load('squeak_pop',.16,.5),w(1,13))
 # L02
 whip(L(2)-.05); [scrape(w(2,1)+.1+i*.21,.2) for i in range(int((w(2,6)-w(2,1)-.1)/.21))]; g=w(2,6)+.32; put(load('bonk_metal',.32,.6),g); put(load('bonk_metal',.16,.5),g+.16); whip(w(2,8)-.08); put(load('wink_sparkle',.18,1.),w(2,9)-.05); ping(w(2,9)-.02,.1,2400)
 put(load('swish',.25,.4),w(2,10)-.05); [chink(w(2,12)-.1+i*.08,.12) for i in range(3)]; put(load('slidewhistle_risefall',.05,.6),w(2,12)+.25)
 # L03
-whip(L(3)-.05); put(load('wahwah_horn',.08,.6),w(3,1)+.1); k=w(3,4)-.08; put(load('rubber_stretch',.16,.5),k-.4); put(load('burst',.24,.5),k); buzz(k+.1,w(3,7)-.05,.10); buzz(w(3,7)-.05,w(3,11)-.05,.15); grind(w(3,7),w(3,11)-w(3,7)-.1,.12)
+whip(L(3)-.05); put(load('wahwah_horn',.08,.6),w(3,1)+.1); k=w(3,4)-.08; put(load('rubber_stretch',.16,.5),k-.4); put(load('burst',.24,.5),k); buzz(k+.1,w(3,7)-.05,.10); buzz(w(3,7)-.05,w(3,11)-.05,.085); grind(w(3,7),w(3,11)-w(3,7)-.1,.07)
 put(load('swish',.25,.4),w(3,11)-.05); reeds(w(3,11),L(4)-.1,.15); buzz(w(3,17)-.05,L(4)-.1,.045); steps(w(3,17)-.05,w(3,17)+.25,.2,.2)
 # L04
 whip(L(4)-.05); [put(step(.3),L(4)+i*.4,.4-.2*i) for i in range(4)]; ping(w(4,3),.05,900); put(load('pop',.2,.4),w(4,9)); [put(load('squeak_wood',.05,.3),w(4,10)+.1)]; d=w(4,10)-.2; put(load('zip_away',.1,.4),d)
 put(load('swish',.25,.4),w(4,11)-.1); put(load('poof',.28,.5),w(4,11)-.03); put(load('pop_bubble',.3,.4),w(4,12)-.03); [scrape(w(4,12)+.08+i*.12,.07,.09) for i in range(3)]; put(load('boing_spring',.14,.7),w(4,14)); pop(w(4,14)+.02,.3)
 # L05
 wf(L(5)-.05,.35); grind(L(5)+.05,w(5,4)-L(5),.14); put(st*.25,w(5,4)); [put(load('bonk_metal',.14,.25),w(5,5)+i*.19,(-1)**i*.3) for i in range(int((w(5,8)-w(5,5))/.19))]; put(load('slidewhistle_up',.06,.7),w(5,5)); whip(w(5,8)-.1); put(load('bonk_metal',.32,.6),w(5,8)-.02); wind(w(5,8),w(5,15),.07)
-[put(step(.16),w(5,10)+i*.29,(-1)**i*.2) for i in range(int((w(5,15)-w(5,10))/.29))]; water(w(5,10),L(6),.07); put(load('punch_swish',.18,.4),w(5,15)); put(load('balloon_inflate',.22,.7),w(5,17)-.05); put(load('drum_big',.3,.6),w(5,17)); put(load('jump_cartoon',.12,.5),w(5,20)-.05); put(load('bounce_rubberball',.28,.6),w(5,20)+.37); pop(w(5,20),.25)
+[put(step(.16),w(5,10)+i*.29,(-1)**i*.2) for i in range(int((w(5,15)-w(5,10))/.29))]; water(w(5,10),L(6),.07); put(load('punch_swish',.18,.4),w(5,15)); put(load('balloon_inflate',.13,.7),w(5,17)-.05); put(load('drum_big',.3,.6),w(5,17)); put(load('jump_cartoon',.07,.5),w(5,20)-.05); put(load('bounce_rubberball',.28,.6),w(5,20)+.37); pop(w(5,20),.25)
 # L06
 put(load('reverse_whoosh',.2,.7),L(6)-.5); [put(load('bonk_metal',.09,.2),L(6)+.35+i*.7) for i in range(4)]; [put(st*.07,w(6,6)+i*.12) for i in range(int((w(6,9)-w(6,6))/.12))]; put(load('impact_deep',.3),w(6,9)-.05); put(load('slidewhistle_down',.08,.8),w(6,12)); put(load('swish',.25,.4),w(6,14)-.05); pop(w(6,17)-.05,.25); [scrape(w(6,14)+.1+i*.16,.04,.09) for i in range(4)]; put(load('impact_medium',.4,.4),w(6,20))
 # L07
@@ -67,15 +67,15 @@ wf(L(7)-.05,.35); put(load('drum_massive',.3,1.),L(7)); [put(load('drum_big',.2,
 whip(w(7,10)-.05); splash(w(7,10),.35,.45); water(w(7,10),L(8),.1); pop(w(7,11),.3); [put(load('squeak_wood',.05,.12),w(7,12)+i*.11) for i in range(8)]; put(load('grow_creak',.12,.8),w(7,12)+.1)
 # L08
 whip(L(8)-.05); put(load('gong',.16,1.6),w(8,2)); [put(st*(.16 if i%2 else .22),w(8,3)+i*.34) for i in range(int((w(8,9)-w(8,3))/.34))]; ping(w(8,8),.13,1320); wf(w(8,9)-.05,.3); [ping(w(8,9)+.1+i*.13,.035,900+140*i) for i in range(6)]; whip(w(8,13)-.05)
-rows(w(8,13),w(8,19)-.3); water(w(8,13),L(9),.09); [put(st*.09,w(8,16)+i*.1) for i in range(int((w(8,19)-w(8,16))/.1))]; put(load('impact_deep',.35),w(8,18)); put(load('whoosh_slow',.4),w(8,19)-.1); [splash(w(8,19)+i*.36,.3,.4) for i in range(int((L(9)-w(8,19))/.36))]; put(load('slidewhistle_down',.09,.9),w(8,21)); pop(w(8,23),.25)
+rows(w(8,13),w(8,19)-.3); water(w(8,13),L(9),.09); [put(st*.09,w(8,16)+i*.1) for i in range(int((w(8,19)-w(8,16))/.1))]; put(load('impact_deep',.35),w(8,18)); put(load('whoosh_slow',.22),w(8,19)-.1); [splash(w(8,19)+i*.36,.17,.35) for i in range(int((L(9)-w(8,19))/.36))]; put(load('slidewhistle_down',.04,.9),w(8,21)); pop(w(8,23)+.05,.14)
 # L09
 put(load('harp_gliss',.13,1.2),L(9)-.05); rows(L(9)+.1,w(9,4)-.3,.14); [put(st*.11,w(9,1)+i*.12) for i in range(int((w(9,3)-w(9,1))/.12))]; ping(w(9,3)+.08,.14,1760); water(L(9),L(10),.07); h=w(9,7); splash(h,.4,.5); put(st*.3,h); put(load('jump_cartoon',.1,.5),w(9,9)); put(load('crash_cymbal',.12,1.6),w(9,11)-.05); put(load('crowd_cheer',.09,1.5),w(9,11)); pop(w(9,12),.2)
 # L10
-put(load('reverse_whoosh',.2,.7),L(10)-.6); wind(L(10),w(10,9),.1); water(L(10),L(11),.07); rows(L(10),w(10,4)-.3,.1); put(load('gong',.13,2.),w(10,4)); [pop(w(10,4)+i*.16,.18) for i in range(3)]; put(load('swish',.25,.4),w(10,9)-.05); [splash(w(10,9)+.1+i*.42,.24,.3) for i in range(int((w(10,16)-w(10,9))/.42))]; splash(w(10,16),.3,.4); steps(w(10,17),w(10,19),.3,.22); put(load('drum_big',.25,.5),w(10,19)+.1)
+put(load('reverse_whoosh',.2,.7),L(10)-.6); wind(L(10),w(10,9),.1); water(L(10),L(11),.07); rows(L(10),w(10,4)-.3,.1); put(load('gong',.09,2.),w(10,4)); [pop(w(10,4)+i*.16,.09) for i in range(3)]; put(load('swish',.25,.4),w(10,9)-.05); [splash(w(10,9)+.1+i*.42,.24,.3) for i in range(int((w(10,16)-w(10,9))/.42))]; splash(w(10,16),.3,.4); steps(w(10,17),w(10,19),.3,.22); put(load('drum_big',.25,.5),w(10,19)+.1)
 # L11
-whip(L(11)-.05); steps(L(11),L(11)+.5,.12,.2); put(load('squeak_pop',.18,.5),w(11,2)); [put(load('squeak_wood',.045,.12),w(11,4)+i*.11) for i in range(7)]; put(load('grow_creak',.1,.7),w(11,4)); whip(w(11,6)-.05); put(load('zip_in',.12,.6),w(11,6)); clang(w(11,11),.95)
+whip(L(11)-.05); steps(L(11),L(11)+.5,.12,.2); put(load('squeak_pop',.18,.5),w(11,2)); [put(load('squeak_wood',.045,.12),w(11,4)+i*.11) for i in range(7)]; put(load('grow_creak',.1,.7),w(11,4)); whip(w(11,6)-.05); put(load('zip_in',.12,.6),w(11,6)); clang(TX['lines'][10]['w'][11][2]-.02,.55)
 # L12
-put(load('harp_gliss',.1,1.),L(12)-.05); water(L(12),END,.06); put(load('crowd_cheer',.09,1.2),w(12,5)); ping(w(12,5),.14,1568); ping(w(12,5)+.09,.14,2093); hit=w(12,6)+.12; put(load('impact_deep',.55),hit); put(load('record_scratch',.2,.6),hit-.02); put(load('drum_big',.3),hit+.05); steps(hit+.15,hit+.75,.15,.24); put(load('rimshot',.22,1.2),w(12,11)+.4); clang(TX['end']+.75,.6)
+put(load('harp_gliss',.1,1.),L(12)-.05); water(L(12),END,.06); put(load('crowd_cheer',.09,1.2),w(12,5)); ping(w(12,5),.14,1568); ping(w(12,5)+.09,.14,2093); hit=w(12,6)+.12; put(load('impact_deep',.55),hit); put(load('record_scratch',.2,.6),hit-.02); put(load('drum_big',.3),hit+.05); steps(hit+.15,hit+.75,.15,.12); put(load('rimshot',.22,1.2),w(12,11)+.4); clang(TX['end']+.75,.6)
 def save(a,p): subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-',p],input=a.astype(np.float32).tobytes(),check=True)
 save(vo,'build/es03.vo.wav'); mu=raw('build/es03.music0.wav',99)[:N]; m=np.zeros((N,2)); m[:len(mu)]=mu
 q=np.arange(N)/SR; g=np.interp(q,[0,w(3,11)-.1,w(3,11),L(4)-.1,L(4),hit-.06,hit,hit+.7,hit+.9,END-.25,END],[1,1,.12,.12,1,1,0,0,.8,.8,0]); save(m*g[:,None],'build/es03.music.wav')

@@ -550,4 +550,4 @@ User swapped to a new ElevenLabs account ("I have it") for ES02. Also asked "Wha
 "Obviously when i said alcatraz i want you to lock it in": when the user picks a topic, check the facts, write the script, record it and finish the video without stopping for a script OK.
 
 ## 2026-12-22: ES03 Alcatraz, picture and sound built before the voice
-The recording service refused the narration run twice with a server error (code 411); nothing was made or charged. The picture (`ink3d/es03.html`, 43 shots) and the sound (`ink3d/es03_audio.py`) are built on stand-in word times (`ink3d/es03.words.json`, marked `standin`). Swap in the real word times and both re-time themselves. A third run waits for the user's OK.
+The recording service refused the narration run twice with a server error (code 411); nothing was made or charged. The picture (`ink3d/es03.html`, 43 shots) and the sound (`ink3d/es03_audio.py`) are built on stand-in word times (`ink3d/es03.words.json`, marked `standin`). Swap in the real word times and both re-time themselves. The user approved a third run ("yes run the voice again") and it worked: one take, 1,125 credits. Real word times are in.
