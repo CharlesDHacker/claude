@@ -34,11 +34,12 @@ export function arm(c, B, s, a, k) {
   const dx = H[0] - E[0], dy = H[1] - E[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, ang = Math.atan2(ux, -uy);
   const f1 = [E[0] + ux * L * .5, E[1] + uy * L * .5];
   const bend = Math.acos(Math.max(-1, Math.min(1, ((E[0] - S0[0]) * ux + (E[1] - S0[1]) * uy) / Math.hypot(E[0] - S0[0], E[1] - S0[1]))));
-  const doHand = () => hand(c, H[0], H[1], a.hand || 'fist', skin, a.side ?? -s, a.rot ?? (Math.abs(ang) > 2 ? (ang > 0 ? ang - Math.PI : ang + Math.PI) : ang), (k.hk || 1));
+  const doHand = () => hand(c, H[0], H[1], a.hand || 'fist', k.glove || skin, a.side ?? -s, a.rot ?? (Math.abs(ang) > 2 ? (ang > 0 ? ang - Math.PI : ang + Math.PI) : ang), (k.hk || 1));
   const down = uy; // hanging or raised
   if (k.type == 'short') { // bare arm out of a wide, square cut short sleeve
     const w = (k.aw || 21); const b = strip([S0, E, H], t => w * (1.06 - .22 * t));
     card(c, shape(b.pts), skin, { band: 9, edge: .8 }); if (bend > .7) line(c, [[E[0] - s * w * .9, E[1] - 4], [E[0] - s * w * .3, E[1] + 3]], 3);
+    if (k.glove) { const g = strip([[E[0] + dx * .62, E[1] + dy * .62], H], () => (k.aw || 21) * 1.12); card(c, shape(g.pts), k.glove, { band: 6, edge: .5 }); }
     doHand();
     const q = k.len || .62, M = [S0[0] + (E[0] - S0[0]) * q, S0[1] + (E[1] - S0[1]) * q], z = strip([[S0[0] - s * 3, S0[1] - 14], M], t => (k.w || 31) * (.84 + .36 * t));
     card(c, shape(z.pts), k.col, { band: 9, edge: .8, detail: d => { if (k.trim) { const n = z.L.length; line(d, [z.L[n - 5], z.R[n - 5]], 5, k.trim); } line(d, [z.L[z.L.length - 3], z.R[z.R.length - 3]], 2.4, INK, .5); } });

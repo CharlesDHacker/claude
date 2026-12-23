@@ -41,7 +41,7 @@ VIDEO = {
     "op01-katakuri": "op01-katakuri", "op02-usopp": "op02-usopp", "op03-chopper": "op03-chopper",
     "op04-vegapunk": "op04-vegapunk", "op05-beasts": "op05-beasts-pirates",
     "op06-kuma": "op06-kuma-nothing-happened",
-    "es01-pyramid": "es01-pyramid-tiktok", "jp23-issun": "jp23-issun-tiktok", "jp24-kachikachi": "jp24-kachikachi-tiktok", "es02-avalanche": "es02-avalanche-tiktok", "es03-alcatraz": "es03-alcatraz-tiktok", "ho01-attic": "ho01-attic-tiktok",
+    "es01-pyramid": "es01-pyramid-tiktok", "jp23-issun": "jp23-issun-tiktok", "jp24-kachikachi": "jp24-kachikachi-tiktok", "op13-clown": "op13-clown-tiktok", "es02-avalanche": "es02-avalanche-tiktok", "es03-alcatraz": "es03-alcatraz-tiktok", "ho01-attic": "ho01-attic-tiktok",
     "x01-bookbrawl": "book-brawl-big-nate-vs-wimpy-kid", "x02-bignate": "big-nate-vs-wimpy-kid-essay",
     "x03-top10q": "top-10-graphic-novels", "x04-creators": "people-behind-the-top-10",
 }
@@ -54,6 +54,16 @@ def sh(*a):
         return subprocess.run(a, capture_output=True, text=True, cwd=ROOT).stdout.strip()
     except Exception:
         return ""
+
+
+def shown(l):
+    """The line as the captions show it (naming rule: real names are only for the voice)."""
+    if not l.get("capw"):
+        return clean(l.get("say", ""))
+    W = clean(l["say"]).split()
+    for i, q in l["capw"].items():
+        W[int(i)] = q
+    return " ".join(w for w in W if w)
 
 
 def clean(say):
@@ -178,7 +188,7 @@ def write_note(folder, e, prev, nxt):
     words = sum(len(clean(l.get("say", "")).split()) for l in d["lines"])
     L += ["", f"## Script ({len(d['lines'])} lines, {words} words)", ""]
     for l in d["lines"]:
-        L.append(f"- **{l.get('id', '')}** ({l.get('who', '')}): {clean(l.get('say', ''))}")
+        L.append(f"- **{l.get('id', '')}** ({l.get('who', '')}): {shown(l)}")
     L += ["", KEEP, ""]
     L.append(kept if kept.strip() else "_Nothing logged yet. Add notes here; the build script keeps this section._")
     rel = ["[series index](INDEX.md)"]

@@ -8,6 +8,7 @@ for i, l in enumerate(E['lines']):
     t += l.get('pre', .14); s = int(t * SR); track[s:s + len(y)] += y; h = SR // 30; e = np.array([np.sqrt((y[k:k + h] ** 2).mean()) for k in range(0, len(y) - h, h)]); top = np.percentile(e, 95) or 1
     toks = re.sub(r'\[[^\]]*\]', '', l['say']).split(); W = []; k = 0
     for q in toks: n = len(re.findall(r"[a-z']+", q.lower().replace('-', ' '))); W.append([q, round(ws[k][1] - a + t, 3), round(ws[k + n - 1][2] - a + t, 3)]); k += n
+    for i_, q in l.get('capw', {}).items(): W[int(i_)][0] = q  # caption says something else than the voice (naming rule)
     assert k == len(ws), l['id']; L.append(dict(id=l['id'], who=l['who'], t=round(t, 3), end=round(t + len(y) / SR, 3), words=W, env=[round(float(min(1, x / top) ** .7), 2) for x in e])); t += len(y) / SR
 dur = round(t + E.get('tail', 1.0), 2); json.dump(dict(title=E['title'], dur=dur, lines=L), open(out, 'w')); track = track[:int(dur * SR)]
 w = wave.open(au + '/voice.wav', 'w'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(track, -1, 1) * 32767).astype('<i2').tobytes()); w.close()

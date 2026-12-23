@@ -62,4 +62,4 @@ aliases: ["THE WEAKEST FRUIT WAS A GOD?!"]
 - **Render:** pass 3 took about 8.5 h on two workers (about 2.5 frames a minute together), plus a 13 s low-res gag preview.
 - **Audio:** one narration take (1,018 credits); hype music bed at 128 BPM; sound effects laid in `build/op12.mixfx.wav`.
 
-Related: [series index](INDEX.md), [previous: op11-toilet](op11-toilet.md), [pipeline](../../Pipeline/pipeline-overview.md)
+Related: [series index](INDEX.md), [previous: op11-toilet](op11-toilet.md), [next: op13-clown](op13-clown.md), [pipeline](../../Pipeline/pipeline-overview.md)

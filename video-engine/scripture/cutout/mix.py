@@ -7,7 +7,7 @@ def loud(x):  # loudest 0.2 s, dB rms
     h = SR // 5; r = [np.sqrt((x[i:i + h] ** 2).mean()) for i in range(0, max(1, len(x) - h // 2), h // 4)]; return 20 * np.log10(max(max(r), 1e-6))
 def when(q):
     if not isinstance(q, str): return q
-    a, b, o = re.fullmatch(r'(L\d+):(\d+)([+-][\d.]+)?', q).groups(); return L[a]['words'][int(b)][1] + float(o or 0)
+    a, b, o = re.fullmatch(r'([LN]\d+):(\d+)([+-][\d.]+)?', q).groups(); return L[a]['words'][int(b)][1] + float(o or 0)
 v = load(f'{au}/voice.wav')[:N]; v = np.pad(v, (0, N - len(v))); act = np.abs(v) > 1e-3; vr = loud(v) ; E = np.zeros(N)
 spk = np.convolve((np.abs(v) > .02).astype(float), np.ones(SR // 10), 'same') > SR * .004
 for q, f, keep, db in json.load(open(ev)):

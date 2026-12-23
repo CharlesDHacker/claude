@@ -604,3 +604,8 @@ JP23 finished and delivered (`videos/jp23-issun-tiktok.mp4`, 82.6 s, 24 MB, -13.
 
 ## 2026-12-23: JP24 Kachi-kachi Yama
 Finished and delivered (`videos/jp24-kachikachi-tiktok.mp4`, 77.9 s, 23 MB, -14.0 LUFS). Notes: [JP24](../Videos/japan-myths/jp24-kachikachi.md). Waiting for the user's reaction.
+
+## 2026-12-23: OP13, the clown emperor
+"Hey can you try another OP vid?": topic picked without stopping, first of this series in the cut-out look.
+
+First cast sheet used our own designs. User: "Fucking amazing use the wiki for designs tho". Decision: characters of this series follow the fan wiki's official art, painted in our paper style. This replaces the old rule that we never paint well-known characters ourselves (that rule came from the old 3D look). Notes: [OP13](../Videos/one-piece/op13-clown.md).
