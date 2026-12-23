@@ -1,0 +1,90 @@
+VIDEO B: f58bc609-tiktokio.com1795391790_MWuLYtNfOrzeh0EXFnHY_2.mp4  (576x1024, 120.4 s)
+Source method: 4 fps contact sheets (work_B_5/sheet_*.jpg) plus full-res 4 fps strips of the caption band
+(work_B_5/band_*.jpg); caption colors measured from pixels.
+CAPTION STYLE DIFFERS FROM THE BRIEF: whole phrases/sentences (not 1-4 words), small rounded bold text near the
+TOP of the frame (~y=190 px), with a dark outline. Five colors are used:
+  white            = narrator, plain                               -> plain text
+  pale yellow/gold = narrator, highlighted (mostly intro lines with names) -> *text*
+  orange           = narrator, punchline / emphasis                -> _text_
+  amber/gold (deeper, ~RGB 224,164,68) = THE KID character speaking -> marked KID:
+  red              = the kid's shouted words (CAPS)                -> marked KID:, CAPS kept
+The narrator is evidently Muninn (Odin's raven); the kid calls out "Muninn!" and "Muninn?".
+
+1. TOPIC
+Norse myth explainer: the death of Baldr. Nothing could hurt him except mistletoe, Loki tricks blind Höðr into
+throwing it, Baldr's funeral ship, Hermóðr's ride to Hel, the one giantess who won't weep, and a closing joke that
+nobody kisses under the mistletoe in this story (that custom is from 1700s England).
+
+2. TITLES
+[00:00.25-00:02.75] Opening title card at the top: "BALDR" (with a runic line under it) / "...AND THE TINIEST WEAPON".
+Name / place label cards (serif gold, mid-frame):
+  [00:03.5] BALDR   [00:09] LOKI   [00:14] FRIGG   [00:25.5] WEST OF VALHALLA   [00:30] "TOO YOUNG" sign
+  [00:39] FENSALIR   [00:45] HÖÐR (renders as "HÖDR")   [01:01.25] HRINGHORNI   [01:06] HYRROKKIN
+  [01:17.75] HERMÓÐR   [01:19.75-01:22] NIGHT 2 ... NIGHT 9 (counting up)
+  [01:23.75] SLEIPNIR = LOKI'S SON, then [01:25] + HEL = LOKI'S DAUGHTER   [01:28] HEL   [01:38] ÞÖKK
+  [01:41.75] DRY TEARS
+
+3. TRANSCRIPT (narrator and kid in order; see section 4 for who says what)
+[00:00] KID: Muninn! Why are they throwing AXES at him?!
+[00:03] *That's Baldr.*
+[00:04] Nothing can hurt him.
+[00:06] _...Almost nothing._
+[00:07] KID: ...And why is Loki holding a PLANT?
+[00:10] *Mistletoe.*
+[00:12] Baldr had bad dreams.
+[00:14] *So his mother, Frigg,* made everything swear not to hurt him.
+[00:18] Fire, iron, stones, trees, sickness, poison...
+[00:23] KID: EVERYTHING?!
+[00:24] Almost.
+[00:25] West of Valhalla _grew one little mistletoe._
+[00:28] Frigg thought it was _too young to swear._
+[00:31] KID: Oh no.
+[00:32] So the gods made a game of it.
+[00:34] Throw anything at Baldr.
+[00:36] _Nothing hurts._
+[00:37] Loki hated that.
+[00:39] He dressed up as a woman and asked Frigg... _and she told him._
+[00:42] KID: She told LOKI?!
+[00:44] *Baldr's brother Höðr was blind,* so he stood outside the ring.
+[00:48] _Loki gave him the twig._
+[00:50] "Here. I'll show you where he's standing."
+[00:52] KID: ...Don't do it.
+[00:54] The mistletoe went right through him.
+[00:55] _Baldr fell._
+[00:57] The worst thing that ever happened to gods and men.
+[01:01] His funeral ship was so big, the gods couldn't move it.
+[01:04] So they called a giantess.
+[01:06] She rode in on a wolf... _with snakes for reins._
+[01:10] KID: SNAKES for REINS?!
+[01:12] _One push._
+[01:13] The rollers caught fire, and the whole earth shook.
+[01:17] *Then his other brother, Hermóðr,* rode Sleipnir for nine nights... _down to Hel._
+[01:23] KID: Wait... LOKI's kid rides to LOKI's OTHER kid?!
+[01:26] _Small family._
+[01:28] Hel said: if everything in the world weeps for Baldr, he can come back.
+[01:33] And everything wept.
+[01:34] People, animals, stones, trees.
+[01:38] Except one giantess in a cave.
+[01:40] She'd only weep... _dry tears._
+[01:43] KID: ...Let me guess. LOKI.
+[01:45] That's what everyone thinks.
+[01:46] _...And you know where that got him._
+[01:49] And no.
+[01:49] Nobody kisses under the mistletoe in this story.
+[01:52] That started in England... *in the 1700s.*
+[01:55] KID: So... Muninn?
+[01:58] _No._
+(01:59-02:00.4: no caption; fade to black)
+
+4. NON-NARRATION / OTHER VOICES
+- The kid (blond child in a red tunic, on screen when these appear) speaks in amber captions with red CAPS words:
+  00:00 "Muninn! Why are they throwing AXES at him?!", 00:07 "...And why is Loki holding a PLANT?",
+  00:23 "EVERYTHING?!", 00:31 "Oh no.", 00:42 "She told LOKI?!", 00:52 "...Don't do it.",
+  01:10 "SNAKES for REINS?!", 01:23 "Wait... LOKI's kid rides to LOKI's OTHER kid?!",
+  01:43 "...Let me guess. LOKI.", 01:55 "So... Muninn?"
+  Each was sorted by its measured caption color; "Oh no." and "...Don't do it." match the kid's amber
+  (not the narrator's orange).
+- 00:50 "Here. I'll show you where he's standing." is in quotation marks (Loki's words). It is in the narrator's
+  white caption, so the narrator may voice it or a separate Loki voice may; the captions can't tell which.
+- The narrator answers the kid (Mistletoe. / Almost. / That's what everyone thinks. / No.), which fits the
+  narrator being Muninn.

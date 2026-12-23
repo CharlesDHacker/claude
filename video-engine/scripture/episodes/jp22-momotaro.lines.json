@@ -1,0 +1,183 @@
+{
+ "title": "MOMOTARO WASN'T BORN FROM A PEACH?!",
+ "subtitle": "Momotaro, the Peach Boy, and the older version",
+ "source": "Momotaro (Peach Boy), Japanese folk tale. Standard version (fixed in Meiji-era school readers, late 19th century): an old woman washing clothes in a river finds a giant floating peach; at home the couple cut it open and a baby boy emerges; he grows strong and sets out with kibi-dango (millet dumplings) to fight the oni of Onigashima, recruiting a dog, a monkey and a pheasant with one dumpling each; they defeat the oni and return with treasure. Older Edo-period variants (the kaishun-gata, rejuvenation type) have the old couple eat the peach, become young again, and conceive Momotaro normally.",
+ "voices": {
+  "mio": {
+   "voice_id": "Nggzl2QAXh3OijoXD116"
+  },
+  "kon": {
+   "voice_id": "N2lVS1w4EtoT3dr4eOWO"
+  }
+ },
+ "takes": {
+  "mio": "mio_a",
+  "kon": "kon_a"
+ },
+ "lines": [
+  {
+   "id": "L01",
+   "who": "mio",
+   "say": "[excited] Kon, Momotaro was born from a giant peach, right?",
+   "cap": [
+    "Kon, {o:Momotaro}",
+    "was born from",
+    "a {o:giant peach,} right?"
+   ]
+  },
+  {
+   "id": "L02",
+   "who": "kon",
+   "say": "[dry] In the version you know. The older one is way weirder.",
+   "cap": [
+    "In the version {o:you know.}",
+    "The older one",
+    "is {r:way weirder.}"
+   ]
+  },
+  {
+   "id": "L03",
+   "who": "kon",
+   "say": "[storytelling] An old woman was washing clothes in a river, when a giant peach came floating by.",
+   "cap": [
+    "An {o:old woman}",
+    "was washing clothes",
+    "in a {o:river,}",
+    "when a {o:giant peach}",
+    "came floating by."
+   ]
+  },
+  {
+   "id": "L04",
+   "who": "kon",
+   "say": "At home they cut it open, and a baby boy jumped out. They named him Momotaro, Peach Boy.",
+   "cap": [
+    "At home they",
+    "{o:cut it open,}",
+    "and a {o:baby boy}",
+    "{r:jumped out.}",
+    "They named him {o:Momotaro,}",
+    "{o:Peach Boy.}"
+   ]
+  },
+  {
+   "id": "L05",
+   "who": "kon",
+   "say": "He grew up strong, packed millet dumplings, and set off to fight the demons of Onigashima.",
+   "cap": [
+    "He grew up {o:strong,}",
+    "packed {o:millet dumplings,}",
+    "and set off to fight",
+    "the {r:demons}",
+    "of {o:Onigashima.}"
+   ]
+  },
+  {
+   "id": "L06",
+   "who": "kon",
+   "say": "On the way, he hired a dog, a monkey, and a pheasant, and paid each of them one dumpling.",
+   "cap": [
+    "On the way, he hired",
+    "a {o:dog,}",
+    "a {o:monkey,}",
+    "and a {o:pheasant,}",
+    "and paid each of them",
+    "{r:one dumpling.}"
+   ]
+  },
+  {
+   "id": "L07",
+   "who": "mio",
+   "say": "[laughing] He hired an army with snacks?!",
+   "cap": [
+    "He hired an {o:army}",
+    "with {r:snacks?!}"
+   ]
+  },
+  {
+   "id": "L08",
+   "who": "kon",
+   "say": "And it worked. They stormed the island, beat the demons, and sailed home with their treasure.",
+   "cap": [
+    "And it {o:worked.}",
+    "They {r:stormed the island,}",
+    "{r:beat the demons,}",
+    "and sailed home",
+    "with their {o:treasure.}"
+   ]
+  },
+  {
+   "id": "L09",
+   "who": "mio",
+   "say": "[curious] So where's the weird part?",
+   "cap": [
+    "So where's",
+    "the {o:weird part?}"
+   ]
+  },
+  {
+   "id": "L10",
+   "who": "kon",
+   "say": "In the older versions, nobody cuts the peach. The old couple eats it.",
+   "cap": [
+    "In the {o:older versions,}",
+    "nobody {r:cuts} the peach.",
+    "The old couple",
+    "{r:eats it.}"
+   ]
+  },
+  {
+   "id": "L11",
+   "who": "kon",
+   "say": "And it makes them young again. Then they have a baby the normal way.",
+   "cap": [
+    "And it makes them",
+    "{o:young again.}",
+    "Then they have a baby",
+    "the {r:normal way.}"
+   ]
+  },
+  {
+   "id": "L12",
+   "who": "mio",
+   "say": "[shocked] The peach was a youth potion?!",
+   "cap": [
+    "The peach was",
+    "a {r:youth potion?!}"
+   ]
+  },
+  {
+   "id": "L13",
+   "who": "kon",
+   "say": "In the late eighteen hundreds, school textbooks swapped in the baby inside the peach, to keep it kid friendly.",
+   "cap": [
+    "In the late {o:eighteen hundreds,}",
+    "school {o:textbooks}",
+    "swapped in",
+    "the {o:baby inside the peach,}",
+    "to keep it",
+    "{r:kid friendly.}"
+   ]
+  },
+  {
+   "id": "L14",
+   "who": "mio",
+   "say": "[giggles] So the real Momotaro story was too spicy for school?",
+   "cap": [
+    "So the real",
+    "{o:Momotaro} story",
+    "was {r:too spicy}",
+    "for {o:school?}"
+   ]
+  },
+  {
+   "id": "L15",
+   "who": "kon",
+   "say": "[dry] Even the demons blushed.",
+   "cap": [
+    "Even the demons",
+    "{r:blushed.}"
+   ]
+  }
+ ]
+}

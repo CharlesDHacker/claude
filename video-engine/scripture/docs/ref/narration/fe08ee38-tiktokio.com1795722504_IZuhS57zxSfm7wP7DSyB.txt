@@ -1,0 +1,35 @@
+SOURCE: fe08ee38-tiktokio.com1795722504_IZuhS57zxSfm7wP7DSyB.mp4 (576x1024, 59.0 s)
+Method: burned-in captions read from 4 fps contact sheets (work_B_4/), color-checked on full-res caption crops (work_B_4/crops_grid_*.png).
+Marking: *word* = yellow caption word; _word_ = red/orange caption word; everything else white.
+
+1. TOPIC: The three types of Haki in One Piece (Observation, Armament incl. Ryuo, Conqueror's) and the idea that all of them are willpower.
+
+2. TITLES: No top title cards in this video. Only overlay: "Subscribe to our channel for more videos like this!" + SUBSCRIBE button from [00:55.75], turning to SUBSCRIBED at ~[00:57.5] until the end (00:59.0). The three Haki icons (eye, fist, crown) appear as graphics at 00:07.5-00:09 and 00:53.5-00:57 with no text.
+
+3. TRANSCRIPT:
+[00:00] In *One Piece*, *Haki* is *willpower* *turned* into a *weapon*.
+[00:04] Every *living* thing has it.
+[00:05] Most *never* *wake* it up.
+[00:07] There are *three* types.
+[00:08] _Observation_ lets you *sense* what people *feel* and *where* they'll *strike*.
+[00:12] *Master* it and you *see* the _future_.
+[00:15] *Katakuri* does.
+[00:16] *Luffy* learns it *mid-fight*.
+[00:18] *Usopp* spots an *enemy* from *across* a whole *city*.
+[00:21] _Armament_ is *invisible* armor.
+[00:23] *Harden* it and your *fists* *turn* _black_, and you can *hit* people made of *smoke* or *fire*.
+[00:29] In *Wano*, the *masters* don't even need to *touch* you.
+[00:32] They *call* it *Ryuo*, and it *hits* from the *inside*.
+[00:35] _Conqueror's_ is the *rare* one.
+[00:37] *One* in a few *million*.
+[00:39] It *knocks* out the *weak-willed* *without* a *touch*.
+[00:42] When *two* users *clash*, the _sky_ *splits*.
+[00:45] And *only* a *select* few can *coat* their *attacks* in it.
+[00:49] *Luffy* and *Kaido* do, and their *blows* *never* even *touch*.
+[00:53] *Three types*.
+[00:55] *One thing* *behind* all of them: _will_.
+
+Caption chunks as shown (start time): 0.0 In One Piece | 1.25 Haki is | 1.75 willpower | 2.25 turned into | 3.25 a weapon | 4.0 Every living thing | 5.0 has it | 5.75 Most never | 6.5 wake it up | 7.25 There are | 7.5 three types | 8.75 Observation | 9.25 lets you sense | 10.25 what people feel | 11.25 and where | 12.0 they'll strike | 12.75 Master it | 13.5 and you see | 14.25 the future | 15.25 Katakuri does | 16.25 Luffy learns | 17.0 it mid-fight | 18.25 Usopp spots | 19.0 an enemy | 19.5 from across | 20.25 a whole city | 21.5 Armament is | 22.25 invisible armor | 23.5 Harden it | 24.25 and your fists | 25.0 turn black | 25.75 and you can | 26.75 hit people | 27.25 made of smoke | 28.0 or fire | 29.25 In Wano | 30.0 the masters | 30.5 don't even | 31.0 need to | 31.5 touch you | 32.25 They call it | 33.0 Ryuo | 33.25 and it hits | 34.25 from the inside | 35.75 Conqueror's | 36.5 is the | 36.75 rare one | 37.75 One in a | 38.5 few million | 39.75 It knocks out | 40.5 the weak-willed | 41.25 without | 41.75 a touch | 42.75 When two | 43.25 users clash | 44.5 the sky | 45.0 splits | 45.75 And only | 46.75 a select few | 47.75 can coat | 48.25 their attacks | 49.0 in it | 49.5 Luffy and Kaido | 50.5 do | 51.0 and their blows | 52.0 never even | 53.0 touch | 53.5 Three types | 55.0 One thing | 55.5 behind all | 56.5 of them | 56.75 will (small red, stays to ~57.6)
+(Captions carry no punctuation in this video; all punctuation above is inferred.)
+
+4. NON-NARRATION LINES: None seen. No quoted or differently styled captions; all captions are the narrator style. The final "will" is the same caption style, only smaller and red.

@@ -1,0 +1,258 @@
+{
+ "title": "THERE'S A MAN IN YOUR ATTIC",
+ "series": "Horror scenarios",
+ "voices": {
+  "nar_b": {
+   "name": "CJ - Dark and Dramatic Storyteller",
+   "voice_id": "uRglDFewp5c2MmI7aUxt"
+  },
+  "man": {
+   "name": "Callum"
+  },
+  "cop": {
+   "name": "Eric"
+  }
+ },
+ "lines": [
+  {
+   "id": "N01",
+   "who": "nar_b",
+   "say": "There's a man living in your attic."
+  },
+  {
+   "id": "N01b",
+   "who": "nar_b",
+   "say": "And he just heard you wake up."
+  },
+  {
+   "id": "N02",
+   "who": "nar_b",
+   "say": "It's two fifteen AM."
+  },
+  {
+   "id": "N03",
+   "who": "nar_b",
+   "say": "You're Nick."
+  },
+  {
+   "id": "N03b",
+   "who": "nar_b",
+   "say": "You live alone."
+  },
+  {
+   "id": "N04",
+   "who": "nar_b",
+   "say": "So who's been eating your leftovers?"
+  },
+  {
+   "id": "N05",
+   "who": "nar_b",
+   "say": "And where is your yellow hoodie?"
+  },
+  {
+   "id": "N07",
+   "who": "nar_b",
+   "say": "He's right above your bed."
+  },
+  {
+   "id": "N08",
+   "who": "nar_b",
+   "say": "Rule one."
+  },
+  {
+   "id": "N08b",
+   "who": "nar_b",
+   "say": "Don't look up."
+  },
+  {
+   "id": "N09",
+   "who": "nar_b",
+   "say": "He's watching you through the vent."
+  },
+  {
+   "id": "N10",
+   "who": "nar_b",
+   "say": "If he knows that you know..."
+  },
+  {
+   "id": "N10b",
+   "who": "nar_b",
+   "say": "he comes down."
+  },
+  {
+   "id": "N11",
+   "who": "nar_b",
+   "say": "So pretend you're asleep."
+  },
+  {
+   "id": "N12",
+   "who": "nar_b",
+   "say": "Rule two."
+  },
+  {
+   "id": "N12b",
+   "who": "nar_b",
+   "say": "Don't call."
+  },
+  {
+   "id": "N12c",
+   "who": "nar_b",
+   "say": "He'll hear you."
+  },
+  {
+   "id": "N13",
+   "who": "nar_b",
+   "say": "Text nine one one."
+  },
+  {
+   "id": "N14",
+   "who": "nar_b",
+   "say": "They're eight minutes away."
+  },
+  {
+   "id": "N15",
+   "who": "nar_b",
+   "say": "Then..."
+  },
+  {
+   "id": "N15b",
+   "who": "nar_b",
+   "say": "the attic opens."
+  },
+  {
+   "id": "M1",
+   "who": "man",
+   "say": "Nick... are you asleep?"
+  },
+  {
+   "id": "N16",
+   "who": "nar_b",
+   "say": "You choose."
+  },
+  {
+   "id": "N16b",
+   "who": "nar_b",
+   "say": "The front door..."
+  },
+  {
+   "id": "N16c",
+   "who": "nar_b",
+   "say": "or the bathroom?"
+  },
+  {
+   "id": "N17",
+   "who": "nar_b",
+   "say": "The front door means walking right under him."
+  },
+  {
+   "id": "N18",
+   "who": "nar_b",
+   "say": "The bathroom has a lock."
+  },
+  {
+   "id": "N18b",
+   "who": "nar_b",
+   "say": "And a window."
+  },
+  {
+   "id": "N19",
+   "who": "nar_b",
+   "say": "So you go."
+  },
+  {
+   "id": "N19b",
+   "who": "nar_b",
+   "say": "Slowly."
+  },
+  {
+   "id": "N20",
+   "who": "nar_b",
+   "say": "Lock it."
+  },
+  {
+   "id": "N21",
+   "who": "nar_b",
+   "say": "Then the handle turns."
+  },
+  {
+   "id": "M2",
+   "who": "man",
+   "say": "Nick? Police. Open up."
+  },
+  {
+   "id": "N22",
+   "who": "nar_b",
+   "say": "Finally."
+  },
+  {
+   "id": "N23",
+   "who": "nar_b",
+   "say": "But look at your phone."
+  },
+  {
+   "id": "N24",
+   "who": "nar_b",
+   "say": "The police are still four minutes away."
+  },
+  {
+   "id": "N25",
+   "who": "nar_b",
+   "say": "That's not the police."
+  },
+  {
+   "id": "N26",
+   "who": "nar_b",
+   "say": "Window."
+  },
+  {
+   "id": "N26b",
+   "who": "nar_b",
+   "say": "Now!"
+  },
+  {
+   "id": "N28",
+   "who": "nar_b",
+   "say": "Two officers drag him out."
+  },
+  {
+   "id": "N28b",
+   "who": "nar_b",
+   "say": "He's wearing your hoodie."
+  },
+  {
+   "id": "N29",
+   "who": "nar_b",
+   "say": "Then another one comes down from your attic."
+  },
+  {
+   "id": "C1",
+   "who": "cop",
+   "say": "Sir... who else lives here?"
+  },
+  {
+   "id": "N30",
+   "who": "nar_b",
+   "say": "There are two beds up there."
+  },
+  {
+   "id": "N31",
+   "who": "nar_b",
+   "say": "And one of them is still warm."
+  },
+  {
+   "id": "N32",
+   "who": "nar_b",
+   "say": "Then your phone buzzes."
+  },
+  {
+   "id": "N33",
+   "who": "nar_b",
+   "say": "They only sent two officers."
+  },
+  {
+   "id": "N34",
+   "who": "nar_b",
+   "say": "So who is standing next to you?"
+  }
+ ]
+}

@@ -1,0 +1,284 @@
+{
+ "title": "TONY TONY CHOPPER",
+ "subtitle": "The reindeer who was called a monster",
+ "source": "One Piece, Drum Island arc (manga ch. 134-154; anime ep. 78-91): Chopper's past, Dr. Hiriluk, Dr. Kureha, Wapol, the pink snow.",
+ "voices": {
+  "nar": {
+   "name": "Revenant",
+   "voice_id": "b3tuFWghbXYRa9Cs9MJf"
+  }
+ },
+ "takes": {
+  "nar": "nar_a"
+ },
+ "lines": [
+  {
+   "id": "N01",
+   "who": "nar",
+   "say": "[intense] The kindest Straw Hat... was born a reindeer his own herd hated.",
+   "cap": [
+    "The kindest Straw Hat...",
+    "was born a {o:reindeer}",
+    "his own herd hated."
+   ]
+  },
+  {
+   "id": "N02",
+   "who": "nar",
+   "say": "He had a bright blue nose. So the herd left him behind.",
+   "cap": [
+    "He had a bright",
+    "{o:blue} nose.",
+    "So the herd left",
+    "him behind."
+   ]
+  },
+  {
+   "id": "N03",
+   "who": "nar",
+   "say": "Then he ate the Human-Human Fruit. Now he could stand and talk like a person.",
+   "cap": [
+    "Then he ate the",
+    "{o:Human-Human} Fruit.",
+    "Now he could stand",
+    "and talk like a person."
+   ]
+  },
+  {
+   "id": "N04",
+   "who": "nar",
+   "say": "But people didn't see a person. They saw a monster... and they shot at him.",
+   "cap": [
+    "But people didn't see",
+    "a person.",
+    "They saw a {r:monster...}",
+    "and they {r:shot} at him."
+   ]
+  },
+  {
+   "id": "N05",
+   "who": "nar",
+   "say": "[sad] Too human for the herd. Too much of a monster for humans.",
+   "cap": [
+    "Too human for the",
+    "{o:herd.} Too much of",
+    "a monster for {o:humans.}"
+   ]
+  },
+  {
+   "id": "N06",
+   "who": "nar",
+   "say": "Then a strange doctor named Hiriluk found him bleeding in the snow, and saved him.",
+   "cap": [
+    "Then a strange doctor",
+    "named {o:Hiriluk} found him",
+    "bleeding in the snow,",
+    "and {o:saved} him."
+   ]
+  },
+  {
+   "id": "N07",
+   "who": "nar",
+   "say": "He gave him a name. Tony Tony Chopper. And a pink hat.",
+   "cap": [
+    "He gave him a",
+    "name. Tony Tony {o:Chopper.}",
+    "And a pink {o:hat.}"
+   ]
+  },
+  {
+   "id": "N08",
+   "who": "nar",
+   "say": "[warm] Hiriluk had one crazy dream: to make cherry blossoms bloom on a frozen island.",
+   "cap": [
+    "Hiriluk had one crazy",
+    "dream: to make {o:cherry}",
+    "{o:blossoms} bloom on a",
+    "{r:frozen} island."
+   ]
+  },
+  {
+   "id": "N09",
+   "who": "nar",
+   "say": "He believed something that beautiful could heal a whole country's broken heart.",
+   "cap": [
+    "He believed something that",
+    "beautiful could {o:heal} a",
+    "whole country's broken {r:heart.}"
+   ]
+  },
+  {
+   "id": "N10",
+   "who": "nar",
+   "say": "Then Chopper learned Hiriluk was dying.",
+   "cap": [
+    "Then Chopper learned Hiriluk",
+    "was {r:dying.}"
+   ]
+  },
+  {
+   "id": "N11",
+   "who": "nar",
+   "say": "He found a mushroom in a book and climbed a mountain to get it, to cure him.",
+   "cap": [
+    "He found a {o:mushroom}",
+    "in a book and",
+    "climbed a mountain to",
+    "get it,",
+    "to {o:cure} him."
+   ]
+  },
+  {
+   "id": "N12",
+   "who": "nar",
+   "say": "But the skull on the page meant poison.",
+   "cap": [
+    "But the skull on",
+    "the page meant {r:poison.}"
+   ]
+  },
+  {
+   "id": "N13",
+   "who": "nar",
+   "say": "[quiet] Hiriluk knew. He ate it anyway, because his son had picked it for him.",
+   "cap": [
+    "Hiriluk {r:knew.}",
+    "He ate it anyway,",
+    "because his {o:son} had",
+    "picked it for him."
+   ]
+  },
+  {
+   "id": "N14",
+   "who": "nar",
+   "say": "Then the cruel king Wapol lured him to the castle with a lie.",
+   "cap": [
+    "Then the cruel king",
+    "{r:Wapol} lured him to",
+    "the castle with a {r:lie.}"
+   ]
+  },
+  {
+   "id": "N15",
+   "who": "nar",
+   "say": "Hiriluk walked in knowing it was a trap, and asked the soldiers one question.",
+   "cap": [
+    "Hiriluk walked in knowing",
+    "it was a {r:trap,}",
+    "and asked the soldiers",
+    "one question."
+   ]
+  },
+  {
+   "id": "N16",
+   "who": "nar",
+   "say": "[emotional] When does a person die? Not when they're shot. Not when they're sick.",
+   "cap": [
+    "When does a person",
+    "{r:die?} Not when they're",
+    "shot. Not when they're sick."
+   ]
+  },
+  {
+   "id": "N17",
+   "who": "nar",
+   "say": "When they are forgotten.",
+   "cap": [
+    "When they are {r:forgotten.}"
+   ]
+  },
+  {
+   "id": "N18",
+   "who": "nar",
+   "say": "Then he went out on his own terms, smiling.",
+   "cap": [
+    "Then he went out",
+    "on his own terms, {o:smiling.}"
+   ]
+  },
+  {
+   "id": "N19",
+   "who": "nar",
+   "say": "Chopper begged the old doctor Kureha to teach him medicine.",
+   "cap": [
+    "Chopper begged the old",
+    "doctor {o:Kureha} to teach",
+    "him {o:medicine.}"
+   ]
+  },
+  {
+   "id": "N20",
+   "who": "nar",
+   "say": "For six years, he studied, to become a doctor who could cure anything.",
+   "cap": [
+    "For {o:six} years,",
+    "he studied,",
+    "to become a doctor",
+    "who could cure {o:anything.}"
+   ]
+  },
+  {
+   "id": "N21",
+   "who": "nar",
+   "say": "Then a boy in a straw hat climbed the mountain, and asked the monster to join his crew.",
+   "cap": [
+    "Then a boy in",
+    "a {o:straw} {o:hat} climbed",
+    "the mountain,",
+    "and asked the monster",
+    "to join his {o:crew.}"
+   ]
+  },
+  {
+   "id": "N22",
+   "who": "nar",
+   "say": "[sad] Chopper cried that he couldn't. He was a reindeer. A monster.",
+   "cap": [
+    "Chopper cried that he",
+    "couldn't. He was a",
+    "reindeer. A {r:monster.}"
+   ]
+  },
+  {
+   "id": "N23",
+   "who": "nar",
+   "say": "[shouting] Luffy just said: Shut up! Let's go!",
+   "cap": [
+    "Luffy just said:",
+    "{r:Shut} {r:up!}",
+    "Let's {o:go!}"
+   ]
+  },
+  {
+   "id": "N24",
+   "who": "nar",
+   "say": "As he sailed away, Kureha fired the castle cannons, filled with Hiriluk's research.",
+   "cap": [
+    "As he sailed away,",
+    "Kureha fired the castle",
+    "{o:cannons,} filled with Hiriluk's {o:research.}"
+   ]
+  },
+  {
+   "id": "N25",
+   "who": "nar",
+   "say": "[awe] And the snow turned pink. Cherry blossoms, over Drum Island.",
+   "cap": [
+    "And the snow turned",
+    "{o:pink.} {o:Cherry} {o:blossoms,}",
+    "over Drum Island."
+   ]
+  },
+  {
+   "id": "N26",
+   "who": "nar",
+   "say": "Hiriluk's dream came true. And as long as Chopper remembers him... he never really died.",
+   "cap": [
+    "Hiriluk's dream came {o:true.}",
+    "And as long as",
+    "Chopper remembers him...",
+    "he {r:never} really {r:died.}"
+   ]
+  }
+ ]
+}

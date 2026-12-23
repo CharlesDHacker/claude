@@ -1,0 +1,67 @@
+{
+ "title": "BURIED BY AN AVALANCHE?!",
+ "series": "How you'd escape",
+ "voices": {
+  "nar": {
+   "name": "Clancy",
+   "voice_id": "FLpz0UhC9a7CIfUSBo6S"
+  }
+ },
+ "lines": [
+  {
+   "id": "L01",
+   "who": "nar",
+   "say": "You're about to be buried alive by an avalanche, and you're probably the one who started it."
+  },
+  {
+   "id": "L02",
+   "who": "nar",
+   "say": "In nine out of ten accidents, the slide is set off by the victim, or somebody with them."
+  },
+  {
+   "id": "L03",
+   "who": "nar",
+   "say": "The snow cracks under your boots, and five seconds later it's doing sixty miles an hour, so you're not outrunning it."
+  },
+  {
+   "id": "L04",
+   "who": "nar",
+   "say": "So you swim. Claw your way toward the top, and as it slows, throw an arm across your face."
+  },
+  {
+   "id": "L05",
+   "who": "nar",
+   "say": "Then it stops, and the snow sets like concrete, so that little pocket of air is all you've got."
+  },
+  {
+   "id": "L06",
+   "who": "nar",
+   "say": "The movies say spit, see which way it falls, and dig the other way."
+  },
+  {
+   "id": "L07",
+   "who": "nar",
+   "say": "But here's the twist: knowing which way is up doesn't help when you can't move a finger."
+  },
+  {
+   "id": "L08",
+   "who": "nar",
+   "say": "Get dug out within ten minutes, and nine in ten people live. Take up to thirty, and it's about one in three."
+  },
+  {
+   "id": "L09",
+   "who": "nar",
+   "say": "So your real escape was packed before you left: a beacon that leads your friends straight to you, and shovels."
+  },
+  {
+   "id": "L10",
+   "who": "nar",
+   "say": "One skier cleared a beach ball of air with a single arm, and lasted four and a half hours."
+  },
+  {
+   "id": "L11",
+   "who": "nar",
+   "say": "It only takes one person to start an avalanche. It takes friends to get out of one."
+  }
+ ]
+}

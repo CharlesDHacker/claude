@@ -1,0 +1,259 @@
+{
+ "title": "HE CUT OFF A DEMON'S ARM",
+ "subtitle": "Watanabe no Tsuna and Ibaraki-doji",
+ "source": "Watanabe no Tsuna and Ibaraki-doji: Heike Monogatari, Tsurugi no Maki (the Sword chapter), Ichijo Modoribashi version; the sword Higekiri (Onikirimaru), held at Kitano Tenmangu, Kyoto (Important Cultural Property). The Tsurugi no Maki account is considered legend, not history.",
+ "voices": {
+  "mio": {
+   "voice_id": "Nggzl2QAXh3OijoXD116"
+  },
+  "kon": {
+   "voice_id": "N2lVS1w4EtoT3dr4eOWO"
+  },
+  "woman": {
+   "name": "Sarah",
+   "voice_id": "EXAVITQu4vr4xnSDxMaL"
+  },
+  "demon": {
+   "name": "Lord Nyx",
+   "voice_id": "KjuWmOt9t4c5YfNrJTvn"
+  },
+  "tsuna": {
+   "name": "Marcus",
+   "voice_id": "F3hPNAbHQ6mTZdjfgZdb"
+  },
+  "aunt": {
+   "name": "Nan",
+   "voice_id": "jVMsZEw3hfmEAe9OUUtS"
+  }
+ },
+ "lines": [
+  {
+   "id": "L01",
+   "who": "mio",
+   "say": "[curious] Kon, it's just a tiny bridge. Why is it famous?",
+   "cap": [
+    "Kon, it's just",
+    "a {o:tiny bridge.}",
+    "Why is it {o:famous?}"
+   ]
+  },
+  {
+   "id": "L02",
+   "who": "kon",
+   "say": "[low] Because a samurai cut off a demon's arm. Right here.",
+   "cap": [
+    "Because a samurai",
+    "cut off a {r:demon's arm.}",
+    "{r:Right here.}"
+   ]
+  },
+  {
+   "id": "L03",
+   "who": "kon",
+   "say": "[storytelling] A thousand years ago, Kyoto's bravest warrior was Watanabe no Tsuna. One night, he crossed this bridge alone.",
+   "cap": [
+    "{o:1,000 years ago},",
+    "Kyoto's bravest warrior",
+    "was {o:Watanabe no Tsuna.}",
+    "One night, he crossed",
+    "this bridge {r:alone.}"
+   ]
+  },
+  {
+   "id": "L04",
+   "who": "kon",
+   "say": "A beautiful woman stepped out of the dark and asked him to walk her home.",
+   "cap": [
+    "A beautiful woman",
+    "stepped out of the dark",
+    "and asked him to",
+    "{o:walk her home.}"
+   ]
+  },
+  {
+   "id": "L05",
+   "who": "woman",
+   "say": "[soft, fragile] It's so late, my lord... would you take me home?",
+   "cap": [
+    "\"It's so late, my lord...",
+    "would you",
+    "{o:take me home?}\""
+   ]
+  },
+  {
+   "id": "L06",
+   "who": "kon",
+   "say": "He agreed. But halfway across... she changed.",
+   "cap": [
+    "He agreed.",
+    "But halfway across...",
+    "she {r:changed.}"
+   ]
+  },
+  {
+   "id": "L07",
+   "who": "kon",
+   "say": "Into a demon. Ibaraki-doji.",
+   "cap": [
+    "Into a {r:demon.}",
+    "{r:Ibaraki-dōji.}"
+   ]
+  },
+  {
+   "id": "L08",
+   "who": "demon",
+   "say": "[monstrous laugh] Your soul is mine, samurai!",
+   "cap": [
+    "\"Your soul",
+    "is {r:mine}, samurai!\""
+   ]
+  },
+  {
+   "id": "L09",
+   "who": "kon",
+   "say": "It grabbed Tsuna by the hair and flew up into the night sky.",
+   "cap": [
+    "It grabbed Tsuna",
+    "{r:by the hair}",
+    "and flew up into",
+    "the {o:night sky.}"
+   ]
+  },
+  {
+   "id": "L10",
+   "who": "mio",
+   "say": "[shocked] It FLEW?!",
+   "cap": [
+    "It {r:FLEW?!}"
+   ]
+  },
+  {
+   "id": "L11",
+   "who": "kon",
+   "say": "But Tsuna drew his sword, Higekiri. One slash, and the demon's arm came off.",
+   "cap": [
+    "But Tsuna drew his sword,",
+    "{o:Higekiri.}",
+    "{r:One slash},",
+    "and the demon's arm",
+    "came {r:off.}"
+   ]
+  },
+  {
+   "id": "L12",
+   "who": "tsuna",
+   "say": "[battle cry] HAAAH!",
+   "cap": [
+    "{r:HAAAH!}"
+   ]
+  },
+  {
+   "id": "L13",
+   "who": "kon",
+   "say": "Tsuna fell onto the roof of Kitano Shrine. The demon fled, screaming.",
+   "cap": [
+    "Tsuna fell onto the roof",
+    "of {o:Kitano Shrine.}",
+    "The demon fled,",
+    "{r:screaming.}"
+   ]
+  },
+  {
+   "id": "L14",
+   "who": "kon",
+   "say": "He locked the arm in a chest. A few days later, his old aunt came to visit.",
+   "cap": [
+    "He locked the arm",
+    "in a {o:chest.}",
+    "A few days later,",
+    "his {o:old aunt} came to visit."
+   ]
+  },
+  {
+   "id": "L15",
+   "who": "aunt",
+   "say": "[frail, sweet old woman] Tsuna, dear... show your old aunt that demon's arm.",
+   "cap": [
+    "\"Tsuna, dear...",
+    "show your old aunt",
+    "that {o:demon's arm.}\""
+   ]
+  },
+  {
+   "id": "L16",
+   "who": "kon",
+   "say": "He opened the chest. And his aunt's hand... became a claw.",
+   "cap": [
+    "He opened the chest.",
+    "And his aunt's hand...",
+    "became a {r:claw.}"
+   ]
+  },
+  {
+   "id": "L17",
+   "who": "demon",
+   "say": "[triumphant roar] That arm is MINE!",
+   "cap": [
+    "\"That arm",
+    "is {r:MINE!}\""
+   ]
+  },
+  {
+   "id": "L18",
+   "who": "kon",
+   "say": "The demon snatched its arm and burst out through the roof.",
+   "cap": [
+    "The demon {r:snatched} its arm",
+    "and burst out",
+    "through the {r:roof.}"
+   ]
+  },
+  {
+   "id": "L19",
+   "who": "mio",
+   "say": "[whisper] So it got away?",
+   "cap": [
+    "So it",
+    "{o:got away?}"
+   ]
+  },
+  {
+   "id": "L20",
+   "who": "kon",
+   "say": "[softly] It did. But the sword didn't. Higekiri is still kept at Kitano Tenmangu. The same shrine he fell on.",
+   "cap": [
+    "It did.",
+    "But the {o:sword} didn't.",
+    "{o:Higekiri} is still kept",
+    "at {o:Kitano Tenmangū.}",
+    "The same shrine he {r:fell on.}"
+   ]
+  },
+  {
+   "id": "L21",
+   "who": "kon",
+   "say": "[sly] So. Want to cross the bridge again?",
+   "cap": [
+    "So.",
+    "Want to cross",
+    "the {o:bridge again?}"
+   ]
+  },
+  {
+   "id": "L22",
+   "who": "mio",
+   "say": "[nervous] ...Hold my hand.",
+   "cap": [
+    "...Hold my {o:hand.}"
+   ]
+  }
+ ],
+ "takes": {
+  "mio": "mio_a",
+  "kon": "kon_a",
+  "woman": "woman_a",
+  "demon": "demon_a",
+  "tsuna": "tsuna_a",
+  "aunt": "aunt_a"
+ }
+}

@@ -1,0 +1,182 @@
+{
+ "title": "CUCUMBER SUSHI IS NAMED AFTER A MONSTER?!",
+ "subtitle": "The kappa, the river imp with a dish of water on its head",
+ "source": "Japanese folklore of the kappa (kawatarō), a river yokai: child-sized, frog- or turtle-like with a shell and a water-filled dish (sara) on its head; pulls people and horses into rivers; said to take the shirikodama, a mythical ball inside the body; loses its power if the water in the dish spills, which happens when it returns a bow because kappa are compulsively polite; loves cucumbers, so offerings of cucumbers (in some customs inscribed with family names) were thrown into rivers to protect children; defeated kappa in legends promise to stop drowning people and teach bone-setting medicine; kappamaki (cucumber roll) is named after it; kappa warning signs stand by rivers and ponds in Japan today.",
+ "voices": {
+  "mio": {
+   "voice_id": "Nggzl2QAXh3OijoXD116"
+  },
+  "kon": {
+   "voice_id": "N2lVS1w4EtoT3dr4eOWO"
+  }
+ },
+ "takes": {
+  "mio": "mio_a",
+  "kon": "kon_a"
+ },
+ "lines": [
+  {
+   "id": "L01",
+   "who": "mio",
+   "say": "[curious] Kon, why is cucumber sushi called a kappa roll?",
+   "cap": [
+    "Kon, why is {o:cucumber sushi}",
+    "called a {o:kappa roll?}"
+   ]
+  },
+  {
+   "id": "L02",
+   "who": "kon",
+   "say": "[dry] Because it's named after a river monster that drowns people.",
+   "cap": [
+    "Because it's named after",
+    "a {r:river monster}",
+    "that {r:drowns people.}"
+   ]
+  },
+  {
+   "id": "L03",
+   "who": "kon",
+   "say": "[storytelling] The kappa is a yokai the size of a child, green like a frog, with a turtle shell and a dish on its head full of water.",
+   "cap": [
+    "The {o:kappa} is a yokai",
+    "the size of a {o:child,}",
+    "green like a {o:frog,}",
+    "with a {o:turtle shell}",
+    "and a {o:dish} on its head",
+    "full of {o:water.}"
+   ]
+  },
+  {
+   "id": "L04",
+   "who": "kon",
+   "say": "It hides in rivers, grabs swimmers by the ankle, and drags them under.",
+   "cap": [
+    "It hides in {o:rivers,}",
+    "grabs swimmers",
+    "by the {r:ankle,}",
+    "and {r:drags them under.}"
+   ]
+  },
+  {
+   "id": "L05",
+   "who": "mio",
+   "say": "[shocked] Why?!",
+   "cap": [
+    "{r:WHY?!}"
+   ]
+  },
+  {
+   "id": "L06",
+   "who": "kon",
+   "say": "Legend says it wants a magic ball hidden inside your butt.",
+   "cap": [
+    "Legend says it wants",
+    "a {o:magic ball}",
+    "hidden inside {r:your butt.}"
+   ]
+  },
+  {
+   "id": "L07",
+   "who": "mio",
+   "say": "[laughing] My what?!",
+   "cap": [
+    "{r:MY WHAT?!}"
+   ]
+  },
+  {
+   "id": "L08",
+   "who": "kon",
+   "say": "But the kappa has one weakness. If the water in its dish spills, it loses all its strength.",
+   "cap": [
+    "But the kappa has",
+    "{o:one weakness.}",
+    "If the water in its dish",
+    "{r:spills,}",
+    "it loses {r:all its strength.}"
+   ]
+  },
+  {
+   "id": "L09",
+   "who": "kon",
+   "say": "And kappa are extremely polite. So if you meet one, you bow.",
+   "cap": [
+    "And kappa are",
+    "extremely {o:polite.}",
+    "So if you meet one,",
+    "you {o:bow.}"
+   ]
+  },
+  {
+   "id": "L10",
+   "who": "kon",
+   "say": "It bows back, the water pours out, and it collapses.",
+   "cap": [
+    "It {o:bows back,}",
+    "the water {r:pours out,}",
+    "and it {r:collapses.}"
+   ]
+  },
+  {
+   "id": "L11",
+   "who": "mio",
+   "say": "[giggles] You beat it with manners?!",
+   "cap": [
+    "You beat it",
+    "with {o:manners?!}"
+   ]
+  },
+  {
+   "id": "L12",
+   "who": "kon",
+   "say": "It also loves cucumbers more than people. So families carved their kids' names into cucumbers and threw them in the river.",
+   "cap": [
+    "It also loves {o:cucumbers}",
+    "more than {r:people.}",
+    "So families carved",
+    "their {o:kids' names}",
+    "into cucumbers",
+    "and threw them in the {o:river.}"
+   ]
+  },
+  {
+   "id": "L13",
+   "who": "kon",
+   "say": "The kappa took the cucumber instead of the kid.",
+   "cap": [
+    "The kappa took",
+    "the {o:cucumber}",
+    "instead of the {o:kid.}"
+   ]
+  },
+  {
+   "id": "L14",
+   "who": "kon",
+   "say": "That's why the cucumber roll is a kappa roll, and Japanese rivers still have kappa warning signs.",
+   "cap": [
+    "That's why the cucumber roll",
+    "is a {o:kappa roll,}",
+    "and Japanese rivers",
+    "still have {r:kappa warning signs.}"
+   ]
+  },
+  {
+   "id": "L15",
+   "who": "mio",
+   "say": "[giggles] So the best way to survive a monster is a bow and a snack?",
+   "cap": [
+    "So the best way",
+    "to survive a {r:monster}",
+    "is a {o:bow} and a {o:snack?}"
+   ]
+  },
+  {
+   "id": "L16",
+   "who": "kon",
+   "say": "[dry] Works on me too.",
+   "cap": [
+    "Works on {o:me too.}"
+   ]
+  }
+ ]
+}

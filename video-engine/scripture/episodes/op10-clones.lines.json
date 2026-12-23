@@ -1,0 +1,134 @@
+{
+ "title": "GROWN AS KIDS?!",
+ "subtitle": "The government's clone soldiers",
+ "source": "One Piece: Reverie (ch. 956) ends the Warlords; Seraphim ch. 1059-1065, Egghead arc ch. 1061-1120.",
+ "voices": {
+  "nar": {
+   "name": "Clancy",
+   "voice_id": "FLpz0UhC9a7CIfUSBo6S"
+  }
+ },
+ "takes": {
+  "nar": "nar_a"
+ },
+ "lines": [
+  {
+   "id": "N01",
+   "who": "nar",
+   "say": "[excited] The World Government lost its seven strongest pirates, so it grew new ones, as little kids.",
+   "cap": [
+    "The {y:world's rulers}",
+    "lost their {o:seven strongest pirates,}",
+    "so they {r:grew new ones,}",
+    "as {r:little kids.}"
+   ]
+  },
+  {
+   "id": "N02",
+   "who": "nar",
+   "say": "The Warlords were seven pirates the government paid to fight on its side, until the world's kings voted to end the whole system.",
+   "cap": [
+    "The {y:warlords} were {o:seven pirates}",
+    "the rulers {o:paid}",
+    "to fight {y:on their side,}",
+    "until the world's {o:kings voted}",
+    "to {r:end the whole system.}"
+   ]
+  },
+  {
+   "id": "N03",
+   "who": "nar",
+   "say": "But Dr. Vegapunk had already found a way to copy a person from their lineage factor, the One Piece version of DNA.",
+   "cap": [
+    "But {y:the genius}",
+    "had already found a way",
+    "to {r:copy a person}",
+    "from their {o:lineage factor,}",
+    "the {y:anime version of DNA.}"
+   ]
+  },
+  {
+   "id": "N04",
+   "who": "nar",
+   "say": "So he cloned the Warlords as children: S-Hawk from Mihawk, S-Snake from Hancock, S-Shark from Jinbe, and S-Bear from Kuma.",
+   "cap": [
+    "So he {r:cloned the warlords}",
+    "{o:as children:}",
+    "{y:a swordsman,}",
+    "{y:a snake queen,}",
+    "{y:a fish-man}",
+    "and {y:a giant bear.}"
+   ]
+  },
+  {
+   "id": "N05",
+   "who": "nar",
+   "say": "And because a Devil Fruit's power lives in that same lineage factor, every clone got the original's power for free.",
+   "cap": [
+    "And because a {o:fruit's power}",
+    "lives in that {y:same factor,}",
+    "every clone got",
+    "the {r:original's power}",
+    "{o:for free.}"
+   ]
+  },
+  {
+   "id": "N06",
+   "who": "nar",
+   "say": "Then he went further and mixed in the blood of the Lunarians, a race everyone thought was extinct, so the kids grew black wings, burst into flames, and became almost impossible to hurt.",
+   "cap": [
+    "Then he {o:went further}",
+    "and mixed in the blood",
+    "of {y:a lost race}",
+    "everyone thought was {r:extinct,}",
+    "so the kids grew {o:black wings,}",
+    "{r:burst into flames,}",
+    "and became almost",
+    "{r:impossible to hurt.}"
+   ]
+  },
+  {
+   "id": "N07",
+   "who": "nar",
+   "say": "Here's the catch: they don't obey a captain, they obey whoever holds the highest authority chip.",
+   "cap": [
+    "{r:Here's the catch:}",
+    "they don't obey {o:a captain,}",
+    "they obey whoever holds",
+    "the {y:highest authority chip.}"
+   ]
+  },
+  {
+   "id": "N08",
+   "who": "nar",
+   "say": "At Egghead, control of them changed hands in the middle of the fight, until one of the Five Elders arrived, outranked everyone, and took them straight back.",
+   "cap": [
+    "At {y:the future island,}",
+    "{o:control} of them {r:changed hands}",
+    "in the middle of the fight,",
+    "until {y:one of the leaders}",
+    "arrived, {r:outranked everyone,}",
+    "and {r:took them straight back.}"
+   ]
+  },
+  {
+   "id": "N09",
+   "who": "nar",
+   "say": "Most governments recruit their soldiers. This one grew them.",
+   "cap": [
+    "Most governments",
+    "{o:recruit} their soldiers.",
+    "This one {r:grew them.}"
+   ]
+  },
+  {
+   "id": "N10",
+   "who": "nar",
+   "say": "Follow for more anime, explained.",
+   "cap": [
+    "Follow for {y:more anime,}",
+    "{o:explained.}"
+   ]
+  }
+ ]
+}

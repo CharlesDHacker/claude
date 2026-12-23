@@ -1,0 +1,175 @@
+{
+ "title": "THE BEASTS PIRATES",
+ "subtitle": "How Kaido's crew is built",
+ "source": "One Piece, Wano Country arc: Beasts Pirates ranks (All-Stars, Tobi Roppo, Headliners, Gifters, Pleasures, Waiters, Numbers), SMILE fruits, Onigashima raid.",
+ "voices": {
+  "nar": {
+   "name": "Revenant",
+   "voice_id": "b3tuFWghbXYRa9Cs9MJf"
+  }
+ },
+ "takes": {
+  "nar": "nar_a"
+ },
+ "lines": [
+  {
+   "id": "N01",
+   "who": "nar",
+   "say": "[intense] He fed his own soldiers fake Devil Fruits... knowing most would be cursed to smile forever.",
+   "cap": [
+    "He fed his own soldiers",
+    "{r:fake} Devil Fruits...",
+    "knowing most would be",
+    "{r:cursed}",
+    "to {o:smile forever.}"
+   ]
+  },
+  {
+   "id": "N02",
+   "who": "nar",
+   "say": "That's Kaido. The strongest creature in the world. His crew is built like a pyramid.",
+   "cap": [
+    "That's {y:Kaido.}",
+    "The {r:strongest creature}",
+    "in the world.",
+    "His crew is built",
+    "like a {o:pyramid.}"
+   ]
+  },
+  {
+   "id": "N03",
+   "who": "nar",
+   "say": "At the top: Kaido himself. A man who turns into a dragon... and cannot die.",
+   "cap": [
+    "At the {y:top:}",
+    "Kaido himself.",
+    "A man who turns",
+    "into a {o:dragon...}",
+    "and {r:cannot die.}"
+   ]
+  },
+  {
+   "id": "N04",
+   "who": "nar",
+   "say": "Under him, the All-Stars. King. Queen. Jack. Each worth a billion berries or more.",
+   "cap": [
+    "Under him,",
+    "the {y:All-Stars.}",
+    "{r:King.}",
+    "{o:Queen.}",
+    "{y:Jack.}",
+    "Each worth",
+    "a {y:billion} berries",
+    "or more."
+   ]
+  },
+  {
+   "id": "N05",
+   "who": "nar",
+   "say": "Below them, the Tobi Roppo: six fighters hungry for an All-Star's seat. One was secretly a Marine spy.",
+   "cap": [
+    "Below them,",
+    "the {o:Tobi Roppo:}",
+    "{o:six} fighters",
+    "hungry for",
+    "an All-Star's seat.",
+    "One was secretly",
+    "a {r:Marine spy.}"
+   ]
+  },
+  {
+   "id": "N06",
+   "who": "nar",
+   "say": "Then the Headliners, who command the troops.",
+   "cap": [
+    "Then the {o:Headliners,}",
+    "who {o:command}",
+    "the troops."
+   ]
+  },
+  {
+   "id": "N07",
+   "who": "nar",
+   "say": "You see, Kaido fed his troops fake Devil Fruits called SMILEs.",
+   "cap": [
+    "{y:You see,}",
+    "Kaido fed his troops",
+    "fake Devil Fruits",
+    "called {o:SMILEs.}"
+   ]
+  },
+  {
+   "id": "N08",
+   "who": "nar",
+   "say": "If it worked, you got an animal part. Those are the Gifters.",
+   "cap": [
+    "If it {y:worked,}",
+    "you got an",
+    "{o:animal part.}",
+    "Those are the",
+    "{y:Gifters.}"
+   ]
+  },
+  {
+   "id": "N09",
+   "who": "nar",
+   "say": "If it failed, you could only laugh... forever. Those are the Pleasures.",
+   "cap": [
+    "If it {r:failed,}",
+    "you could only",
+    "{o:laugh...}",
+    "{r:forever.}",
+    "Those are the",
+    "{o:Pleasures.}"
+   ]
+  },
+  {
+   "id": "N10",
+   "who": "nar",
+   "say": "Still waiting for a fruit? The Waiters.",
+   "cap": [
+    "Still waiting",
+    "for a fruit?",
+    "The {o:Waiters.}"
+   ]
+  },
+  {
+   "id": "N11",
+   "who": "nar",
+   "say": "Add ten giants, the Numbers, and you get twenty thousand pirates on a skull-shaped island.",
+   "cap": [
+    "Add {o:ten giants,}",
+    "the {o:Numbers,}",
+    "and you get",
+    "{y:20,000} pirates",
+    "on a {r:skull-shaped}",
+    "island."
+   ]
+  },
+  {
+   "id": "N12",
+   "who": "nar",
+   "say": "[tense] How do you beat a crew like that? You don't. You beat the one at the top.",
+   "cap": [
+    "How do you beat",
+    "a crew like that?",
+    "You {r:don't.}",
+    "You beat the one",
+    "at the {y:top.}"
+   ]
+  },
+  {
+   "id": "N13",
+   "who": "nar",
+   "say": "[intense] One night, a rubber man punched the dragon out of the sky... and the whole pyramid fell with him.",
+   "cap": [
+    "One night,",
+    "a {y:rubber man}",
+    "punched the {r:dragon}",
+    "out of the sky...",
+    "and the whole {o:pyramid}",
+    "{r:fell with him.}"
+   ]
+  }
+ ]
+}

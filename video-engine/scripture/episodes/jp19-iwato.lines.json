@@ -1,0 +1,202 @@
+{
+ "title": "THE SUN WAS SAVED BY A PARTY?!",
+ "subtitle": "Amaterasu and the Heavenly Rock Cave",
+ "source": "Kojiki (712), Book 1, and Nihon Shoki (720): Susanoo's rampage, Amaterasu hides in Ama-no-Iwato, the eight million gods' plan (long-crowing birds, the mirror and jewels on a sakaki tree, Ame-no-Uzume's dance on an upturned tub, Ame-no-Tajikarao pulls her out, Futodama stretches the rope behind her), Susanoo expelled from heaven. Shimenawa and kagura are traditionally traced to this story; Amano Iwato Shrine in Takachiho, Miyazaki, worships the cave.",
+ "voices": {
+  "mio": {
+   "voice_id": "Nggzl2QAXh3OijoXD116"
+  },
+  "kon": {
+   "voice_id": "N2lVS1w4EtoT3dr4eOWO"
+  }
+ },
+ "takes": {
+  "mio": "mio_a",
+  "kon": "kon_a"
+ },
+ "lines": [
+  {
+   "id": "L01",
+   "who": "mio",
+   "say": "[curious] Kon, why do shrines tie a giant rope across the door?",
+   "cap": [
+    "Kon, why do shrines",
+    "tie a {o:giant rope}",
+    "across the {o:door?}"
+   ]
+  },
+  {
+   "id": "L02",
+   "who": "kon",
+   "say": "[dry] Because the sun once ran away. And a party got her back.",
+   "cap": [
+    "Because the {o:sun}",
+    "once {r:ran away.}",
+    "And a {o:party}",
+    "got her {o:back.}"
+   ]
+  },
+  {
+   "id": "L03",
+   "who": "kon",
+   "say": "[storytelling] The sun goddess Amaterasu had a little brother, the storm god Susanoo. He was a nightmare.",
+   "cap": [
+    "The {o:sun goddess}",
+    "had a {o:little brother},",
+    "the {r:storm god.}",
+    "He was a {r:nightmare.}"
+   ]
+  },
+  {
+   "id": "L04",
+   "who": "kon",
+   "say": "He smashed her rice fields, then dropped a horse through her roof.",
+   "cap": [
+    "He {r:smashed} her {o:rice fields},",
+    "then dropped a {r:horse}",
+    "through her {o:roof.}"
+   ]
+  },
+  {
+   "id": "L05",
+   "who": "mio",
+   "say": "[shocked] A horse?!",
+   "cap": [
+    "A {r:HORSE?!}"
+   ]
+  },
+  {
+   "id": "L06",
+   "who": "kon",
+   "say": "So she hid in a cave behind a boulder, and the whole world went dark.",
+   "cap": [
+    "So she {o:hid in a cave}",
+    "behind a {o:boulder},",
+    "and the whole world",
+    "went {r:dark.}"
+   ]
+  },
+  {
+   "id": "L07",
+   "who": "kon",
+   "say": "No sun. No rice. Evil crawled out of the dark.",
+   "cap": [
+    "{r:No sun.}",
+    "{r:No rice.}",
+    "{r:Evil} crawled out."
+   ]
+  },
+  {
+   "id": "L08",
+   "who": "kon",
+   "say": "Eight million gods met to fix it. Their plan? The loudest party in history, outside her door.",
+   "cap": [
+    "{o:8,000,000 gods}",
+    "met to fix it.",
+    "Their plan?",
+    "The {o:loudest party}",
+    "in history,",
+    "outside her {o:door.}"
+   ]
+  },
+  {
+   "id": "L09",
+   "who": "kon",
+   "say": "Roosters crowed. A mirror hung on a tree. Then the goddess Uzume danced on a tub so wildly, every god fell over laughing.",
+   "cap": [
+    "{o:Roosters} crowed.",
+    "A {o:mirror} hung on a tree.",
+    "Then a goddess",
+    "danced on a {o:tub}",
+    "so {o:wildly},",
+    "every god fell over",
+    "{o:laughing.}"
+   ]
+  },
+  {
+   "id": "L10",
+   "who": "mio",
+   "say": "[laughing] They beat darkness with a dance party?",
+   "cap": [
+    "They beat {r:darkness}",
+    "with a {o:dance party?}"
+   ]
+  },
+  {
+   "id": "L11",
+   "who": "kon",
+   "say": "Inside, Amaterasu wondered why anyone was laughing, and opened the door a crack.",
+   "cap": [
+    "Inside, she wondered",
+    "why anyone was {o:laughing},",
+    "and opened the door",
+    "a {o:crack.}"
+   ]
+  },
+  {
+   "id": "L12",
+   "who": "kon",
+   "say": "Uzume said, there's a goddess out here brighter than you.",
+   "cap": [
+    "The dancer said,",
+    "there's a goddess out here",
+    "{o:brighter than you.}"
+   ]
+  },
+  {
+   "id": "L13",
+   "who": "kon",
+   "say": "She leaned out to look, and saw herself in the mirror.",
+   "cap": [
+    "She leaned out to look,",
+    "and saw {o:herself}",
+    "in the {o:mirror.}"
+   ]
+  },
+  {
+   "id": "L14",
+   "who": "kon",
+   "say": "The strongest god pulled her out, and another tied a rope across the cave so she could never hide again.",
+   "cap": [
+    "The {o:strongest god}",
+    "{o:pulled her out},",
+    "and another tied a {o:rope}",
+    "across the cave",
+    "so she could {r:never hide again.}"
+   ]
+  },
+  {
+   "id": "L15",
+   "who": "kon",
+   "say": "Shrines still hang that rope today. Her brother? Kicked out of heaven.",
+   "cap": [
+    "Shrines still hang",
+    "that {o:rope} today.",
+    "Her brother?",
+    "{r:Kicked out of heaven.}"
+   ]
+  },
+  {
+   "id": "L16",
+   "who": "mio",
+   "say": "[giggles] So the rope is there to stop the sun running away again?",
+   "cap": [
+    "So the {o:rope}",
+    "is there to stop",
+    "the {o:sun}",
+    "{r:running away again?}"
+   ]
+  },
+  {
+   "id": "L17",
+   "who": "kon",
+   "say": "[dry] Exactly. And nobody has invited her brother to a party since.",
+   "cap": [
+    "{o:Exactly.}",
+    "And nobody has invited",
+    "her brother",
+    "to a {r:party} since."
+   ]
+  }
+ ]
+}

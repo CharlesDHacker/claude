@@ -1,0 +1,5 @@
+{"total": 4.8, "title": null, "lines": [], "loop": false, "shots": [
+ {"at": "N01", "set": "studio", "cam": "push", "t0": 0.0, "t1": 1.2, "cast": [{"look": "rickBase", "x": 0, "acts": []}]},
+ {"at": "N01", "set": "studio", "cam": "push", "t0": 1.2, "t1": 2.4, "cast": [{"look": "rickBase", "x": 0, "acts": [["wave", 0, 1]]}]},
+ {"at": "N01", "set": "studio", "cam": "push", "t0": 2.4, "t1": 3.6, "cast": [{"look": "rickBase", "x": 0, "acts": [["point", 0, -1, 9]]}]},
+ {"at": "N01", "set": "studio", "cam": "push", "t0": 3.6, "t1": 4.8, "cast": [{"look": "rickBase", "x": 0, "acts": [["hips", 0]]}]}]}

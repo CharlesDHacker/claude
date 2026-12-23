@@ -1,0 +1,117 @@
+{
+ "title": "THIS CLOWN RULES THE SEA BY ACCIDENT?!",
+ "subtitle": "How the weakest captain became an Emperor",
+ "source": "The pirate manga's fan wiki, checked 2026-12-23 (the clown's page, his history page, the guild's page). The clown captain lost to the rookie in the straw hat; was struck by lightning on the execution platform; sat in the undersea prison, where the inmates followed him once they heard he had been an apprentice on the Pirate King's ship; after the great war the World Government made him a Warlord by letter; borrowed a large sum from the mob boss for his company, which went insolvent; the Warlords were abolished and a Marine fleet came; the mob boss sank it to collect the debt; the mob boss and the greatest swordsman founded a guild on his company; his crew printed posters with him biggest; the Government took him for the leader and named him one of the Four Emperors (ch. 1053, 1058); the two beat him up, then kept him as a figurehead; bounty 3,189,000,000. His power splits his body and makes blades useless.",
+ "voices": {
+  "nar": {
+   "name": "Clancy",
+   "voice_id": "FLpz0UhC9a7CIfUSBo6S"
+  }
+ },
+ "takes": {
+  "nar": "nar_a"
+ },
+ "tail": 1.1,
+ "lines": [
+  {
+   "id": "N01",
+   "who": "nar",
+   "say": "[excited] This clown is one of the four most powerful pirates in One Piece, and he got the job by accident.",
+   "pre": -0.1,
+   "capw": {
+    "11": "this",
+    "12": "world,"
+   }
+  },
+  {
+   "id": "N02",
+   "who": "nar",
+   "say": "Buggy isn't strong. He lost to Luffy, got struck by lightning, and ended up in prison.",
+   "pre": 0.3,
+   "capw": {
+    "0": "He",
+    "6": "a rookie,"
+   }
+  },
+  {
+   "id": "N03",
+   "who": "nar",
+   "say": "He has one power: he falls apart. So a sword can't hurt him, because he's already in pieces.",
+   "pre": 0.2
+  },
+  {
+   "id": "N04",
+   "who": "nar",
+   "say": "But in prison, the inmates found out he once sailed with the Pirate King, so hundreds of killers made him their boss.",
+   "pre": 0.25
+  },
+  {
+   "id": "N05",
+   "who": "nar",
+   "say": "The World Government fell for it too, and made him a Warlord.",
+   "pre": 0.2
+  },
+  {
+   "id": "N06",
+   "who": "nar",
+   "say": "So he borrowed a fortune from Crocodile, started a company, and ran it into the ground.",
+   "pre": 0.2,
+   "capw": {
+    "6": "a mob boss,"
+   }
+  },
+  {
+   "id": "N07",
+   "who": "nar",
+   "say": "Then the Warlords got cancelled, and the Navy came to arrest him.",
+   "pre": 0.25
+  },
+  {
+   "id": "N08",
+   "who": "nar",
+   "say": "[surprised] Suddenly, every ship sank. His crew went wild. But it was just Crocodile, coming for his money.",
+   "pre": 0.25,
+   "capw": {
+    "12": "the mob boss,"
+   }
+  },
+  {
+   "id": "N09",
+   "who": "nar",
+   "say": "Buggy was broke, so Crocodile and Mihawk, the greatest swordsman alive, took over his company.",
+   "pre": 0.25,
+   "capw": {
+    "0": "He",
+    "4": "the mob boss",
+    "6": "his friend,"
+   }
+  },
+  {
+   "id": "N10",
+   "who": "nar",
+   "say": "The crew had one job: print the poster. They put Buggy in the middle. [laughs] Huge.",
+   "pre": 0.25,
+   "capw": {
+    "10": "the clown"
+   }
+  },
+  {
+   "id": "N11",
+   "who": "nar",
+   "say": "So the whole world thought those two monsters worked for a clown, and the Government named him Emperor.",
+   "pre": 0.25
+  },
+  {
+   "id": "N12",
+   "who": "nar",
+   "say": "[amused] They beat him half to death. Then they realized it was perfect: let the clown take all the heat.",
+   "pre": 0.3
+  },
+  {
+   "id": "N13",
+   "who": "nar",
+   "say": "Now there's a three billion bounty on his head. Good thing it comes off.",
+   "pre": 0.3
+  }
+ ]
+}

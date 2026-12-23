@@ -1,0 +1,235 @@
+{
+ "title": "THE SKY DESTROYED AN ARMY",
+ "subtitle": "The Mongol invasions of Japan and the divine wind",
+ "source": "Mongol invasions of Japan, 1274 and 1281 (Bun'ei and Koan campaigns). Fleet sizes as commonly cited (about 900 ships in 1274; about 4,400 in 1281); hand-thrown exploding bombs (tetsuhau); the typhoon of August 1281 and the later kamikaze tradition (S. Turnbull, The Mongol Invasions of Japan 1274 and 1281). The Genko Borui defensive wall at Hakata Bay, Fukuoka, still has preserved sections. Moko Shurai Ekotoba, the illustrated scroll commissioned by Takezaki Suenaga.",
+ "voices": {
+  "mio": {
+   "voice_id": "Nggzl2QAXh3OijoXD116"
+  },
+  "kon": {
+   "voice_id": "N2lVS1w4EtoT3dr4eOWO"
+  },
+  "khan": {
+   "name": "Gotham Boss",
+   "voice_id": "M9UAxraM2w5tCjpOaIB0"
+  },
+  "suenaga": {
+   "name": "Marcus",
+   "voice_id": "F3hPNAbHQ6mTZdjfgZdb"
+  }
+ },
+ "takes": {
+  "mio": "mio_a",
+  "kon": "kon_a",
+  "khan": "khan_a",
+  "suenaga": "suenaga_a"
+ },
+ "lines": [
+  {
+   "id": "L01",
+   "who": "mio",
+   "say": "[curious] Kon, why is there a giant stone wall on the beach?",
+   "cap": [
+    "Kon, why is there a",
+    "{o:giant stone wall}",
+    "on the beach?"
+   ]
+  },
+  {
+   "id": "L02",
+   "who": "kon",
+   "say": "[serious] Because the biggest army on Earth came here. Twice.",
+   "cap": [
+    "Because the {r:biggest army}",
+    "on Earth came here.",
+    "{r:Twice.}"
+   ]
+  },
+  {
+   "id": "L03",
+   "who": "kon",
+   "say": "[storytelling] In twelve seventy-four, Kublai Khan ruled the largest land empire in history. And he wanted Japan.",
+   "cap": [
+    "In {o:1274},",
+    "{o:Kublai Khan} ruled the",
+    "largest land empire in history.",
+    "And he {r:wanted Japan.}"
+   ]
+  },
+  {
+   "id": "L04",
+   "who": "khan",
+   "say": "[cold, commanding] Submit to me... or I will come for you.",
+   "cap": [
+    "\"Submit to me...",
+    "or I will {r:come for you.}\""
+   ]
+  },
+  {
+   "id": "L05",
+   "who": "kon",
+   "say": "Japan refused. So nine hundred warships crossed the sea.",
+   "cap": [
+    "Japan {r:refused.}",
+    "So {o:900 warships}",
+    "crossed the sea."
+   ]
+  },
+  {
+   "id": "L06",
+   "who": "kon",
+   "say": "The samurai charged out to meet them, the old way. One warrior at a time.",
+   "cap": [
+    "The samurai charged out",
+    "to meet them, the old way.",
+    "{o:One warrior at a time.}"
+   ]
+  },
+  {
+   "id": "L07",
+   "who": "suenaga",
+   "say": "[fierce, shouting] I am Tah-keh-zah-kee Sweh-nah-gah! Who will face me?!",
+   "cap": [
+    "\"I am {o:Takezaki Suenaga!}",
+    "Who will {r:face me?!}\""
+   ]
+  },
+  {
+   "id": "L08",
+   "who": "kon",
+   "say": "The Mongols answered... with exploding bombs.",
+   "cap": [
+    "The Mongols answered...",
+    "with {r:exploding bombs.}"
+   ]
+  },
+  {
+   "id": "L09",
+   "who": "mio",
+   "say": "[shocked] BOMBS?! In twelve seventy-four?!",
+   "cap": [
+    "{r:BOMBS?!}",
+    "In {o:1274?!}"
+   ]
+  },
+  {
+   "id": "L10",
+   "who": "kon",
+   "say": "Then, suddenly, the fleet sailed away. Some say a storm chased them home.",
+   "cap": [
+    "Then, suddenly,",
+    "the fleet {o:sailed away.}",
+    "Some say a {o:storm}",
+    "chased them home."
+   ]
+  },
+  {
+   "id": "L11",
+   "who": "kon",
+   "say": "Seven years later, they came back. With over four thousand ships.",
+   "cap": [
+    "{o:Seven years later},",
+    "they came back.",
+    "With over {r:4,000 ships.}"
+   ]
+  },
+  {
+   "id": "L12",
+   "who": "kon",
+   "say": "But this time, Japan had built a wall.",
+   "cap": [
+    "But this time,",
+    "Japan had built",
+    "{o:a wall.}"
+   ]
+  },
+  {
+   "id": "L13",
+   "who": "kon",
+   "say": "And every night, samurai rowed out in tiny boats... and climbed onto the giant ships.",
+   "cap": [
+    "And every night,",
+    "samurai rowed out in {o:tiny boats...}",
+    "and climbed onto",
+    "the {r:giant ships.}"
+   ]
+  },
+  {
+   "id": "L14",
+   "who": "suenaga",
+   "say": "[battle cry] Climb! Take the ship!",
+   "cap": [
+    "\"{r:Climb!}",
+    "Take the {r:ship!}\""
+   ]
+  },
+  {
+   "id": "L15",
+   "who": "kon",
+   "say": "For weeks they fought. And all of Japan prayed to the gods.",
+   "cap": [
+    "For {o:weeks} they fought.",
+    "And all of Japan",
+    "{o:prayed to the gods.}"
+   ]
+  },
+  {
+   "id": "L16",
+   "who": "kon",
+   "say": "[awe] Then, in August, a typhoon tore the fleet apart.",
+   "cap": [
+    "Then, in August,",
+    "a {r:typhoon}",
+    "tore the fleet {r:apart.}"
+   ]
+  },
+  {
+   "id": "L17",
+   "who": "kon",
+   "say": "They called it kamikaze. The divine wind.",
+   "cap": [
+    "They called it {o:kamikaze.}",
+    "{o:The divine wind.}"
+   ]
+  },
+  {
+   "id": "L18",
+   "who": "mio",
+   "say": "[whisper] The sky fought for them.",
+   "cap": [
+    "The sky",
+    "{o:fought for them.}"
+   ]
+  },
+  {
+   "id": "L19",
+   "who": "kon",
+   "say": "[softly] Sweh-nah-gah had his battles painted on a scroll. It still survives. Bombs and all.",
+   "cap": [
+    "Suenaga had his battles",
+    "painted on a {o:scroll.}",
+    "It still survives.",
+    "{r:Bombs} and all."
+   ]
+  },
+  {
+   "id": "L20",
+   "who": "kon",
+   "say": "[sly] So. Still think it's just a wall?",
+   "cap": [
+    "So.",
+    "Still think it's",
+    "{o:just a wall?}"
+   ]
+  },
+  {
+   "id": "L21",
+   "who": "mio",
+   "say": "[nervous] Kon... why is it getting windy?",
+   "cap": [
+    "Kon... why is it",
+    "getting {r:windy?}"
+   ]
+  }
+ ]
+}

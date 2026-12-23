@@ -1,0 +1,498 @@
+{
+ "title": "THE MAZE RUNNER",
+ "subtitle": "the whole movie, start to finish",
+ "source": "The Maze Runner (2014, dir. Wes Ball, from the novel by James Dashner). Plot checked against IMDb plot summary, Maze Runner Wiki (The Maze Runner film, Ava Paige, Escape from the Maze), The Review Geek ending explained, TV Overmind movie recap, Screen Rant ending explained. All dialogue paraphrased; no film footage, actors or costume designs reproduced.",
+ "voices": {
+  "ollie": {
+   "name": "Matt Marlow",
+   "voice_id": "jnqK4oKgAruCsCiylRIB"
+  },
+  "kern": {
+   "name": "Goofy Cartoon Kid",
+   "voice_id": "BRruTxiLM2nszrcCIpz1"
+  }
+ },
+ "takes": {
+  "ollie": "ollie_a",
+  "kern": "kern_a"
+ },
+ "lines": [
+  {
+   "id": "M01",
+   "who": "ollie",
+   "say": "[deadpan] A boy wakes up in a metal cage, rising out of the dark. He can't even remember his own name.",
+   "cap": [
+    "A boy wakes up",
+    "in a {o:metal cage}",
+    "rising out of the dark.",
+    "He can't remember",
+    "his {r:own name.}"
+   ]
+  },
+  {
+   "id": "M02",
+   "who": "kern",
+   "say": "[excited] Ooh! Is this The Maze Runner? I LOVE The Maze Runner!",
+   "cap": [
+    "Ooh! Is this",
+    "{o:The Maze Runner?}",
+    "I {pop:LOVE} it!"
+   ]
+  },
+  {
+   "id": "M03",
+   "who": "ollie",
+   "say": "[deadpan] You fell asleep during The Maze Runner.",
+   "cap": [
+    "You {o:fell asleep}",
+    "during it."
+   ]
+  },
+  {
+   "id": "M04",
+   "who": "kern",
+   "say": "[sheepish] ...I love the first ten minutes.",
+   "cap": [
+    "...I love the",
+    "first {o:ten minutes.}"
+   ]
+  },
+  {
+   "id": "M05",
+   "who": "ollie",
+   "say": "[sighs] Fine. The whole movie, start to finish. Spoilers, obviously.",
+   "cap": [
+    "Fine. The {o:whole movie},",
+    "start to finish.",
+    "{r:Spoilers,} obviously."
+   ]
+  },
+  {
+   "id": "M05A",
+   "who": "ollie",
+   "say": "[deadpan] And don't touch the poster.",
+   "cap": [
+    "And {r:don't touch}",
+    "the poster."
+   ]
+  },
+  {
+   "id": "M05B",
+   "who": "kern",
+   "say": "[mischievous] Boop. [screams] WHOA-OA-OA!",
+   "cap": [
+    "{o:Boop.}",
+    "{pop:WHOAAA!}"
+   ]
+  },
+  {
+   "id": "M06",
+   "who": "ollie",
+   "say": "The cage opens into the Glade. A field full of boys, trapped inside giant stone walls.",
+   "cap": [
+    "The cage opens",
+    "into {o:the Glade.}",
+    "A field full of boys",
+    "trapped inside",
+    "{r:giant stone walls.}"
+   ]
+  },
+  {
+   "id": "M07",
+   "who": "ollie",
+   "say": "Every morning, the walls open into a maze. Every night, they slam shut.",
+   "cap": [
+    "Every {o:morning},",
+    "the walls {o:open}",
+    "into a {g:maze.}",
+    "Every {r:night},",
+    "they {r:slam shut.}"
+   ]
+  },
+  {
+   "id": "M08",
+   "who": "kern",
+   "say": "[nervous] And what happens if you're still in there at night?",
+   "cap": [
+    "And if you're",
+    "{r:still in there}",
+    "at night?"
+   ]
+  },
+  {
+   "id": "M09",
+   "who": "ollie",
+   "say": "Nobody knows. Nobody has ever survived a night in the maze.",
+   "cap": [
+    "Nobody knows.",
+    "Nobody has {r:ever survived}",
+    "a night in the maze."
+   ]
+  },
+  {
+   "id": "M10",
+   "who": "ollie",
+   "say": "The fastest boys, the Runners, map it every single day. Three years. No way out.",
+   "cap": [
+    "The {o:Runners}",
+    "map it every day.",
+    "{o:Three years.}",
+    "{r:No way out.}"
+   ]
+  },
+  {
+   "id": "M11",
+   "who": "ollie",
+   "say": "During a fight with Gally, the new kid finally remembers his name. Thomas.",
+   "cap": [
+    "In a fight",
+    "with {o:Gally},",
+    "the new kid remembers",
+    "his name.",
+    "{g:Thomas.}"
+   ]
+  },
+  {
+   "id": "M12",
+   "who": "ollie",
+   "say": "Then a Runner named Ben gets stung by a Griever, a monster from the maze. He goes crazy, so the boys push him into the maze.",
+   "cap": [
+    "A Runner named {o:Ben}",
+    "gets stung by",
+    "a {r:Griever},",
+    "a monster from the maze.",
+    "He goes {r:crazy},",
+    "so they push him",
+    "{r:into the maze.}"
+   ]
+  },
+  {
+   "id": "M13",
+   "who": "kern",
+   "say": "[gasps] They kicked him OUT?!",
+   "cap": [
+    "They kicked him",
+    "{pop:OUT?!}"
+   ]
+  },
+  {
+   "id": "M14",
+   "who": "ollie",
+   "say": "Next, their leader, Alby, gets stung too. Minho drags him back, but the walls are closing.",
+   "cap": [
+    "Their leader",
+    "{o:Alby}",
+    "gets stung too.",
+    "{o:Minho} drags him back,",
+    "but the walls",
+    "{r:are closing.}"
+   ]
+  },
+  {
+   "id": "M15",
+   "who": "ollie",
+   "say": "And Thomas runs IN, right before they slam shut.",
+   "cap": [
+    "And Thomas",
+    "{r:runs IN},",
+    "right before",
+    "they {r:slam shut.}"
+   ]
+  },
+  {
+   "id": "M16",
+   "who": "kern",
+   "say": "[panicking] Thomas, NO! That's the ONE rule!",
+   "cap": [
+    "Thomas, {pop:NO!}",
+    "That's the",
+    "{r:ONE rule!}"
+   ]
+  },
+  {
+   "id": "M17",
+   "who": "ollie",
+   "say": "They hide Alby high up on the wall. A Griever hunts Thomas all night long.",
+   "cap": [
+    "They hide Alby",
+    "{o:high on the wall.}",
+    "A {r:Griever}",
+    "hunts Thomas",
+    "{r:all night.}"
+   ]
+  },
+  {
+   "id": "M18",
+   "who": "ollie",
+   "say": "[intense] So he lures it between two moving walls. And. Crunch.",
+   "cap": [
+    "So he lures it",
+    "between two",
+    "{o:moving walls.}",
+    "{pop:CRUNCH.}"
+   ]
+  },
+  {
+   "id": "M19",
+   "who": "kern",
+   "say": "[shocked] He killed one?!",
+   "cap": [
+    "He {o:killed one?!}"
+   ]
+  },
+  {
+   "id": "M20",
+   "who": "ollie",
+   "say": "The first one ever. In the morning, the walls open, and all three walk out alive.",
+   "cap": [
+    "The {g:first one ever.}",
+    "In the morning,",
+    "all three",
+    "walk out {g:alive.}"
+   ]
+  },
+  {
+   "id": "M21",
+   "who": "ollie",
+   "say": "Then the cage comes up again. With a girl inside. Teresa. Her note says she's the last one. Ever.",
+   "cap": [
+    "Then the cage",
+    "comes up again.",
+    "A girl. {o:Teresa.}",
+    "Her note says",
+    "she's the {r:last one.}",
+    "{r:Ever.}"
+   ]
+  },
+  {
+   "id": "M22",
+   "who": "ollie",
+   "say": "She knows Thomas. And she brought two doses of a cure. One of them saves Alby.",
+   "cap": [
+    "She {o:knows Thomas.}",
+    "And she brought",
+    "two doses",
+    "of a {g:cure.}",
+    "One saves {o:Alby.}"
+   ]
+  },
+  {
+   "id": "M23",
+   "who": "kern",
+   "say": "[happy] Okay, I like her.",
+   "cap": [
+    "Okay,",
+    "{g:I like her.}"
+   ]
+  },
+  {
+   "id": "M24",
+   "who": "ollie",
+   "say": "Inside the dead Griever, they find a strange device. A key. It leads them to a hidden exit in the maze.",
+   "cap": [
+    "Inside the Griever,",
+    "a strange {o:device.}",
+    "A {g:key.}",
+    "It points to",
+    "a {g:hidden exit.}"
+   ]
+  },
+  {
+   "id": "M25",
+   "who": "ollie",
+   "say": "[dark] But that night, the walls don't close. The Grievers pour into the Glade. And Alby doesn't make it.",
+   "cap": [
+    "But that night,",
+    "the walls",
+    "{r:don't close.}",
+    "Grievers pour",
+    "into the Glade.",
+    "And {r:Alby}",
+    "doesn't make it."
+   ]
+  },
+  {
+   "id": "M26",
+   "who": "ollie",
+   "say": "To get his memories back, Thomas stabs himself with a Griever's stinger. And it works.",
+   "cap": [
+    "To get his",
+    "{o:memories} back,",
+    "Thomas stabs himself",
+    "with a {r:Griever stinger.}",
+    "And it {g:works.}"
+   ]
+  },
+  {
+   "id": "M27",
+   "who": "ollie",
+   "say": "He and Teresa used to work for the people who BUILT the maze. Wicked.",
+   "cap": [
+    "He and Teresa",
+    "worked for the people",
+    "who {r:BUILT} the maze.",
+    "{pop:WCKD.}"
+   ]
+  },
+  {
+   "id": "M28",
+   "who": "kern",
+   "say": "[shocked] WAIT. He was one of the BAD guys?!",
+   "cap": [
+    "{pop:WAIT.}",
+    "He was one of",
+    "the {r:BAD guys?!}"
+   ]
+  },
+  {
+   "id": "M29",
+   "who": "ollie",
+   "say": "Gally thinks so. He wants to hand them both to the Grievers. But most of the boys follow Thomas into the maze instead.",
+   "cap": [
+    "{o:Gally} wants to",
+    "hand them both",
+    "to the {r:Grievers.}",
+    "But most boys",
+    "follow Thomas",
+    "{g:into the maze.}"
+   ]
+  },
+  {
+   "id": "M30",
+   "who": "ollie",
+   "say": "[intense] They fight through the Grievers, use the key, punch in a code hidden in the maze's pattern... and the door opens.",
+   "cap": [
+    "They {r:fight through},",
+    "use the {o:key},",
+    "punch in a code",
+    "hidden in the",
+    "{o:maze's pattern...}",
+    "and the door {g:opens.}"
+   ]
+  },
+  {
+   "id": "M31",
+   "who": "ollie",
+   "say": "[low] Behind it is a lab. Everyone inside is dead. And a video starts playing.",
+   "cap": [
+    "Behind it",
+    "is a {o:lab.}",
+    "Everyone inside",
+    "is {r:dead.}",
+    "A {o:video} plays."
+   ]
+  },
+  {
+   "id": "M32",
+   "who": "ollie",
+   "say": "A scientist explains. The sun scorched the planet. Then a brain virus called the Flare spread everywhere. These kids are immune. The maze was a test.",
+   "cap": [
+    "The {o:sun}",
+    "{r:scorched the planet.}",
+    "A brain virus,",
+    "{r:the Flare},",
+    "spread everywhere.",
+    "These kids are {g:immune.}",
+    "The maze",
+    "was a {r:test.}"
+   ]
+  },
+  {
+   "id": "M33",
+   "who": "ollie",
+   "say": "[dark] And then, right there on camera, she seems to die.",
+   "cap": [
+    "And then,",
+    "on camera,",
+    "she {r:seems to die.}"
+   ]
+  },
+  {
+   "id": "M34",
+   "who": "ollie",
+   "say": "But Gally followed them. He's been stung, and he has a gun. He fires at Thomas, and little Chuck jumps in the way.",
+   "cap": [
+    "But {r:Gally} followed.",
+    "He's {r:stung}",
+    "and has a {r:gun.}",
+    "He fires at Thomas,",
+    "and little {o:Chuck}",
+    "{r:jumps in the way.}"
+   ]
+  },
+  {
+   "id": "M35",
+   "who": "kern",
+   "say": "[crying] No, no, no, not CHUCK!",
+   "cap": [
+    "No, no, no,",
+    "not {pop:CHUCK!}"
+   ]
+  },
+  {
+   "id": "M36",
+   "who": "ollie",
+   "say": "[sad] Minho stops Gally with a spear. And Chuck dies in Thomas's arms.",
+   "cap": [
+    "{o:Minho} stops Gally",
+    "with a spear.",
+    "And {r:Chuck dies}",
+    "in Thomas's arms."
+   ]
+  },
+  {
+   "id": "M37",
+   "who": "ollie",
+   "say": "Then soldiers burst in and fly the survivors away, over a burned, empty world.",
+   "cap": [
+    "Then {o:soldiers}",
+    "burst in",
+    "and fly them away",
+    "over a {r:burned,}",
+    "{r:empty world.}"
+   ]
+  },
+  {
+   "id": "M38",
+   "who": "ollie",
+   "say": "[low] Final scene. That scientist from the video. Alive. She calls it a success... and starts Phase Two.",
+   "cap": [
+    "{o:Final scene.}",
+    "That scientist.",
+    "{r:Alive.}",
+    "She calls it",
+    "a {o:success...}",
+    "and starts",
+    "{pop:PHASE TWO.}"
+   ]
+  },
+  {
+   "id": "M39",
+   "who": "kern",
+   "say": "[whispers] ...So they never really escaped at all.",
+   "cap": [
+    "...So they",
+    "{r:never escaped}",
+    "at all."
+   ]
+  },
+  {
+   "id": "M40",
+   "who": "ollie",
+   "say": "[deadpan] Nope. Popcorn's on you for part two.",
+   "cap": [
+    "{o:Nope.}",
+    "Popcorn's on you",
+    "for {o:part two.}"
+   ]
+  },
+  {
+   "id": "M41",
+   "who": "kern",
+   "say": "[panicking] I AM the popcorn!",
+   "cap": [
+    "I {pop:AM} the popcorn!"
+   ]
+  }
+ ]
+}

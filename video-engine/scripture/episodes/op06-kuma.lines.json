@@ -1,0 +1,176 @@
+{
+ "title": "NOTHING HAPPENED… TWICE?!",
+ "subtitle": "Why Kuma tested Zoro",
+ "source": "One Piece: Thriller Bark (ch. 485, anime ep. 377, 'nothing happened'); ch. 1097 (Kuma's past in the Sorbet Kingdom).",
+ "voices": {
+  "nar": {
+   "name": "Clancy",
+   "voice_id": "FLpz0UhC9a7CIfUSBo6S"
+  }
+ },
+ "takes": {
+  "nar": "nar_a"
+ },
+ "lines": [
+  {
+   "id": "N01",
+   "who": "nar",
+   "say": "[excited] Zoro's most famous moment was a test, and Kuma only chose it because he'd already passed it himself.",
+   "cap": [
+    "Zoro's most {y:famous moment}",
+    "was a {r:test,}",
+    "and Kuma only chose it",
+    "because he'd {o:already passed it}",
+    "himself."
+   ]
+  },
+  {
+   "id": "N02",
+   "who": "nar",
+   "say": "At Thriller Bark, Kuma came for Luffy's head, so Zoro bowed and offered his own instead.",
+   "cap": [
+    "At {y:Thriller Bark,}",
+    "Kuma came for",
+    "{r:Luffy's head,}",
+    "so Zoro {o:bowed}",
+    "and offered {y:his own} instead."
+   ]
+  },
+  {
+   "id": "N03",
+   "who": "nar",
+   "say": "Kuma pushed all of Luffy's pain and exhaustion out of his body, into one giant paw-shaped bubble.",
+   "cap": [
+    "Kuma pushed all",
+    "of Luffy's {r:pain}",
+    "and {r:exhaustion}",
+    "out of his body,",
+    "into one giant",
+    "{o:paw-shaped bubble.}"
+   ]
+  },
+  {
+   "id": "N04",
+   "who": "nar",
+   "say": "Touch it, he said, and you take every bit of it.",
+   "cap": [
+    "{y:Touch it,} he said,",
+    "and you take",
+    "{r:every bit of it.}"
+   ]
+  },
+  {
+   "id": "N05",
+   "who": "nar",
+   "say": "Zoro grabbed it, and Luffy's whole battle hit him at once.",
+   "cap": [
+    "Zoro {o:grabbed it,}",
+    "and Luffy's whole battle",
+    "{r:hit him at once.}"
+   ]
+  },
+  {
+   "id": "N06",
+   "who": "nar",
+   "say": "When Sanji found him, he was standing in a pool of his own blood, and all he said was: nothing happened.",
+   "cap": [
+    "When {y:Sanji} found him,",
+    "he was {o:standing}",
+    "in a {r:pool of his own blood,}",
+    "and all he said was:",
+    "{y:nothing happened.}"
+   ]
+  },
+  {
+   "id": "N07",
+   "who": "nar",
+   "say": "Then the twist: chapter ten ninety-seven shows Kuma doing the exact same thing, years earlier.",
+   "cap": [
+    "Then the {o:twist:}",
+    "{y:chapter 1097}",
+    "shows Kuma doing",
+    "the {r:exact same thing,}",
+    "years earlier."
+   ]
+  },
+  {
+   "id": "N08",
+   "who": "nar",
+   "say": "Back in the Sorbet Kingdom, he was a gentle priest, and the elderly came to him in pain.",
+   "cap": [
+    "Back in the",
+    "{y:Sorbet Kingdom,}",
+    "he was a {o:gentle priest,}",
+    "and the elderly",
+    "came to him {r:in pain.}"
+   ]
+  },
+  {
+   "id": "N09",
+   "who": "nar",
+   "say": "So he pulled their pain out as bubbles, and instead of throwing it away, he took it into his own body.",
+   "cap": [
+    "So he {o:pulled their pain out}",
+    "as bubbles,",
+    "and instead of",
+    "throwing it away,",
+    "he took it",
+    "{r:into his own body.}"
+   ]
+  },
+  {
+   "id": "N10",
+   "who": "nar",
+   "say": "And he kept it secret, so nobody knew what it cost him.",
+   "cap": [
+    "And he kept it {y:secret,}",
+    "so nobody knew",
+    "what it {r:cost him.}"
+   ]
+  },
+  {
+   "id": "N11",
+   "who": "nar",
+   "say": "That's why he tested Zoro with it: he knew that agony, so when Zoro stayed standing, Kuma knew his loyalty was real and let the crew go.",
+   "cap": [
+    "That's {y:why} he tested Zoro",
+    "with it:",
+    "he {r:knew that agony,}",
+    "so when Zoro",
+    "{o:stayed standing,}",
+    "Kuma knew his loyalty",
+    "was {y:real}",
+    "and {o:let the crew go.}"
+   ]
+  },
+  {
+   "id": "N12",
+   "who": "nar",
+   "say": "Zoro took one man's pain and said nothing happened.",
+   "cap": [
+    "Zoro took {o:one man's pain}",
+    "and said",
+    "{y:nothing happened.}"
+   ]
+  },
+  {
+   "id": "N13",
+   "who": "nar",
+   "say": "Kuma took everyone's, and never said anything at all.",
+   "cap": [
+    "Kuma took {r:everyone's,}",
+    "and never said",
+    "{y:anything at all.}"
+   ]
+  },
+  {
+   "id": "N14",
+   "who": "nar",
+   "say": "Follow for more anime, explained.",
+   "cap": [
+    "Follow for more anime,",
+    "{y:explained.}"
+   ]
+  }
+ ]
+}

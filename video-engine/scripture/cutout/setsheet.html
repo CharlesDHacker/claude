@@ -1,0 +1,4 @@
+<!doctype html><meta charset=utf8><canvas id=v></canvas><script type=module>
+import './hosts.js'; import { SET } from './jp23sets.js'; import { S, lay, cv, water } from './stage.js'; const L = ['isle', 'shrine', 'home', 'macro', 'river', 'kyoto', 'palace:day', 'palace', 'out', 'storm', 'belly']; v.width = 11 * 300; v.height = 534; const g = v.getContext('2d');
+L.forEach((n, i) => { S.c = cv(); const s = SET(n); for (const [b, p] of s.lay) lay(b, p); for (const k of ['tbl', 'bank', 'bridge']) if (s[k]) lay(s[k], 1); if (n == 'kyoto') water(S.c, 1290, 1920, 8, ['#3a5aa8', '#4a6ab8', '#c86a9a']); if (n == 'storm') water(S.c, 1100, 1920, 5, ['#1c4a6a', '#2a6a80', '#183a5a'], 40); g.drawImage(S.c.canvas, i * 300, 0, 300, 534); }); document.title = 'ok';
+</script>

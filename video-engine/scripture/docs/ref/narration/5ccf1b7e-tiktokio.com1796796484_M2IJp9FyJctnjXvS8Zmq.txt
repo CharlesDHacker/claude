@@ -1,0 +1,42 @@
+SOURCE: 5ccf1b7e-tiktokio.com1796796484_M2IJp9FyJctnjXvS8Zmq.mp4 (576x1024, 68.8 s)
+METHOD: captions read from 4 fps full-frame contact sheets plus 10 fps caption-band sheets (work_B/).
+
+1. TOPIC
+One Piece. The Navy's Pacifista cyborgs were made from Bartholomew Kuma, a pacifist Warlord who gave his body to Vegapunk and the World Government in exchange for treatment for his daughter Bonney. Ends on "a pacifist's love for his daughter".
+
+2. TITLES (big text at the top of the frame / overlays)
+[00:00-00:04.0] NAMED AFTER A PACIFIST   (white "NAMED AFTER", yellow "A PACIFIST")
+[00:05.5-00:06.5] BARTHOLOMEW KUMA   (white / yellow)
+[00:31.0-00:31.75] PX-4
+[00:42.5-00:43.25] PX-0
+[01:05.0-01:08.4] End card: "Follow for more anime, explained." + "Subscribe to our channel for more videos like this!" + SUBSCRIBE > SUBSCRIBED button
+[01:08.5] the opening title NAMED AFTER A PACIFIST appears again (loop frame)
+
+3. TRANSCRIPT
+Legend: *word* = yellow caption text; _word_ = red caption text; plain = white. [?] = possible missed or uncaptioned words.
+[00:00] The Navy's _deadliest robots_ [?] a man who _hated fighting._
+[00:04] That man was *Bartholomew Kuma*, a Warlord who called himself _just a pacifist_, so Vegapunk named the project *Pacifista.*
+[00:11] Kuma didn't do it for power.
+[00:13] He did it for _his daughter_, *Bonney.*
+[00:14] She had *Sapphire Scale* disease, and in return Vegapunk promised to treat her.
+[00:19] So Kuma let the *World Government* turn him into a _human weapon._
+[00:22] Vegapunk studied his body down to the cells and _copied_ it into a line of cyborgs.
+[00:27] Each one wore _Kuma's face_ over steel, with serial numbers like *PX-4.*
+[00:32] Then he gave them lasers from their mouths and palms, copying Admiral _Kizaru's light._
+[00:36] On *Sabaody*, it took the _whole Straw Hat crew_ to bring down just one.
+[00:41] And Kuma himself became *PX-0*, the finished model, with his _mind wiped away._
+[00:46] Yet for two years, that silent Kuma _stood guard_ over the *Thousand Sunny* for the crew.
+[00:50] So when they returned, *Luffy*, *Zoro* and *Sanji* flattened a Pacifista together _in seconds._
+[00:55] Now the *Seraphim* have replaced them, but those old cyborgs still wear the _face_ _of a father._
+[01:00] So the Navy's deadliest weapon was built from a pacifist's *love for his daughter.*
+
+4. NOTES
+- No character dialogue: every caption is in the single narrator style (no quotes, no alternate font/position).
+- Caption chunks as shown on screen, with start times: 0.0 "The Navy's" | 0.7 "deadliest robots" | 2.5 "a man who" | 3.1 "hated fighting." | 4.2 "That man was" | 4.8 "Bartholomew Kuma" | 6.1 "a Warlord" | 6.7 "who called himself" | 7.6 "just a pacifist" | 9.0 "so Vegapunk" | 9.6 "named the project" | 10.6 "Pacifista." | 11.6 "Kuma didn't" | 12.1 "do it" | 12.4 "for power." | 13.1 "He did it" | 13.5 "for his daughter" | 14.5 "Bonney." | 14.9 "She had" | 15.3 "Sapphire Scale disease" | 16.8 "and in return" | 17.7 "Vegapunk promised" | 18.5 "to treat her." | 19.3 "So Kuma let" | 20.1 "the World Government" | 20.9 "turn him into" | 21.6 "a human weapon." | 22.8 "Vegapunk studied" | 23.5 "his body down" | 24.4 "to the cells" | 25.0 "and copied it" | 25.7 "into a line" | 26.3 "of cyborgs." | 27.2 "Each one wore" | 28.1 "Kuma's face" | 28.8 "over steel" | 30.0 "with serial numbers" | 30.7 "like PX-4." | 32.1 "Then he gave" | 32.6 "them lasers" | 33.1 "from their mouths" | 33.9 "and palms" | 34.8 "copying Admiral" | 35.7 "Kizaru's light." | 36.7 "On Sabaody" | 37.9 "it took the" | 38.5 "whole Straw Hat crew" | 39.5 "to bring down" | 40.1 "just one." | 41.1 "And Kuma himself" | 42.0 "became PX-0" | 43.5 "the finished model" | 44.6 "with his" | 44.9 "mind wiped away." | 46.1 "Yet for" | 46.5 "two years" | 47.4 "that silent Kuma" | 48.3 "stood guard" | 49.1 "over the" | 49.6 "Thousand Sunny" | 50.1 "for the crew." | 50.8 "So when" | 51.2 "they returned" | 52.2 "Luffy" | 52.8 "Zoro and Sanji" | 53.7 "flattened a" | 54.3 "Pacifista together" | 55.2 "in seconds." | 55.8 "Now the Seraphim" | 56.9 "have replaced them" | 57.8 "but those old" | 58.6 "cyborgs still wear" | 59.8 "the face" | 60.1 "of a father." | 60.9 "So the Navy's" | 61.6 "deadliest weapon" | 62.4 "was built from" | 63.2 "a pacifist's" | 64.0 "love for" | 64.4 "his daughter."
+- Caption gaps (no caption on screen, checked at 10 fps). Audio loudness could not show whether words are spoken there because music and effects run the whole time:
+  * 01.7-02.4 between "deadliest robots" and "a man who" (whoosh transition). The sentence needs a verb, so words are probably spoken but not captioned, likely "were named after" to match the title NAMED AFTER A PACIFIST. Marked [?].
+  * 05.5-06.0 while the BARTHOLOMEW KUMA title pops in. Probably a pause.
+  * 31.1-32.0 while the PX-4 title shows. Sentence break.
+  * 42.4-43.4 while the PX-0 title shows, between "became PX-0" and "the finished model". Probably a pause.
+  * Other gaps of 0.1-0.2 s (04.1, 08.9, 14.4, 22.6, 41.0, 52.1, 52.6) are only caption changeovers.
+- Colours: Bartholomew Kuma, Pacifista., Bonney., Sapphire Scale, World Government, PX-4, PX-0, Sabaody, Thousand Sunny, Luffy, Zoro, Sanji, Seraphim and the closing "love for his daughter." are yellow. Red is used for emphasis words. "the" in "the World Government" is white.

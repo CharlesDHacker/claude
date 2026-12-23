@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:Fredoka;font-weight:700;src:url(../fonts/fredoka-latin-700-normal.woff2)}html,body{margin:0;background:#000}</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js"}}</script></head><body><script type="module">
+import * as THREE from 'three'; import { nick, creep } from './night.js'; import { mat, inker } from './ink.js'; import { P } from './poses.js';
+const W = 1080, H = 1440, R = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setSize(W, H, false); R.shadowMap.enabled = true; await document.fonts.load('700 200px Fredoka'); const out = document.createElement('canvas'); out.width = W; out.height = H; document.body.appendChild(out); window.__out = out;
+const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, W / H, .3, 40), ink = inker(R, W, H, cam, 1), hemi = new THREE.HemisphereLight(0xcfd8ff, 0x6a5a90, 1.7); S.add(hemi); const sun = new THREE.DirectionalLight(0xffe2b8, 2.0); sun.position.set(-2.4, 3.4, 5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -2, right: 2, top: 2.6, bottom: -1 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .012; S.add(sun);
+const A = nick(mat), V = creep(mat); S.add(A.root, V.root); const wall = new THREE.Mesh(new THREE.PlaneGeometry(20, 12), mat(0x2f4a86, { gloss: 0 })); wall.position.z = -2; wall.userData.wid = 1; wall.receiveShadow = true; const fl = new THREE.Mesh(new THREE.PlaneGeometry(20, 12), mat(0x8a5a4a, { gloss: 0 })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; fl.userData.wid = 2; S.add(wall, fl);
+window.__frame = n => { A.root.visible = n < 3; V.root.visible = n >= 3; const u = ink.u; u.cg.value = 1.15; u.sat.value = 1.22;
+  P.idle(A, 1, .3); P.idle(V, 1, .3); A.root.rotation.y = [.0, .5, 0][n] || 0; V.root.rotation.y = n === 4 ? -.5 : 0;
+  if (n === 2) A.face({ mouth: 'open', mo: 1, brow: -1, open: 1.6, sweat: 2, hair: '#4a2412' }); else A.face({ mouth: 'smile', brow: .1, open: 1, hair: '#4a2412' });
+  if (n >= 3) { V.B.head.rotation.set(.12, n === 5 ? .2 : 0, .16); V.face({ grin: 1, open: 1.1, look: 0 }); V.arm('L', [-.35, -.9, .2], [-.05, -.6, .9]); V.arm('R', [.35, -.9, .2], [.1, -.8, .7]); }
+  const close = n === 2 || n === 5; cam.position.set(close ? .1 : .2, close ? 1.72 : 1.15, close ? 1.75 : 4.6); cam.lookAt(0, close ? 1.66 : n >= 3 ? 1.05 : .95, 0); cam.updateMatrixWorld(); cam.updateProjectionMatrix(); ink(S); out.getContext('2d').drawImage(R.domElement, 0, 0); };
+window.__done = 1;
+</script></body></html>

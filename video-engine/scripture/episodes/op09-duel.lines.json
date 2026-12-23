@@ -1,0 +1,186 @@
+{
+ "title": "A JOB INTERVIEW?!",
+ "subtitle": "Why half an island is on fire",
+ "source": "One Piece: post-Marineford timeskip (ch. 593-597 cover facts, revealed ch. 664-704 Punk Hazard arc; ch. 905/1081 for the ice admiral's later path).",
+ "voices": {
+  "nar": {
+   "name": "Clancy",
+   "voice_id": "FLpz0UhC9a7CIfUSBo6S"
+  }
+ },
+ "takes": {
+  "nar": "nar_a"
+ },
+ "lines": [
+  {
+   "id": "N01",
+   "who": "nar",
+   "say": "[excited] There's an island in One Piece that's on fire on one side and frozen solid on the other, and it isn't the weather, it was a job interview.",
+   "cap": [
+    "There's an {y:island}",
+    "that's {r:on fire} on one side",
+    "and {o:frozen solid}",
+    "on the other,",
+    "and it isn't {y:the weather,}",
+    "it was a {r:job interview.}"
+   ]
+  },
+  {
+   "id": "N02",
+   "who": "nar",
+   "say": "After Marineford, Fleet Admiral Sengoku retired and picked his replacement: Aokiji, the lazy ice admiral who naps in a sleep mask.",
+   "cap": [
+    "After {y:the war,}",
+    "the {o:old fleet admiral} {r:retired}",
+    "and picked {o:his replacement:}",
+    "{y:the lazy ice admiral}",
+    "who {r:naps} in a {o:sleep mask.}"
+   ]
+  },
+  {
+   "id": "N03",
+   "who": "nar",
+   "say": "But the World Government's leaders wanted Akainu, the magma admiral who believes in absolute justice and nothing else.",
+   "cap": [
+    "But {o:the world's leaders}",
+    "wanted {y:the other one,}",
+    "the {r:magma admiral}",
+    "who believes in {r:absolute justice}",
+    "and {o:nothing else.}"
+   ]
+  },
+  {
+   "id": "N04",
+   "who": "nar",
+   "say": "So the Navy's two strongest men settled it with a duel on Punk Hazard, an empty island where only they could get hurt.",
+   "cap": [
+    "So the Navy's {o:two strongest men}",
+    "{r:settled it} with a {r:duel}",
+    "on {y:an empty island}",
+    "where {o:only they}",
+    "could get hurt."
+   ]
+  },
+  {
+   "id": "N04b",
+   "who": "nar",
+   "say": "Punk Hazard used to be a green island where Doctor Vegapunk ran the Government's biggest lab, until a chemical weapon exploded, poisoned everything, and got the whole island sealed off.",
+   "cap": [
+    "{y:The island} used to be",
+    "a {o:green island}",
+    "where {y:the scientist}",
+    "ran the Government's {o:biggest lab,}",
+    "until a {r:chemical weapon}",
+    "{r:exploded,}",
+    "{r:poisoned} everything,",
+    "and got the whole island",
+    "{o:sealed off.}"
+   ]
+  },
+  {
+   "id": "N05",
+   "who": "nar",
+   "say": "It didn't last ten minutes, it lasted ten straight days of ice against magma, with no break.",
+   "cap": [
+    "It didn't last {o:ten minutes,}",
+    "it lasted {r:ten straight days}",
+    "of {y:ice} against {r:magma,}",
+    "with {r:no break.}"
+   ]
+  },
+  {
+   "id": "N06",
+   "who": "nar",
+   "say": "Then the twist: they hit so hard the island's climate changed for good, half burning wasteland, half frozen tundra.",
+   "cap": [
+    "{o:Then the twist:}",
+    "they hit {r:so hard}",
+    "the island's {o:climate changed}",
+    "{r:for good,}",
+    "half {r:burning wasteland,}",
+    "half {y:frozen tundra.}"
+   ]
+  },
+  {
+   "id": "N07",
+   "who": "nar",
+   "say": "Two years later, when the Straw Hats landed there, it still hadn't cooled down.",
+   "cap": [
+    "{o:Two years later,}",
+    "when {y:the crew} landed there,",
+    "it {r:still hadn't}",
+    "{o:cooled down.}"
+   ]
+  },
+  {
+   "id": "N07b",
+   "who": "nar",
+   "say": "Today a lake sits right where they clashed, and it splits the island into a volcano on one side and a blizzard on the other.",
+   "cap": [
+    "{o:Today} a {y:lake}",
+    "sits right where",
+    "they {r:clashed,}",
+    "and it {r:splits} the island",
+    "into a {r:volcano}",
+    "on one side",
+    "and a {y:blizzard}",
+    "on the other."
+   ]
+  },
+  {
+   "id": "N08",
+   "who": "nar",
+   "say": "Akainu won and became Fleet Admiral, but kept the burn scars on his face.",
+   "cap": [
+    "{y:Magma} {r:won}",
+    "and became {o:fleet admiral,}",
+    "but kept the {r:burn scars}",
+    "on {o:his face.}"
+   ]
+  },
+  {
+   "id": "N09",
+   "who": "nar",
+   "say": "And Aokiji refused to take orders from the man who beat him, so he quit the Navy for good.",
+   "cap": [
+    "And {y:Ice} {r:refused}",
+    "to take orders",
+    "from the man {o:who beat him,}",
+    "so he {r:quit the Navy}",
+    "{o:for good.}"
+   ]
+  },
+  {
+   "id": "N10",
+   "who": "nar",
+   "say": "Then he rode a bicycle straight across the ocean, freezing a road under the wheels.",
+   "cap": [
+    "Then he rode a {o:bicycle}",
+    "straight {o:across the ocean,}",
+    "{y:freezing a road}",
+    "under the wheels."
+   ]
+  },
+  {
+   "id": "N11",
+   "who": "nar",
+   "say": "Most job interviews end with a handshake. This one ended with an island that's still on fire.",
+   "cap": [
+    "Most {y:job interviews}",
+    "end with a {o:handshake.}",
+    "This one ended",
+    "with an island",
+    "that's {r:still on fire.}"
+   ]
+  },
+  {
+   "id": "N12",
+   "who": "nar",
+   "say": "Follow for more anime, explained.",
+   "cap": [
+    "Follow for more {o:anime,}",
+    "{y:explained.}"
+   ]
+  }
+ ]
+}

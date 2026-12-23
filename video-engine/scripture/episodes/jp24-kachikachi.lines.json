@@ -1,0 +1,134 @@
+{
+ "title": "JAPAN'S CUTEST BUNNY IS A SAVAGE?!",
+ "subtitle": "Kachi-kachi Yama, the rabbit's revenge, and the older version",
+ "source": "Kachi-kachi Yama, Japanese folk tale. Older version: a tanuki (raccoon dog) ruins an old farmer's field; the farmer ties him up for stew; the tanuki talks the old wife into freeing him, kills her, takes her shape and serves the farmer soup made of her, then tells him so. A rabbit who is the couple's friend takes revenge: he has the tanuki carry firewood and lights it with flint; asked about the clicking he says this is Kachi-Kachi (click-click) Mountain; he rubs a salve full of chili on the burns; he builds a wooden boat, the tanuki gets one of mud, which dissolves in the water, and he drowns. The soup scene left children's books over time, and modern versions often let the wife live and the tanuki say sorry. Said to be set at Mount Tenjo by Lake Kawaguchi. Checked 2026-12-23 via search summaries of kotobank.jp, en.wikipedia.org, folklore.usc.edu, childlitassn.wixsite.com and arasuji-m.com.",
+ "voices": {
+  "mio": {
+   "voice_id": "Nggzl2QAXh3OijoXD116"
+  },
+  "kon": {
+   "voice_id": "N2lVS1w4EtoT3dr4eOWO"
+  }
+ },
+ "takes": {
+  "mio": "mio_a",
+  "kon": "kon_a"
+ },
+ "tail": 1.3,
+ "lines": [
+  {
+   "id": "L01",
+   "who": "mio",
+   "say": "[gasps] Kon, that bunny just set a raccoon dog on FIRE!",
+   "pre": -0.24,
+   "cut": 0
+  },
+  {
+   "id": "L02",
+   "who": "kon",
+   "say": "[dry] Good. Wait until you hear what he put in the soup."
+  },
+  {
+   "id": "L03",
+   "who": "kon",
+   "say": "[storytelling] An old farmer caught a tanuki wrecking his field, and tied him up for stew.",
+   "pre": 0.22
+  },
+  {
+   "id": "L04",
+   "who": "kon",
+   "say": "The tanuki cried so sweetly, the farmer's wife untied him."
+  },
+  {
+   "id": "L05",
+   "who": "mio",
+   "say": "[warmly] Aw, she's so nice."
+  },
+  {
+   "id": "L06",
+   "who": "kon",
+   "say": "[ominous] He killed her. Then he wore her face, and served her husband dinner.",
+   "pre": 0.3
+  },
+  {
+   "id": "L07",
+   "who": "mio",
+   "say": "[nervous] Kon, what was in the soup?",
+   "pre": 0.3
+  },
+  {
+   "id": "L08",
+   "who": "kon",
+   "say": "[quietly] His wife.",
+   "pre": 0.42
+  },
+  {
+   "id": "L09",
+   "who": "mio",
+   "say": "[screaming] WHAT?!",
+   "pre": 0.1
+  },
+  {
+   "id": "L10",
+   "who": "kon",
+   "say": "Their best friend was a rabbit. And that rabbit chose violence.",
+   "pre": 0.95
+  },
+  {
+   "id": "L11",
+   "who": "kon",
+   "say": "He hired the tanuki to carry firewood, then walked behind him, clicking two stones."
+  },
+  {
+   "id": "L12",
+   "who": "kon",
+   "say": "The tanuki asked, what's that clicking? The rabbit said, oh, this is Click-Click Mountain."
+  },
+  {
+   "id": "L13",
+   "who": "kon",
+   "say": "[amused] It was not Click-Click Mountain.",
+   "pre": 0.34
+  },
+  {
+   "id": "L14",
+   "who": "kon",
+   "say": "Then the rabbit brought medicine for his burns. It was chili paste.",
+   "pre": 0.24
+  },
+  {
+   "id": "L15",
+   "who": "mio",
+   "say": "[wincing] Oof. Okay, he deserved that."
+  },
+  {
+   "id": "L16",
+   "who": "kon",
+   "say": "Last, a fishing trip. The rabbit built a boat of wood. The tanuki got one made of mud.",
+   "pre": 0.24
+  },
+  {
+   "id": "L17",
+   "who": "kon",
+   "say": "Halfway across the lake, it melted. The rabbit just watched."
+  },
+  {
+   "id": "L18",
+   "who": "kon",
+   "say": "Today's kids' books let everybody say sorry. The old one didn't.",
+   "pre": 0.3
+  },
+  {
+   "id": "L19",
+   "who": "mio",
+   "say": "[relieved] Well, at least dinner's ready. Who made soup?",
+   "pre": 0.2
+  },
+  {
+   "id": "L20",
+   "who": "kon",
+   "say": "[deadpan] Not me.",
+   "pre": 0.34
+  }
+ ]
+}

@@ -1,0 +1,70 @@
+{
+ "title": "SEALED IN A PYRAMID?!",
+ "series": "How you'd escape",
+ "voices": {
+  "nar": {
+   "name": "Clancy",
+   "voice_id": "FLpz0UhC9a7CIfUSBo6S"
+  }
+ },
+ "takes": {
+  "nar": "nar_a"
+ },
+ "lines": [
+  {
+   "id": "L01",
+   "who": "nar",
+   "say": "You're sealed inside the Great Pyramid, and running out of air is the least of your problems."
+  },
+  {
+   "id": "L02",
+   "who": "nar",
+   "say": "Three granite plugs just blocked the way out, seven tons each."
+  },
+  {
+   "id": "L03",
+   "who": "nar",
+   "say": "The King's Chamber holds weeks of air, but there's no water, so you've got about three days."
+  },
+  {
+   "id": "L04",
+   "who": "nar",
+   "say": "The air shafts? Eight inches wide. Smash the plugs? Granite laughs at your chisel."
+  },
+  {
+   "id": "L05",
+   "who": "nar",
+   "say": "The men who broke in around eight-twenty dug around them, but they had a crew. You've got a rope."
+  },
+  {
+   "id": "L06",
+   "who": "nar",
+   "say": "Then the twist: whoever dropped those plugs may have been trapped too."
+  },
+  {
+   "id": "L07",
+   "who": "nar",
+   "say": "And at the bottom of the Grand Gallery, there's a hole in the wall."
+  },
+  {
+   "id": "L08",
+   "who": "nar",
+   "say": "So you climb down a twisting shaft, into a tunnel below the plugs."
+  },
+  {
+   "id": "L09",
+   "who": "nar",
+   "say": "Crawl up to the entrance, where an ancient writer said one stone could move."
+  },
+  {
+   "id": "L10",
+   "who": "nar",
+   "say": "Push, and you're fifty-five feet up the side of a pyramid."
+  },
+  {
+   "id": "L11",
+   "who": "nar",
+   "say": "They built a tomb nobody could break into. They just forgot about breaking out."
+  }
+ ]
+}

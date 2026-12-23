@@ -1,0 +1,36 @@
+TOPIC: One Piece explainer. Why Vegapunk's brain lives outside his head: the Brain-Brain Fruit made it keep growing, so part of it moved to Punk Records on Egghead, linked to his six satellites, and what that brain led to.
+
+Highlight legend: *word* = yellow caption text. No other highlight color is used in this video.
+Method: 4 fps full-frame contact sheets, plus 10 fps caption-band strips to check for short captions.
+
+TITLES (large text at the top, with on-screen time):
+- 00:00.0-00:04.5  "HIS BRAIN MOVED OUT". Comes back at 01:09.75 for the loop.
+- 00:24.0-00:25.3  "PUNK RECORDS" (pink)
+- 00:42.25-00:43.0 "STELLA" (pink)
+- 01:07.0-01:09.5  End card: "Follow for more anime, explained." / "Subscribe to our channel for more videos like this!" / SUBSCRIBE button, which turns into SUBSCRIBED
+- Text inside the scene (not titles): satellite name tags around 00:35.5 (EDISON, PYTHAGORAS, LILITH, SHAKA, ATLAS) and a "SYNC 1/DAY" progress bar at 00:38.25-00:39.25.
+
+TRANSCRIPT:
+[00:00] Vegapunk's *real brain* isn't inside his head anymore, and it's *still growing*.
+[00:04] Years ago he ate the *Brain-Brain Fruit*, which lets his brain store *endless knowledge*.
+[00:09] But every new fact made it bigger, so his head kept *stretching taller*.
+[00:14] Back beside Dragon at the ruins of Ohara, it already *towered over him*.
+[00:18] So he made a wild choice: he *cut part of his brain* away and moved it out.
+[00:23] That piece lives in *Punk Records*, a giant data bank at the very top of Egghead.
+[00:27] Then he capped his head with an *apple-shaped antenna* that beams everything up there.
+[00:32] And here's the thing: he also split his mind into *six satellites*.
+[00:36] Each one wears its own antenna, and *once a day* they all sync with that brain.
+[00:40] Even his original body, *Stella*, is just one more link.
+[00:44] That brain dreamed up the *Mother Flame*, a power source the World Government turned into a *weapon*.
+[00:49] But his biggest dream was simpler: *anyone could plug in* and share his knowledge.
+[00:53] The World Government feared what that brain knew, and at Egghead *his light faded*.
+[00:58] Even then, a message he'd prepared long before reached *the whole world*.
+[01:02] So Vegapunk's head didn't just get too big.
+[01:05] It got *its own building*.
+
+NOTES / NON-NARRATION:
+- No caption uses quotation marks or a different style, so there are no character lines. The whole transcript reads as one narrator.
+- Short caption gaps with no apparent missing words: 00:24.3-00:25.0 (the "PUNK RECORDS" title shows), 00:42.2-00:42.6 (the "STELLA" title shows) and 00:51.6.
+- The den-den mushi (snail) has its mouth open during "Even then, a message he'd prepared long before" (00:58.8-01:01.2). That is still narration in the caption style; no message text is captioned.
+- End card (01:07.0 on): "Follow for more anime, explained." first shows alone at caption height (01:07.0), then with the subscribe overlay. It may be a spoken outro, but it is not a word-by-word caption.
+- Small-font captions (same speaker, two lines): "real brain isn't", "the Brain-Brain Fruit", "endless knowledge.", "stretching taller.", "Back beside Dragon", "towered over him.", "That piece lives", "apple-shaped antenna", "everything up there.", "its own antenna and", "with that brain.", "Even his original", "That brain dreamed", "the World Government", "anyone could plug in", "feared what that", "his light faded.", "prepared long before", "reached the whole world.", "So Vegapunk's head", "its own building."

@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf8><canvas id=v></canvas><script type=module>
+import { draw, CAST } from './cast.js'; import './hosts.js'; import { side, PROP } from './jp23cast.js'; import { wood3, flame, leaf } from './jp24cast.js';
+const c = v.getContext('2d'), m = new URLSearchParams(location.search).get('m'); v.width = 2600; v.height = 2000; c.fillStyle = '#7fa6b4'; c.fillRect(0, 0, 2600, 2000);
+const P = (who, pose, x, s, o, Y = 940) => { c.save(); c.translate(x, Y - CAST[who].B.foot * s); c.scale(s, s); draw(c, who, pose, { t: 1, ...o }); c.restore(); };
+const Q = (who, x, s, o, Y = 1920) => { c.save(); c.translate(x, Y - CAST[who].B.foot * s); c.scale(s, s); side(c, who, { t: 1, ...o }); c.restore(); };
+P('usagi', 'clasp', 230, 1.2, { face: { eyes: 'kid', mouth: 'smile', brow: 'up' } }); P('usagi', 'hips', 610, 1.2, { tilt: .06, face: { eyes: 'sharp', mouth: 'smirk', brow: 'angry' } }); P('tanuki', 'hips', 1040, 1.2, { leaf: 1, face: { eyes: 'sharp', mouth: 'grin', brow: 'angry' } }); P('tanuki', 'cheer', 1500, 1.15, { band: 1, face: { eyes: 'wide', mouth: 'shout', brow: 'sad' } }); P('gramp', 'hips', 1890, 1.15, { face: { eyes: 'calm', mouth: 'smile' } }); P('gran', 'clasp', 2170, 1.15, { face: { eyes: 'happy', mouth: 'smile' } }); P('gran', 'hips', 2440, 1.15, { fake: 1, face: { eyes: 'sharp', mouth: 'grin', brow: 'angry' } });
+const load = f => c => { c.save(); c.translate(-128, 190); c.rotate(-.05); c.scale(.95, .95); wood3(c, 1, f); c.restore(); };
+Q('usagi', 200, 1.15, { ph: .4, face: { eyes: 'kid', mouth: 'smile' }, carry: 1, prop: 'flints' }); Q('usagi', 560, 1.15, { ph: 1.8, run: 1, face: { eyes: 'sharp', mouth: 'smirk', brow: 'angry' } }); Q('tanuki', 1050, 1.15, { ph: .6, leaf: 1, load: load(0), face: { eyes: 'calm', mouth: 'smile' } }); Q('tanuki', 1650, 1.15, { ph: 2, run: 1, load: load(1), face: { eyes: 'wide', mouth: 'shout', brow: 'sad' } });
+['hoe', 'daikon', 'oar', 'jar', 'ladle', 'mallet', 'soup', 'flints'].forEach((p, i) => { c.save(); c.translate(1980 + (i % 4) * 160, 1330 + Math.floor(i / 4) * 390); c.scale(.8, .8); PROP[p](c); c.restore(); }); document.title = 'ok';
+</script>

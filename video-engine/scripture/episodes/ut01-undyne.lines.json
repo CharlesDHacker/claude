@@ -1,0 +1,152 @@
+{
+ "title": "TOO STUBBORN TO DIE?!",
+ "subtitle": "Who is the fish knight",
+ "source": "Undertale (Toby Fox, 2015): Undyne, head of the Royal Guard. Verified 2026-12-16 against undertale.fandom.com (Undyne, Undyne/In_Battle): as a hotheaded kid she tried to fight Asgore and couldn't land a single blow; he only dodged, then trained her and later made her head of the Royal Guard; Green Mode: 'As long as you're GREEN you CAN'T ESCAPE', she gives a spear to block with; she chases the protagonist through Waterfall; she trains Papyrus and gives him cooking lessons; her cooking lesson with the protagonist sets her house on fire; she loves Alphys and writes her a letter the protagonist delivers (True Pacifist); Genocide: she takes a fatal blow in Monster Kid's place, refuses to turn to dust through willpower and becomes Undyne the Undying; she has the most Determination of any monster and melts before she dies.",
+ "voices": {
+  "nar": {
+   "name": "Clancy",
+   "voice_id": "FLpz0UhC9a7CIfUSBo6S"
+  }
+ },
+ "takes": {
+  "nar": "nar_a"
+ },
+ "cap_style": "rubber",
+ "title_style": {
+  "fs": 88,
+  "marginv": 170
+ },
+ "lines": [
+  {
+   "id": "N01",
+   "say": "[excited] Undyne was too stubborn to die, so her body melted instead.",
+   "cap": [
+    "{y:She} was {r:too stubborn}",
+    "{r:to die,}",
+    "so her {o:body melted}",
+    "{o:instead.}"
+   ],
+   "who": "nar"
+  },
+  {
+   "id": "N02",
+   "say": "She's the head of the Royal Guard, the strongest fighter in the whole Underground.",
+   "cap": [
+    "She's the {y:head}",
+    "of the {y:Royal Guard,}",
+    "the {r:strongest fighter}",
+    "in the {o:whole Underground.}"
+   ],
+   "who": "nar"
+  },
+  {
+   "id": "N03",
+   "say": "As a kid, she challenged the king himself and couldn't land a single hit. He never fought back, he just dodged, and then he trained her.",
+   "cap": [
+    "As a kid, she {r:challenged}",
+    "{y:the king himself}",
+    "and couldn't land",
+    "{r:a single hit.}",
+    "He {y:never fought back,}",
+    "he just {o:dodged,}",
+    "and then {y:he trained her.}"
+   ],
+   "who": "nar"
+  },
+  {
+   "id": "N04",
+   "say": "Now she hunts humans with magic spears, and she cheats: she turns your soul green, so you can't run. You can only block.",
+   "cap": [
+    "Now she {r:hunts humans}",
+    "with {o:magic spears,}",
+    "and she {r:cheats:}",
+    "she turns your soul {y:green,}",
+    "so you {r:can't run.}",
+    "You can {y:only block.}"
+   ],
+   "who": "nar"
+  },
+  {
+   "id": "N05",
+   "say": "Then she chases you across all of Waterfall, and she never, ever gives up.",
+   "cap": [
+    "Then she {r:chases you}",
+    "across all of {o:Waterfall,}",
+    "and she {y:never, ever}",
+    "{y:gives up.}"
+   ],
+   "who": "nar"
+  },
+  {
+   "id": "N06",
+   "say": "But here's the twist: off duty, she's a giant nerd. She gives the skeleton cooking lessons, and when she tries one on you, she smashes the vegetables and burns her own house down.",
+   "cap": [
+    "But {r:here's the twist:}",
+    "off duty, she's a {y:giant nerd.}",
+    "She gives {o:the skeleton}",
+    "{o:cooking lessons,}",
+    "and when she tries one on you,",
+    "she {r:smashes the vegetables}",
+    "and {r:burns her own}",
+    "{r:house down.}"
+   ],
+   "who": "nar"
+  },
+  {
+   "id": "N07",
+   "say": "Then she writes a love letter to the royal scientist, and makes you deliver it.",
+   "cap": [
+    "Then she writes a {r:love letter}",
+    "to {o:the royal scientist,}",
+    "and makes {y:you deliver it.}"
+   ],
+   "who": "nar"
+  },
+  {
+   "id": "N08",
+   "say": "But if you go dark and wipe everyone out, a little kid steps in front of you, and she takes the hit for him.",
+   "cap": [
+    "But if you {r:go dark}",
+    "and {r:wipe everyone out,}",
+    "a {y:little kid}",
+    "steps in front of you,",
+    "and she {o:takes the hit}",
+    "{o:for him.}"
+   ],
+   "who": "nar"
+  },
+  {
+   "id": "N09",
+   "say": "She should die right there. Instead, pure determination holds her together, and she becomes Undyne the Undying.",
+   "cap": [
+    "She should {r:die right there.}",
+    "Instead, pure {y:determination}",
+    "{y:holds her together,}",
+    "and she becomes",
+    "{r:the knight undying.}"
+   ],
+   "who": "nar"
+  },
+  {
+   "id": "N10",
+   "say": "And even when it's finally over, she still refuses, until her body melts apart.",
+   "cap": [
+    "And even when",
+    "it's {o:finally over,}",
+    "she {y:still refuses,}",
+    "until her {r:body melts apart.}"
+   ],
+   "who": "nar"
+  },
+  {
+   "id": "N11",
+   "say": "So the king couldn't hit her, and death had to wait its turn. Her own stove didn't.",
+   "cap": [
+    "So {y:the king} couldn't hit her,",
+    "and {r:death} had to wait its turn.",
+    "Her own {o:stove didn't.}"
+   ],
+   "who": "nar"
+  }
+ ]
+}

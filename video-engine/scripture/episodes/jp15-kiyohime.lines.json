@@ -1,0 +1,234 @@
+{
+ "title": "SHE BECAME A SERPENT",
+ "subtitle": "Kiyohime and the bell of Dojo-ji",
+ "source": "Kiyohime and Anchin, the Dojo-ji engi legend (Dainihonkoku Hokekyo Kenki, 11th c.; Konjaku Monogatarishu; Dojo-ji engi emaki, 16th c.; Noh play Dojoji). Dojo-ji temple, Hidakagawa, Wakayama, still tells the story with picture scrolls (etoki).",
+ "voices": {
+  "mio": {
+   "voice_id": "Nggzl2QAXh3OijoXD116"
+  },
+  "kon": {
+   "voice_id": "N2lVS1w4EtoT3dr4eOWO"
+  },
+  "kiyohime": {
+   "name": "Sarah",
+   "voice_id": "EXAVITQu4vr4xnSDxMaL"
+  },
+  "anchin": {
+   "name": "Will",
+   "voice_id": "bIHbv24MWmeRgasZH58o"
+  }
+ },
+ "takes": {
+  "mio": "mio_a",
+  "kon": "kon_a",
+  "kiyohime": "kiyohime_a",
+  "anchin": "anchin_a"
+ },
+ "lines": [
+  {
+   "id": "L01",
+   "who": "mio",
+   "say": "[excited] Kon! Hide and seek! I'm hiding under the big bell!",
+   "cap": [
+    "Kon! {o:Hide and seek!}",
+    "I'm hiding under",
+    "the {o:big bell!}"
+   ]
+  },
+  {
+   "id": "L02",
+   "who": "kon",
+   "say": "[alarmed] NO. Not under that bell.",
+   "cap": [
+    "{r:NO.}",
+    "Not under {r:that bell.}"
+   ]
+  },
+  {
+   "id": "L03",
+   "who": "kon",
+   "say": "[storytelling] A thousand years ago, a young monk named Anchin stopped at an inn on his way to Kumano.",
+   "cap": [
+    "{o:1,000 years ago},",
+    "a young monk named {o:Anchin}",
+    "stopped at an inn",
+    "on his way to Kumano."
+   ]
+  },
+  {
+   "id": "L04",
+   "who": "kon",
+   "say": "The innkeeper's daughter, Kiyohime, fell for him on the spot.",
+   "cap": [
+    "The innkeeper's daughter,",
+    "{o:Kiyohime},",
+    "fell for him {r:on the spot}."
+   ]
+  },
+  {
+   "id": "L05",
+   "who": "kiyohime",
+   "say": "[shy, hopeful] Will you come back for me?",
+   "cap": [
+    "\"Will you come back",
+    "{o:for me?}\""
+   ]
+  },
+  {
+   "id": "L06",
+   "who": "anchin",
+   "say": "[nervous] Of course. On my way home. I promise.",
+   "cap": [
+    "\"Of course.",
+    "On my way home.",
+    "I {o:promise}.\""
+   ]
+  },
+  {
+   "id": "L07",
+   "who": "kon",
+   "say": "[flat] He did not come back. He took a different road.",
+   "cap": [
+    "He did {r:not} come back.",
+    "He took a",
+    "{r:different road}."
+   ]
+  },
+  {
+   "id": "L08",
+   "who": "mio",
+   "say": "[outraged] He LIED to her?!",
+   "cap": [
+    "He {r:LIED} to her?!"
+   ]
+  },
+  {
+   "id": "L09",
+   "who": "kon",
+   "say": "So she ran after him. Barefoot. For miles.",
+   "cap": [
+    "So she {o:ran after him}.",
+    "{o:Barefoot}.",
+    "For {r:miles}."
+   ]
+  },
+  {
+   "id": "L10",
+   "who": "kiyohime",
+   "say": "[desperate, shouting] Anchin! WAIT!",
+   "cap": [
+    "\"Anchin!",
+    "{r:WAIT!}\""
+   ]
+  },
+  {
+   "id": "L11",
+   "who": "kon",
+   "say": "He crossed the Hidaka River and told the ferryman: don't bring her across.",
+   "cap": [
+    "He crossed the {o:Hidaka River}",
+    "and told the ferryman:",
+    "\"{r:Don't} bring her across.\""
+   ]
+  },
+  {
+   "id": "L12",
+   "who": "kon",
+   "say": "[low] So she didn't wait for a boat.",
+   "cap": [
+    "So she didn't wait",
+    "for a {r:boat}."
+   ]
+  },
+  {
+   "id": "L13",
+   "who": "kon",
+   "say": "[ominous] She walked into the river... and her skin turned to scales.",
+   "cap": [
+    "She walked into the river...",
+    "and her skin",
+    "turned to {r:scales}."
+   ]
+  },
+  {
+   "id": "L14",
+   "who": "kon",
+   "say": "What came out the other side was a serpent.",
+   "cap": [
+    "What came out",
+    "the other side",
+    "was a {r:SERPENT}."
+   ]
+  },
+  {
+   "id": "L15",
+   "who": "kon",
+   "say": "Anchin ran to Dojo-ji temple, and the monks hid him under their great bronze bell.",
+   "cap": [
+    "Anchin ran to {o:Dōjō-ji},",
+    "and the monks hid him",
+    "under their great",
+    "{o:bronze bell}."
+   ]
+  },
+  {
+   "id": "L16",
+   "who": "kon",
+   "say": "[dread] She found the bell. She coiled around it seven times.",
+   "cap": [
+    "She {r:found} the bell.",
+    "She coiled around it",
+    "{r:seven times}."
+   ]
+  },
+  {
+   "id": "L17",
+   "who": "kon",
+   "say": "[quiet] And the bell glowed red... from the heat of her rage.",
+   "cap": [
+    "And the bell",
+    "glowed {r:red}...",
+    "from the heat",
+    "of her {r:rage}."
+   ]
+  },
+  {
+   "id": "L18",
+   "who": "mio",
+   "say": "[whisper] And Anchin?",
+   "cap": [
+    "And {o:Anchin?}"
+   ]
+  },
+  {
+   "id": "L19",
+   "who": "kon",
+   "say": "[softly] When it cooled, there was only ash. And the temple still tells their story to every visitor.",
+   "cap": [
+    "When it cooled,",
+    "there was only {r:ash}.",
+    "The temple still tells their story",
+    "to {o:every visitor}."
+   ]
+  },
+  {
+   "id": "L20",
+   "who": "kon",
+   "say": "[sly] So. Still want to hide under the bell?",
+   "cap": [
+    "So.",
+    "Still want to hide",
+    "under the {o:bell?}"
+   ]
+  },
+  {
+   "id": "L21",
+   "who": "mio",
+   "say": "[nervous] I'll hide behind you instead.",
+   "cap": [
+    "I'll hide",
+    "{o:behind you} instead."
+   ]
+  }
+ ]
+}

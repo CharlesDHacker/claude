@@ -1,0 +1,8 @@
+// node tools/kaelanim.js "view=anim" out.mp4 seconds : records art/kaelbase2d.html (window.__draw(t)) at 30 fps
+const http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process'); const { chromium } = require('playwright');
+const ROOT = path.resolve(__dirname, '..'), [q, out, secs] = process.argv.slice(2), FPS = 30, N = Math.round(+secs * FPS);
+const srv = http.createServer((rq, s) => { const p = path.join(ROOT, decodeURIComponent(rq.url.split('?')[0])); fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); s.end(); return; } s.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript' : 'text/html' }); s.end(d); }); });
+srv.listen(0, '127.0.0.1', async () => { const br = await chromium.launch(), pg = await br.newPage({ viewport: { width: 540, height: 960 }, deviceScaleFactor: 2 }); pg.on('pageerror', e => console.error('PAGE ERROR', e.message));
+  await pg.goto(`http://127.0.0.1:${srv.address().port}/art/kaelbase2d.html?${q}`); await pg.waitForFunction(() => window.__done); const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ka-'));
+  for (let i = 0; i < N; i++) { const b64 = await pg.evaluate(t => { window.__draw(t); return document.getElementById('c').toDataURL('image/jpeg', .9).split(',')[1]; }, i / FPS); fs.writeFileSync(path.join(dir, `f_${String(i).padStart(5, '0')}.jpg`), Buffer.from(b64, 'base64')); }
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', path.join(dir, 'f_%05d.jpg'), '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-vf', 'scale=720:1280', out]); fs.rmSync(dir, { recursive: true }); await br.close(); srv.close(); console.log('done', N); });
