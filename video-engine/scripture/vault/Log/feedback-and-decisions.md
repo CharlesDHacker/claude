@@ -609,3 +609,5 @@ Finished and delivered (`videos/jp24-kachikachi-tiktok.mp4`, 77.9 s, 23 MB, -14.
 "Hey can you try another OP vid?": topic picked without stopping, first of this series in the cut-out look.
 
 First cast sheet used our own designs. User: "Fucking amazing use the wiki for designs tho". Decision: characters of this series follow the fan wiki's official art, painted in our paper style. This replaces the old rule that we never paint well-known characters ourselves (that rule came from the old 3D look). Notes: [OP13](../Videos/one-piece/op13-clown.md).
+
+Finished and delivered (`videos/op13-clown-tiktok.mp4`, 65.8 s, 20 MB, -14.0 LUFS). Waiting for the user's reaction.

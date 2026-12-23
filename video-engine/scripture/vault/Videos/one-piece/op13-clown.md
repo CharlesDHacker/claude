@@ -1,7 +1,7 @@
 ---
 title: "OP13: THIS CLOWN RULES THE SEA BY ACCIDENT?!"
-date: 2026-12-10
-tags: [video, op, in-progress]
+date: 2026-12-23
+tags: [video, op, published]
 aliases: ["THIS CLOWN RULES THE SEA BY ACCIDENT?!"]
 ---
 
@@ -12,10 +12,10 @@ aliases: ["THIS CLOWN RULES THE SEA BY ACCIDENT?!"]
 | | |
 |---|---|
 | Series | One Piece Explained |
-| Status | in-progress |
+| Status | published |
 | Source | The pirate manga's fan wiki, checked 2026-12-23 (the clown's page, his history page, the guild's page). The clown captain lost to the rookie in the straw hat; was struck by lightning on the execution platform; sat in the undersea prison, where the inmates followed him once they heard he had been an apprentice on the Pirate King's ship; after the great war the World Government made him a Warlord by letter; borrowed a large sum from the mob boss for his company, which went insolvent; the Warlords were abolished and a Marine fleet came; the mob boss sank it to collect the debt; the mob boss and the greatest swordsman founded a guild on his company; his crew printed posters with him biggest; the Government took him for the leader and named him one of the Four Emperors (ch. 1053, 1058); the two beat him up, then kept him as a figurehead; bounty 3,189,000,000. His power splits his body and makes blades useless. |
 | Voices | nar (Clancy) |
-| Video | not rendered yet |
+| Video | `videos/op13-clown-tiktok.mp4` (65.8 s, 20 MB) |
 | Script | `episodes/op13-clown.lines.json` |
 
 ## Script (13 lines, 214 words)
