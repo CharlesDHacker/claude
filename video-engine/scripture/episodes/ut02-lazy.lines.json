@@ -1,0 +1,24 @@
+{
+ "title": "THE LAZIEST BOSS IS THE HARDEST?!",
+ "subtitle": "How a skeleton in slippers became impossible to beat",
+ "source": "The pixel role-playing game's fan wiki, checked 2026-12-23 (the lazy skeleton's page, his battle page, his brother's page). Listed as the easiest enemy: 1 health, 1 attack, 1 defense. Naps at his posts; his brother tells him he gets lazier every day. Final boss only on the route where the player has wiped out everybody. Unlike the other fights he attacks first, with his strongest attack. He dodges every swing (more than twenty). His hits take 1 health per frame. Halfway he offers mercy; accepting it kills you. When you come back he counts how often you died. His special attack is doing nothing: he never ends his turn, until he falls asleep. The player pushes the box to the FIGHT button, he dodges that swing too, and the next one ends it in a single hit.",
+ "voices": { "nar": { "name": "Clancy", "voice_id": "FLpz0UhC9a7CIfUSBo6S" } },
+ "takes": { "nar": "nar_a" },
+ "tail": 1.2,
+ "lines": [
+  { "id": "N01", "who": "nar", "say": "[excited] Sans is the weakest enemy in Undertale, and he's also the hardest boss in the entire game.", "pre": -0.1, "capw": { "0": "This skeleton", "6": "his game," } },
+  { "id": "N02", "who": "nar", "say": "One health. One attack. One defense. A sneeze could end him.", "pre": 0.3 },
+  { "id": "N03", "who": "nar", "say": "And he's so lazy, he naps at work, and his brother yells at him every single day.", "pre": 0.25 },
+  { "id": "N04", "who": "nar", "say": "But if you wipe out everyone he loves, he finally gets up. And he cheats.", "pre": 0.3 },
+  { "id": "N05", "who": "nar", "say": "Every other boss lets you go first. He opens with his strongest attack.", "pre": 0.25 },
+  { "id": "N06", "who": "nar", "say": "So you swing back, and he just steps aside. [laughs] Who does that?", "pre": 0.25 },
+  { "id": "N07", "who": "nar", "say": "And sure, his hits only do one damage. Thirty times a second.", "pre": 0.25 },
+  { "id": "N08", "who": "nar", "say": "Halfway through, he gets tired, so he offers to be friends. [whispers] Say yes, and you're dead.", "pre": 0.25 },
+  { "id": "N09", "who": "nar", "say": "And when you come back, he's counting your deaths. To your face.", "pre": 0.3 },
+  { "id": "N10", "who": "nar", "say": "But if you survive all that, he finally uses his special attack. Nothing. He does nothing.", "pre": 0.3 },
+  { "id": "N11", "who": "nar", "say": "It's his turn, and he's never going to end it. So you both just stand there. For minutes.", "pre": 0.3 },
+  { "id": "N12", "who": "nar", "say": "Until he falls asleep. So you sneak over to the fight button, and swing. He still dodges it!", "pre": 0.3 },
+  { "id": "N13", "who": "nar", "say": "So you swing again. One hit. That's all it takes.", "pre": 0.25 },
+  { "id": "N14", "who": "nar", "say": "The hardest boss ever, beaten by a nap. His brother did warn him.", "pre": 0.35 }
+ ]
+}

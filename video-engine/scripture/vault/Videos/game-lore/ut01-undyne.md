@@ -36,4 +36,4 @@ aliases: ["TOO STUBBORN TO DIE?!"]
 
 _Nothing logged yet. Add notes here; the build script keeps this section._
 
-Related: [series index](INDEX.md), [pipeline](../../Pipeline/pipeline-overview.md)
+Related: [series index](INDEX.md), [next: ut02-lazy](ut02-lazy.md), [pipeline](../../Pipeline/pipeline-overview.md)

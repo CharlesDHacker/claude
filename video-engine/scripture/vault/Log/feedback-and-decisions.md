@@ -613,3 +613,6 @@ First cast sheet used our own designs. User: "Fucking amazing use the wiki for d
 Finished and delivered (`videos/op13-clown-tiktok.mp4`, 65.8 s, 20 MB, -14.0 LUFS). Waiting for the user's reaction.
 
 User's verdict on OP13: "The quality of our videos is fucking amazing bro keep it up so whats next?" Approved: wiki designs in the cut-out look are the bar for this series.
+
+## 2026-12-23: UT02, the laziest boss
+First four ideas (the pirate who can't die and others): "Hmm no". Second, goofier batch: "Sure lets do the first", the laziest boss. Made without stopping: script, voice, video. Looks follow the fan wiki's official art, in the cut-out look.
