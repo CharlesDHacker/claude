@@ -593,3 +593,8 @@ User's verdict on the cut-out cast: "HOLY SHIT THIS IS AMAZING ITS EXACTLY WHAT 
 
 ## 2026-12-23: Mio and Kon in the cut-out look
 "Utilizing this new style lets do mio and kon". Same characters, new construction (`cutout/hosts.js`); every identifying feature kept. Sheets: `docs/design/cutout_mio_kon_v1.jpg`, `docs/design/cutout_mio_kon_faces_v1.jpg`. A 12-second moving test with their JP10 lines (no credits spent): `docs/design/cutout_mio_kon_talk_v1.mp4`. User's verdict on the sheets and the moving test: "Fucking AMAZING". Approved: Mio and Kon use `cutout/hosts.js` from now on, and `cutout/talk.html` is the bar for acting, camera and captions. Next: the user picks the topic of their first full episode in this look.
+
+User's verdict on the Mio and Kon test: "Fucking AMAZING". Then: "Yes make the One-Inch Boy episode".
+
+## 2026-12-23: JP23 One-Inch Boy, first cut-out episode
+Made without stopping, as offered: script from the older tale (he frames the princess with rice), voices, side-view walk, full video. Notes: [JP23](../Videos/japan-myths/jp23-issun.md).

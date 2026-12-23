@@ -1,0 +1,134 @@
+{
+ "title": "JAPAN'S TINIEST HERO WAS A LIAR?!",
+ "subtitle": "Issun-boshi, the One-Inch Boy, and the older version",
+ "source": "Issun-boshi, Japanese folk tale. Older written version: Otogizoshi (Muromachi to Edo period prose tales): an old couple pray at Sumiyoshi for a child; the boy never grows past one sun (about 3 cm), at twelve or thirteen his parents lament he is no better than a bakemono (monster) and he leaves with a needle sword, a bowl boat and a chopstick oar; in the capital he serves a minister, puts rice on the daughter's lips and says she ate it, and her father hands her over to him to be got rid of; wind carries their boat to a strange island; an oni swallows him and he comes out of its eye, again and again, until the oni think he is no ordinary being and flee, leaving the uchide no kozuchi (magic mallet); he grows to six shaku (about 180 cm), marries her and rises to chunagon (court counselor). Modern children's versions drop the rice trick and have him stab the oni's belly with the needle. Checked 2026-12-23 via search summaries of yokai.jp, ja.wikipedia.org (一寸法師), en.wikipedia.org and storymuseum.org.uk.",
+ "voices": {
+  "mio": {
+   "voice_id": "Nggzl2QAXh3OijoXD116"
+  },
+  "kon": {
+   "voice_id": "N2lVS1w4EtoT3dr4eOWO"
+  }
+ },
+ "takes": {
+  "mio": "mio_a",
+  "kon": "kon_a"
+ },
+ "lines": [
+  {
+   "id": "L01",
+   "who": "mio",
+   "say": "[excited] Kon, the one-inch boy beat a giant ogre with a sewing needle, right?"
+  },
+  {
+   "id": "L02",
+   "who": "kon",
+   "say": "[dry] In the kids' version. In the old one, he frames a princess first.",
+   "pre": 0.12
+  },
+  {
+   "id": "L03",
+   "who": "mio",
+   "say": "[shocked] He WHAT?!",
+   "pre": 0.1
+  },
+  {
+   "id": "L04",
+   "who": "kon",
+   "say": "[storytelling] An old couple prayed for a child, even a tiny one. The gods took that literally.",
+   "pre": 0.3
+  },
+  {
+   "id": "L05",
+   "who": "kon",
+   "say": "Twelve years later, he was still one inch tall, and his parents called him a monster.",
+   "pre": 0.2
+  },
+  {
+   "id": "L06",
+   "who": "kon",
+   "say": "So he left. Needle for a sword, rice bowl for a boat, chopstick for an oar.",
+   "pre": 0.2
+  },
+  {
+   "id": "L07",
+   "who": "mio",
+   "say": "[giggles] Okay, that's adorable.",
+   "pre": 0.12,
+   "cut": 0.45
+  },
+  {
+   "id": "L08",
+   "who": "kon",
+   "say": "He sailed to Kyoto, worked for a rich lord, and fell for his daughter.",
+   "pre": 0.22
+  },
+  {
+   "id": "L09",
+   "who": "kon",
+   "say": "[mischievous] One night, he stuck rice on her lips while she slept, then cried that she ate his food.",
+   "pre": 0.25
+  },
+  {
+   "id": "L10",
+   "who": "kon",
+   "say": "Her father believed him, and kicked her out. With him.",
+   "pre": 0.2
+  },
+  {
+   "id": "L11",
+   "who": "mio",
+   "say": "[outraged] Kon! He's the VILLAIN!",
+   "pre": 0.12
+  },
+  {
+   "id": "L12",
+   "who": "kon",
+   "say": "A storm threw their boat onto a strange island, and an ogre swallowed him whole.",
+   "pre": 0.28
+  },
+  {
+   "id": "L13",
+   "who": "kon",
+   "say": "So he fought his way up, and climbed out of its eye. It swallowed him again. Out the eye again.",
+   "pre": 0.2
+  },
+  {
+   "id": "L14",
+   "who": "mio",
+   "say": "[grossed out] Ew, ew, EW!",
+   "pre": 0.1
+  },
+  {
+   "id": "L15",
+   "who": "kon",
+   "say": "The ogres decided he was cursed, and ran so fast, they dropped a magic hammer.",
+   "pre": 0.25
+  },
+  {
+   "id": "L16",
+   "who": "kon",
+   "say": "One swing, and he was six feet tall. He married her, and became a lord himself.",
+   "pre": 0.22
+  },
+  {
+   "id": "L17",
+   "who": "kon",
+   "say": "The kids' books kept the needle, and quietly dropped the rice.",
+   "pre": 0.35
+  },
+  {
+   "id": "L18",
+   "who": "mio",
+   "say": "[suspicious] Wait. Why is there rice on MY face?",
+   "pre": 0.4
+  },
+  {
+   "id": "L19",
+   "who": "kon",
+   "say": "[deadpan] Thief.",
+   "pre": 0.3
+  }
+ ],
+ "tail": 1.3
+}

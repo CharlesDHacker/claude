@@ -8,7 +8,7 @@ function blend(a, b, k) { const o = {}; for (const q of new Set([...Object.keys(
   if (q == 'L' || q == 'R') { o[q] = {}; for (const r of new Set([...Object.keys(x || {}), ...Object.keys(y || {})])) o[q][r] = r == 'e' || r == 'h' ? mix(x[r], y[r], k) : r == 'rot' && x[r] != null && y[r] != null ? lerp(x[r], y[r], k) : k > .4 ? y[r] : x[r]; }
   else o[q] = mix(x, y, k); } return o; }
 // keys: [{ at, pose, face, tilt, lean, hx, hy, dx, dy, paw, wag, ear, soft }]   talk: 0..1 now
-export function act(who, keys, t, talk = 0, seed = 0) {
+export function act(who, keys, t, talk = 0, seed = 0) { if (!Array.isArray(keys)) keys = [{ at: 0, ...keys }];
   let i = 0; while (i + 1 < keys.length && t >= keys[i + 1].at - .1) i++;
   const b = pose(who, keys[i]), a = i ? pose(who, keys[i - 1]) : b, u = t - keys[i].at, k = i ? (keys[i].soft ? ease(u / keys[i].soft) : spring(u)) : 1, p = blend(a, b, k);
   const pop = i && !keys[i].soft ? Math.exp(-7 * Math.max(0, u)) * Math.sin(16 * Math.max(0, u)) : 0, wind = i && !keys[i].soft && u < 0 ? Math.sin(Math.PI * (u + .1) / .1) : 0;

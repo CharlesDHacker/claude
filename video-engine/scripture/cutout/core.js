@@ -119,7 +119,7 @@ export function face(c, f, F = {}) {
     if (B) brush(c, B, F.browW || 9, F.brow || INK, 1, .75, .35);
   });
   if (F.after) F.after(c, f); if (F.noMouth) { c.restore(); return; }
-  const m = f.mouth || 'line'; c.translate(T * 5, 54);
+  const m = f.mouth || 'line'; c.translate(T * 5 + (F.mx || 0), 54);
   if (m == 'talk') { const o = Math.max(.12, f.open ?? .6), w = 25 - 4 * o, h = 8 + 26 * o, p = shape([[-w, -7, 1], [0, -4], [w, -8, 1], [w * .72, h * .6], [0, h], [-w * .72, h * .6]]); c.fillStyle = '#5a1024'; c.fill(p); c.save(); c.clip(p); c.fillStyle = '#ff6f7d'; c.fill(ell(1, h, 15, 9)); c.fillStyle = '#fff'; c.fillRect(-40, -20, 80, 20 + 3 * o); c.restore(); c.strokeStyle = INK; c.lineWidth = 5.5; c.lineJoin = 'round'; c.stroke(p); }
   if (m == 'line') line(c, [[-11, 0], [0, -1.5], [12, 0]], 5.5);
   if (m == 'smile') { brush(c, [[-22, -5], [-8, 5], [8, 5], [22, -6]], 6.5, INK, 1, .6, .6); }
@@ -129,7 +129,8 @@ export function face(c, f, F = {}) {
   if (m == 'grit') { const p = shape([[-32, -9, 1], [32, -12, 1], [31, 11, 1], [-30, 12, 1]]); c.fillStyle = '#fff'; c.fill(p); c.strokeStyle = INK; c.lineWidth = 5.5; c.stroke(p); line(c, [[-30, 1], [31, 0]], 2.6); for (let i = -2; i < 3; i++) line(c, [[i * 11, -9], [i * 11, 10]], 2.6); }
   if (m == 'o') { const p = ell(0, 6, 12, 16); c.fillStyle = '#5a1024'; c.fill(p); c.strokeStyle = INK; c.lineWidth = 5.5; c.stroke(p); }
   c.restore();
-}
+  if (f.rice) { [[-19, 48, .5], [17, 52, -.7], [-1, 67, 1.4], [37, 40, .3], [-39, 63, -.4], [27, 74, .9]].slice(0, Math.ceil(f.rice)).forEach(([x, y, r], i) => { const z = Math.min(1, f.rice - i); c.save(); c.translate(x, y); c.rotate(r); c.scale(z, z); const p = ell(0, 0, 7.5, 12.5); c.fillStyle = '#fffdf4'; c.fill(p); c.strokeStyle = INK; c.lineWidth = 3.4; c.stroke(p); c.restore(); }); }
+  }
 
 // strand lines fanning out from the crown + a glossy band. For use inside a hair card's detail
 export function strands(c, crown, tips, col = INK, a = .45, bow = .18) { tips.forEach(t => { const mx = (crown[0] + t[0]) / 2, my = (crown[1] + t[1]) / 2, dx = t[0] - crown[0]; line(c, [crown, [mx + dx * bow, my - Math.abs(dx) * bow * .6], t], 2.8, col, a); }); }

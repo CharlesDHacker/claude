@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf8><canvas id=v></canvas><script type=module>
+import { draw, CAST } from './cast.js'; import './hosts.js'; import { side, PROP } from './jp23cast.js';
+const c = v.getContext('2d'), m = new URLSearchParams(location.search).get('m'); v.width = 2600; v.height = 1000; c.fillStyle = m == 'b' ? '#4b7f9a' : '#c98a9a'; c.fillRect(0, 0, 2600, 1000);
+const P = (who, pose, x, s, o) => { c.save(); c.translate(x, 940 - CAST[who].B.foot * s); c.scale(s, s); draw(c, who, pose, o); c.restore(); };
+if (m == 'a') { P('issun', 'hips', 180, 1.15, { tilt: .05, face: { eyes: 'sharp', mouth: 'smirk', brow: 'one', look: .5 } }); P('hime', 'clasp', 520, 1.15, { tilt: -.05, face: { eyes: 'lash', mouth: 'smile' } }); P('lord', 'point', 900, 1.1, { face: { eyes: 'sharp', mouth: 'shout', brow: 'angry' } }); P('pa', 'shrug', 1270, 1.1, { face: { eyes: 'wide', mouth: 'o', brow: 'up' } }); P('ma', 'clasp', 1570, 1.1, { face: { eyes: 'closed', mouth: 'smile' } }); P('oni', 'big', 1980, 1.1, { prop: 'club', pr: .5, face: { eyes: 'sharp', mouth: 'grin', brow: 'angry' } }); P('oni2', 'cheer', 2400, 1.0, { face: { eyes: 'wide', mouth: 'grit', brow: 'sad' } }); }
+else { const Q = (who, x, s, o) => { c.save(); c.translate(x, 940 - CAST[who].B.foot * s); c.scale(s, s); side(c, who, o); c.restore(); }; [0, 1.05, 2.1, 3.14].forEach((ph, i) => Q('issun', 160 + i * 290, 1.05, { ph, face: { eyes: 'sharp', mouth: 'smirk' } })); [0.4, 1.6, 2.8].forEach((ph, i) => Q('oni', 1430 + i * 420, .95, { ph, run: 1, face: { eyes: 'wide', mouth: 'grit', brow: 'sad' } })); }
+document.title = 'ok';
+</script>

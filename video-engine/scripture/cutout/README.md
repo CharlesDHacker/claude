@@ -14,3 +14,6 @@ New from scratch, 2026-12-23. Flat 2D drawing (canvas), no 3D and none of the ol
 - `act.js`: `act(who, keys, t, talk)` moves a figure between key poses (wind-up, overshoot, settle), blinks, breathes, and drives the lips from the loudness of the voice (`talk` 0 to 1).
 - `talk.html`: example scene with set layers, shots, props, captions. `node cutout/film.js talk outdir` renders all frames; `tests/mix.sh` mixes its sound.
 - Side views (walking) are not built yet.
+
+## Making an episode
+`timeline.py` (voice clips to one clock) → page like `jp23.html` built on `stage.js` → `board.js` (contact sheet, two frames per shot, or given times) → `film.js` (frames; optional first and last frame) → `mix.py` (voice + effects list, -14 LUFS). Side views: `side(c, who, {ph, run})` in `jp23cast.js`; `ph` = distance / (stride) * 2π.

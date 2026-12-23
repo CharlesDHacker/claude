@@ -80,3 +80,4 @@ Unchanged CC0 music beds from the same mirror (soundkit, CC0 1.0 per its LICENSE
 | ../music/cc0_power-of-the-beat.mp3 | `sounds/soundkit/music-beds/power-of-the-beat.mp3` | https://github.com/soundza/soundkit (audio from soundza.com/soundkit) | Soundza and the original creators | CC0 1.0 (LICENSE-AUDIO) |
 | ../music/cc0_magic-town.mp3 | `sounds/soundkit/music-beds/magic-town.mp3` | https://github.com/soundza/soundkit (audio from soundza.com/soundkit) | Soundza and the original creators | CC0 1.0 (LICENSE-AUDIO) |
 | ../music/cc0_casual-afternoon.mp3 | `sounds/soundkit/music-beds/casual-afternoon.mp3` | https://github.com/soundza/soundkit (audio from soundza.com/soundkit) | Soundza and the original creators | CC0 1.0 (LICENSE-AUDIO) |
+- `splash.wav`, `rain_bed.wav`: made here from filtered noise (own work).

@@ -31,5 +31,6 @@ tags: [pipeline, voice, elevenlabs]
 | ES03 Alcatraz, Clancy, one take (1,125 characters, 63.4 s). Two earlier runs were refused with server error 411 and cost nothing | 1,125 | about 7,840 left of 10,000 |
 | HO01 attic: Clancy (1,171), Callum as the man (117), Eric as the officer (43), one take each | 1,331 | about 6,500 left of 10,000 |
 | HO01 version 2: CJ storyteller narration, one take (1,163), 30 s eerie drone (100). The man and the officer reuse the first take | 1,263 | about 5,240 left of 10,000 |
+| JP23 One-Inch Boy: Kon (985) and Mio (245), one take each | 1,230 | about 4,010 left of 10,000 |
 
 Related: [narration rules](narration-rules.md), [environment limits](../Log/environment-limits.md)

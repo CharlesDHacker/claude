@@ -47,4 +47,4 @@ aliases: ["MOMOTARO WASN'T BORN FROM A PEACH?!"]
 
 _Nothing logged yet. Add notes here; the build script keeps this section._
 
-Related: [series index](INDEX.md), [previous: jp21-kappa](jp21-kappa.md), [pipeline](../../Pipeline/pipeline-overview.md)
+Related: [series index](INDEX.md), [previous: jp21-kappa](jp21-kappa.md), [next: jp23-issun](jp23-issun.md), [pipeline](../../Pipeline/pipeline-overview.md)
