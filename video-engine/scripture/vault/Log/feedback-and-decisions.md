@@ -584,3 +584,7 @@ Feedback on HO01 version 1:
 - "The goal is keeping the viewer's attention on our video": this is the test for every choice.
 
 HO01 version 2 finished and delivered (`videos/ho01-attic-tiktok.mp4`, 106.6 s, 32 MB, -14.3 LUFS). Waiting for the user's reaction. Part 2 (who the third officer is) is not started.
+
+## 2026-12-23: Kael's character construction, from scratch, 2D
+"Starting from scrath replicate Kaels's character designs. It isn't in 3d but utilizes inspirations from ricks clips", "Characters height are usually consistent but obviously characters who are visibly bigger should be bigger/fatter", "Characters usually share the same leanish build not too tall not to short", "sleeves dont just wrap around the arms".
+New system in `cutout/` (no old character code). What the old tries missed, seen in full-size frames: every part is a thick paper card (dark edge on one side, bright edge on the other), scissor-cut corners, straight column legs with flat wedge feet, sleeves that are their own wide cloth with a square shoulder cut and an open cuff. Six characters of our own: one lean build for five, a big build only for the blacksmith. Sheets: `docs/design/cutout_cast_v1.jpg`, `docs/design/cutout_nick_poses_v1.jpg`. Waiting for the user's reaction.

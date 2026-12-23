@@ -1,0 +1,5 @@
+// node cutout/snap.js "m=line" out.jpg ["m=one&w=nick" out2.jpg ...]
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+(async () => { const s = http.createServer((q, r) => { const f = path.join(__dirname, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': f.endsWith('.js') ? 'text/javascript' : 'text/html' }); r.end(b || ''); }); }).listen(0); const P = s.address().port, b = await chromium.launch(), a = process.argv.slice(2);
+  await Promise.all(a.filter((_, i) => i % 2 == 0).map(async (q, i) => { const p = await b.newPage(); p.on('pageerror', e => console.log('ERR', q, e.message)); p.on('console', m => m.type() == 'error' && console.log(m.text())); await p.goto(`http://localhost:${P}/sheet.html?${q}`); await p.waitForFunction('document.title=="ok"', { timeout: 60000 }).catch(e => console.log('timeout', q)); const d = await p.evaluate(() => document.querySelector('canvas').toDataURL('image/jpeg', .93)); fs.writeFileSync(a[i * 2 + 1], Buffer.from(d.split(',')[1], 'base64')); }));
+  await b.close(); s.close(); })();
