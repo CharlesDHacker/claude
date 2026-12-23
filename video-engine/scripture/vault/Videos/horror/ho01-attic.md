@@ -1,7 +1,7 @@
 ---
 title: "HO01: THERE'S A MAN IN YOUR ATTIC"
-date: 2026-12-10
-tags: [video, ho, in-progress]
+date: 2026-12-23
+tags: [video, ho, published]
 aliases: ["THERE'S A MAN IN YOUR ATTIC"]
 ---
 
@@ -10,9 +10,9 @@ aliases: ["THERE'S A MAN IN YOUR ATTIC"]
 | | |
 |---|---|
 | Series | Horror Scenarios |
-| Status | in-progress |
+| Status | published |
 | Voices | nar_a (Clancy), man (Callum), cop (Eric) |
-| Video | not rendered yet |
+| Video | `videos/ho01-attic-tiktok.mp4` (74.9 s, 22 MB) |
 | Script | `episodes/ho01-attic.lines.json` |
 
 ## Script (35 lines, 207 words)
@@ -58,6 +58,7 @@ aliases: ["THERE'S A MAN IN YOUR ATTIC"]
 - Look: ink3d, horror grade (`inker(..., 1, 1)`). Page `ink3d/ho01.html` (51 shots keyed to `ink3d/ho01.words.json`), house in `ink3d/home.js`, Nick and the man in `ink3d/night.js`, new poses in `ink3d/poses.js`. Render: `node ink3d/rec.js ho01.html <dir> --secs 74.95 --workers 4`. Sound: `ink3d/ho01_audio.py` (no music).
 - First version was bright and comic. The user asked for duller clothes on the man, no sun rays, fitting colours and an eerie feel, so the look, staging, lettering and sound were redone. See the [feedback log](../../Log/feedback-and-decisions.md).
 - Voices: one take each, 1,331 credits (Clancy, Callum, Eric). The man is heard through the hall, then muffled through the door.
+- Delivered 2026-12-23 (TikTok copy only): 74.9 s, 22 MB, -14.0 LUFS, no frozen stretches. Effects at least 4.8 dB under every word. Checked by picture and measurement; nobody has listened to it yet.
 - Twist: there are two men. The second face (grey-green hoodie) only appears in the last shot; all earlier shots are the first man.
 - Lessons: hanging hair must leave the pupils clear, or the stare is lost; per-pixel grain needs a good hash or it weaves a pattern; a creak must land just before the word it belongs to, not under it; name tags need clear space from captions.
 

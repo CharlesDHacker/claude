@@ -574,3 +574,5 @@ Feedback on the first, bright version:
 - "Also all the like sun rays in the back cut it out. The coloring should like fit this type of video": no bursts; cold, dark, low-colour grade.
 - "Make the videos feel more eerie instead of your classic comedy": no stickers, waving, bouncing or cartoon sounds. Slow camera, stillness, quiet.
 These are standing rules for every horror video (see `CLAUDE.md`).
+
+HO01 finished and delivered (`videos/ho01-attic-tiktok.mp4`, 74.9 s, 22 MB, -14.0 LUFS). Waiting for the user's reaction.
