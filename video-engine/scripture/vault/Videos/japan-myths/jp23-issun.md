@@ -49,6 +49,7 @@ First full episode in the cut-out look (`cutout/`). Page `cutout/jp23.html` (35 
 - No music, 107 effects, about 14 dB under the words. `splash` and `rain_bed` are made from noise.
 - The opening must already be moving on frame 0: no blink, no still pose. Check frames 0 to 15 of every new video.
 - Captions sit lower (y 1620 to 1690) when legs matter in the shot.
+- User: "Audio glitches on villain". The splitter cut L11 in the middle of "villain" and glued the rest onto L14. Re-cut from the same take, no credits. `tools/align_split.py` now warns and moves any cut that is not in silence; also audit every clip's edges before a render.
 - Transition test: render the midpoint of every transition before a full render (a crash in the cloud wipe cost one restart).
 
 Related: [series index](INDEX.md), [previous: jp22-momotaro](jp22-momotaro.md), [pipeline](../../Pipeline/pipeline-overview.md)

@@ -52,6 +52,13 @@ def quiet_point(a, b):  # quietest 50 ms window between a and b (seconds)
         if e < best: best, bt = e, t + .025
     return bt
 cuts = [max(0, per[ids[0]][0][1] - .15)] + [quiet_point(per[ids[i]][-1][2], per[ids[i + 1]][0][1]) for i in range(len(ids) - 1)] + [min(len(y) / SR, per[ids[-1]][-1][2] + .4)]
+_pk = max(np.sqrt(np.mean(y[k:k + SR // 25] ** 2)) for k in range(0, len(y) - SR // 25, SR // 25))
+_lv = lambda t: 20 * np.log10(np.sqrt(np.mean(y[max(0, int((t - .025) * SR)):int((t + .025) * SR)] ** 2) + 1e-12) / _pk)
+for i in range(1, len(cuts) - 1):  # JP23: a bad alignment cut "villain" in half. A cut must sit in silence.
+    if _lv(cuts[i]) > -28:
+        near = sorted((abs(o), cuts[i] + o) for o in np.arange(-.8, .8, .01) if 0 < cuts[i] + o < len(y) / SR and _lv(cuts[i] + o) < -34)
+        print(f"!!! CUT INSIDE SOUND between {ids[i-1]} and {ids[i]} at {cuts[i]:.2f}s ({_lv(cuts[i]):.0f} dB)" + (f", moved to {near[0][1]:.2f}s: check both clips and fix their word times by hand" if near else ": no silence near, cut by hand"))
+        if near: cuts[i] = near[0][1]
 words = {}
 for i, lid in enumerate(ids):
     a, b = cuts[i], cuts[i + 1]
