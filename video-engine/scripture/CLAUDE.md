@@ -4,7 +4,7 @@
 User on `docs/design/cutout_cast_v1.jpg`: "HOLY SHIT THIS IS AMAZING ITS EXACTLY WHAT I WANTED". All new characters are built
 with `cutout/` (read `cutout/README.md`): flat 2D paper cards drawn on canvas, one lean build for everyone, big only for visibly
 big people, sleeves as their own cloth. Mio and Kon live in `cutout/hosts.js`, acting in `cutout/act.js`, a finished example
-scene in `cutout/talk.html`, render with `node cutout/film.js <page> <dir>`. The older notes on image-model parts sheets and 3D
+scene in `cutout/talk.html` (approved too: "Fucking AMAZING"; match its acting, camera and captions), render with `node cutout/film.js <page> <dir>`. The older notes on image-model parts sheets and 3D
 paper figures are history; the motion, pacing, sound and horror rules still apply.
 
 ## Our style (from 2026-12-14, overrides the character-drawing parts of rules 12-13 below)
