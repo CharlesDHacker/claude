@@ -40,11 +40,11 @@ let TMP, GR; function grain(c) { if (!GR) { const g = document.createElement('ca
 
 // the card. o: lw line, edge/rim sizes, sh shadow strength, band width, top (head shadow depth), detail(c)
 export function card(c, path, col, o = {}) {
-  const lw = o.lw ?? 6, e = o.edge ?? 1, r = o.rim ?? 1, L = c.light || {}, rimc = o.rimc || L.rim || '#fff3dc', sh = (o.sh ?? 1) * (L.sh ?? 1);
+  const lw = o.lw ?? 6, e = o.edge ?? 1, r = o.rim ?? 1, L = c.light || {}, rimc = o.rimc || L.rim || '#fff3dc', sh = (o.sh ?? 1) * (L.sh ?? 1), X = c.FL || 1;
   c.lineJoin = 'miter'; c.miterLimit = 3; c.lineCap = 'round';
-  if (r) { c.save(); c.translate(RIM[0] * r, RIM[1] * r); c.fillStyle = c.strokeStyle = rimc; c.lineWidth = lw; c.fill(path); c.stroke(path); c.restore(); }
+  if (r) { c.save(); c.translate(RIM[0] * r * X, RIM[1] * r); c.fillStyle = c.strokeStyle = rimc; c.lineWidth = lw; c.fill(path); c.stroke(path); c.restore(); }
   c.fillStyle = c.strokeStyle = o.ink || INK; c.lineWidth = lw;
-  if (e) for (let k = 6; k > 0; k--) { c.save(); c.translate(EDGE[0] * e * k / 6, EDGE[1] * e * k / 6); c.fill(path); c.stroke(path); c.restore(); }
+  if (e) for (let k = 6; k > 0; k--) { c.save(); c.translate(EDGE[0] * e * X * k / 6, EDGE[1] * e * k / 6); c.fill(path); c.stroke(path); c.restore(); }
   c.stroke(path);
   c.save(); c.clip(path);
   const B = [-3000, -3000, 6000, 6000];
@@ -54,7 +54,7 @@ export function card(c, path, col, o = {}) {
     const m = c.getTransform(), W = c.canvas.width, H = c.canvas.height; if (!TMP) TMP = document.createElement('canvas').getContext('2d');
     if (TMP.canvas.width != W || TMP.canvas.height != H) { TMP.canvas.width = W; TMP.canvas.height = H; }
     const t = TMP; t.setTransform(1, 0, 0, 1, 0, 0); t.globalCompositeOperation = 'copy'; t.fillStyle = fill; t.fillRect(0, 0, W, H);
-    t.setTransform(m); t.translate(dx, dy); t.globalCompositeOperation = 'destination-out'; t.fillStyle = '#000'; t.fill(path);
+    t.setTransform(m); t.translate(dx * X, dy); t.globalCompositeOperation = 'destination-out'; t.fillStyle = '#000'; t.fill(path);
     c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = op; if (blur) c.filter = `blur(${blur * Math.hypot(m.a, m.b)}px)`; c.drawImage(t.canvas, 0, 0); c.restore(); };
   const b = o.band ?? 11;
   if (sh) {
@@ -91,9 +91,9 @@ export function hand(c, x, y, kind, skin, s, rot = 0, k = 1) {
 export function face(c, f, F = {}) {
   const T = f.turn || 0, sq = 1 - Math.abs(T) * .22;
   c.save(); c.translate(T * 40, F.dy || 0);
-  const at = (s, fn) => { c.save(); c.translate(s * 43 * sq, 8); c.scale(s * (s * T > 0 ? sq * .92 : 1), 1); fn(); c.restore(); }; // inside: +x points outward
+  const at = (s, fn) => { c.save(); const P = F.eyeAt?.[s > 0 ? 1 : 0]; if (P) { c.translate(P[0], P[1]); c.scale(s * P[2], P[3] ?? P[2]); } else { c.translate(s * 43 * sq, 8); c.scale(s * (s * T > 0 ? sq * .92 : 1), 1); } fn(); c.restore(); }; // inside: +x points outward
   for (const s of [-1, 1]) at(s, () => {
-    const e = f.eyes || 'calm';
+    const e = f.blink ? 'closed' : f.eyes || 'calm';
     if (e == 'calm' || e == 'sharp' || e == 'lash') {
       const up = e == 'sharp' ? 5 : e == 'lash' ? 8 : 2, h = e == 'lash' ? 19 : e == 'sharp' ? 11 : 12.5, w = e == 'lash' ? 25 : 23;
       const lid = [[-w, 6 + up * .5], [-12, -h * .55], [6, -h * .72 - up * .3], [w, -up * .8]];
@@ -105,6 +105,12 @@ export function face(c, f, F = {}) {
       if (e == 'lash') { line(c, [[w - 3, -5], [w + 9, -13]], 4); line(c, [[w - 10, -11], [w - 3, -22]], 3.6); line(c, [[8, -15], [11, -24]], 3); }
       
     }
+    if (e == 'kid') {
+      const p = shape([[-24, 9], [-21, -12], [-3, -25], [17, -20], [25, -2], [18, 19], [0, 26], [-17, 22]]); c.fillStyle = '#fffaf0'; c.fill(p); c.save(); c.clip(p); c.scale(s, 1); const lx = (f.look || 0) * 9 + 1, ly = (f.lookY || 0) + 1;
+      c.fillStyle = INK; c.fill(ell(lx, ly, 17, 20)); c.fillStyle = F.iris || '#7a4a22'; c.fill(ell(lx, ly + 2, 13.5, 16)); c.fillStyle = INK; c.fill(ell(lx, ly, 8.5, 11)); c.fillStyle = 'rgba(255,205,140,.55)'; c.fill(ell(lx, ly + 12, 9, 5)); c.fillStyle = '#fff'; c.fill(ell(lx - 6, ly - 7, 5.4, 6)); c.fill(ell(lx + 6, ly + 6, 2.6)); c.restore();
+      brush(c, [[-26, 6], [-20, -16], [-2, -27], [18, -22], [28, -4]], 9.5, INK, 1, .35, .8); line(c, [[-12, 24], [2, 27], [15, 21]], 2.6); line(c, [[25, -9], [35, -17]], 4); line(c, [[17, -20], [24, -31]], 3.6);
+    }
+    if (F.liner && e != 'squint') brush(c, e == 'happy' || e == 'closed' ? [[22, 6], [34, -1], [46, -12]] : [[16, -10], [30, -10], [44, -24]], 7, F.liner, 1, .9, 0);
     if (e == 'happy') brush(c, [[-22, 8], [-12, -8], [0, -12], [12, -8], [22, 8]], 8.5, INK, 1, .7, .7);
     if (e == 'closed') { brush(c, [[-22, -2], [-10, 7], [4, 9], [23, 1]], 8, INK, 1, .5, .7); line(c, [[20, 2], [27, -2]], 3.4); }
     if (e == 'squint') { line(c, [[22, -15, 1], [-18, 0, 1], [20, 14, 1]], 8.5); }
@@ -112,7 +118,9 @@ export function face(c, f, F = {}) {
     const b = f.brow || 'flat', B = { flat: [[-24, -27], [2, -32], [27, -27]], angry: [[-29, -15], [0, -27], [28, -35]], up: [[-24, -36], [2, -45], [28, -34]], sad: [[-24, -40], [2, -33], [27, -22]], one: s > 0 ? [[-24, -38], [2, -48], [28, -38]] : [[-26, -19], [0, -26], [27, -26]] }[b];
     if (B) brush(c, B, F.browW || 9, F.brow || INK, 1, .75, .35);
   });
+  if (F.after) F.after(c, f); if (F.noMouth) { c.restore(); return; }
   const m = f.mouth || 'line'; c.translate(T * 5, 54);
+  if (m == 'talk') { const o = Math.max(.12, f.open ?? .6), w = 25 - 4 * o, h = 8 + 26 * o, p = shape([[-w, -7, 1], [0, -4], [w, -8, 1], [w * .72, h * .6], [0, h], [-w * .72, h * .6]]); c.fillStyle = '#5a1024'; c.fill(p); c.save(); c.clip(p); c.fillStyle = '#ff6f7d'; c.fill(ell(1, h, 15, 9)); c.fillStyle = '#fff'; c.fillRect(-40, -20, 80, 20 + 3 * o); c.restore(); c.strokeStyle = INK; c.lineWidth = 5.5; c.lineJoin = 'round'; c.stroke(p); }
   if (m == 'line') line(c, [[-11, 0], [0, -1.5], [12, 0]], 5.5);
   if (m == 'smile') { brush(c, [[-22, -5], [-8, 5], [8, 5], [22, -6]], 6.5, INK, 1, .6, .6); }
   if (m == 'smirk') brush(c, [[-18, 3], [0, 5], [15, 0], [25, -10]], 6.5, INK, 1, .4, .7);

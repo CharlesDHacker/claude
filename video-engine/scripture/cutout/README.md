@@ -7,3 +7,10 @@ New from scratch, 2026-12-23. Flat 2D drawing (canvas), no 3D and none of the ol
 - **Build**: everybody uses `STD` (lean, about 3.5 heads tall, rounded torso narrower than the head, straight column legs, flat wedge shoes). `BIG` only for visibly big people.
 - **Sleeves are their own cloth**: square scissor cut at the shoulder, wider than the arm, folds at the elbow, open flared cuff with the lining and wrist showing. Types: `open` (coat, jacket), `hood` (gathered into a ribbed cuff), `bell` (robe, sags toward the ground), `short` (stiff square cut, thin arm out of it).
 - Head: round flat disc, no ears or nose, hair is a separate card with a zigzag fringe and strand lines.
+
+## Mio and Kon, and moving scenes
+
+- `hosts.js`: Mio (`mio`) and Kon (`kon`, a sitting fox; `flip: 1` turns him, the light stays on the same side). Keep: Mio's two buns with red cords, straight fringe, pink flower, freckles, red kimono with white blossoms, teal sash with a gold cord and bead; Kon's three red-tipped tails, red-tipped ears, red brows and eyeliner, gold eyes, red scarf and bell.
+- `act.js`: `act(who, keys, t, talk)` moves a figure between key poses (wind-up, overshoot, settle), blinks, breathes, and drives the lips from the loudness of the voice (`talk` 0 to 1).
+- `talk.html`: example scene with set layers, shots, props, captions. `node cutout/film.js talk outdir` renders all frames; `tests/mix.sh` mixes its sound.
+- Side views (walking) are not built yet.

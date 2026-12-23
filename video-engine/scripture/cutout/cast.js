@@ -186,9 +186,10 @@ export const CAST = {
       card(c, shape([[-104, 34, 1], [-113, -10], [-106, -50], [106, -50], [114, -10], [105, 34, 1], [94, 8, 1], [84, -22, 1], [58, -4, 1], [40, -26, 1], [14, -6, 1], [-8, -28, 1], [-36, -4, 1], [-58, -26, 1], [-80, -2, 1], [-94, 8, 1]]), '#2a1620', { lw: 6, detail: d => strands(d, [0, -90], [[-96, 10], [-58, -30], [-8, -34], [40, -32], [94, 10]], '#8a5a4a', .7) });
       card(c, shape([[-113, -34, 1], [-108, -74], [-64, -118], [0, -130], [66, -118], [109, -74], [114, -34, 1], [58, -48], [0, -52], [-58, -48]]), '#2fb4c8', { lw: 7, detail: d => { strands(d, [0, -130], [[-62, -46], [0, -50], [62, -46]], INK, .6, .1); line(d, [[-112, -46], [-58, -61], [0, -65], [58, -61], [112, -46]], 3, INK, .7); const q = shape([[-24, -52], [-20, -78], [0, -88], [20, -78], [24, -52]]); d.fillStyle = '#2a1620'; d.fill(q); d.strokeStyle = INK; d.lineWidth = 3.4; d.stroke(q); gloss(d, [[-80, -80], [-52, -102], [-24, -112]], 10, '#d8fbff', .8); } }); } },
 };
-for (const k in CAST) { const C = CAST[k];
+export function setup(C) { const k = C.key;
   C.arms = function (c, p, S, body) { const b = this.big, A = [p.L, p.R]; [-1, 1].forEach((s, i) => { if (A[i].back || (S.type == 'short' && !A[i].front)) arm(c, this.B, s, A[i], S); }); body(); [-1, 1].forEach((s, i) => { if (!A[i].back && !A[i].top && !(S.type == 'short' && !A[i].front)) arm(c, this.B, s, A[i], S); }); this._late = () => [-1, 1].forEach((s, i) => { if (A[i].top) arm(c, this.B, s, A[i], S); }); };
-  C.head = function (c, p) { c.save(); c.translate(0, 88); c.rotate((p.tilt || 0)); c.translate(p.hx || 0, -88 + (p.hy || 0)); if (k != 'mara') this.hair(c, 0); head(c, this.skin, this.F, p.face || {}, { beard: this.beard && (d => { d.save(); d.translate((p.face?.turn || 0) * (k == 'voss' ? 40 : 8), 0); this.beard(d); d.restore(); }) }); this.hair(c, 1); c.restore(); this._late(); }; }
+  C.head = function (c, p) { c.save(); c.translate(0, 88); c.rotate((p.tilt || 0)); c.translate(p.hx || 0, -88 + (p.hy || 0)); if (!C.ownBack) this.hair(c, 0); head(c, this.skin, this.F, p.face || {}, { beard: this.beard && (d => { d.save(); d.translate((p.face?.turn || 0) * (k == 'voss' ? 40 : 8), 0); this.beard(d); d.restore(); }) }); this.hair(c, 1); c.restore(); this._late(); }; }
+CAST.mara.ownBack = 1; for (const k in CAST) { CAST[k].key = k; setup(CAST[k]); }
 
 // ---- poses (screen left arm = L, right arm = R)
 export const POSE = {
