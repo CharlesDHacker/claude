@@ -576,3 +576,9 @@ Feedback on the first, bright version:
 These are standing rules for every horror video (see `CLAUDE.md`).
 
 HO01 finished and delivered (`videos/ho01-attic-tiktok.mp4`, 74.9 s, 22 MB, -14.0 LUFS). Waiting for the user's reaction.
+
+Feedback on HO01 version 1:
+- "Pacing of the video is a bit fast the goal it to create a hook that'll leave viewers wondering abt a part 2": 75 s became 107 s with nearly the same number of words; real silences; the loop ending became a cliffhanger (only two officers were sent, a third one stands next to Nick) and a PART 2 card.
+- "The narrator maybe needs a change" and "I dont want a deeper narrator i want one more built for storytelling": narrator is now CJ, a storyteller voice with a wider pitch range, not a deeper one.
+- "we do need some sorta sound playing becuase the narrator voice alone is just dry": an eerie recorded drone now runs under the whole video. Home-made music stays banned.
+- "The goal is keeping the viewer's attention on our video": this is the test for every choice.

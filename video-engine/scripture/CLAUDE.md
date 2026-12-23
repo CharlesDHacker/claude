@@ -127,7 +127,11 @@ Captions transcribe the audio, so swap names one word for one word (he, the gian
   `inker(R, W, H, cam, 1, 1)` (cold, dark, desaturated, grain, vignette) with a tint per `LOOK`; no bursts, stickers, bouncing, waving or cartoon sounds;
   a slow drifting camera with plain cuts and dips to black; quiet Oswald lettering; the villain in faded, stained clothes, mostly standing still and staring.
   Sound is real-world only: creaks, breath, a clock, knocks, long quiet. Second person, present tense, threat in the first two seconds, RULE cards,
-  a clock, a YOU CHOOSE moment, a twist, and an ending that loops to the first line. Host: Nick, a normal guy in a red hoodie, labelled NICK.
+  a clock, a YOU CHOOSE moment, a twist, and a cliffhanger that makes people want part 2 (open question, then a black PART 2 card; no loop).
+  Host: Nick, a normal guy in a red hoodie, labelled NICK. Pace is slow on purpose (user: "Pacing of the video is a bit fast"): short sentences recorded in one
+  take, cut apart, with .3 to 1 s between thoughts and 1 to 3 s of silence at scares. Narrator: a storyteller, not a deeper voice (CJ). Never leave the narrator
+  alone ("the narrator voice alone is just dry"): an eerie recorded drone runs under everything, clearly audible in the pauses, about 13 dB under the words,
+  falling away before a scare and rising into it. That drone is a sound effect, not home-made music.
 - Narration: follow `docs/narration-analysis.md` (measured from the reference creator): paradox hook + matching "?!" title
   card, one question answered as a so/but/then chain, ~195 words at ~3 words/s, no pause tags or "..." breaks, hard
   numbers, a turn phrase at the twist, and a two-line callback ending that flips the hook. Dry and quick, not trailer voice.

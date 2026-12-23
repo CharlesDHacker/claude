@@ -2,9 +2,9 @@
  "title": "THERE'S A MAN IN YOUR ATTIC",
  "series": "Horror scenarios",
  "voices": {
-  "nar_a": {
-   "name": "Clancy",
-   "voice_id": "FLpz0UhC9a7CIfUSBo6S"
+  "nar_b": {
+   "name": "CJ - Dark and Dramatic Storyteller",
+   "voice_id": "uRglDFewp5c2MmI7aUxt"
   },
   "man": {
    "name": "Callum"
@@ -16,78 +16,108 @@
  "lines": [
   {
    "id": "N01",
-   "who": "nar_a",
-   "say": "There's a man living in your attic, and he just heard you wake up."
+   "who": "nar_b",
+   "say": "There's a man living in your attic."
+  },
+  {
+   "id": "N01b",
+   "who": "nar_b",
+   "say": "And he just heard you wake up."
   },
   {
    "id": "N02",
-   "who": "nar_a",
+   "who": "nar_b",
    "say": "It's two fifteen AM."
   },
   {
    "id": "N03",
-   "who": "nar_a",
-   "say": "You're Nick, and you live alone."
+   "who": "nar_b",
+   "say": "You're Nick."
+  },
+  {
+   "id": "N03b",
+   "who": "nar_b",
+   "say": "You live alone."
   },
   {
    "id": "N04",
-   "who": "nar_a",
-   "say": "So who ate your leftovers?"
+   "who": "nar_b",
+   "say": "So who's been eating your leftovers?"
   },
   {
    "id": "N05",
-   "who": "nar_a",
-   "say": "And where's your yellow hoodie?"
-  },
-  {
-   "id": "N06",
-   "who": "nar_a",
-   "say": "Creak."
+   "who": "nar_b",
+   "say": "And where is your yellow hoodie?"
   },
   {
    "id": "N07",
-   "who": "nar_a",
-   "say": "Right above your bed."
+   "who": "nar_b",
+   "say": "He's right above your bed."
   },
   {
    "id": "N08",
-   "who": "nar_a",
-   "say": "Rule one: don't look up."
+   "who": "nar_b",
+   "say": "Rule one."
+  },
+  {
+   "id": "N08b",
+   "who": "nar_b",
+   "say": "Don't look up."
   },
   {
    "id": "N09",
-   "who": "nar_a",
+   "who": "nar_b",
    "say": "He's watching you through the vent."
   },
   {
    "id": "N10",
-   "who": "nar_a",
-   "say": "If he knows that you know, he comes down."
+   "who": "nar_b",
+   "say": "If he knows that you know..."
+  },
+  {
+   "id": "N10b",
+   "who": "nar_b",
+   "say": "he comes down."
   },
   {
    "id": "N11",
-   "who": "nar_a",
-   "say": "So yawn. Stretch. Roll over."
+   "who": "nar_b",
+   "say": "So pretend you're asleep."
   },
   {
    "id": "N12",
-   "who": "nar_a",
-   "say": "Rule two: don't call. He'll hear you."
+   "who": "nar_b",
+   "say": "Rule two."
+  },
+  {
+   "id": "N12b",
+   "who": "nar_b",
+   "say": "Don't call."
+  },
+  {
+   "id": "N12c",
+   "who": "nar_b",
+   "say": "He'll hear you."
   },
   {
    "id": "N13",
-   "who": "nar_a",
+   "who": "nar_b",
    "say": "Text nine one one."
   },
   {
    "id": "N14",
-   "who": "nar_a",
-   "say": "Police are eight minutes away."
+   "who": "nar_b",
+   "say": "They're eight minutes away."
   },
   {
    "id": "N15",
-   "who": "nar_a",
-   "say": "Then the attic opens."
+   "who": "nar_b",
+   "say": "Then..."
+  },
+  {
+   "id": "N15b",
+   "who": "nar_b",
+   "say": "the attic opens."
   },
   {
    "id": "M1",
@@ -96,33 +126,53 @@
   },
   {
    "id": "N16",
-   "who": "nar_a",
-   "say": "You choose: the front door, or the bathroom?"
+   "who": "nar_b",
+   "say": "You choose."
+  },
+  {
+   "id": "N16b",
+   "who": "nar_b",
+   "say": "The front door..."
+  },
+  {
+   "id": "N16c",
+   "who": "nar_b",
+   "say": "or the bathroom?"
   },
   {
    "id": "N17",
-   "who": "nar_a",
+   "who": "nar_b",
    "say": "The front door means walking right under him."
   },
   {
    "id": "N18",
-   "who": "nar_a",
-   "say": "The bathroom has a lock, and a window."
+   "who": "nar_b",
+   "say": "The bathroom has a lock."
+  },
+  {
+   "id": "N18b",
+   "who": "nar_b",
+   "say": "And a window."
   },
   {
    "id": "N19",
-   "who": "nar_a",
-   "say": "So you go. Slowly."
+   "who": "nar_b",
+   "say": "So you go."
+  },
+  {
+   "id": "N19b",
+   "who": "nar_b",
+   "say": "Slowly."
   },
   {
    "id": "N20",
-   "who": "nar_a",
+   "who": "nar_b",
    "say": "Lock it."
   },
   {
    "id": "N21",
-   "who": "nar_a",
-   "say": "Now the handle turns."
+   "who": "nar_b",
+   "say": "Then the handle turns."
   },
   {
    "id": "M2",
@@ -131,43 +181,48 @@
   },
   {
    "id": "N22",
-   "who": "nar_a",
-   "say": "Finally!"
+   "who": "nar_b",
+   "say": "Finally."
   },
   {
    "id": "N23",
-   "who": "nar_a",
-   "say": "Except, look at your phone."
+   "who": "nar_b",
+   "say": "But look at your phone."
   },
   {
    "id": "N24",
-   "who": "nar_a",
+   "who": "nar_b",
    "say": "The police are still four minutes away."
   },
   {
    "id": "N25",
-   "who": "nar_a",
+   "who": "nar_b",
    "say": "That's not the police."
   },
   {
    "id": "N26",
-   "who": "nar_a",
-   "say": "Window. Now!"
+   "who": "nar_b",
+   "say": "Window."
   },
   {
-   "id": "N27",
-   "who": "nar_a",
-   "say": "Don't stop until you reach the streetlight."
+   "id": "N26b",
+   "who": "nar_b",
+   "say": "Now!"
   },
   {
    "id": "N28",
-   "who": "nar_a",
-   "say": "The real cops drag him out, and he's wearing your hoodie."
+   "who": "nar_b",
+   "say": "Two officers drag him out."
+  },
+  {
+   "id": "N28b",
+   "who": "nar_b",
+   "say": "He's wearing your hoodie."
   },
   {
    "id": "N29",
-   "who": "nar_a",
-   "say": "But then one of them comes down from your attic, looking pale."
+   "who": "nar_b",
+   "say": "Then another one comes down from your attic."
   },
   {
    "id": "C1",
@@ -176,18 +231,28 @@
   },
   {
    "id": "N30",
-   "who": "nar_a",
-   "say": "Because there are two beds up there."
+   "who": "nar_b",
+   "say": "There are two beds up there."
   },
   {
    "id": "N31",
-   "who": "nar_a",
+   "who": "nar_b",
    "say": "And one of them is still warm."
   },
   {
    "id": "N32",
-   "who": "nar_a",
-   "say": "So tonight, if you hear a creak above your bed, don't look up."
+   "who": "nar_b",
+   "say": "Then your phone buzzes."
+  },
+  {
+   "id": "N33",
+   "who": "nar_b",
+   "say": "They only sent two officers."
+  },
+  {
+   "id": "N34",
+   "who": "nar_b",
+   "say": "So who is standing next to you?"
   }
  ]
 }

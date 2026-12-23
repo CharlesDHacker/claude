@@ -1,42 +1,68 @@
-# HO01: There's a man in your attic
+# HO01: There's a man in your attic (version 2)
 
-Title card: **THERE'S A MAN IN YOUR ATTIC** (the last line loops back to the first)
+Title card: **THERE'S A MAN IN YOUR ATTIC**. End card: **WHO IS THE THIRD OFFICER? PART 2**
 
-1. There's a man living in your attic, and he just heard you wake up.
-2. It's two fifteen AM.
-3. You're Nick, and you live alone.
-4. So who ate your leftovers?
-5. And where's your yellow hoodie?
-6. Creak.
-7. Right above your bed.
-8. Rule one: don't look up.
-9. He's watching you through the vent.
-10. If he knows that you know, he comes down.
-11. So yawn. Stretch. Roll over.
-12. Rule two: don't call. He'll hear you.
-13. Text nine one one.
-14. Police are eight minutes away.
-15. Then the attic opens.
-16. (the man) Nick... are you asleep?
-17. You choose: the front door, or the bathroom?
-18. The front door means walking right under him.
-19. The bathroom has a lock, and a window.
-20. So you go. Slowly.
-21. Lock it.
-22. Now the handle turns.
-23. (the man) Nick? Police. Open up.
-24. Finally!
-25. Except, look at your phone.
-26. The police are still four minutes away.
-27. That's not the police.
-28. Window. Now!
-29. Don't stop until you reach the streetlight.
-30. The real cops drag him out, and he's wearing your hoodie.
-31. But then one of them comes down from your attic, looking pale.
-32. (an officer) Sir... who else lives here?
-33. Because there are two beds up there.
-34. And one of them is still warm.
-35. So tonight, if you hear a creak above your bed, don't look up.
+1. There's a man living in your attic.
+2. And he just heard you wake up.
+3. It's two fifteen AM.
+4. You're Nick.
+5. You live alone.
+6. So who's been eating your leftovers?
+7. And where is your yellow hoodie?
+
+   *(silence, then a creak overhead)*
+
+8. He's right above your bed.
+9. Rule one.
+10. Don't look up.
+11. He's watching you through the vent.
+12. If he knows that you know...
+13. he comes down.
+14. So pretend you're asleep.
+15. Rule two.
+16. Don't call.
+17. He'll hear you.
+18. Text nine one one.
+19. They're eight minutes away.
+20. Then...
+21. the attic opens.
+22. (the man) Nick... are you asleep?
+23. You choose.
+24. The front door...
+25. or the bathroom?
+26. The front door means walking right under him.
+27. The bathroom has a lock.
+28. And a window.
+29. So you go.
+30. Slowly.
+31. Lock it.
+32. Then the handle turns.
+33. (the man) Nick? Police. Open up.
+34. Finally.
+35. But look at your phone.
+36. The police are still four minutes away.
+37. That's not the police.
+38. Window.
+39. Now!
+
+   *(he runs to the streetlight, no words)*
+
+40. Two officers drag him out.
+41. He's wearing your hoodie.
+42. Then another one comes down from your attic.
+43. (third officer) Sir... who else lives here?
+44. There are two beds up there.
+45. And one of them is still warm.
+46. Then your phone buzzes.
+47. They only sent two officers.
+
+   *(silent count: officer 1, officer 2, and a third beside Nick)*
+
+48. So who is standing next to you?
+
+## Open threads for part 2
+- The third officer has no badge, old brown shoes and very pale skin. He is the second man from the attic.
+- Two beds in the attic, one still warm. The man in the hoodie is in the police car.
 
 ## Facts and how sure they are
 An invented story, no real people. Two things are grounded:

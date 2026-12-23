@@ -1,8 +1,8 @@
-# HO01 sound: mastered voices in a dark house, quiet real-world sounds, long silences, no music. python3 ink3d/ho01_audio.py -> build/ho01.mix.wav
-import numpy as np, subprocess, json, sys
-TX = json.load(open('ink3d/ho01.words.json')); LN = {l['id']: l for l in TX['lines']}; END = TX['end'] + .5; SR = 44100; N = int(END * SR); rng = np.random.default_rng(11)
-fx = np.zeros((N, 2)); wet = np.zeros((N, 2)); vo = {k: np.zeros((N, 2)) for k in ('nar_a', 'man', 'cop')}; w = lambda i, k: LN[i]['w'][k][1]; L = lambda i: LN[i]['t']; T = lambda d: np.arange(int(d * SR)) / SR
-raw = lambda p, mx=99.: np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-ac', '2', '-ar', str(SR), '-t', str(mx), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).astype(float)
+# HO01 sound: mastered voices in a dark house, quiet real-world sounds, long silences, an eerie drone under it all, no tunes. python3 ink3d/ho01_audio.py -> build/ho01.mix.wav
+import numpy as np, subprocess, json, sys, os, hashlib
+TX = json.load(open('ink3d/ho01.words.json')); LN = {l['id']: l for l in TX['lines']}; END = TX['end']; SR = 44100; N = int(END * SR); rng = np.random.default_rng(11)
+fx = np.zeros((N, 2)); wet = np.zeros((N, 2)); vo = {k: np.zeros((N, 2)) for k in ('nar_b', 'man', 'cop')}; w = lambda i, k: LN[i]['w'][k][1]; L = lambda i: LN[i]['t']; T = lambda d: np.arange(int(d * SR)) / SR
+raw = lambda p, mx=600.: np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-ac', '2', '-ar', str(SR), '-t', str(mx), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).astype(float)
 def save(a, p): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', p], input=a.astype(np.float32).tobytes(), check=True)
 def put(a, t, pan=0., send=.35, to=None):
     a = a if a.ndim == 2 else np.stack([a, a], 1); i = int(t * SR)
@@ -12,6 +12,7 @@ def put(a, t, pan=0., send=.35, to=None):
     if to is None: wet[i:i + len(a)] += a * send
 def filt(x, lo, hi):
     X = np.fft.rfft(x, axis=0); f = np.fft.rfftfreq(len(x), 1 / SR); H = (1 / (1 + (f / hi) ** 6)) * (1 - 1 / (1 + (f / max(lo, 1)) ** 6)); return np.fft.irfft(X * (H[:, None] if x.ndim == 2 else H), len(x), axis=0)
+def avg(x, n): c = np.cumsum(np.r_[0., x]); i = np.arange(len(x)); a, b = np.maximum(i - n // 2, 0), np.minimum(i + n // 2 + 1, len(x)); return (c[b] - c[a]) / n
 norm = lambda x: x / max(1e-9, np.abs(x).max()); nz = lambda d, ch=1: rng.standard_normal((int(d * SR), 2) if ch == 2 else int(d * SR))
 def fade(x, a, b): n, m = int(a * SR), int(b * SR); x = x.copy(); x[:n] *= np.linspace(0, 1, n) if x.ndim == 1 else np.linspace(0, 1, n)[:, None]; x[-m:] *= np.linspace(1, 0, m) if x.ndim == 1 else np.linspace(1, 0, m)[:, None]; return x
 def reson(x, fs): X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / SR); H = sum(g / (1 + ((f - c) / b) ** 2) for c, b, g in fs); return np.fft.irfft(X * H, len(x))
@@ -39,42 +40,59 @@ def hum(a, b, g=.035): q = T(b - a); put(fade((np.sin(2 * np.pi * 60 * q) + .6 *
 def sub(t, g=.5, d=1.3): q = T(d); put(np.sin(2 * np.pi * np.cumsum(30 + 26 * np.exp(-q * 5)) / SR) * np.exp(-q * 3) * g, t, 0, .15)
 for l in TX['lines']: put(raw(f"audio/ho01/{l['who']}/{l['id']}.wav"), l['t'], to=vo[l['who']])
 
+MK = TX['marks']; E = lambda i: LN[i]['t'] + LN[i]['d']; EN = MK['black']
 # ---- the attic, the bed
-sub(.0, .4); wind(0, 3.9); creak(.45, .8, .16, pan=.15); breath(1.55, .7, .05); swell(w('N01', 10) + .02, .8, .14); cloth(w('N01', 11), .3, .04); breath(w('N01', 12) + .1, .45, .1)
-tick(L('N02') - .1, L('N04') - .1); metal(L('N02'), .02, (980, 1960), 40); cloth(L('N02') + .3, .5, .05); creak(w('N03', 5) + .05, .9, .13, 30, 52, .2); sub(w('N03', 5), .22)
-hum(L('N04') - .1, L('N05') - .1, .05); [cloth(L('N04') + .1 + i * .27, .16, .05) for i in range(3)]; sub(w('N04', 4), .35); breath(w('N04', 4) + .2, .6, .05)
-metal(L('N05') + .05, .05, (2100, 3300, 4700), 18); metal(L('N05') + .35, .03, (2100, 3300, 4700), 18); [creak(w('N05', 3) + i * .55, .45, .07, 26, 44) for i in range(2)]; sub(w('N05', 3), .3)
-# ---- creak
-creak(L('N06') - .47, .62, .42, 34, 78, .1); thud(L('N06') + .32, .3, 46); [step(L('N06') + .4 + i * .06, .02) for i in range(3)]; creak(L('N07') + .45, .8, .18, 28, 50, .1); breath(L('N07') + .55, .8, .06)
-heart(L('N08'), L('N09'), .2, 78); breath(L('N09') + .1, 1.1, .1, .1); breath(L('N09') + 1.15, .5, .06, .1); creak(w('N10', 3), .7, .12, 26, 46); swell(w('N10', 6) - .04, .9, .3)
-[(metal(w('N10', 6) - .06 + i * .42, .06, (180, 361, 720), 9), sub(w('N10', 6) - .04 + i * .42, .3 + .14 * i, .6)) for i in range(3)]; tick(L('N11'), L('N12') - .1, .03)
-breath(w('N11', 1) - .1, .75, .1, 0, 1900); cloth(w('N11', 2) - .05, .6, .07); creak(w('N11', 2) + .3, .35, .06, 50, 80); cloth(w('N11', 3) - .02, .6, .1); creak(w('N11', 3) + .1, .5, .07, 44, 70, -.2); heart(w('N11', 3) + .4, L('N12'), .16, 88)
+sub(.0, .4); wind(0, L('N02'), .05); creak(E('N01') + .02, .5, .2, pan=.15); breath(1.2, .8, .05); swell(w('N01b', 4), .9, .15); cloth(w('N01b', 5), .4, .05); breath(w('N01b', 6) + .35, .6, .1)
+tick(L('N02') - .1, L('N04') - .1); cloth(L('N02') + .5, .6, .05); creak(E('N03b') + .05, .6, .15, 30, 52, .2); sub(w('N03b', 2), .25)
+hum(L('N04') - .1, L('N05') - .1, .05); [cloth(L('N04') + .1 + i * .33, .2, .05) for i in range(3)]; sub(w('N04', 5), .35); breath(w('N04', 5) + .35, .7, .05)
+metal(L('N05') + .05, .05, (2100, 3300, 4700), 18); metal(L('N05') + .5, .03, (2100, 3300, 4700), 18); sub(w('N05', 4), .3); creak(E('N05') + .02, .4, .08, 26, 44)
+# ---- creak, in silence
+k = MK['creak']; creak(k, .72, .5, 30, 72, .1); thud(k + .45, .26, 46); breath(k - .6, .5, .06); creak(E('N07') + .02, .55, .16, 28, 50, .1)
+heart(L('N08'), L('N09'), .2, 70); breath(E('N09') + .02, .5, .1, .1); creak(w('N10', 5), .6, .1, 26, 46); q = L('N10b') - .02; swell(q, .9, .32)
+[(metal(q + o, .06, (180, 361, 720), 9), sub(q + o + .02, .28 + .13 * i, .8)) for i, o in enumerate((0, .55, 1.15))]; [step(q + .1 + i * .55, .1) for i in range(3)]
+cloth(L('N11') - .3, .3, .06); breath(E('N11') + .25, 1.0, .07, .2); creak(E('N11') + .7, .6, .1, 24, 40, .2); heart(E('N11') + 1.3, L('N12'), .24, 84); sub(E('N11') + 1.65, .4)
 # ---- the phone
-heart(L('N12'), w('N12', 4) - .1, .15, 88); cloth(w('N12', 3), .3, .05); breath(w('N12', 4) + .05, .7, .08, -.2); creak(w('N12', 4), .6, .1, 24, 40); [put(norm(filt(nz(.02), 900, 5000)) * np.exp(-T(.02) * 260) * .07, L('N13') + .1 + i * .052, 0, .1) for i in range(12)]; put(fade(filt(nz(.22), 60, 210) * .12, .01, .03), L('N13') + .85, 0, .05)
-siren(L('N14') - .1, L('N15') - .35, .07, 1500); put(fade(norm(filt(nz(1.7, 2), 50, 600)) * (np.sin(np.pi * T(1.7) / 1.7) ** 2)[:, None] * .16, .05, .05), L('N14') - .05, 0, 0)
-k = w('N15', 3) - .25; metal(L('N15') + .05, .06, (640, 1310, 2480), 14); creak(L('N15') + .3, .4, .16, 22, 50); creak(LN['N15']['w'][3][2] - .02, 1.0, .42, 22, 70); thud(k + 1.0, .28, 44); wind(L('N15'), L('M1') + 2.9, .05); breath(L('M1') - .45, .5, .08); breath(L('M1') + .62, .5, .1); swell(L('N16') - .06, 1.0, .22); creak(L('M1') + .62, .45, .07, 26, 44)
+heart(L('N12'), L('N12c') - .1, .15, 84); breath(E('N12c') - .02, .5, .08, -.2); creak(E('N12c') + .02, .4, .08, 24, 40); [put(norm(filt(nz(.02), 900, 5000)) * np.exp(-T(.02) * 260) * .07, L('N13') + .1 + i * .08, 0, .1) for i in range(12)]; put(fade(filt(nz(.22), 60, 210) * .12, .01, .03), L('N13') + 1.27, 0, .05)
+siren(L('N14') - .1, L('N15') - .15, .03, 1500); put(fade(norm(filt(nz(2.0, 2), 50, 600)) * (np.sin(np.pi * T(2.0) / 2.0) ** 2)[:, None] * .07, .05, .05), L('N14') - .05, 0, 0)
+k = w('N15b', 2) - .2; metal(L('N15') + .3, .06, (640, 1310, 2480), 14); creak(L('N15') + .35, .5, .16, 22, 50); creak(E('N15b') + .02, 1.1, .4, 22, 62); thud(E('N15b') + 1.1, .3, 44); wind(L('N15'), E('M1') + .6, .05)
+breath(L('M1') - .75, .6, .1); breath(L('M1') + .62, .45, .08); swell(L('N16') - .06, .9, .22)
 # ---- the choice
-sub(L('N16'), .4); heart(L('N16') + .2, L('N17'), .17, 92); [step(L('N17') + .15 + i * .62, .1, (-1) ** i * .15) for i in range(3)]; creak(w('N17', 5) - .1, .8, .15, 26, 50); breath(w('N17', 6), .6, .1); swell(L('N18') - .04, .7, .24)
-metal(w('N18', 4) + .02, .1, (1240, 2170, 3380), 30); wind(w('N18', 5), L('N19'), .07); [step(L('N19') + .1 + i * .56, .075, -.2) for i in range(4)]; creak(L('N19') + .75, .5, .1, 44, 82, -.2); breath(L('N19') + 1.0, .7, .05, .25); creak(w('N19', 3) + .25, .7, .09, 24, 40, .3); heart(L('N19'), L('N20'), .15, 96)
-metal(w('N20', 0), .16, (1240, 2170, 3380), 24); thud(w('N20', 0), .12, 90, .15); breath(w('N20', 1) + .1, .5, .09)
-k = w('N21', 2) - .1; [metal(k + i * .14, .07 + .02 * i, (860, 1530, 2900), 30, .2) for i in range(5)]; creak(k, .9, .1, 70, 120, -.1); metal(k + 1.12, .12, (720, 1430, 2600), 20); [knock(L('M2') - .46 + i * .16, .5) for i in range(3)]; heart(L('M2') + .3, L('N22'), .16, 100)
-breath(L('N22') + .25, .7, .13); put(fade(filt(nz(.25), 60, 210) * .14, .01, .03), w('N23', 2), 0, .05); swell(L('N24') + .02, .7, .2); sub(L('N24') + .02, .5); heart(L('N24'), L('N25') - .35, .2, 104)
-breath(L('N25') - .2, .6, .1, -.2); creak(w('N25', 1) - .1, .9, .16, 24, 44); sub(w('N25', 1), .55); swell(L('N26') - .1, .7, .32)
-# ---- out
-thud(L('N26') - .05, .22, 88, .2); metal(L('N26'), .05, (520, 1170, 2300), 16); cloth(w('N26', 1), .4, .14); thud(w('N26', 1) + .52, .34, 60); wind(L('N26'), L('N29') - .1, .1); [step(L('N27') + i * .21, .13, (-1) ** i * .15) for i in range(6)]; [breath(L('N27') + .1 + i * .42, .3, .1) for i in range(4)]; siren(L('N27'), L('N28') + 1.4, .045, 800)
-[step(L('N28') + .1 + i * .4, .08, .2 - .2 * (i % 3)) for i in range(4)]; metal(L('N28') + .5, .04, (2600, 3900, 5200), 22); sub(w('N28', 9), .4); [creak(L('N29') + .15 + i * .55, .4, .13, 48, 82) for i in range(3)]; breath(w('N29', 10), .7, .08); wind(L('C1') - .15, L('N30') - .1, .09); sub(w('C1', 4) + .3, .5)
-# ---- the second bed
-wind(L('N30') - .1, L('N32') - .1, .04); creak(w('N30', 3), .7, .1, 26, 46, .2); sub(w('N30', 4), .4); breath(L('N31') + .5, 1.0, .05, .3); swell(L('N32') - .12, .9, .22); tick(L('N32'), w('N32', 6) - .05, .04)
-creak(w('N32', 6) - .45, .62, .34, 34, 78, .1); heart(w('N32', 7), w('N32', 11), .2, 80); metal(w('N32', 10) + .33, .07, (640, 1310, 2480), 14); breath(w('N32', 11) - .1, .4, .1); swell(END - .02, 1.0, .5); sub(w('N32', 12), .5)
+sub(L('N16'), .4); heart(L('N16') + .2, L('N17'), .17, 88); [step(L('N17') + .15 + i * .7, .09, (-1) ** i * .15) for i in range(4)]; creak(E('N17') + .02, .5, .16, 26, 50); swell(L('N18') - .04, .6, .22)
+metal(w('N18', 4) + .02, .08, (1240, 2170, 3380), 30); wind(L('N18b'), L('N19'), .07); [step(L('N19') + .1 + i * .62, .07, -.2) for i in range(4)]; creak(E('N19b') + .03, .5, .14, 30, 62, .3); breath(E('N19b') + .3, .5, .05, .25); heart(L('N19'), L('N20'), .15, 92)
+metal(w('N20', 0) + .02, .14, (1240, 2170, 3380), 24); thud(w('N20', 0) + .02, .12, 90, .15); breath(E('N20'), .6, .1)
+k = w('N21', 2) - .1; [metal(k + i * .17, .06 + .02 * i, (860, 1530, 2900), 30, .2) for i in range(5)]; metal(k + 1.12, .12, (720, 1430, 2600), 20); [knock(L('M2') - 1.11 + i * .16, .55) for i in range(3)]; heart(L('M2') + .1, L('N22'), .16, 96)
+breath(E('N22') - .05, .4, .1); put(fade(filt(nz(.3), 60, 210) * .15, .01, .03), L('N23') - .32, 0, .05); tick(L('N24') - .1, L('N24'), .02); heart(L('N24'), L('N25') - .5, .2, 100)
+breath(L('N25') - .55, .5, .1, -.2); creak(E('N25') - .1, .8, .18, 24, 44); sub(L('N25') - .45, .5); swell(L('N26') - .06, .7, .34)
+# ---- out: no words, only running
+R0 = MK['run']; thud(L('N26') - .05, .22, 88, .2); metal(L('N26'), .05, (520, 1170, 2300), 16); cloth(L('N26b'), .4, .14); thud(R0 - .05, .36, 60); wind(L('N26'), L('N29') - .1, .11); [step(R0 + .12 + i * .23, .2, (-1) ** i * .15) for i in range(8)]; [breath(R0 + .1 + i * .46, .34, .17) for i in range(6)]; siren(R0, L('N28') - .2, .07, 900); siren(L('N28') - .2, L('N28b') + 1.2, .025, 900); heart(R0, L('N28') - .3, .2, 130)
+[step(L('N28') + .1 + i * .45, .08, .2 - .2 * (i % 3)) for i in range(4)]; metal(L('N28') + .5, .04, (2600, 3900, 5200), 22); sub(w('N28b', 3), .4); [creak(L('N29') + .2 + i * .7, .4, .1, 48, 82) for i in range(3)]; creak(E('N29') + .03, .35, .16, 40, 70); breath(E('N29') + .4, .8, .06); wind(L('C1') - .15, L('N30') - .1, .09); sub(E('C1') + .05, .5)
+# ---- the second bed, the third officer
+wind(L('N30') - .1, L('N32') - .1, .04); creak(E('N30') - .05, .4, .12, 26, 46, .2); sub(w('N30', 3), .4); breath(E('N31') + .02, .8, .07, .3)
+wind(L('N32') - .1, EN, .06); [put(fade(np.sign(np.sin(2 * np.pi * 172 * T(.32))) * .05 + filt(nz(.32), 60, 260) * .14, .02, .04), w('N32', 3) - .02 + i * .5, .1, .05) for i in range(2)]; swell(w('N33', 3), .8, .2); sub(w('N33', 3) + .05, .5)
+[sub(E('N33') + o, g, .9) for o, g in ((.45, .35), (.9, .4), (2.0, .75))]; heart(E('N33') + .3, L('N34') - .1, .2, 76); swell(E('N33') + 2.0, .9, .3); breath(E('N33') + 2.1, .5, .1, .3); breath(E('N34') + .05, .9, .12, .35); swell(EN, 1.05, .62); creak(E('N34') + .1, .8, .1, 24, 44, .3); fx[int(EN * SR):] = 0; wet[int(EN * SR):] = 0; sub(EN + .35, .6, 1.6); sub(EN + 1.1, .4, 1.0)
+
+# ---- the bed of sound: one recorded drone, levelled, looped and stretched, a thin high layer an octave up; it breathes up in the silences and climbs with the story
+def bed():
+    d = raw('audio/ho01/raw/drone.mp3'); e = np.sqrt(avg((d ** 2).mean(1), 2 * SR)) + 1e-4; d = d * (np.clip(.12 / e, .3, 6))[:, None]; f = int(3 * SR); win = np.ones(len(d)); win[:f] = np.sin(np.linspace(0, np.pi / 2, f)); win[-f:] = np.cos(np.linspace(0, np.pi / 2, f)); d *= win[:, None]
+    out = np.zeros((N, 2)); hi = np.zeros((N, 2)); at = lambda r: np.stack([np.interp(np.arange(0, len(d), r), np.arange(len(d)), d[:, c]) for c in (0, 1)], 1); h = filt(at(2.0), 300, 3800)
+    for tgt, x, i0 in ((out, d, -4), (hi, h, -2)):
+        i = i0 * SR
+        while i < N: a, b = max(i, 0), min(i + len(x), N); tgt[a:b] += x[a - i:b - i]; i += len(x) - (f if x is d else f // 2)
+    q = np.arange(N) / SR; pts = [(0, .8), (5, .6), (MK['creak'] - 1.2, .55), (MK['creak'] - .5, .12), (MK['creak'] + .8, .3), (L('N10b'), .9), (L('N12'), .55), (L('N15'), .8), (L('M1') - .6, .35), (L('N16'), .8), (L('N20'), .95), (L('N21') + 1.4, .3), (L('N22'), .3), (L('N23'), .5), (L('N25') - .7, 1.0), (L('N25'), .45), (E('N25'), .45), (MK['run'], 1.35), (L('N28'), .9), (L('N30'), .55), (L('N32'), .75), (L('N33') + 1.5, .9), (L('N34') - .5, .9), (L('N34'), .4), (E('N34'), .4), (EN - .02, 1.7), (EN, 0), (EN + .3, .0), (EN + .6, .5), (END, 0)]
+    g = np.interp(q, [p[0] for p in pts], [p[1] for p in pts]); hg = np.interp(q, [0, L('N10'), L('N10b'), L('N12'), L('N15'), L('N20'), L('N25'), MK['run'], L('N28'), L('N33'), L('N34'), EN], [.1, .25, .6, .2, .35, .6, .8, .9, .3, .5, .7, 1.6]); return (out / .12 * .1 * g[:, None] + hi / .12 * .1 * (g * hg)[:, None])
 
 # ---- voices: each mastered, then placed (close / in the room above / behind the door)
 ir = lambda d, k, hi: filt(nz(d, 2) * np.exp(-T(d) * k)[:, None], 180, hi)
 def room(x, h, g): n = len(x) + len(h); y = np.fft.irfft(np.fft.rfft(x, n, axis=0) * np.fft.rfft(h / np.sqrt((h ** 2).sum()) * 1.4, n, axis=0), n, axis=0)[:N]; return y * g
-def master(k): save(vo[k], f'build/ho01.{k}.0.wav'); subprocess.run([sys.executable, 'tools/voice_master.py', f'build/ho01.{k}.0.wav', f'build/ho01.{k}.wav'], check=True); a = raw(f'build/ho01.{k}.wav')[:N]; return np.pad(a, ((0, N - len(a)), (0, 0)))
-nar, man, cop = master('nar_a'), master('man'), master('cop'); small, big = ir(.5, 11, 3600), ir(1.6, 3.4, 2800)
-split = int((L('M2') - .4) * SR); up, dr = man.copy(), man.copy(); up[split:] = 0; dr[:split] = 0
+def master(k):      # only the stretch that holds speech goes through the chain
+    on = np.where(np.abs(vo[k]).max(1) > 1e-4)[0]; a, b = max(0, on[0] - SR // 2), min(N, on[-1] + SR // 2); f0, tag = f'build/ho01.{k}.wav', f'build/ho01.{k}.tag'; h = hashlib.md5(vo[k][a:b].tobytes()).hexdigest()
+    if not (os.path.exists(f0) and os.path.exists(tag) and open(tag).read() == h): save(vo[k][a:b], f'build/ho01.{k}.0.wav'); subprocess.run([sys.executable, 'tools/voice_master.py', f'build/ho01.{k}.0.wav', f0], check=True); open(tag, 'w').write(h)
+    x = raw(f'build/ho01.{k}.wav')[:b - a]; out = np.zeros((N, 2)); out[a:a + len(x)] = x; return out
+from concurrent.futures import ThreadPoolExecutor
+nar, man, cop = ThreadPoolExecutor(3).map(master, ('nar_b', 'man', 'cop')); small, big = ir(.5, 11, 3600), ir(1.6, 3.4, 2800)
+split = int((L('M2') - .4) * SR); BED = bed(); BED = BED * .85 + filt(BED, 170, 5000) * 1.5; up, dr = man.copy(), man.copy(); up[split:] = 0; dr[:split] = 0
 voice = nar + room(nar, small, .11) + up * 1.05 + room(up, big, .42) + filt(dr, 90, 1500) * 1.05 + room(dr, small, .22) + cop * .92 + room(cop, small, .1)
 q = np.arange(N) / SR; air = norm(filt(nz(END, 2)[:N], 40, 380)); air = np.pad(air, ((0, N - len(air)), (0, 0))) * (.7 + .3 * np.sin(q * .5))[:, None] * .03
-effects = fx + room(wet, big, .5); talk = np.convolve(np.abs(voice[:, 0]) > .02, np.ones(4410) / 4410, 'same'); effects *= (1 - .45 * np.clip(talk * 2, 0, 1))[:, None]; FX = .85
-save(effects * FX + air, 'build/ho01.fx.wav'); save(voice, 'build/ho01.vo.wav'); save(np.tanh(voice * 1.02 + effects * FX + air), 'build/ho01.pre.wav')
+effects = fx + room(wet, big, .5); talk = avg(np.abs(voice[:, 0]) > .02, 4410); effects *= (1 - .68 * np.clip(talk * 2.2, 0, 1))[:, None]; FX, BG = .85, .85
+lvl = avg(np.abs(voice).mean(1), 13230); BED *= (1 - .58 * np.clip(lvl / .02, 0, 1))[:, None]; air = air + BED * BG; save(BED * BG, 'build/ho01.bed.wav'); save(effects * FX + air, 'build/ho01.fx.wav'); save(voice, 'build/ho01.vo.wav'); save(np.tanh(voice * 1.02 + effects * FX + air), 'build/ho01.pre.wav')
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'build/ho01.pre.wav', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '44100', 'build/ho01.mix.wav'], check=True); print('mix', round(END, 2), 's; effects peak', round(np.abs(effects).max(), 2))
