@@ -91,6 +91,7 @@ export function arm(c, B, s, a, k) {
 
 export const HEAD = [[-101, -8], [-92, -56], [-54, -92], [2, -101], [58, -91], [95, -52], [103, -4], [91, 48], [52, 84], [0, 95], [-54, 84], [-92, 46]];
 export function head(c, skin, F, f, o = {}) {
+  globalThis.HEADS?.push(c.getTransform());
   card(c, shape(HEAD), skin, { lw: 7, edge: 1.15, band: 13, detail: o.under, over: d => { const T = (f.turn || 0) * 40; for (const s of [-1, 1]) glow(d, T + s * 63, 40, 27, `rgba(${F.blush || '244,92,92'},.62)`, .7); } });
   if (o.beard) o.beard(c); face(c, f, F); if (o.over) o.over(c);
 }

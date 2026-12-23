@@ -1,6 +1,6 @@
 ---
 title: "OP14: A BAD DRAWING RUINED HIS LIFE?!"
-date: 2026-12-10
+date: 2026-12-23
 tags: [video, op, in-progress]
 aliases: ["A BAD DRAWING RUINED HIS LIFE?!"]
 ---

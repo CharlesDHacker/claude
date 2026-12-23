@@ -16,7 +16,7 @@ New from scratch, 2026-12-23. Flat 2D drawing (canvas), no 3D and none of the ol
 - Side views (walking) are not built yet.
 
 ## Making an episode
-`timeline.py` (voice clips to one clock) → page like `jp23.html` built on `stage.js` → `board.js` (contact sheet, two frames per shot, or given times) → `film.js` (frames; optional first and last frame) → `mix.py` (voice + effects list, -14 LUFS). Side views: `side(c, who, {ph, run})` in `jp23cast.js`; `ph` = distance / (stride) * 2π.
+`timeline.py` (voice clips to one clock) → page like `jp23.html` built on `stage.js` → `capfix.js` (picks a height for every caption: above TikTok's own text, never over other words or faces) → `board.js` (contact sheet, two frames per shot, or given times) → `film.js` (frames; optional first and last frame) → `mix.py` (voice + effects list, -14 LUFS). Side views: `side(c, who, {ph, run})` in `jp23cast.js`; `ph` = distance / (stride) * 2π.
 
 ## Checks and finish (every episode)
 

@@ -1,6 +1,6 @@
 ---
 title: "JP25: THIS TEAPOT IS ALIVE?!"
-date: 2026-12-10
+date: 2026-12-23
 tags: [video, jp, in-progress]
 aliases: ["THIS TEAPOT IS ALIVE?!"]
 ---

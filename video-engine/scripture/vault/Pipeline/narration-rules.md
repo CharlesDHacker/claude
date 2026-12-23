@@ -17,5 +17,6 @@ Measured from the reference creator's One Piece shorts (full study: `docs/narrat
 - **A turn phrase at the twist**: "Then the twist:".
 - **Two-line callback ending** that flips the hook, then "Follow for more anime, explained."
 - **Captions**: 2-5 words per chunk; `{y:}` yellow, `{r:}` red, `{o:}` orange highlight markup.
+- **Caption place** (user, 2026-12-23): raised to sit at the waist, bottom edge above y 1436 so TikTok's own text never covers it, at most 800 px wide, never over other words or a face. Cut-out pages: `node cutout/capfix.js <page>` measures and sets it.
 
 Related: [voices and credits](voices-and-credits.md), [feedback and decisions](../Log/feedback-and-decisions.md)

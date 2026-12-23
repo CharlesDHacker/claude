@@ -7,6 +7,11 @@ big people, sleeves as their own cloth. Mio and Kon live in `cutout/hosts.js`, a
 scene in `cutout/talk.html` (approved too: "Fucking AMAZING"; match its acting, camera and captions), render with `node cutout/film.js <page> <dir>`. The older notes on image-model parts sheets and 3D
 paper figures are history; the motion, pacing, sound and horror rules still apply.
 
+**Captions (user, 2026-12-23: "raise it so it sits comfortably and not be infront of text make sure of it").** Bottom edge above y 1436
+(TikTok covers the last 484 px), at most 800 px wide, one steady height (baseline 1400), never over other words or a face, and only one
+caption at a time. After `timeline.py` and the final shots run `node cutout/capfix.js <page>`: it measures every caption, saves the
+heights and lists what still touches. Move the sign or tag until it lists no WORDS, then render.
+
 ## Our style (from 2026-12-14, overrides the character-drawing parts of rules 12-13 below)
 Read `docs/style-guide.md` first. In short: an image model draws each character as a parts sheet on green (head, arms with
 hands, body, props) plus a face sheet (blink, talk, smirk, shout) in Kael's construction (big wide head straight on the
