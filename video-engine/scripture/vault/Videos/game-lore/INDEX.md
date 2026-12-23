@@ -12,6 +12,7 @@ The Lorekeeper explains the lore of a game character.
 |---|---|---|---|
 | [ut01-undyne](ut01-undyne.md) | TOO STUBBORN TO DIE?! | in-progress |  |
 | [ut02-lazy](ut02-lazy.md) | THE LAZIEST BOSS IS THE HARDEST?! | published | 67 s |
+| [ut03-puff](ut03-puff.md) | HE BEAT THE UNDERWORLD OVER CAKE?! | in-progress |  |
 
 Read an episode note for its script, cast, sets, files and production notes.
 

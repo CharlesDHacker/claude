@@ -34,6 +34,7 @@ Mio and Kon the fox explain a Japanese legend.
 | [jp22-momotaro](jp22-momotaro.md) | MOMOTARO WASN'T BORN FROM A PEACH?! | in-progress |  |
 | [jp23-issun](jp23-issun.md) | JAPAN'S TINIEST HERO WAS A LIAR?! | published | 83 s |
 | [jp24-kachikachi](jp24-kachikachi.md) | JAPAN'S CUTEST BUNNY IS A SAVAGE?! | published | 78 s |
+| [jp25-teapot](jp25-teapot.md) | THIS TEAPOT IS ALIVE?! | in-progress |  |
 
 Read an episode note for its script, cast, sets, files and production notes.
 

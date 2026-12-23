@@ -1,0 +1,120 @@
+{
+ "title": "HE BEAT THE UNDERWORLD OVER CAKE?!",
+ "subtitle": "A pink ball, a missing dessert, and the wrong chest",
+ "source": "The pink hero's fan wiki, checked 2026-12-23 through search results (his page, the 2006 game about the mouse thieves, the cake's page, the dark star's page). He is 20 cm tall, 8 inches in English material. His strawberry shortcake vanishes as he is about to eat it; he blames the king and beats him, who is innocent; he meets a band of mouse thieves and believes the cake is in their treasure chest; the masked swordsman takes the chest to keep it shut, and is beaten too; the thieves' leader opens it and out comes the ruler of the underworld, sealed inside; the hero chases it through space and defeats it, returns home without cake, and the thieves later send him an identical one as an apology.",
+ "voices": {
+  "nar": {
+   "name": "Clancy",
+   "voice_id": "FLpz0UhC9a7CIfUSBo6S"
+  }
+ },
+ "takes": {
+  "nar": "nar_a"
+ },
+ "tail": 1.2,
+ "lines": [
+  {
+   "id": "N01",
+   "who": "nar",
+   "say": "[excited] Kirby is eight inches tall, and he once destroyed the ruler of the underworld, over a slice of cake.",
+   "pre": -0.1,
+   "capw": {
+    "0": "This pink ball"
+   }
+  },
+  {
+   "id": "N02",
+   "who": "nar",
+   "say": "His whole life is eating and napping. That's it. That's the hero.",
+   "pre": 0.25
+  },
+  {
+   "id": "N03",
+   "who": "nar",
+   "say": "So one day he's about to eat a strawberry shortcake. Mouth open. And it vanishes.",
+   "pre": 0.25
+  },
+  {
+   "id": "N04",
+   "who": "nar",
+   "say": "Does he look for clues? No. He walks straight into King Dedede's castle, and beats up the king.",
+   "pre": 0.25,
+   "capw": {
+    "10": "the",
+    "11": "king's"
+   }
+  },
+  {
+   "id": "N05",
+   "who": "nar",
+   "say": "The king didn't do it. [laughs] Wrong guy. Moving on!",
+   "pre": 0.25
+  },
+  {
+   "id": "N06",
+   "who": "nar",
+   "say": "Then he runs into a gang of mice, and they're carrying a treasure chest.",
+   "pre": 0.25
+  },
+  {
+   "id": "N07",
+   "who": "nar",
+   "say": "And Kirby decides his cake is in there. Nobody told him that. He just decided.",
+   "pre": 0.25,
+   "capw": {
+    "1": "the ball"
+   }
+  },
+  {
+   "id": "N08",
+   "who": "nar",
+   "say": "So he hunts that chest across the entire planet, and flattens the mouse boss.",
+   "pre": 0.25
+  },
+  {
+   "id": "N09",
+   "who": "nar",
+   "say": "But then a masked swordsman grabs it, because he knows what's really inside. So Kirby beats him up too.",
+   "pre": 0.25,
+   "capw": {
+    "14": "the ball"
+   }
+  },
+  {
+   "id": "N10",
+   "who": "nar",
+   "say": "And finally, the chest opens. [whispers] It's not cake.",
+   "pre": 0.25
+  },
+  {
+   "id": "N11",
+   "who": "nar",
+   "say": "It's the ruler of the underworld. Ancient. Evil. Locked away, and free at last! And he's looking at a very hungry ball.",
+   "pre": 0.25
+  },
+  {
+   "id": "N12",
+   "who": "nar",
+   "say": "Kirby chases him into space, and blows him up.",
+   "pre": 0.25,
+   "capw": {
+    "0": "The ball"
+   }
+  },
+  {
+   "id": "N13",
+   "who": "nar",
+   "say": "Then he goes home and he's sad, because there was no cake.",
+   "pre": 0.25
+  },
+  {
+   "id": "N14",
+   "who": "nar",
+   "say": "So the mice felt bad, and sent him a new one. If you ever see Kirby eating, let him finish. The underworld didn't.",
+   "pre": 0.25,
+   "capw": {
+    "15": "the ball"
+   }
+  }
+ ]
+}

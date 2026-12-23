@@ -618,3 +618,10 @@ User's verdict on OP13: "The quality of our videos is fucking amazing bro keep i
 First four ideas (the pirate who can't die and others): "Hmm no". Second, goofier batch: "Sure lets do the first", the laziest boss. Made without stopping: script, voice, video. Looks follow the fan wiki's official art, in the cut-out look.
 
 Finished and delivered (`videos/ut02-lazy-tiktok.mp4`, 66.6 s, 20 MB, -14.0 LUFS). Notes: [UT02](../Videos/game-lore/ut02-lazy.md). Waiting for the user's reaction.
+
+## 2026-12-23: three pages, three videos a day
+
+- User: "Im thinking we do 3 videos for 3 new tiktok pages", then "one for mio and kon another for yknow and then one for this. 3 videos a day". Pages: Mio and Kon, the pirate series (my reading of "yknow", not corrected), game bosses.
+- The always-lost swordsman was turned down as not niche enough ("something more niche"). Replaced by the stranger with the bad wanted poster; the user said "Yeah thats good".
+- Scripts written, not voiced: [JP25](../Videos/japan-myths/jp25-teapot.md), [OP14](../Videos/one-piece/op14-poster.md), [UT03](../Videos/game-lore/ut03-puff.md). About 3,630 credits for all three.
+- Waiting on voice credits. Accounts seen so far, all free, 10,000 a month: A (used until December 17, 431 left) resets January 9, 2027 at 15:19 UTC; B (December 18 to 22, 12 left) January 15 at 13:58 UTC; C (since December 22, 547 left) January 22 at 03:13 UTC.

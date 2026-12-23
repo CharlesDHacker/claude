@@ -52,4 +52,4 @@ Second full episode in the cut-out look. Page `cutout/jp24.html` (45 shots), cas
 - A pattern that scrolls needs its big trees drawn at both ends of the strip, or they are cut in half at the seam.
 - Someone sitting in a boat: clip the figure at the hull line, or the legs show under the boat.
 
-Related: [series index](INDEX.md), [previous: jp23-issun](jp23-issun.md), [pipeline](../../Pipeline/pipeline-overview.md)
+Related: [series index](INDEX.md), [previous: jp23-issun](jp23-issun.md), [next: jp25-teapot](jp25-teapot.md), [pipeline](../../Pipeline/pipeline-overview.md)

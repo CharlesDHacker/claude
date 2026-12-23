@@ -44,4 +44,4 @@ First of this series in the cut-out look. Page `cutout/op13.html` (40 shots), ca
 - Wide tags near the edge get cut off during a camera shake: keep them under about 900 px wide.
 - A fight cloud needs the fighters in the picture; the cloud alone read as an empty blob.
 
-Related: [series index](INDEX.md), [previous: op12-rubber](op12-rubber.md), [pipeline](../../Pipeline/pipeline-overview.md)
+Related: [series index](INDEX.md), [previous: op12-rubber](op12-rubber.md), [next: op14-poster](op14-poster.md), [pipeline](../../Pipeline/pipeline-overview.md)

@@ -46,4 +46,4 @@ First game video in the cut-out look, narrator only. Page `cutout/ut02.html` (33
 - The big joke is the hard cut from the special attack to nothing: no transition, no movement, one cricket.
 - Real names are only in the voice (`capw` swaps the caption words).
 
-Related: [series index](INDEX.md), [previous: ut01-undyne](ut01-undyne.md), [pipeline](../../Pipeline/pipeline-overview.md)
+Related: [series index](INDEX.md), [previous: ut01-undyne](ut01-undyne.md), [next: ut03-puff](ut03-puff.md), [pipeline](../../Pipeline/pipeline-overview.md)
