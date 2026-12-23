@@ -616,3 +616,5 @@ User's verdict on OP13: "The quality of our videos is fucking amazing bro keep i
 
 ## 2026-12-23: UT02, the laziest boss
 First four ideas (the pirate who can't die and others): "Hmm no". Second, goofier batch: "Sure lets do the first", the laziest boss. Made without stopping: script, voice, video. Looks follow the fan wiki's official art, in the cut-out look.
+
+Finished and delivered (`videos/ut02-lazy-tiktok.mp4`, 66.6 s, 20 MB, -14.0 LUFS). Notes: [UT02](../Videos/game-lore/ut02-lazy.md). Waiting for the user's reaction.

@@ -1,7 +1,7 @@
 ---
 title: "UT02: THE LAZIEST BOSS IS THE HARDEST?!"
-date: 2026-12-10
-tags: [video, ut, in-progress]
+date: 2026-12-23
+tags: [video, ut, published]
 aliases: ["THE LAZIEST BOSS IS THE HARDEST?!"]
 ---
 
@@ -12,10 +12,10 @@ aliases: ["THE LAZIEST BOSS IS THE HARDEST?!"]
 | | |
 |---|---|
 | Series | Game Lore |
-| Status | in-progress |
+| Status | published |
 | Source | The pixel role-playing game's fan wiki, checked 2026-12-23 (the lazy skeleton's page, his battle page, his brother's page). Listed as the easiest enemy: 1 health, 1 attack, 1 defense. Naps at his posts; his brother tells him he gets lazier every day. Final boss only on the route where the player has wiped out everybody. Unlike the other fights he attacks first, with his strongest attack. He dodges every swing (more than twenty). His hits take 1 health per frame. Halfway he offers mercy; accepting it kills you. When you come back he counts how often you died. His special attack is doing nothing: he never ends his turn, until he falls asleep. The player pushes the box to the FIGHT button, he dodges that swing too, and the next one ends it in a single hit. |
 | Voices | nar (Clancy) |
-| Video | not rendered yet |
+| Video | `videos/ut02-lazy-tiktok.mp4` (66.6 s, 20 MB) |
 | Script | `episodes/ut02-lazy.lines.json` |
 
 ## Script (14 lines, 200 words)
