@@ -29,7 +29,7 @@ const spoon = p => min(cone(p, [-.012, -.075, -.05], [-.012, -.075, .09], .0062,
 // what he wears where; the timer, goggles, white lock and plaster never change, and something is always mustard
 export const FITS = {
   tomb: { top: 0x1c8c88, pants: 0x4d4038, rope: 1, scarf: 1, gear: 1, boots: 0x8a4a22, sky: ['#7a4a20', '#f0b45a', '#c9995a'] },
-  alcatraz: { top: 0x7295ba, pants: 0x50555f, scarf: 1, belt: 0x2a2422, shoe: 0x1d1a1e, num: '5959', spoon: 1, sky: ['#101a3c', '#5a78a8', '#5b6478'] },
+  alcatraz: { top: 0x4f9ae8, pants: 0x34457e, scarf: 1, belt: 0x2a2422, shoe: 0x1d1a1e, num: '5959', spoon: 1, sky: ['#101a3c', '#5a78a8', '#5b6478'] },
   titanic: { top: 0x232a44, pants: 0x1d2238, paint: 'suit', vest: 1, bow: 1, shoe: 0x17151c, sky: ['#060d24', '#2c6a80', '#6b4a32'] },
   pompeii: { top: 0xf1e6cc, pants: 0xffffff, tunic: 1, sky: ['#3a1014', '#ff7a2a', '#8a6458'] },
   avalanche: { top: 0xd9402a, pants: 0x2b3350, parka: 1, boots: 0x2f3038, hand: 0xf4b223, sky: ['#6fa8dc', '#eef7ff', '#e6f0fa'] } };

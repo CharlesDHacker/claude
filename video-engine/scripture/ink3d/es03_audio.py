@@ -1,6 +1,6 @@
-# ES03 sound: narration + effects on the word + music bed. python3 ink3d/es03_audio.py -> build/es03.mix.wav
+# ES03 sound: mastered narration + effects on the word, no music. python3 ink3d/es03_audio.py -> build/es03.mix.wav
 import numpy as np, subprocess, json, sys
-TX=json.load(open('ink3d/es03.words.json')); END=TX['end']+1.35; SR=44100; N=int(END*SR); rng=np.random.default_rng(7); fx=np.zeros((N,2)); vo=np.zeros((N,2)); w=lambda l,i: TX['lines'][l-1]['w'][i][1]; L=lambda l: TX['lines'][l-1]['t']
+TX=json.load(open('ink3d/es03.words.json')); END=TX['end']+1.35; SR=44100; FX=.62; N=int(END*SR); rng=np.random.default_rng(7); fx=np.zeros((N,2)); vo=np.zeros((N,2)); w=lambda l,i: TX['lines'][l-1]['w'][i][1]; L=lambda l: TX['lines'][l-1]['t']
 raw=lambda p,mx=9.: np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'-ac','2','-ar',str(SR),'-t',str(mx),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).reshape(-1,2).astype(float)
 def load(n,g,mx=3.):
     a=raw(f'audio/sfx4/{n}.wav',mx); f=min(len(a),int(.03*SR)); a[-f:]*=np.linspace(1,0,f)[:,None]; return a/max(1e-6,np.abs(a).max())*g
@@ -34,13 +34,7 @@ def clang(t,g=.6):          # cell door: iron ring plus a heavy thud
     q=np.arange(int(1.1*SR))/SR; x=sum(a*np.sin(2*np.pi*f*q)*np.exp(-q*k) for f,k,a in [(311,3.4,1),(467,4.2,.8),(743,5.5,.6),(1187,8,.45),(1913,12,.3)]); x=x/np.abs(x).max()*g*.5; put(np.stack([x,x],1),t); put(load('impact_deep',g*.9),t); put(load('bonk_metal',g*.5,.7),t)
 def buzz(a,b,g=.16):        # small motor under load
     q=np.arange(int((b-a)*SR))/SR; f=172+16*np.sin(q*9)+9*np.sin(q*31); p=2*np.pi*np.cumsum(f)/SR; x=np.sign(np.sin(p))*.5+np.sin(p*2.01)*.4+.35*lp(noise(b-a),3000)[:len(q),0]; e=np.minimum(1,np.minimum(q*12,(q[-1]-q)*14)); x=lp(np.stack([x,x],1),2400); put(norm(x)*(e*g)[:,None],a)
-def reeds(a,b,g=.15):       # our own little waltz on squeezebox reeds, bellows breathing in and out
-    N8=[(72,1),(76,1),(79,1),(77,1),(74,1),(71,1),(72,2),(67,1),(69,1),(72,1),(76,1),(74,1),(71,1),(67,1),(72,3)]; t=a; k=0; s=.17
-    while t<b-.05:
-        n,l=N8[k%len(N8)]; d=min(l*s,b-t); q=np.arange(int(d*SR))/SR; x=0
-        for m,am in ((n,1),(n-12,.45),(n-(8 if n%12 in(4,11) else 5),.35)):
-            for det in (.996,1.005): f=440*2**((m-69)/12)*det; x=x+am*sum(np.sin(2*np.pi*f*h*q)/h for h in range(1,8))
-        e=np.minimum(1,np.minimum(q*45,(d-q)*30))*(.8+.2*np.sin(2*np.pi*(t-a+q)*1.02)); x=x/6*e*g; put(np.stack([x,x],1),t); t+=d; k+=1
+squeeze=lambda a,b,g=.2: [put(load(('squeezebox_out','squeezebox_in')[k%2],g,.55),a+k*.49) for k in range(int((b-a)/.49))]   # real reed samples, one honk per pull of the bellows
 def water(a,b,g=.12): x=noise(b-a); q=np.arange(len(x))/SR; y=norm(lp(x,1300)-lp(x,220))*(.45+.55*np.sin(q*2.6)**2)[:,None]*g; f=int(.2*SR); y[:f]*=np.linspace(0,1,f)[:,None]; y[-f:]*=np.linspace(1,0,f)[:,None]; put(y,a)
 def splash(t,g=.2,d=.3): x=noise(d); q=np.arange(len(x))/SR; put(norm(lp(x,2600)-lp(x,300))*(np.minimum(1,q*60)*np.exp(-q*11))[:,None]*g,t)
 def rows(a,b,g=.17): [splash(a+i*.77,g) for i in range(int((b-a)/.77)+1)]
@@ -53,7 +47,7 @@ whip(L(2)-.05); [scrape(w(2,1)+.1+i*.21,.2) for i in range(int((w(2,6)-w(2,1)-.1
 put(load('swish',.25,.4),w(2,10)-.05); [chink(w(2,12)-.1+i*.08,.12) for i in range(3)]; put(load('slidewhistle_risefall',.05,.6),w(2,12)+.25)
 # L03
 whip(L(3)-.05); put(load('wahwah_horn',.08,.6),w(3,1)+.1); k=w(3,4)-.08; put(load('rubber_stretch',.16,.5),k-.4); put(load('burst',.24,.5),k); buzz(k+.1,w(3,7)-.05,.10); buzz(w(3,7)-.05,w(3,11)-.05,.085); grind(w(3,7),w(3,11)-w(3,7)-.1,.07)
-put(load('swish',.25,.4),w(3,11)-.05); reeds(w(3,11),L(4)-.1,.15); buzz(w(3,17)-.05,L(4)-.1,.045); steps(w(3,17)-.05,w(3,17)+.25,.2,.2)
+put(load('swish',.25,.4),w(3,11)-.05); squeeze(w(3,11)+.05,L(4)-.1,.2); buzz(w(3,17)-.05,L(4)-.1,.045); steps(w(3,17)-.05,w(3,17)+.25,.2,.2)
 # L04
 whip(L(4)-.05); [put(step(.3),L(4)+i*.4,.4-.2*i) for i in range(4)]; ping(w(4,3),.05,900); put(load('pop',.2,.4),w(4,9)); [put(load('squeak_wood',.05,.3),w(4,10)+.1)]; d=w(4,10)-.2; put(load('zip_away',.1,.4),d)
 put(load('swish',.25,.4),w(4,11)-.1); put(load('poof',.28,.5),w(4,11)-.03); put(load('pop_bubble',.3,.4),w(4,12)-.03); [scrape(w(4,12)+.08+i*.12,.07,.09) for i in range(3)]; put(load('boing_spring',.14,.7),w(4,14)); pop(w(4,14)+.02,.3)
@@ -77,10 +71,8 @@ whip(L(11)-.05); steps(L(11),L(11)+.5,.12,.2); put(load('squeak_pop',.18,.5),w(1
 # L12
 put(load('harp_gliss',.1,1.),L(12)-.05); water(L(12),END,.06); put(load('crowd_cheer',.09,1.2),w(12,5)); ping(w(12,5),.14,1568); ping(w(12,5)+.09,.14,2093); hit=w(12,6)+.12; put(load('impact_deep',.55),hit); put(load('record_scratch',.2,.6),hit-.02); put(load('drum_big',.3),hit+.05); steps(hit+.15,hit+.75,.15,.12); put(load('rimshot',.22,1.2),w(12,11)+.4); clang(TX['end']+.75,.6)
 def save(a,p): subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-',p],input=a.astype(np.float32).tobytes(),check=True)
-save(vo,'build/es03.vo.wav'); mu=raw('build/es03.music0.wav',99)[:N]; m=np.zeros((N,2)); m[:len(mu)]=mu
-q=np.arange(N)/SR; g=np.interp(q,[0,w(3,11)-.1,w(3,11),L(4)-.1,L(4),hit-.06,hit,hit+.7,hit+.9,END-.25,END],[1,1,.12,.12,1,1,0,0,.8,.8,0]); save(m*g[:,None],'build/es03.music.wav')
-if TX.get('standin'): bed=m*g[:,None]*.2+vo
-else: subprocess.run([sys.executable,'tools/musicbed.py','build/es03.vo.wav','build/es03.music.wav','build/es03.bed.wav','9'],check=True); bed=raw('build/es03.bed.wav',99)[:N]
-talk=np.convolve(np.abs(vo[:,0])>.02,np.ones(4410)/4410,'same'); duck=1-.6*np.clip(talk*2,0,1); fx*=duck[:,None]; mix=np.tanh((bed+fx*.62)*1.02); save(mix,'build/es03.pre.wav'); save(fx*.62,'build/es03.fx.wav')
+save(vo,'build/es03.vo0.wav'); subprocess.run([sys.executable,'tools/voice_master.py','build/es03.vo0.wav','build/es03.vo.wav'],check=True); v=raw('build/es03.vo.wav',99)[:N]; vo=np.zeros((N,2)); vo[:len(v)]=v
+q=np.arange(N)/SR; air=noise(END)[:N]; air=np.pad(air,((0,N-len(air)),(0,0))); air=norm(lp(air,520)-lp(air,90))*(.75+.25*np.sin(q*.9))[:,None]*.022   # room air under everything, so gaps never drop to dead silence
+talk=np.convolve(np.abs(vo[:,0])>.02,np.ones(4410)/4410,'same'); duck=1-.6*np.clip(talk*2,0,1); fx*=duck[:,None]; mix=np.tanh(vo*1.02+fx*FX+air); save(mix,'build/es03.pre.wav'); save(fx*FX,'build/es03.fx.wav')
 subprocess.run(['ffmpeg','-v','error','-y','-i','build/es03.pre.wav','-af','loudnorm=I=-14:TP=-1.5:LRA=11','-ar','44100','build/es03.mix.wav'],check=True)
 print('mix',round(END,2),'s; effects peak',round(np.abs(fx).max(),2),'clipped',int((np.abs(fx)>1.5).sum()))
