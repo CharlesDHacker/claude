@@ -554,3 +554,11 @@ The recording service refused the narration run twice with a server error (code 
 
 ## 2026-12-23: ES03 Alcatraz finished
 Delivered the TikTok copy only (`videos/es03-alcatraz-tiktok.mp4`, 62.3 s, 19 MB, -14.1 LUFS, no black or frozen stretches). Voice sits above the effects on every word by measurement; nobody has listened to it yet.
+
+## 2026-12-23: no home-made music, better voice, brighter picture
+"Our music sucks ngl dont use improve the quality of the voice as well as visuals. Our video looks very dull". Rules for every video from now on:
+- No music of our own. The synth accordion went too; the buddy's accordion is now short honks from real reed samples (`audio/sfx4/squeezebox_*.wav`, MIT licensed harmonium samples).
+- Every narration take goes through `tools/voice_master.py`.
+- ink3d pages use the second look (`inker(..., 1)`): lifted shadows, glow, soft far background, coloured edge light, halftone corners, a comic burst on punch words, small zoom punches on key words, and a colour script per mood.
+Why it looked dull: grey-green walls, greyish clothes, faces in the shadow step, one weak light, a heavy dark vignette and empty backgrounds.
+Bug found on the way: a switched-off crumble effect (`stream(-9)`) left its stones frozen in mid-air. Fixed.

@@ -13,7 +13,7 @@ tags: [pipeline, checklist]
 5. **Build the cast and sets**: paper specs in `art/op<name>.js`, sets in `p3d/<name>sets.js`, props in `p3d/props3d.js`. See [engine](engine-p3d.md).
 6. **Write the shot generator** `episodes/gen/gen<a>.py` following the [motion rules](motion-rules.md), then run it.
 7. **Run the timeline**: `python3 tools/timeline.py episodes/<ep>.lines.json episodes/<ep>.shots.json audio/<a>/nar_a build/<a>.timed.json build/<a>.tvoice.wav`.
-8. **Make the music and mix** against the *tvoice* wav (see [music and mix](music-and-mix.md)).
+8. **Master the voice and mix** it with the effects, no music of our own (see [music and mix](music-and-mix.md)).
 9. **Pass the [QA gates](qa-gates.md)**: motioncheck 0 fails, framecheck, stagecheck, storyboard stills.
 10. **Show the user a motion contact sheet** before the full render.
 11. **Render and encode** under 100 MB into `videos/` ([render and encode](render-and-encode.md)).

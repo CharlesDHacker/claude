@@ -117,10 +117,11 @@ Captions transcribe the audio, so swap names one word for one word (he, the gian
 - p3d episodes render with `node p3d/render3d.js build/X.timed.json out.mp4 --audio mix.wav --workers 2 --dir build/X_frames`
   (`--dir` makes a crashed render resumable; a full render takes ~10 s per frame per worker).
 - Final encode under 100 MB: `ffmpeg -c:v libx264 -crf 20 -preset slow -pix_fmt yuv420p -movflags +faststart -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:a aac -b:a 192k`.
-- Music: generate the bed with `python3 tools/beatgen.py build/X.music.wav <secs> <seed> 0 <mood>` (reference vibe, no clap;
-  mood = emotional / hype / mystery / chill, matched to the story) and lay it
-  under the narration with `python3 tools/musicbed.py voice.wav music.wav mix.wav` (music 9 dB under the voice: clearly
-  audible but the voice always on top).
+- Music: none of our own (user, 2026-12-23: "Our music sucks ngl dont use"). No `beatgen.py`, no `musicbed.py`, no synth tunes. Voice, effects on the word
+  and a very quiet room tone carry the video, final mix -14 LUFS. Master every narration take with `python3 tools/voice_master.py in out`
+  (clears mud, adds presence and air, evens the level) and check that effects stay at least 6 dB under every word.
+- ink3d look: bright by default. New pages call `inker(R, W, H, cam, 1)` and set a `LOOK` per mood (see `ink3d/es03.html`): saturated sets, faces in light,
+  soft far background, coloured edge light, a comic burst behind the cast on punch words. No grey-green walls, no faces in shadow.
 - Narration: follow `docs/narration-analysis.md` (measured from the reference creator): paradox hook + matching "?!" title
   card, one question answered as a so/but/then chain, ~195 words at ~3 words/s, no pause tags or "..." breaks, hard
   numbers, a turn phrase at the twist, and a two-line callback ending that flips the hook. Dry and quick, not trailer voice.

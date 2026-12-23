@@ -31,7 +31,7 @@ All paths are relative to `video-engine/scripture/`. The full handoff doc is `do
 script -> ElevenLabs take -> align_split -> lines clips
 gen<a>.py -> shots.json
 timeline.py -> timed.json + tvoice.wav
-beatgen + musicbed -> mix.wav
+voice_master + effects -> mix.wav (no music since 2026-12-23)
 motioncheck / framecheck / stagecheck -> contact sheet -> render3d.js -> ffmpeg -> videos/
 ```
 

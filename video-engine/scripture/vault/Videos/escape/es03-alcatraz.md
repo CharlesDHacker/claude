@@ -32,7 +32,8 @@ aliases: ["LOCKED IN ALCATRAZ?!"]
 
 ## Production notes
 
-- Look: ink3d. Page `ink3d/es03.html` (43 shots keyed to `ink3d/es03.words.json`), prison, roof, sea and bridge sets plus props in `ink3d/rock.js`, new poses in `ink3d/poses.js`, plain people in `ink3d/cast.js` (`kind: 'plain'`). Rendered with `node ink3d/rec.js es03.html <dir> --secs 62.34 --workers 4`, sound from `ink3d/es03_audio.py` (music: `beatgen.py build/es03.music0.wav 72 31 96 mystery`; the accordion tune is our own, made in the script).
+- Look: ink3d. Page `ink3d/es03.html` (43 shots keyed to `ink3d/es03.words.json`), prison, roof, sea and bridge sets plus props in `ink3d/rock.js`, new poses in `ink3d/poses.js`, plain people in `ink3d/cast.js` (`kind: 'plain'`). Rendered with `node ink3d/rec.js es03.html <dir> --secs 62.34 --workers 4`, sound from `ink3d/es03_audio.py` (no music).
+- Version 2 (2026-12-23), after "Our video looks very dull": second ink3d look, mastered voice, music removed. See the [feedback log](../../Log/feedback-and-decisions.md).
 - Facts and how sure we are of each: `episodes/es03-alcatraz.script.md`. The real prisoners are not named, and the video never says the three made it.
 - Voice: one Clancy take, 1,125 credits. Two earlier runs were refused by the server and cost nothing.
 - Built on stand-in word times first, so the picture was ready before the voice. The real word times went in without changing a shot.
