@@ -582,3 +582,5 @@ Feedback on HO01 version 1:
 - "The narrator maybe needs a change" and "I dont want a deeper narrator i want one more built for storytelling": narrator is now CJ, a storyteller voice with a wider pitch range, not a deeper one.
 - "we do need some sorta sound playing becuase the narrator voice alone is just dry": an eerie recorded drone now runs under the whole video. Home-made music stays banned.
 - "The goal is keeping the viewer's attention on our video": this is the test for every choice.
+
+HO01 version 2 finished and delivered (`videos/ho01-attic-tiktok.mp4`, 106.6 s, 32 MB, -14.3 LUFS). Waiting for the user's reaction. Part 2 (who the third officer is) is not started.

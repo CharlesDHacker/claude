@@ -10,7 +10,7 @@ You are Nick, a normal guy, and something is wrong in your house. Second person,
 
 | Episode | Title | Status | Length |
 |---|---|---|---|
-| [ho01-attic](ho01-attic.md) | THERE'S A MAN IN YOUR ATTIC | published | 75 s |
+| [ho01-attic](ho01-attic.md) | THERE'S A MAN IN YOUR ATTIC | published | 107 s |
 
 Read an episode note for its script, cast, sets, files and production notes.
 
