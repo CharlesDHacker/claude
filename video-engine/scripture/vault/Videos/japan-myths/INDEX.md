@@ -32,7 +32,7 @@ Mio and Kon the fox explain a Japanese legend.
 | [jp20-kaguya](jp20-kaguya.md) | FUJI IS A BREAKUP LETTER?! | in-progress |  |
 | [jp21-kappa](jp21-kappa.md) | CUCUMBER SUSHI IS NAMED AFTER A MONSTER?! | in-progress |  |
 | [jp22-momotaro](jp22-momotaro.md) | MOMOTARO WASN'T BORN FROM A PEACH?! | in-progress |  |
-| [jp23-issun](jp23-issun.md) | JAPAN'S TINIEST HERO WAS A LIAR?! | in-progress |  |
+| [jp23-issun](jp23-issun.md) | JAPAN'S TINIEST HERO WAS A LIAR?! | published | 83 s |
 
 Read an episode note for its script, cast, sets, files and production notes.
 

@@ -1,7 +1,7 @@
 ---
 title: "JP23: JAPAN'S TINIEST HERO WAS A LIAR?!"
-date: 2026-12-10
-tags: [video, jp, in-progress]
+date: 2026-12-23
+tags: [video, jp, published]
 aliases: ["JAPAN'S TINIEST HERO WAS A LIAR?!"]
 ---
 
@@ -12,10 +12,10 @@ aliases: ["JAPAN'S TINIEST HERO WAS A LIAR?!"]
 | | |
 |---|---|
 | Series | Japanese Myths |
-| Status | in-progress |
+| Status | published |
 | Source | Issun-boshi, Japanese folk tale. Older written version: Otogizoshi (Muromachi to Edo period prose tales): an old couple pray at Sumiyoshi for a child; the boy never grows past one sun (about 3 cm), at twelve or thirteen his parents lament he is no better than a bakemono (monster) and he leaves with a needle sword, a bowl boat and a chopstick oar; in the capital he serves a minister, puts rice on the daughter's lips and says she ate it, and her father hands her over to him to be got rid of; wind carries their boat to a strange island; an oni swallows him and he comes out of its eye, again and again, until the oni think he is no ordinary being and flee, leaving the uchide no kozuchi (magic mallet); he grows to six shaku (about 180 cm), marries her and rises to chunagon (court counselor). Modern children's versions drop the rice trick and have him stab the oni's belly with the needle. Checked 2026-12-23 via search summaries of yokai.jp, ja.wikipedia.org (一寸法師), en.wikipedia.org and storymuseum.org.uk. |
 | Voices | mio (Nggzl2QAXh3OijoXD116), kon (N2lVS1w4EtoT3dr4eOWO) |
-| Video | not rendered yet |
+| Video | `videos/jp23-issun-tiktok.mp4` (82.6 s, 24 MB) |
 | Script | `episodes/jp23-issun.lines.json` |
 
 ## Script (19 lines, 214 words)

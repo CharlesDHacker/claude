@@ -598,3 +598,5 @@ User's verdict on the Mio and Kon test: "Fucking AMAZING". Then: "Yes make the O
 
 ## 2026-12-23: JP23 One-Inch Boy, first cut-out episode
 Made without stopping, as offered: script from the older tale (he frames the princess with rice), voices, side-view walk, full video. Notes: [JP23](../Videos/japan-myths/jp23-issun.md).
+
+JP23 finished and delivered (`videos/jp23-issun-tiktok.mp4`, 82.6 s, 24 MB, -13.9 LUFS). Waiting for the user's reaction.
