@@ -1,7 +1,7 @@
 ---
 title: "ES03: LOCKED IN ALCATRAZ?!"
-date: 2026-12-10
-tags: [video, es, in-progress]
+date: 2026-12-22
+tags: [video, es, published]
 aliases: ["LOCKED IN ALCATRAZ?!"]
 ---
 
@@ -10,9 +10,9 @@ aliases: ["LOCKED IN ALCATRAZ?!"]
 | | |
 |---|---|
 | Series | How You'd Escape |
-| Status | in-progress |
+| Status | published |
 | Voices | nar (Clancy) |
-| Video | not rendered yet |
+| Video | `videos/es03-alcatraz-tiktok.mp4` (62.3 s, 19 MB) |
 | Script | `episodes/es03-alcatraz.lines.json` |
 
 ## Script (12 lines, 206 words)
