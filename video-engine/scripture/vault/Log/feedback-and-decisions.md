@@ -648,3 +648,4 @@ Finished and delivered (`videos/ut02-lazy-tiktok.mp4`, 66.6 s, 20 MB, -14.0 LUFS
 - User: "Okay do something christmas related for mio and kon and mention to say thanks for 3k followers. For another op uhh do anything i guess".
 - So: [JP27](../Videos/japan-myths/jp27-santa.md) (Japan's first Santa was dressed as a samurai, with the 3,000 followers thank-you) and [OP16](../Videos/one-piece/op16-trash.md) (a beaten king whose comeback was told only on title pages).
 - About 44 voice credits are left until January 24, 2027. The next video needs another voice account or has to wait.
+- Both finished and delivered as TikTok copies: `videos/jp27-tiktok.mp4` (68.4 s) and `videos/op16-tiktok.mp4` (74.5 s), both about -14 LUFS. Waiting for the user's reaction.

@@ -25,7 +25,7 @@ Anime explainers in the reference creator's style, single narrator.
 | [op13-clown](op13-clown.md) | THIS CLOWN RULES THE SEA BY ACCIDENT?! | published | 66 s |
 | [op14-poster](op14-poster.md) | A BAD DRAWING RUINED HIS LIFE?! | published | 82 s |
 | [op15-chest](op15-chest.md) | 20 YEARS STUCK IN A BOX?! | published | 83 s |
-| [op16-trash](op16-trash.md) | HE ATE TRASH AND GOT RICH?! | in-progress |  |
+| [op16-trash](op16-trash.md) | HE ATE TRASH AND GOT RICH?! | published | 74 s |
 
 Read an episode note for its script, cast, sets, files and production notes.
 

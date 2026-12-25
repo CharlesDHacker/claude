@@ -1,7 +1,7 @@
 ---
 title: "OP16: HE ATE TRASH AND GOT RICH?!"
 date: 2026-12-25
-tags: [video, op, in-progress]
+tags: [video, op, published]
 aliases: ["HE ATE TRASH AND GOT RICH?!"]
 ---
 
@@ -12,10 +12,10 @@ aliases: ["HE ATE TRASH AND GOT RICH?!"]
 | | |
 |---|---|
 | Series | One Piece Explained |
-| Status | in-progress |
+| Status | published |
 | Source | The pirate manga's fan wiki, checked 2026-12-25 (the tin king's page and the page of his cover story, chapters 236-262). Launched off his snow island by the rubber captain; ate a tree, a lamp, a bench, then a town; arrested; escaped in tears; lived in a dump with a dog that kept peeing on him; sold matches in the snow; moved under a bridge and ate broken toys; his power merged them into new toys (and the dog now has a box for a head); children loved them; toy stand, shop; a child's scientist father found an unknown, very strong alloy; factory, conglomerate; married Miss Universe; later given a new kingdom. 'Best diet' is a joke. |
 | Voices | nar (Clancy) |
-| Video | not rendered yet |
+| Video | `videos/op16-tiktok.mp4` (74.5 s, 23 MB) |
 | Script | `episodes/op16-trash.lines.json` |
 
 ## Script (13 lines, 232 words)
