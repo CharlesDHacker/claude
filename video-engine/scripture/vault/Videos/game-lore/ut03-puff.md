@@ -39,4 +39,4 @@ aliases: ["HE BEAT THE UNDERWORLD OVER CAKE?!"]
 
 _Nothing logged yet. Add notes here; the build script keeps this section._
 
-Related: [series index](INDEX.md), [previous: ut02-lazy](ut02-lazy.md), [pipeline](../../Pipeline/pipeline-overview.md)
+Related: [series index](INDEX.md), [previous: ut02-lazy](ut02-lazy.md), [next: ut04-shed](ut04-shed.md), [pipeline](../../Pipeline/pipeline-overview.md)

@@ -41,7 +41,7 @@ VIDEO = {
     "op01-katakuri": "op01-katakuri", "op02-usopp": "op02-usopp", "op03-chopper": "op03-chopper",
     "op04-vegapunk": "op04-vegapunk", "op05-beasts": "op05-beasts-pirates",
     "op06-kuma": "op06-kuma-nothing-happened",
-    "es01-pyramid": "es01-pyramid-tiktok", "jp23-issun": "jp23-issun-tiktok", "jp24-kachikachi": "jp24-kachikachi-tiktok", "op13-clown": "op13-clown-tiktok", "jp25-teapot": "jp25-tiktok", "op14-poster": "op14-tiktok", "ut02-lazy": "ut02-lazy-tiktok", "es02-avalanche": "es02-avalanche-tiktok", "es03-alcatraz": "es03-alcatraz-tiktok", "ho01-attic": "ho01-attic-tiktok",
+    "es01-pyramid": "es01-pyramid-tiktok", "jp23-issun": "jp23-issun-tiktok", "jp24-kachikachi": "jp24-kachikachi-tiktok", "op13-clown": "op13-clown-tiktok", "jp25-teapot": "jp25-tiktok", "op14-poster": "op14-tiktok", "op15-chest": "op15-tiktok", "jp26-bride": "jp26-tiktok", "ut02-lazy": "ut02-lazy-tiktok", "es02-avalanche": "es02-avalanche-tiktok", "es03-alcatraz": "es03-alcatraz-tiktok", "ho01-attic": "ho01-attic-tiktok",
     "x01-bookbrawl": "book-brawl-big-nate-vs-wimpy-kid", "x02-bignate": "big-nate-vs-wimpy-kid-essay",
     "x03-top10q": "top-10-graphic-novels", "x04-creators": "people-behind-the-top-10",
 }

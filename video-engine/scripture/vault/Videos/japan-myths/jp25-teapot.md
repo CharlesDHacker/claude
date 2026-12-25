@@ -52,4 +52,4 @@ Page `cutout/jp25.html` (41 shots), cast `cutout/jp25cast.js`, places `cutout/jp
 - Fire belongs behind the pot: in front it hid the face.
 - Signs and tags go above the shoulders, because the captions sit at the waist.
 
-Related: [series index](INDEX.md), [previous: jp24-kachikachi](jp24-kachikachi.md), [pipeline](../../Pipeline/pipeline-overview.md)
+Related: [series index](INDEX.md), [previous: jp24-kachikachi](jp24-kachikachi.md), [next: jp26-bride](jp26-bride.md), [pipeline](../../Pipeline/pipeline-overview.md)

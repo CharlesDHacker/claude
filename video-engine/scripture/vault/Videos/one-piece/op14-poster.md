@@ -45,4 +45,4 @@ Page `cutout/op14.html` (40 shots), cast `cutout/op14cast.js` (from the fan wiki
 - Shoe marks are dusty brown; red read as blood.
 - Real names are only in the voice; captions, posters and notes describe the person.
 
-Related: [series index](INDEX.md), [previous: op13-clown](op13-clown.md), [pipeline](../../Pipeline/pipeline-overview.md)
+Related: [series index](INDEX.md), [previous: op13-clown](op13-clown.md), [next: op15-chest](op15-chest.md), [pipeline](../../Pipeline/pipeline-overview.md)

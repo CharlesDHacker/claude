@@ -1,0 +1,119 @@
+{
+ "title": "20 YEARS STUCK IN A BOX?!",
+ "subtitle": "The man folded into a treasure chest, guarding treasure he could never reach",
+ "source": "The pirate manga's fan wiki, checked 2026-12-25 (his page, the barrel woman's page, the island's page). A pirate in a crew of about 200 searched the island for three weeks and found one empty chest. He climbed the steepest cliff alone, saw five chests, turned to call the crew, fell into the empty chest below, was out for hours; the ship had left. For 20 years he posed as the island's guardian and drove newcomers off with stealth, theatrics and a pistol, and befriended the mixed animals (lion pig, rabbit snake). The rubber captain survived his shot, heard the story, went up: all five were empty. He cried, turned down a place in the crew, and stayed to protect the animals from poachers. Later a woman stuck in a barrel (she hid there during hide and seek; the boat was wrecked) washed ashore; they live there together.",
+ "voices": {
+  "nar": {
+   "name": "Clancy",
+   "voice_id": "FLpz0UhC9a7CIfUSBo6S"
+  }
+ },
+ "takes": {
+  "nar": "nar_a"
+ },
+ "tail": 1.2,
+ "lines": [
+  {
+   "id": "N01",
+   "who": "nar",
+   "pre": -0.1,
+   "say": "[excited] This man spent twenty years guarding five treasure chests, and he never once looked inside. He couldn't. He's stuck in a sixth one."
+  },
+  {
+   "id": "N02",
+   "who": "nar",
+   "pre": 0.22,
+   "say": "Gaimon was a normal pirate. His crew searched this island for three weeks, and all they found was one empty chest.",
+   "capw": {
+    "0": "He"
+   }
+  },
+  {
+   "id": "N03",
+   "who": "nar",
+   "pre": 0.2,
+   "say": "So they gave up. But he looked at the one cliff nobody had climbed."
+  },
+  {
+   "id": "N04",
+   "who": "nar",
+   "pre": 0.2,
+   "say": "And at the very top, five treasure chests! So he turned around to yell for his crew."
+  },
+  {
+   "id": "N05",
+   "who": "nar",
+   "pre": 0.3,
+   "say": "[laughs] And he slipped. Straight into the empty box."
+  },
+  {
+   "id": "N06",
+   "who": "nar",
+   "pre": 0.25,
+   "say": "It knocked him out for hours. And when he woke up, his ship was gone, and he was folded in there for good."
+  },
+  {
+   "id": "N07",
+   "who": "nar",
+   "pre": 0.25,
+   "say": "He couldn't climb anymore. But nobody else was getting that treasure! So for twenty years, he hid in the bushes, and scared off every visitor."
+  },
+  {
+   "id": "N08",
+   "who": "nar",
+   "pre": 0.2,
+   "say": "His only friends were the animals. A pig with a lion's mane. A rabbit that's also a snake."
+  },
+  {
+   "id": "N09",
+   "who": "nar",
+   "pre": 0.25,
+   "say": "Then Luffy showed up. So the box man shot him, and the bullet bounced right off.",
+   "capw": {
+    "1": "rubberboy"
+   }
+  },
+  {
+   "id": "N10",
+   "who": "nar",
+   "pre": 0.2,
+   "say": "So he finally told somebody the truth, and Luffy flew up that cliff to get his treasure.",
+   "capw": {
+    "8": "rubberboy"
+   }
+  },
+  {
+   "id": "N11",
+   "who": "nar",
+   "pre": 0.35,
+   "say": "[serious] But he wouldn't bring it down. And then the box man started to cry, because he understood. All five chests were empty."
+  },
+  {
+   "id": "N12",
+   "who": "nar",
+   "pre": 0.4,
+   "say": "[sad] Twenty years, guarding nothing."
+  },
+  {
+   "id": "N13",
+   "who": "nar",
+   "pre": 0.35,
+   "say": "[excited] So Luffy asked him to join the crew! And he said no. Somebody had to protect those animals. They were his treasure now.",
+   "capw": {
+    "1": "rubberboy"
+   }
+  },
+  {
+   "id": "N14",
+   "who": "nar",
+   "pre": 0.25,
+   "say": "And then one day, a woman washed up on his beach. She'd been playing hide and seek. She's stuck in a barrel."
+  },
+  {
+   "id": "N15",
+   "who": "nar",
+   "pre": 0.3,
+   "say": "So he waited twenty years for treasure to come out of a box. It came in a barrel."
+  }
+ ]
+}

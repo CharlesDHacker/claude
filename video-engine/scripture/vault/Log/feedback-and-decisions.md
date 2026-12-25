@@ -489,6 +489,12 @@ Newest first. Add an entry whenever the user asks for or corrects something.
 - ElevenLabs: one generation per take, never retry.
 - One Piece videos follow the reference creator's format: one narrator, captions, paradox hook, "?!" title.
 
+## 2026-12-24 and 25: farting bride and the man in the box
+
+- User: "Do another 2", then "No do something different from cake", "No no ut / I wanted a op one", and about the undead musician "Nothing on him do something more niche".
+- So: [JP26](../Videos/japan-myths/jp26-bride.md) (folk tale) and [OP15](../Videos/one-piece/op15-chest.md) (one-episode side character). [UT03](../Videos/game-lore/ut03-puff.md) and [UT04](../Videos/game-lore/ut04-shed.md) are shelved; don't bring them back unasked.
+- Lesson: for the pirate page, pick side characters that hardly anyone covers, not crew members.
+
 Related: [narration rules](../Pipeline/narration-rules.md), [motion rules](../Pipeline/motion-rules.md), [music and mix](../Pipeline/music-and-mix.md)
 
 ## 2026-12-18: background people do not all need the same design

@@ -37,5 +37,8 @@ tags: [pipeline, voice, elevenlabs]
 | UT02 laziest boss: narrator (Clancy), one take | 1,084 | about 547 left of 10,000 |
 | New account (2026-12-24; 1,087 were already used). JP25 living teapot: Mio (292) and Kon (832), one take each | 1,124 | about 7,789 left of 10,000 |
 | OP14 bad drawing: narrator (Clancy), one take | 1,347 | about 6,442 left of 10,000 (resets January 24, 2027) |
+| JP26 farting bride: Mio (328) and Kon (978), one take each | 1,306 | about 5,136 left of 10,000 |
+| UT04 shed jail: narrator (Clancy), one take. Not used, the video was shelved | 1,358 | about 3,778 left of 10,000 |
+| OP15 man in a treasure chest: narrator (Clancy), one take | 1,476 | about 2,302 left of 10,000 (resets January 24, 2027) |
 
 Related: [narration rules](narration-rules.md), [environment limits](../Log/environment-limits.md)

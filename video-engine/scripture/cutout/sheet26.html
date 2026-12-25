@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf8><style>body{margin:0}</style><canvas id=v width=2600 height=1600></canvas><script type=module>
+import { draw, CAST } from './cast.js'; import { side } from './jp23cast.js'; import { kaki, outhouse, bun } from './jp26cast.js'; import { emo } from './act.js';
+const c = v.getContext('2d'); c.fillStyle = '#e8b890'; c.fillRect(0, 0, 2600, 1600);
+[['bride', 'clasp', 'happy', { wed: 1 }], ['bride', 'hips', 'joy', {}], ['bride', 'clasp', 'nervous', { sick: .5, gas: .4 }], ['bride', 'clasp', 'pain', { sick: 1, gas: 1 }], ['groom', 'hips', 'happy', {}], ['groom', 'cheer', 'amazed', {}], ['mil', 'clasp', 'happy', {}], ['mil', 'cheer', 'laugh', {}], ['mil', 'hips', 'deadpan', { bald: 1 }]].forEach(([w, p, e, o], i) => { c.save(); c.translate(150 + i * 280, 200); draw(c, w, p, { t: 1, face: emo(e, { t: 1 }), ...o }); c.restore(); });
+[['bride', { ph: 1 }], ['bride', { ph: 0, lean: .5, face: emo('determined', { t: 1 }) }], ['groom', { ph: 2 }]].forEach(([w, o], i) => { c.save(); c.translate(200 + i * 330, 980); c.scale(.9, .9); side(c, w, { t: 1, face: emo('sad', { t: 1 }), ...o }); c.restore(); });
+for (const [i, r] of [40, 60, 90].entries()) kaki(c, 1200, 960 + i * 180, r); bun(c, 1400, 1100, 1.4); c.save(); c.translate(1750, 1580); outhouse(c, 1); c.restore(); c.save(); c.translate(2300, 1580); outhouse(c, 1, 1); c.restore(); document.title = 'ok';
+</script>
