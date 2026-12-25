@@ -1,7 +1,7 @@
 ---
 title: "JP26: HER FART LAUNCHED GRANDMA?!"
 date: 2026-12-25
-tags: [video, jp, in-progress]
+tags: [video, jp, published]
 aliases: ["HER FART LAUNCHED GRANDMA?!"]
 ---
 
@@ -12,10 +12,10 @@ aliases: ["HER FART LAUNCHED GRANDMA?!"]
 | | |
 |---|---|
 | Series | Japanese Myths |
-| Status | in-progress |
+| Status | published |
 | Source | Heppiri yome / hekkoki yome, 'the farting bride', a Japanese folk tale told in many regions. A new bride turns pale and sick from holding in her farts; asked why, she says so; told to let it out, she blows her mother-in-law up to the ceiling and scrapes the skin off her head; the husband walks her back to her parents; on the way she knocks persimmons (pears in other versions) off a tree nobody can reach; the husband takes her home and builds a hut just for it, the he-ya (he = fart, ya = house), and that is where the word heya, room, comes from. The word story is part of the tale (Iwate, Ibaraki, Kyoto, Saitama versions), not real word history, so Kon says 'that's what the story says'. Checked 2026-12-25 in the Yanagita Kunio guide (Indiana University Press) and via search summaries of minwanoheya.jp, bunkajoho.pref.ibaraki.jp and hukumusume.com. |
 | Voices | mio (Nggzl2QAXh3OijoXD116), kon (N2lVS1w4EtoT3dr4eOWO) |
-| Video | not rendered yet |
+| Video | `videos/jp26-tiktok.mp4` (90.5 s, 28 MB) |
 | Script | `episodes/jp26-bride.lines.json` |
 
 ## Script (24 lines, 217 words)

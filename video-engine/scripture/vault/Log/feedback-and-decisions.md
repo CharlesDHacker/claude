@@ -493,6 +493,7 @@ Newest first. Add an entry whenever the user asks for or corrects something.
 
 - User: "Do another 2", then "No do something different from cake", "No no ut / I wanted a op one", and about the undead musician "Nothing on him do something more niche".
 - So: [JP26](../Videos/japan-myths/jp26-bride.md) (folk tale) and [OP15](../Videos/one-piece/op15-chest.md) (one-episode side character). [UT03](../Videos/game-lore/ut03-puff.md) and [UT04](../Videos/game-lore/ut04-shed.md) are shelved; don't bring them back unasked.
+- Both finished and delivered as TikTok copies: `videos/op15-tiktok.mp4` (82.9 s) and `videos/jp26-tiktok.mp4` (90.5 s), both about -14 LUFS, no black or frozen parts. Waiting for the user's reaction, above all to the home-made fart sounds.
 - Lesson: for the pirate page, pick side characters that hardly anyone covers, not crew members.
 
 Related: [narration rules](../Pipeline/narration-rules.md), [motion rules](../Pipeline/motion-rules.md), [music and mix](../Pipeline/music-and-mix.md)
