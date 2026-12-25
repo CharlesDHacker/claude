@@ -36,7 +36,7 @@ Mio and Kon the fox explain a Japanese legend.
 | [jp24-kachikachi](jp24-kachikachi.md) | JAPAN'S CUTEST BUNNY IS A SAVAGE?! | published | 78 s |
 | [jp25-teapot](jp25-teapot.md) | THIS TEAPOT IS ALIVE?! | published | 77 s |
 | [jp26-bride](jp26-bride.md) | HER FART LAUNCHED GRANDMA?! | published | 90 s |
-| [jp27-santa](jp27-santa.md) | JAPAN'S FIRST SANTA WAS A SAMURAI?! | in-progress |  |
+| [jp27-santa](jp27-santa.md) | JAPAN'S FIRST SANTA WAS A SAMURAI?! | published | 68 s |
 
 Read an episode note for its script, cast, sets, files and production notes.
 

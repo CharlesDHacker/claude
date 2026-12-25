@@ -1,7 +1,7 @@
 ---
 title: "JP27: JAPAN'S FIRST SANTA WAS A SAMURAI?!"
-date: 2026-12-10
-tags: [video, jp, in-progress]
+date: 2026-12-25
+tags: [video, jp, published]
 aliases: ["JAPAN'S FIRST SANTA WAS A SAMURAI?!"]
 ---
 
@@ -12,10 +12,10 @@ aliases: ["JAPAN'S FIRST SANTA WAS A SAMURAI?!"]
 | | |
 |---|---|
 | Series | Japanese Myths |
-| Status | in-progress |
+| Status | published |
 | Source | 1874 (Meiji 7): Hara Taneaki held a Christmas party in Tsukiji, Tokyo, often called the first one held by a Japanese person. Santa was played by Toda Tadaatsu, dressed like a lord: kamishimo, long and short sword, stage wig. Hara is quoted as saying he did it in the spirit of the Kanda Myojin shrine festival. 1900: the book 'Santa Kuro' (Shindo Nobuyoshi, Kyobunkan), one of the first Japanese books with Santa; the cover shows him with a donkey. Checked 2026-12-25 through search summaries of gendai.media/articles/-/49846, lettuceclub.net/news/article/1091270, ja.wikipedia.org (Hara Taneaki), nippon.com/en/nipponblog/m00134, intojapanwaraku.com; some sources give 1875. 'For the naughty kids' and the donkey being late are jokes. |
 | Voices | mio (Nggzl2QAXh3OijoXD116), kon (N2lVS1w4EtoT3dr4eOWO) |
-| Video | not rendered yet |
+| Video | `videos/jp27-tiktok.mp4` (68.4 s, 21 MB) |
 | Script | `episodes/jp27-santa.lines.json` |
 
 ## Script (17 lines, 150 words)

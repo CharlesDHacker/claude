@@ -1,6 +1,6 @@
 ---
 title: "OP16: HE ATE TRASH AND GOT RICH?!"
-date: 2026-12-10
+date: 2026-12-25
 tags: [video, op, in-progress]
 aliases: ["HE ATE TRASH AND GOT RICH?!"]
 ---
