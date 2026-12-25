@@ -1,7 +1,7 @@
 ---
 title: "OP15: 20 YEARS STUCK IN A BOX?!"
-date: 2026-12-10
-tags: [video, op, in-progress]
+date: 2026-12-25
+tags: [video, op, published]
 aliases: ["20 YEARS STUCK IN A BOX?!"]
 ---
 
@@ -12,10 +12,10 @@ aliases: ["20 YEARS STUCK IN A BOX?!"]
 | | |
 |---|---|
 | Series | One Piece Explained |
-| Status | in-progress |
+| Status | published |
 | Source | The pirate manga's fan wiki, checked 2026-12-25 (his page, the barrel woman's page, the island's page). A pirate in a crew of about 200 searched the island for three weeks and found one empty chest. He climbed the steepest cliff alone, saw five chests, turned to call the crew, fell into the empty chest below, was out for hours; the ship had left. For 20 years he posed as the island's guardian and drove newcomers off with stealth, theatrics and a pistol, and befriended the mixed animals (lion pig, rabbit snake). The rubber captain survived his shot, heard the story, went up: all five were empty. He cried, turned down a place in the crew, and stayed to protect the animals from poachers. Later a woman stuck in a barrel (she hid there during hide and seek; the boat was wrecked) washed ashore; they live there together. |
 | Voices | nar (Clancy) |
-| Video | not rendered yet |
+| Video | `videos/op15-tiktok.mp4` (82.9 s, 25 MB) |
 | Script | `episodes/op15-chest.lines.json` |
 
 ## Script (15 lines, 271 words)

@@ -1,6 +1,6 @@
 ---
 title: "JP26: HER FART LAUNCHED GRANDMA?!"
-date: 2026-12-10
+date: 2026-12-25
 tags: [video, jp, in-progress]
 aliases: ["HER FART LAUNCHED GRANDMA?!"]
 ---
