@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf8><style>@font-face{font-family:Nun;src:url(../fonts/nunito-900.ttf)}body{margin:0}</style><canvas id=v width=2400 height=1500></canvas><script type=module>
+import { draw, CAST } from './cast.js'; import './hosts.js'; import { pot } from './jp25cast.js'; import { emo } from './act.js';
+const c = v.getContext('2d'); c.fillStyle = '#e8b890'; c.fillRect(0, 0, 2400, 1500);
+const L = [['buddy', 'clasp', 'happy', { leaf: 1 }], ['star', 'cheer', 'joy', { prop: 'parasol' }], ['scrap', 'hips', 'happy', {}], ['scrap', 'cheer', 'amazed', { rich: 1 }], ['priest', 'clasp', 'calm', {}], ['elder', 'hips', 'smug', { tail: 1 }], ['m1', 'clasp', 'joy', {}], ['m2', 'clasp', 'happy', {}], ['m3', 'hang', 'happy', {}]];
+L.forEach(([w, p, e, o], i) => { c.save(); c.translate(150 + i * 262, 90 + 130); draw(c, w, p, { t: 1, face: emo(e, { t: 1 }), ...o }); c.restore(); });
+[{}, { lid: 34, peek: 1 }, { face: emo('scared'), lid: 10 }, { face: emo('panic'), ears: 1, legs: 1, tail: 1, ph: 1, lid: 20 }, { face: emo('furious'), hot: 1 }, { face: emo('sleep'), ears: 1, tail: 1 }].forEach((o, i) => { c.save(); c.translate(230 + i * 400, 1400); pot(c, { t: 1, ...o }); c.restore(); });
+document.title = 'ok';
+</script>

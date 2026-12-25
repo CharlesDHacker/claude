@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf8><style>@font-face{font-family:Nun;src:url(../fonts/nunito-900.ttf)}body{margin:0}</style><canvas id=v width=2600 height=1750></canvas><script type=module>
+import { draw, CAST } from './cast.js'; import './hosts.js'; import { wanted, fish, ridden, camera } from './op14cast.js'; import { emo } from './act.js'; await document.fonts.load('80px Nun');
+const c = v.getContext('2d'); c.lineJoin = c.lineCap = 'round'; c.fillStyle = '#a8c8d8'; c.fillRect(0, 0, 2600, 1750);
+const L = [['cook', 'pocket', 'calm', {}], ['twin', 'clasp', 'happy', {}], ['twin', 'hips', 'calm', { fit: 'mask' }], ['twin', 'shrug', 'sob', { fit: 'bare' }], ['twin', 'hips', 'joy', { fit: 'hand' }], ['twin', 'wave', 'happy', { fit: 'band' }], ['swords', 'hips', 'annoyed', {}], ['sniper', 'hang', 'shock', {}], ['navi', 'hips', 'happy', {}], ['doc', 'clasp', 'amazed', {}]];
+L.forEach(([w, p, e, o], i) => { c.save(); c.translate(150 + i * 258, 200 + (w == 'doc' ? 210 : 0)); draw(c, w, p, { t: 1, face: emo(e, { t: 1 }), ...o }); c.restore(); });
+[0, 1, 2].forEach(i => { c.save(); c.translate(130 + i * 230, 1090); draw(c, 'rider', i == 1 ? 'cheer' : 'hips', { t: 1, v: i, kind: i == 2 ? 'folk' : 'ride', face: emo('happy', { t: 1 }), prop: i ? null : 'cutlass' }); c.restore(); });
+c.save(); c.translate(900, 1330); wanted(c, .9); c.restore(); ridden(c, 1500, 1500, .85, 'rider', 'cheer', { v: 1, ph: 0, t: 1, k: .9, face: emo('joy', { t: 1 }) });
+c.save(); c.translate(2010, 1390); camera(c); c.restore(); c.save(); c.translate(2300, 1040); draw(c, 'cook', 'cheer', { t: 1, kick: -.5, face: emo('determined', { t: 1 }) }); c.restore(); document.title = 'ok';
+</script>

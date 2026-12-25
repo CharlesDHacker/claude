@@ -44,6 +44,12 @@ aliases: ["THIS TEAPOT IS ALIVE?!"]
 
 ## Production notes
 
-_Nothing logged yet. Add notes here; the build script keeps this section._
+Page `cutout/jp25.html` (41 shots), cast `cutout/jp25cast.js`, places `cutout/jp25sets.js`, sound `cutout/jp25.sfx.json`. Our own designs.
+
+- The pot is one drawing with switches: face, ears, four legs, tail, lid height, eyes peeking out, heat. The half-tanuki on the tightrope wears the pot as a body and the lid as a hat.
+- The friendly tanuki is JP24's villain in other colours (`recolor`), so the two never look like the same animal.
+- Heat goes blue, plum, orange. Mixing the iron blue straight with orange gave mud.
+- Fire belongs behind the pot: in front it hid the face.
+- Signs and tags go above the shoulders, because the captions sit at the waist.
 
 Related: [series index](INDEX.md), [previous: jp24-kachikachi](jp24-kachikachi.md), [pipeline](../../Pipeline/pipeline-overview.md)

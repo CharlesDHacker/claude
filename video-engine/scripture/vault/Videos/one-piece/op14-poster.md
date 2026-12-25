@@ -37,6 +37,12 @@ aliases: ["A BAD DRAWING RUINED HIS LIFE?!"]
 
 ## Production notes
 
-_Nothing logged yet. Add notes here; the build script keeps this section._
+Page `cutout/op14.html` (40 shots), cast `cutout/op14cast.js` (from the fan wiki's official art), places `cutout/op14sets.js`, sound `cutout/op14.sfx.json`.
+
+- The lookalike has five looks (`fit`): village, iron mask, boss without mask, gorgeous, bandaged. The poster is his own head in grey pencil, so the "same face" joke is exact.
+- The last shot swaps the poster for the gorgeous face at the kick.
+- Posters shown full screen leave the grey area under the chin free for the caption.
+- Shoe marks are dusty brown; red read as blood.
+- Real names are only in the voice; captions, posters and notes describe the person.
 
 Related: [series index](INDEX.md), [previous: op13-clown](op13-clown.md), [pipeline](../../Pipeline/pipeline-overview.md)

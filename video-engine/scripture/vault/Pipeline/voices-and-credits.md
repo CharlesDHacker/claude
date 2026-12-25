@@ -35,5 +35,7 @@ tags: [pipeline, voice, elevenlabs]
 | JP24 Kachi-kachi Yama: Kon (898) and Mio (280), one take each | 1,178 | about 2,835 left of 10,000 |
 | OP13 clown emperor: narrator (Clancy), one take | 1,204 | about 1,631 left of 10,000 |
 | UT02 laziest boss: narrator (Clancy), one take | 1,084 | about 547 left of 10,000 |
+| New account (2026-12-24; 1,087 were already used). JP25 living teapot: Mio (292) and Kon (832), one take each | 1,124 | about 7,789 left of 10,000 |
+| OP14 bad drawing: narrator (Clancy), one take | 1,347 | about 6,442 left of 10,000 (resets January 24, 2027) |
 
 Related: [narration rules](narration-rules.md), [environment limits](../Log/environment-limits.md)

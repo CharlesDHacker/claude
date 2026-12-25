@@ -32,4 +32,6 @@ New from scratch, 2026-12-23. Flat 2D drawing (canvas), no 3D and none of the ol
 - Contact sheet: `node cutout/board.js <page> sheet.jpg 12`. Then a second one with the times of every transition and strips of the fast actions.
 - Finish: `bash cutout/finish.sh <framesdir> <mix.wav> videos/<name>-tiktok.mp4` encodes the TikTok copy and prints length, loudness, black and frozen parts.
 - Scene changes in `stage.js` `mixShots`: whip, portal, spin, cloud, flash, fire (wall of flames), wave (wall of water), leaf (blown maple leaves). Never the same one twice in a row.
+- `show.js` is the page kit: shot list renderer, title, common poses (`P.ptUp`, `P.cheeks`, `P.arms`, `P.ears`...), `smoke`, `jet`, `drop`, `sign`. New pages import it and only hold their shots (see `jp25.html`, `op14.html`).
+- `places.html?js=<sets files>&s=<set names>&n=<columns>` with `snap.js`: every place of an episode on one picture.
 - Shared shot pieces to copy: `cutout/jp24.html` (pot, rope, boats, book with a turning page, fists up close, shadow screen), `cutout/jp24sets.js` (mountain path that scrolls, field, hut, moon, green cave, lake; three of them by day and by night).

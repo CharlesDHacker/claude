@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf8><style>body{margin:0}</style><canvas id=v width=2160 height=1920></canvas><script type=module>
+// contact sheet of sets: places.html?js=jp25sets.js&s=tea:day,tea,woods
+import { S, lay, W, H, cv } from './stage.js'; import { SET } from './jp23sets.js'; import './jp24sets.js'; const q = new URLSearchParams(location.search); for (const f of (q.get('js') || '').split(',')) await import('./' + f); const L = q.get('s').split(','), n = +(q.get('n') || 4), o = v.getContext('2d'), z = 2160 / n / W; v.height = Math.ceil(L.length / n) * H * z; const c = cv(); S.c = c;
+L.forEach((s, i) => { S.cam = [540, 960, 1, 0]; const T = SET(s); T.lay.forEach(([x, p]) => lay(x, p, 0, 0)); if (T.fr) lay(T.fr, 1); o.drawImage(c.canvas, (i % n) * W * z, Math.floor(i / n) * H * z, W * z, H * z); }); document.title = 'ok';
+</script>

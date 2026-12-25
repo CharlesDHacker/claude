@@ -627,3 +627,8 @@ Finished and delivered (`videos/ut02-lazy-tiktok.mp4`, 66.6 s, 20 MB, -14.0 LUFS
 - Waiting on voice credits. Accounts seen so far, all free, 10,000 a month: A (used until December 17, 431 left) resets January 9, 2027 at 15:19 UTC; B (December 18 to 22, 12 left) January 15 at 13:58 UTC; C (since December 22, 547 left) January 22 at 03:13 UTC.
 - Captions: "For captions raise it so it sits comfortably and not be infront of text make sure of it", then "You dont gotta regenerate videos". From the next video on: raised to the waist (baseline 1400), clear of TikTok's own text, never over other words or a face, one at a time. Built into `cutout/stage.js`; `cutout/capfix.js` measures and places every caption before the render. The finished videos keep their old captions.
 - Characters: "for characters add more facial expressions. And see how we could improve animation". Built 38 named expressions with marks (sweat, anger vein, tears and so on) and a new acting engine: face first, then body, then hands, curved hand paths, eyes lead the head, hair drags, talking keeps the mood and follows the vowels. Shown as an old/new clip and a sheet (`docs/design/expressions_v1.jpg`). Finished videos untouched. Waiting for the user's reaction.
+
+## 2026-12-24: teapot and bad drawing
+
+- User: "Do a mio and kon video and another op one". A new voice account was connected. Both scripts were already approved, so both went straight to voice, pictures and sound: [JP25](../Videos/japan-myths/jp25-teapot.md), [OP14](../Videos/one-piece/op14-poster.md).
+- First two videos with the 38 expressions, the new acting engine and the raised captions.
