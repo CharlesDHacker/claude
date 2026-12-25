@@ -1,7 +1,7 @@
 ---
 title: "JP25: THIS TEAPOT IS ALIVE?!"
 date: 2026-12-23
-tags: [video, jp, in-progress]
+tags: [video, jp, published]
 aliases: ["THIS TEAPOT IS ALIVE?!"]
 ---
 
@@ -12,10 +12,10 @@ aliases: ["THIS TEAPOT IS ALIVE?!"]
 | | |
 |---|---|
 | Series | Japanese Myths |
-| Status | in-progress |
+| Status | published |
 | Source | Bunbuku Chagama, Japanese folk tale, and the legend of Morin-ji temple in Tatebayashi, Gunma. Folk tale: a poor man saves a tanuki (raccoon dog), who turns into a tea kettle to be sold to a temple; on the fire he cries out, sprouts legs and tail and runs; then he performs, dancing on a tightrope; the man grows rich and the kettle goes back to the temple. Versions differ in who sells him. Older temple legend: the old priest Shukaku had a kettle that never ran out and served an assembly of a thousand monks; he was found out during a nap to be a tanuki (or mujina) himself and left; the kettle is kept as the temple's treasure. Checked 2026-12-23 via search summaries of kotobank.jp, ja.wikipedia.org, en.wikipedia.org, gov-online.go.jp, worldfolksong.com and arasujikun.com. |
 | Voices | mio (Nggzl2QAXh3OijoXD116), kon (N2lVS1w4EtoT3dr4eOWO) |
-| Video | not rendered yet |
+| Video | `videos/jp25-tiktok.mp4` (76.8 s, 24 MB) |
 | Script | `episodes/jp25-teapot.lines.json` |
 
 ## Script (21 lines, 191 words)

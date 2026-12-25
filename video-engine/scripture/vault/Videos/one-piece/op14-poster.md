@@ -1,7 +1,7 @@
 ---
 title: "OP14: A BAD DRAWING RUINED HIS LIFE?!"
 date: 2026-12-23
-tags: [video, op, in-progress]
+tags: [video, op, published]
 aliases: ["A BAD DRAWING RUINED HIS LIFE?!"]
 ---
 
@@ -12,10 +12,10 @@ aliases: ["A BAD DRAWING RUINED HIS LIFE?!"]
 | | |
 |---|---|
 | Series | One Piece Explained |
-| Status | in-progress |
+| Status | published |
 | Source | The pirate manga's fan wiki, checked 2026-12-23 (the masked gang boss's page, the cook's history page). The navy had no photo of the cook because the lens cap was left on the camera, so his first poster (77,000,000) was an awful sketch. A small-time mafia man on a far island had looked exactly like that sketch since birth; even his parents thought him ugly. Bounty hunters and Marines hunted him and would not listen. He put on an iron mask, founded a kidnapping gang riding flying fish, and hunted the cook for revenge (ch. 491-496). The cook asked why he never changed his hair or beard; he was shocked by the idea. The cook kicked his face into a handsome one. He called himself Handsome from then on, cannot wink properly, became the crew's friend, and was badly hurt guarding their ship during the two years they were away. |
 | Voices | nar (Clancy) |
-| Video | not rendered yet |
+| Video | `videos/op14-tiktok.mp4` (81.5 s, 25 MB) |
 | Script | `episodes/op14-poster.lines.json` |
 
 ## Script (14 lines, 256 words)

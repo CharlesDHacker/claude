@@ -23,7 +23,7 @@ Anime explainers in the reference creator's style, single narrator.
 | [op11-toilet](op11-toilet.md) | 10 HOURS ON THE TOILET?! | in-progress |  |
 | [op12-rubber](op12-rubber.md) | THE WEAKEST FRUIT WAS A GOD?! | in-progress |  |
 | [op13-clown](op13-clown.md) | THIS CLOWN RULES THE SEA BY ACCIDENT?! | published | 66 s |
-| [op14-poster](op14-poster.md) | A BAD DRAWING RUINED HIS LIFE?! | in-progress |  |
+| [op14-poster](op14-poster.md) | A BAD DRAWING RUINED HIS LIFE?! | published | 82 s |
 
 Read an episode note for its script, cast, sets, files and production notes.
 

@@ -632,3 +632,6 @@ Finished and delivered (`videos/ut02-lazy-tiktok.mp4`, 66.6 s, 20 MB, -14.0 LUFS
 
 - User: "Do a mio and kon video and another op one". A new voice account was connected. Both scripts were already approved, so both went straight to voice, pictures and sound: [JP25](../Videos/japan-myths/jp25-teapot.md), [OP14](../Videos/one-piece/op14-poster.md).
 - First two videos with the 38 expressions, the new acting engine and the raised captions.
+- Both finished and delivered as TikTok copies: `videos/jp25-tiktok.mp4` (76.9 s) and `videos/op14-tiktok.mp4` (81.5 s), both about -14 LUFS. Waiting for the user's reaction.
+- Sound: at 160 kbit/s the encoder pushed the peak to +0.2 dB although the mix peaked at -2.4. `cutout/finish.sh` now uses 256 kbit/s.
+- Captions: after `capfix.js`, look for one height that differs from its neighbours. A single caption over a scene change can jump; set it back and redraw only those frames (`film.js page dir 30 4 first last`).
