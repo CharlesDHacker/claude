@@ -40,5 +40,7 @@ tags: [pipeline, voice, elevenlabs]
 | JP26 farting bride: Mio (328) and Kon (978), one take each | 1,306 | about 5,136 left of 10,000 |
 | UT04 shed jail: narrator (Clancy), one take. Not used, the video was shelved | 1,358 | about 3,778 left of 10,000 |
 | OP15 man in a treasure chest: narrator (Clancy), one take | 1,476 | about 2,302 left of 10,000 (resets January 24, 2027) |
+| JP27 samurai Santa + 3,000 followers: Mio (474) and Kon (555), one take each | 1,029 | about 1,273 left of 10,000 |
+| OP16 king who ate trash: narrator (Clancy), one take | 1,229 | about 44 left of 10,000 (resets January 24, 2027), so no new voice before then |
 
 Related: [narration rules](narration-rules.md), [environment limits](../Log/environment-limits.md)

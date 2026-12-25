@@ -46,4 +46,4 @@ Page `cutout/op15.html` (46 shots), cast `cutout/op15cast.js` (from the fan wiki
 - Mixed animals (pig with a lion's mane, snake with rabbit ears and so on) come from one `beast` function with kinds.
 - Real names are only in the voice; captions, signs and notes describe the person.
 
-Related: [series index](INDEX.md), [previous: op14-poster](op14-poster.md), [pipeline](../../Pipeline/pipeline-overview.md)
+Related: [series index](INDEX.md), [previous: op14-poster](op14-poster.md), [next: op16-trash](op16-trash.md), [pipeline](../../Pipeline/pipeline-overview.md)

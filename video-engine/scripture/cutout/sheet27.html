@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf8><style>body{margin:0}</style><canvas id=v width=2600 height=1700></canvas><script type=module>
+import { draw, CAST } from './cast.js'; import { donkey, gift, xtree } from './jp27cast.js'; import { emo } from './act.js';
+const c = v.getContext('2d'); c.fillStyle = '#c8b0a0'; c.fillRect(0, 0, 2600, 1700);
+[['santa', 'hips', 'proud', {}], ['santa', 'cheer', 'joy', {}], ['santa', 'clasp', 'shy', { wig: 0 }], ['santa', 'hips', 'surprised', { wigY: 130 }], ['host74', 'think', 'doubt', {}], ['host74', 'cheer', 'joy', {}], ['kuro', 'hips', 'happy', {}], ['mio', 'cheer', 'joy', {}], ['kon', 'sit', 'smug', {}]].forEach(([w, p, e, o], i) => { c.save(); c.translate(170 + i * 280, 230); draw(c, w, p, { t: 1, face: emo(e, { t: 1 }), ...o }); c.restore(); });
+[[{}, 0], [{ eat: 1, hat: 1 }, 1], [{ sack: 1, ph: 1, mood: 'shock' }, 2]].forEach(([o, i]) => { c.save(); c.translate(280 + i * 620, 1640); donkey(c, 1, o); c.restore(); });
+c.save(); c.translate(2050, 1660); xtree(c, 1); c.restore(); c.save(); c.translate(2400, 1660); c.scale(.6, .6); xtree(c, 1, { bite: 3 }); c.restore(); gift(c, 1700, 1660, .8, '#e02f35', '#ffd23c'); document.title = 'ok';
+</script>

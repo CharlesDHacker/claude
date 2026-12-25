@@ -54,4 +54,4 @@ Page `cutout/jp26.html` (54 shots), cast `cutout/jp26cast.js`, places `cutout/jp
 - The word joke (he + ya = heya, "room") is how the story itself ends in several tellings; it is a pun, not real word history, and Kon says "that's what the story says".
 - Long tags (BWAAAAP, FWOOOOM) must stay at 150 px or below to fit the width at zoom 1.2.
 
-Related: [series index](INDEX.md), [previous: jp25-teapot](jp25-teapot.md), [pipeline](../../Pipeline/pipeline-overview.md)
+Related: [series index](INDEX.md), [previous: jp25-teapot](jp25-teapot.md), [next: jp27-santa](jp27-santa.md), [pipeline](../../Pipeline/pipeline-overview.md)

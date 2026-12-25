@@ -1,0 +1,102 @@
+{
+ "title": "HE ATE TRASH AND GOT RICH?!",
+ "subtitle": "The worst king ever, and the comeback that only happened on the title pages",
+ "source": "The pirate manga's fan wiki, checked 2026-12-25 (the tin king's page and the page of his cover story, chapters 236-262). Launched off his snow island by the rubber captain; ate a tree, a lamp, a bench, then a town; arrested; escaped in tears; lived in a dump with a dog that kept peeing on him; sold matches in the snow; moved under a bridge and ate broken toys; his power merged them into new toys (and the dog now has a box for a head); children loved them; toy stand, shop; a child's scientist father found an unknown, very strong alloy; factory, conglomerate; married Miss Universe; later given a new kingdom. 'Best diet' is a joke.",
+ "voices": {
+  "nar": {
+   "name": "Clancy",
+   "voice_id": "FLpz0UhC9a7CIfUSBo6S"
+  }
+ },
+ "takes": {
+  "nar": "nar_a"
+ },
+ "tail": 1.3,
+ "lines": [
+  {
+   "id": "N01",
+   "who": "nar",
+   "say": "[excited] This king lost his whole kingdom, so he ate garbage. And it made him richer than ever.",
+   "pre": -0.1
+  },
+  {
+   "id": "N02",
+   "who": "nar",
+   "say": "Wapol can eat anything. Houses, cannons, his own men. And he was the worst king alive, so Luffy launched him off the map.",
+   "pre": 0.2,
+   "capw": {
+    "0": "He",
+    "17": "a pirate"
+   }
+  },
+  {
+   "id": "N03",
+   "who": "nar",
+   "say": "He landed on some island, starving. So he ate a tree. Then a lamp. Then a bench. Then he ate the town.",
+   "pre": 0.2
+  },
+  {
+   "id": "N04",
+   "who": "nar",
+   "say": "So he got arrested. [mocking] But I'm a king! [normal] Nobody cared.",
+   "pre": 0.2
+  },
+  {
+   "id": "N05",
+   "who": "nar",
+   "say": "He escaped, crying, and moved into a dump, with a dog that only peed on him.",
+   "pre": 0.2
+  },
+  {
+   "id": "N06",
+   "who": "nar",
+   "say": "He tried selling matches in the snow. Nobody bought one.",
+   "pre": 0.18
+  },
+  {
+   "id": "N07",
+   "who": "nar",
+   "say": "So he sat under a bridge and ate broken toys for dinner. But whatever he eats, he can mash together.",
+   "pre": 0.2
+  },
+  {
+   "id": "N08",
+   "who": "nar",
+   "say": "And by morning, he'd accidentally made brand-new toys. He also ate the dog. The dog's fine. His head's a box now.",
+   "pre": 0.2
+  },
+  {
+   "id": "N09",
+   "who": "nar",
+   "say": "The kids went crazy for them. So he sold one. Then he got a stand. Then a shop.",
+   "pre": 0.2
+  },
+  {
+   "id": "N10",
+   "who": "nar",
+   "say": "Then one kid's dad, a scientist, looked at his toy and screamed. It was a metal nobody had ever seen. And Wapol made it with his mouth.",
+   "pre": 0.2,
+   "capw": {
+    "21": "he"
+   }
+  },
+  {
+   "id": "N11",
+   "who": "nar",
+   "say": "So the shop became a factory. The factory became an empire. And he married Miss Universe.",
+   "pre": 0.2
+  },
+  {
+   "id": "N12",
+   "who": "nar",
+   "say": "And it all happened on the title pages. You probably flipped right past it.",
+   "pre": 0.2
+  },
+  {
+   "id": "N13",
+   "who": "nar",
+   "say": "So the worst king ever lost everything, ate trash, and got a new kingdom. Best diet in history.",
+   "pre": 0.25
+  }
+ ]
+}
