@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf8><style>body{margin:0}</style><canvas id=v width=2600 height=1900></canvas><script type=module>
+import { draw, CAST } from './cast.js'; import { mace, mop, rod, barrelB, skiff, love, warship, pistol, sub, rockHand, fishy } from './op18cast.js'; import { emo } from './act.js';
+const c = v.getContext('2d'); c.fillStyle = '#9ac0d8'; c.fillRect(0, 0, 2600, 1900);
+const T = [['kid18', 'clasp', 'nervous', {}], ['kid18', 'hips', 'determined', { nv: 1 }], ['hero', 'hips', 'happy', { v: 1, wrap: 1 }], ['hero', 'cheer', 'determined', { v: 2 }], ['bud', 'hips', 'smug', {}], ['tar', 'hips', 'happy', { v: 1 }], ['tar', 'clasp', 'angry', { v: 4 }], ['goon', 'hips', 'laugh', { v: 0 }], ['goon', 'shrug', 'sly', { v: 1 }], ['lady', 'hips', 'love', {}], ['axe', 'hips', 'angry', {}], ['gramps', 'hips', 'laugh', {}], ['lava', 'cheer', 'furious', { lava: 1 }]];
+T.forEach(([w, p, e, o], i) => { c.save(); const r = i < 9 ? 0 : 1; c.translate(r ? [230, 760, 1230, 1700][i - 9] : 150 + i * 285, r ? 1130 : 200); draw(c, w, p, { t: 1, face: emo(e, { t: 1 }), ...o }); c.restore(); });
+const P = (x, y, s, f) => { c.save(); c.translate(x, y); c.scale(s, s); f(c, 1); c.restore(); }; P(2030, 1300, .55, mace); P(2130, 1250, .5, mop); P(2230, 1300, .6, rod); P(2420, 1300, .6, barrelB); P(2060, 1500, .5, skiff); P(2350, 1610, .38, love); P(2050, 1880, .33, warship); P(2280, 1720, .8, pistol); P(2470, 1720, .27, sub); P(2300, 1850, .17, rockHand); P(2480, 1850, .6, fishy); document.title = 'ok';
+</script>

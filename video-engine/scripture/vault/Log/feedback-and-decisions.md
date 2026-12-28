@@ -662,3 +662,10 @@ Finished and delivered (`videos/ut02-lazy-tiktok.mp4`, 66.6 s, 20 MB, -14.0 LUFS
 - User, on OP17: "Our op video is WAY too niche i have no idea who tf he is".
 - New rule for pirate topics: a famous face with a story people don't know. The niche part is the story, never the character. Test: would someone who only watched the show casually know them from one picture? If not, drop it.
 - Offered instead: the ice admiral on a bicycle, the pink-haired navy hero, the snake empress. Waiting for the pick. No re-render of OP17.
+
+## 2026-12-28: the wrong boat
+
+- User picked "2": the pink-haired navy hero with the glasses.
+- So: [OP18](../Videos/one-piece/op18-boat.md), first video under the new topic rule. A face most viewers know, a backstory most forgot: he only wanted to go fishing.
+- Finished and delivered as a TikTok copy: `videos/op18-tiktok.mp4`. Waiting for the user's reaction.
+- The voice account is empty (about 11 credits). No new voice until about January 28, 2027, or another account.

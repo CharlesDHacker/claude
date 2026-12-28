@@ -47,4 +47,4 @@ Page `cutout/op17.html` (38 shots), cast `cutout/op17cast.js` (from the fan wiki
 - Landing dust over about 260 px wide hides the person who lands.
 - Real names are only in the voice; captions, signs and notes describe the person.
 
-Related: [series index](INDEX.md), [previous: op16-trash](op16-trash.md), [pipeline](../../Pipeline/pipeline-overview.md)
+Related: [series index](INDEX.md), [previous: op16-trash](op16-trash.md), [next: op18-boat](op18-boat.md), [pipeline](../../Pipeline/pipeline-overview.md)
