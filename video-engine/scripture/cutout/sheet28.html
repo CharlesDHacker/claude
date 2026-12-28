@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf8><style>body{margin:0}</style><canvas id=v width=2600 height=1700></canvas><script type=module>
+import { draw, CAST } from './cast.js'; import { kasa, feast, snowman, mochi, tai, bale, sled, kasas, scarf } from './jp28cast.js'; import { emo } from './act.js';
+const c = v.getContext('2d'); c.fillStyle = '#a8b8d8'; c.fillRect(0, 0, 2600, 1700);
+[[0, 'hang', 'calm', { eye: 'closed' }, { ped: 1, snow: 1 }], [1, 'clasp', 'calm', { eye: 'closed' }, { ped: 1, snow: .7 }], [2, 'clasp', 'happy', {}, { ped: 1, hat: 1 }], [3, 'hips', 'determined', {}, { hat: 1 }], [4, 'cheer', 'joy', {}, { hat: 1 }], [5, 'wave', 'happy', {}, { hat: 1, old: 1 }]].forEach(([q, p, e, f, o], i) => { c.save(); c.translate(170 + i * 270, 260); draw(c, 'jizo', p, { t: 1, face: emo(e, { t: 1, ...f }), v: q, ...o }); c.restore(); });
+[['gramp', 'hips', 'happy', { hat: 1 }], ['gramp', 'clasp', 'teary', { snow: 1 }], ['gran', 'cheer', 'joy', {}]].forEach(([w, p, e, o], i) => { c.save(); c.translate(1830 + i * 290, 260); draw(c, w, p, { t: 1, face: emo(e, { t: 1 }), ...o }); c.restore(); });
+c.save(); c.translate(500, 1640); c.scale(.95, .95); feast(c, 1, 1); c.restore(); c.save(); c.translate(1350, 1660); c.scale(.7, .7); snowman(c, 1, {}); c.restore(); c.save(); c.translate(2000, 1660); sled(c); c.translate(-20, -90); kasas(c, 5); c.restore(); c.save(); c.translate(2400, 1650); mochi(c, 0, 0, 1, { stand: 1 }); c.restore(); c.save(); c.translate(2350, 1250); scarf(c, 1); c.restore(); document.title = 'ok';
+</script>

@@ -47,4 +47,4 @@ Page `cutout/jp27.html` (36 shots), cast `cutout/jp27cast.js` (our own designs; 
 - Bitten shapes: clip one bite after another; an even-odd clip with many bites leaves holes.
 - The place that shows a big sign or thank-you needs the two hosts raised on cushions, or their chins meet the caption.
 
-Related: [series index](INDEX.md), [previous: jp26-bride](jp26-bride.md), [pipeline](../../Pipeline/pipeline-overview.md)
+Related: [series index](INDEX.md), [previous: jp26-bride](jp26-bride.md), [next: jp28-hats](jp28-hats.md), [pipeline](../../Pipeline/pipeline-overview.md)

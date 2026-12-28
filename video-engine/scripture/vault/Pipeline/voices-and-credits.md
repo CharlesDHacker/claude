@@ -42,5 +42,7 @@ tags: [pipeline, voice, elevenlabs]
 | OP15 man in a treasure chest: narrator (Clancy), one take | 1,476 | about 2,302 left of 10,000 (resets January 24, 2027) |
 | JP27 samurai Santa + 3,000 followers: Mio (474) and Kon (555), one take each | 1,029 | about 1,273 left of 10,000 |
 | OP16 king who ate trash: narrator (Clancy), one take | 1,229 | about 44 left of 10,000 (resets January 24, 2027), so no new voice before then |
+| New account (2026-12-28; 6,172 were already used). JP28 hat statues: Mio (468) and Kon (801), one take each | 1,269 | about 2,559 left of 10,000 |
+| OP17 priest who forgets to breathe: narrator (Clancy), one take | 1,285 | about 1,274 left of 10,000 (resets about January 28, 2027) |
 
 Related: [narration rules](narration-rules.md), [environment limits](../Log/environment-limits.md)

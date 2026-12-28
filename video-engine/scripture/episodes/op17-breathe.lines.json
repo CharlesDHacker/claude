@@ -1,0 +1,113 @@
+{
+ "title": "HE FORGETS TO BREATHE?!",
+ "subtitle": "The dumbest villain in the sky, and the only one with a happy ending",
+ "source": "The pirate manga's fan wiki, checked 2026-12-28 (the sky priest's page, his cover story of chapters 314-348, the pages of the mole, the mandrill, the hot spring owner, the island, the sky army and the cloud punishment). Rolls his eyes back and cannot see (thought the reindeer was invisible); thinks his speech and forgets to say it; aimed a swamp cloud at an ally; punch too fast to see; lost one flying shoe to the reindeer, stuck upside down in his own swamp, fired the other shoe and flew down out of the sky. Landed on an island full of holes; an old man digging for a hot spring; forgets to breathe and blink, puts food in his ear, digs standing on the wall; woke a giant mole, beat it by accident (chapter 329's title), it digs for him; hot water; tunnel to a desert kingdom; mandrills built the bath house; he thinks he is boss of the blue sea but is the bath clerk (chapters 346-347). The other priests were sentenced to drift on a cloud forever.",
+ "voices": {
+  "nar": {
+   "name": "Clancy",
+   "voice_id": "FLpz0UhC9a7CIfUSBo6S"
+  }
+ },
+ "takes": {
+  "nar": "nar_a"
+ },
+ "tail": 1.4,
+ "lines": [
+  {
+   "id": "N01",
+   "who": "nar",
+   "say": "[excited] This villain forgets to breathe. And somehow, he's the only one on his team with a happy ending.",
+   "pre": -0.1
+  },
+  {
+   "id": "N02",
+   "who": "nar",
+   "say": "Gedatsu guards an island in the sky. He's huge. He's scary. And there's nobody home.",
+   "pre": 0.2,
+   "capw": {
+    "0": "He"
+   }
+  },
+  {
+   "id": "N03",
+   "who": "nar",
+   "say": "He panics, because his enemy's invisible! [deadpan] No. His eyes are rolled back.",
+   "pre": 0.2
+  },
+  {
+   "id": "N04",
+   "who": "nar",
+   "say": "So he gives a terrifying speech. In his head. He forgot to say it out loud.",
+   "pre": 0.2
+  },
+  {
+   "id": "N05",
+   "who": "nar",
+   "say": "Then he throws a deadly swamp cloud. At his own guy.",
+   "pre": 0.2
+  },
+  {
+   "id": "N06",
+   "who": "nar",
+   "say": "But his punch is so fast, you can't even see it. So a tiny reindeer steals his rocket shoe.",
+   "pre": 0.2
+  },
+  {
+   "id": "N07",
+   "who": "nar",
+   "say": "Now he's upside down, stuck in his own swamp. So he fires the other shoe. And launches himself out of the sky.",
+   "pre": 0.2
+  },
+  {
+   "id": "N08",
+   "who": "nar",
+   "say": "He lands on an island full of holes, where an old man's digging for a hot spring. So Gedatsu helps.",
+   "pre": 0.2,
+   "capw": {
+    "18": "he"
+   }
+  },
+  {
+   "id": "N09",
+   "who": "nar",
+   "say": "But somebody has to remind him to breathe. And blink. And that lunch doesn't go in your ear.",
+   "pre": 0.2
+  },
+  {
+   "id": "N10",
+   "who": "nar",
+   "say": "He even digs standing on the wall.",
+   "pre": 0.18
+  },
+  {
+   "id": "N11",
+   "who": "nar",
+   "say": "Then he wakes up a giant mole. And beats it, by accident. So now the mole digs for him.",
+   "pre": 0.2
+  },
+  {
+   "id": "N12",
+   "who": "nar",
+   "say": "And they hit hot water! But the mole won't stop. So they pop out in the middle of a desert.",
+   "pre": 0.2
+  },
+  {
+   "id": "N13",
+   "who": "nar",
+   "say": "So the bath house gets two islands of customers. [proud] I'm the boss of the whole sea! [deadpan] Buddy. You're the towel guy.",
+   "pre": 0.2
+  },
+  {
+   "id": "N14",
+   "who": "nar",
+   "say": "And his old team? Stuck on a cloud, drifting forever.",
+   "pre": 0.2
+  },
+  {
+   "id": "N15",
+   "who": "nar",
+   "say": "So the dumbest guy in the sky won. [whispering] Now breathe. You forgot too.",
+   "pre": 0.25
+  }
+ ]
+}

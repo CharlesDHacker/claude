@@ -45,4 +45,4 @@ Page `cutout/op16.html` (41 shots), cast `cutout/op16cast.js` (from the fan wiki
 - The end bite closes black jaws over the picture, so the loop starts from the dump again.
 - Real names are only in the voice; captions, signs and notes describe the person.
 
-Related: [series index](INDEX.md), [previous: op15-chest](op15-chest.md), [pipeline](../../Pipeline/pipeline-overview.md)
+Related: [series index](INDEX.md), [previous: op15-chest](op15-chest.md), [next: op17-breathe](op17-breathe.md), [pipeline](../../Pipeline/pipeline-overview.md)

@@ -1,0 +1,164 @@
+{
+ "title": "HE GAVE HATS TO ROCKS?!",
+ "subtitle": "New Year's Eve: the old man, five hats and six stone statues",
+ "source": "The folk tale of the hat statues (Kasa Jizo), told on New Year's Eve; checked 2026-12-28 through search summaries of en.wikipedia.org/wiki/Kasa_Jizo, web-japan.org/kidsweb/folk/kasajizo, hiraganatimes.com, gov-online.go.jp (Highlighting Japan, December 2014). Versions differ: five or six statues, one hat short so he gives his own hat or towel. The statues bring rice cakes and food at night and are seen walking away. The small statues are the guardian of children, often drawn child-like. The scarf and the snowman are our joke.",
+ "voices": {
+  "mio": {
+   "voice_id": "Nggzl2QAXh3OijoXD116"
+  },
+  "kon": {
+   "voice_id": "N2lVS1w4EtoT3dr4eOWO"
+  }
+ },
+ "takes": {
+  "mio": "mio_a",
+  "kon": "kon_a"
+ },
+ "tail": 1.8,
+ "lines": [
+  {
+   "id": "L01",
+   "who": "mio",
+   "say": "[scared] Kon! It's midnight, and something's stomping to the door!",
+   "pre": -0.2
+  },
+  {
+   "id": "L02",
+   "who": "kon",
+   "say": "[calm] Relax. It's just the rocks.",
+   "pre": 0.14
+  },
+  {
+   "id": "L03",
+   "who": "mio",
+   "say": "[shocked] The ROCKS?!",
+   "pre": 0.1
+  },
+  {
+   "id": "L04",
+   "who": "kon",
+   "say": "[storytelling] New Year's Eve. An old man's so poor, he can't even buy rice cakes. So he makes straw hats, and walks to town to sell them.",
+   "pre": 0.14
+  },
+  {
+   "id": "L05",
+   "who": "mio",
+   "say": "[hopeful] And he sells them all!",
+   "pre": 0.12
+  },
+  {
+   "id": "L06",
+   "who": "kon",
+   "say": "[deadpan] He sells zero.",
+   "pre": 0.14
+  },
+  {
+   "id": "L07",
+   "who": "mio",
+   "say": "[sad] Oh no.",
+   "pre": 0.12
+  },
+  {
+   "id": "L08",
+   "who": "kon",
+   "say": "[storytelling] So he walks home in a blizzard. And there's six kids by the road, with snow on their heads.",
+   "pre": 0.16
+  },
+  {
+   "id": "L09",
+   "who": "mio",
+   "say": "[panicking] Get them inside!",
+   "pre": 0.1
+  },
+  {
+   "id": "L10",
+   "who": "kon",
+   "say": "[dry] They're statues.",
+   "pre": 0.16
+  },
+  {
+   "id": "L11",
+   "who": "mio",
+   "say": "[relieved] Oh. So he keeps walking.",
+   "pre": 0.12
+  },
+  {
+   "id": "L12",
+   "who": "kon",
+   "say": "No. He says sorry about the cold. And he gives them his hats.",
+   "pre": 0.14
+  },
+  {
+   "id": "L13",
+   "who": "mio",
+   "say": "[laughing] He gave hats to rocks?!",
+   "pre": 0.1
+  },
+  {
+   "id": "L14",
+   "who": "kon",
+   "say": "But he's got five hats. And six statues.",
+   "pre": 0.14
+  },
+  {
+   "id": "L15",
+   "who": "mio",
+   "say": "[worried] So who gets nothing?",
+   "pre": 0.12
+  },
+  {
+   "id": "L16",
+   "who": "kon",
+   "say": "[softly] Him. He takes the hat off his own head.",
+   "pre": 0.16
+  },
+  {
+   "id": "L17",
+   "who": "mio",
+   "say": "[sniffling] That's the nicest thing anyone's done for a rock.",
+   "pre": 0.2
+  },
+  {
+   "id": "L18",
+   "who": "kon",
+   "say": "[ominous] So they go to bed hungry. Then, at midnight. Boom. Boom. Boom.",
+   "pre": 0.2
+  },
+  {
+   "id": "L19",
+   "who": "mio",
+   "say": "[terrified] Don't open it!",
+   "pre": 0.1
+  },
+  {
+   "id": "L20",
+   "who": "kon",
+   "say": "[storytelling] They open it. And there's a mountain of rice, and fish, and rice cakes. And six little statues, walking off in the snow. Wearing his hats.",
+   "pre": 0.16
+  },
+  {
+   "id": "L21",
+   "who": "mio",
+   "say": "[amazed] The rocks said thank you!",
+   "pre": 0.14
+  },
+  {
+   "id": "L22",
+   "who": "kon",
+   "say": "[warm] So be nice this New Year. Even to rocks.",
+   "pre": 0.18
+  },
+  {
+   "id": "L23",
+   "who": "mio",
+   "say": "[proud] I gave my scarf to a snowman! [scared] Kon? Who's knocking?",
+   "pre": 0.16
+  },
+  {
+   "id": "L24",
+   "who": "kon",
+   "say": "[nervous] How big was the snowman?",
+   "pre": 0.2
+  }
+ ]
+}

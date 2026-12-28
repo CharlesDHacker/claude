@@ -37,6 +37,7 @@ Mio and Kon the fox explain a Japanese legend.
 | [jp25-teapot](jp25-teapot.md) | THIS TEAPOT IS ALIVE?! | published | 77 s |
 | [jp26-bride](jp26-bride.md) | HER FART LAUNCHED GRANDMA?! | published | 90 s |
 | [jp27-santa](jp27-santa.md) | JAPAN'S FIRST SANTA WAS A SAMURAI?! | published | 68 s |
+| [jp28-hats](jp28-hats.md) | HE GAVE HATS TO ROCKS?! | in-progress |  |
 
 Read an episode note for its script, cast, sets, files and production notes.
 
