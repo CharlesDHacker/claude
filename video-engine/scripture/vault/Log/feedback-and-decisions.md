@@ -654,5 +654,5 @@ Finished and delivered (`videos/ut02-lazy-tiktok.mp4`, 66.6 s, 20 MB, -14.0 LUFS
 
 - User: "Another op and kon".
 - So: [JP28](../Videos/japan-myths/jp28-hats.md) (the New Year's Eve folk tale of the man who gave his hats to stone statues, out in time for December 31) and [OP17](../Videos/one-piece/op17-breathe.md) (a forgetful sky priest whose happy ending was told only on title pages).
-- Finished as TikTok copies: `videos/jp28-tiktok.mp4` and `videos/op17-tiktok.mp4`. Waiting for the user's reaction.
+- Both finished and delivered as TikTok copies: `videos/jp28-tiktok.mp4` (81.0 s) and `videos/op17-tiktok.mp4` (76.3 s), both about -14 LUFS. Waiting for the user's reaction.
 - Found and fixed: the expression option is `eyes`, not `eye`, and there is no `scream` mouth. JP27 and OP16 passed the wrong names, so a few faces there show the plain version. They stay as they are (no re-renders).

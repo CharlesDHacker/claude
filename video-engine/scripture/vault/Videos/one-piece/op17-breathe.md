@@ -1,7 +1,7 @@
 ---
 title: "OP17: HE FORGETS TO BREATHE?!"
 date: 2026-12-28
-tags: [video, op, in-progress]
+tags: [video, op, published]
 aliases: ["HE FORGETS TO BREATHE?!"]
 ---
 
@@ -12,10 +12,10 @@ aliases: ["HE FORGETS TO BREATHE?!"]
 | | |
 |---|---|
 | Series | One Piece Explained |
-| Status | in-progress |
+| Status | published |
 | Source | The pirate manga's fan wiki, checked 2026-12-28 (the sky priest's page, his cover story of chapters 314-348, the pages of the mole, the mandrill, the hot spring owner, the island, the sky army and the cloud punishment). Rolls his eyes back and cannot see (thought the reindeer was invisible); thinks his speech and forgets to say it; aimed a swamp cloud at an ally; punch too fast to see; lost one flying shoe to the reindeer, stuck upside down in his own swamp, fired the other shoe and flew down out of the sky. Landed on an island full of holes; an old man digging for a hot spring; forgets to breathe and blink, puts food in his ear, digs standing on the wall; woke a giant mole, beat it by accident (chapter 329's title), it digs for him; hot water; tunnel to a desert kingdom; mandrills built the bath house; he thinks he is boss of the blue sea but is the bath clerk (chapters 346-347). The other priests were sentenced to drift on a cloud forever. |
 | Voices | nar (Clancy) |
-| Video | not rendered yet |
+| Video | `videos/op17-tiktok.mp4` (76.3 s, 23 MB) |
 | Script | `episodes/op17-breathe.lines.json` |
 
 ## Script (15 lines, 241 words)

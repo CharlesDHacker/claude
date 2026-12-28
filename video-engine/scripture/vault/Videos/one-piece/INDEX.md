@@ -26,7 +26,7 @@ Anime explainers in the reference creator's style, single narrator.
 | [op14-poster](op14-poster.md) | A BAD DRAWING RUINED HIS LIFE?! | published | 82 s |
 | [op15-chest](op15-chest.md) | 20 YEARS STUCK IN A BOX?! | published | 83 s |
 | [op16-trash](op16-trash.md) | HE ATE TRASH AND GOT RICH?! | published | 74 s |
-| [op17-breathe](op17-breathe.md) | HE FORGETS TO BREATHE?! | in-progress |  |
+| [op17-breathe](op17-breathe.md) | HE FORGETS TO BREATHE?! | published | 76 s |
 
 Read an episode note for its script, cast, sets, files and production notes.
 
