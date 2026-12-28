@@ -161,3 +161,6 @@ Captions transcribe the audio, so swap names one word for one word (he, the gian
 3. Log new user feedback in `vault/Log/feedback-and-decisions.md`, update `vault/Log/ideas-backlog.md`, and update
    `vault/Pipeline/*` when a rule, tool or credit balance changes.
 4. Lint: `python3 <obsidian-notes skill>/scripts/vault_lint.py vault` must show 0 errors.
+
+## Picking a topic
+- Famous face, story people don't know. The story is the niche part, never the character (user on OP17: "WAY too niche i have no idea who tf he is"). If a casual viewer wouldn't know them from one picture, drop it.

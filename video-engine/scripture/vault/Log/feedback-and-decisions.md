@@ -656,3 +656,9 @@ Finished and delivered (`videos/ut02-lazy-tiktok.mp4`, 66.6 s, 20 MB, -14.0 LUFS
 - So: [JP28](../Videos/japan-myths/jp28-hats.md) (the New Year's Eve folk tale of the man who gave his hats to stone statues, out in time for December 31) and [OP17](../Videos/one-piece/op17-breathe.md) (a forgetful sky priest whose happy ending was told only on title pages).
 - Both finished and delivered as TikTok copies: `videos/jp28-tiktok.mp4` (81.0 s) and `videos/op17-tiktok.mp4` (76.3 s), both about -14 LUFS. Waiting for the user's reaction.
 - Found and fixed: the expression option is `eyes`, not `eye`, and there is no `scream` mouth. JP27 and OP16 passed the wrong names, so a few faces there show the plain version. They stay as they are (no re-renders).
+
+## 2026-12-28: the priest was too niche
+
+- User, on OP17: "Our op video is WAY too niche i have no idea who tf he is".
+- New rule for pirate topics: a famous face with a story people don't know. The niche part is the story, never the character. Test: would someone who only watched the show casually know them from one picture? If not, drop it.
+- Offered instead: the ice admiral on a bicycle, the pink-haired navy hero, the snake empress. Waiting for the pick. No re-render of OP17.
