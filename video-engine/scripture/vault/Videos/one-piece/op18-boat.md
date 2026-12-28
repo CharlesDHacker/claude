@@ -1,6 +1,6 @@
 ---
 title: "OP18: HE GOT ON THE WRONG BOAT?!"
-date: 2026-12-10
+date: 2026-12-28
 tags: [video, op, in-progress]
 aliases: ["HE GOT ON THE WRONG BOAT?!"]
 ---
@@ -39,6 +39,15 @@ aliases: ["HE GOT ON THE WRONG BOAT?!"]
 
 ## Production notes
 
-_Nothing logged yet. Add notes here; the build script keeps this section._
+Page `cutout/op18.html` (45 shots), cast `cutout/op18cast.js` (from the fan wiki's official art), places `cutout/op18sets.js`, sound `cutout/op18.sfx.json`.
+
+- First video under the "famous face, story people don't know" rule. The rubber boy appears early on purpose: he is the face everyone knows.
+- The hero has three looks: bowl-cut kid with round glasses, chore boy with a neckerchief, grown navy hero with the goggles pushed up. The mop comes back twice as a running gag.
+- The fish ending is our own joke. The rest was checked on the fan wiki.
+- Figures now take `sq` (squash, 1 = normal) in `fig(...)`: used for the club hit and the rubber head.
+- A `clip` on a figure is in picture coordinates, not body coordinates. That is how people stand inside a boat or a hatch.
+- `tint` takes the colour first, then the blend mode.
+- Signs count as words: keep them out of the caption band (y 1300 to 1436), or the captions jump up.
+- Real names are only in the voice; captions, signs and notes describe the person.
 
 Related: [series index](INDEX.md), [previous: op17-breathe](op17-breathe.md), [pipeline](../../Pipeline/pipeline-overview.md)
