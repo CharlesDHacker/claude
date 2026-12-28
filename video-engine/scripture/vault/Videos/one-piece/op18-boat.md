@@ -1,7 +1,7 @@
 ---
 title: "OP18: HE GOT ON THE WRONG BOAT?!"
 date: 2026-12-28
-tags: [video, op, in-progress]
+tags: [video, op, published]
 aliases: ["HE GOT ON THE WRONG BOAT?!"]
 ---
 
@@ -12,10 +12,10 @@ aliases: ["HE GOT ON THE WRONG BOAT?!"]
 | | |
 |---|---|
 | Series | One Piece Explained |
-| Status | in-progress |
+| Status | published |
 | Source | The pirate manga's fan wiki, checked 2026-12-28 (the pink-haired hero's page, the club captain's page, the visor friend's page). At 14, on a fishing trip, he boarded a pirate ship by accident and was their chore boy for two years; punished if he did not call the captain the most beautiful; built an escape boat in secret and lost the courage to use it; found the rubber boy in a barrel; joined in the insults and was freed; joined the navy as a chore boy; scared off the navy's guns with his own to save his friend, held hostage by his father, which impressed the vice admiral; punched battleships every night for lack of talent; at the war he screamed for both sides to stop, the pause let the rubber boy's submarine dive, and the lava admiral tried to kill him; later called Hero, broke a hand the size of a mountain made from an island, 500,000,000 bounty. The lost fish is our joke. |
 | Voices | nar (Clancy) |
-| Video | not rendered yet |
+| Video | `videos/op18-tiktok.mp4` (84.9 s, 26 MB) |
 | Script | `episodes/op18-boat.lines.json` |
 
 ## Script (16 lines, 242 words)

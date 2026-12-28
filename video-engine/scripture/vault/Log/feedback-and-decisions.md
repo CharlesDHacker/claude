@@ -667,5 +667,5 @@ Finished and delivered (`videos/ut02-lazy-tiktok.mp4`, 66.6 s, 20 MB, -14.0 LUFS
 
 - User picked "2": the pink-haired navy hero with the glasses.
 - So: [OP18](../Videos/one-piece/op18-boat.md), first video under the new topic rule. A face most viewers know, a backstory most forgot: he only wanted to go fishing.
-- Finished and delivered as a TikTok copy: `videos/op18-tiktok.mp4`. Waiting for the user's reaction.
+- Finished and delivered as a TikTok copy: `videos/op18-tiktok.mp4` (84.9 s, -14 LUFS). Waiting for the user's reaction.
 - The voice account is empty (about 11 credits). No new voice until about January 28, 2027, or another account.
