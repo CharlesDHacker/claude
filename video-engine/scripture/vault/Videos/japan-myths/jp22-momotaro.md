@@ -45,7 +45,7 @@ aliases: ["MOMOTARO WASN'T BORN FROM A PEACH?!"]
 
 ## Production notes
 
-**Second version (2026-12-29): 3D worlds, same voice.** The first version was never rendered. Page `cutout/jp22b.html` (37 shots), flat cast `cutout/jp22cast.js`, places and things `cutout/w3peach.js`, sound `cutout/jp22b.sfx.json`, video `videos/jp22b-tiktok.mp4`.
+**Second version (2026-12-29): 3D worlds, same voice.** The first version is `videos/jp22-momotaro-tiktok.mp4` (70.7 s). Page `cutout/jp22b.html` (37 shots), flat cast `cutout/jp22cast.js`, places and things `cutout/w3peach.js`, sound `cutout/jp22b.sfx.json`, video `videos/jp22b-tiktok.mp4`.
 
 - Places: village river, farmhouse, hosts' room in spring, country road, sea with the war boat, demon fort, schoolroom of the late 1800s. All in daylight.
 - 3D things: the giant peach (whole, cut in two, four bite stages), dumplings and sack, banner, scroll, knife, schoolbook with a page that is slapped over, chilis, treasure.
