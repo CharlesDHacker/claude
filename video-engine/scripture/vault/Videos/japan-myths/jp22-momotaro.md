@@ -1,7 +1,7 @@
 ---
 title: "JP22: MOMOTARO WASN'T BORN FROM A PEACH?!"
 date: 2026-12-19
-tags: [video, jp, in-progress]
+tags: [video, jp, published]
 aliases: ["MOMOTARO WASN'T BORN FROM A PEACH?!"]
 ---
 
@@ -12,10 +12,10 @@ aliases: ["MOMOTARO WASN'T BORN FROM A PEACH?!"]
 | | |
 |---|---|
 | Series | Japanese Myths |
-| Status | in-progress |
+| Status | published |
 | Source | Momotaro (Peach Boy), Japanese folk tale. Standard version (fixed in Meiji-era school readers, late 19th century): an old woman washing clothes in a river finds a giant floating peach; at home the couple cut it open and a baby boy emerges; he grows strong and sets out with kibi-dango (millet dumplings) to fight the oni of Onigashima, recruiting a dog, a monkey and a pheasant with one dumpling each; they defeat the oni and return with treasure. Older Edo-period variants (the kaishun-gata, rejuvenation type) have the old couple eat the peach, become young again, and conceive Momotaro normally. |
 | Voices | mio (Nggzl2QAXh3OijoXD116), kon (N2lVS1w4EtoT3dr4eOWO) |
-| Video | not rendered yet |
+| Video | `videos/jp22b-tiktok.mp4` (68.6 s, 43 MB) |
 | Renderer | 3D hybrid (p3d) |
 | Shots | 37 |
 | Sets | village, farmhouse, peachRoad, oniIsle, classroom |
@@ -53,4 +53,4 @@ aliases: ["MOMOTARO WASN'T BORN FROM A PEACH?!"]
 - Loop: the last shot drops a giant peach, the first shot starts with it landing in the river.
 - Voice: the old line clips, mastered again. No credits used.
 
-Related: [series index](INDEX.md), [previous: jp21-kappa](jp21-kappa.md), [next: jp23-issun](jp23-issun.md), [pipeline](../../Pipeline/pipeline-overview.md)
+Related: [series index](INDEX.md), [previous: jp21-kappa](jp21-kappa.md), [next: jp22b-momotaro](jp22b-momotaro.md), [pipeline](../../Pipeline/pipeline-overview.md)

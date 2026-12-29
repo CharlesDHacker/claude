@@ -696,3 +696,4 @@ Finished and delivered (`videos/ut02-lazy-tiktok.mp4`, 66.6 s, 20 MB, -14.0 LUFS
 
 - User: "Wanna re do one of our older videos?", "For mio and kon like redo a video in our older videos". Picked [the Peach Boy](../Videos/japan-myths/jp22-momotaro.md): well-known hero, older version few people know, clean old voice.
 - User during the work: "Do you have its old voice?". Yes, all 15 lines; used as they are (no credits).
+- The finished copy was sent: `videos/jp22b-tiktok.mp4` (68.6 s, -13.9 LUFS). Waiting for the reaction.

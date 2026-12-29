@@ -31,7 +31,8 @@ Mio and Kon the fox explain a Japanese legend.
 | [jp19-iwato](jp19-iwato.md) | THE SUN WAS SAVED BY A PARTY?! | in-progress |  |
 | [jp20-kaguya](jp20-kaguya.md) | FUJI IS A BREAKUP LETTER?! | in-progress |  |
 | [jp21-kappa](jp21-kappa.md) | CUCUMBER SUSHI IS NAMED AFTER A MONSTER?! | in-progress |  |
-| [jp22-momotaro](jp22-momotaro.md) | MOMOTARO WASN'T BORN FROM A PEACH?! | in-progress |  |
+| [jp22-momotaro](jp22-momotaro.md) | MOMOTARO WASN'T BORN FROM A PEACH?! | published | 69 s |
+| [jp22b-momotaro](jp22b-momotaro.md) | MOMOTARO WASN'T BORN FROM A PEACH?! | in-progress |  |
 | [jp23-issun](jp23-issun.md) | JAPAN'S TINIEST HERO WAS A LIAR?! | published | 83 s |
 | [jp24-kachikachi](jp24-kachikachi.md) | JAPAN'S CUTEST BUNNY IS A SAVAGE?! | published | 78 s |
 | [jp25-teapot](jp25-teapot.md) | THIS TEAPOT IS ALIVE?! | published | 77 s |
