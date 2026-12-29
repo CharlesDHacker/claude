@@ -45,6 +45,12 @@ aliases: ["MOMOTARO WASN'T BORN FROM A PEACH?!"]
 
 ## Production notes
 
-_Nothing logged yet. Add notes here; the build script keeps this section._
+**Second version (2026-12-29): 3D worlds, same voice.** The first version was never rendered. Page `cutout/jp22b.html` (37 shots), flat cast `cutout/jp22cast.js`, places and things `cutout/w3peach.js`, sound `cutout/jp22b.sfx.json`, video `videos/jp22b-tiktok.mp4`.
+
+- Places: village river, farmhouse, hosts' room in spring, country road, sea with the war boat, demon fort, schoolroom of the late 1800s. All in daylight.
+- 3D things: the giant peach (whole, cut in two, four bite stages), dumplings and sack, banner, scroll, knife, schoolbook with a page that is slapped over, chilis, treasure.
+- Characters are flat and turn front, side and back. One calm face per shot; star, heart and spiral eyes were taken out again.
+- Loop: the last shot drops a giant peach, the first shot starts with it landing in the river.
+- Voice: the old line clips, mastered again. No credits used.
 
 Related: [series index](INDEX.md), [previous: jp21-kappa](jp21-kappa.md), [next: jp23-issun](jp23-issun.md), [pipeline](../../Pipeline/pipeline-overview.md)

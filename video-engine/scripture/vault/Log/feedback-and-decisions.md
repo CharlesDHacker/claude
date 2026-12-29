@@ -691,3 +691,8 @@ Finished and delivered (`videos/ut02-lazy-tiktok.mp4`, 66.6 s, 20 MB, -14.0 LUFS
 - User: "Do the same for mio and kon". The newest one, [the hat statues](../Videos/japan-myths/jp28-hats.md), was made again from start to end with the old voice (no credits used).
 - User on the walk test: "Mios rob should walk in sync". The robe now follows the legs step by step. Rule is in `CLAUDE.md`.
 - The finished copy was sent: `videos/jp28b-tiktok.mp4` (81 s, -13.9 LUFS). Waiting for the reaction.
+
+## 2026-12-29: Peach Boy again, an older Mio and Kon video
+
+- User: "Wanna re do one of our older videos?", "For mio and kon like redo a video in our older videos". Picked [the Peach Boy](../Videos/japan-myths/jp22-momotaro.md): well-known hero, older version few people know, and it had a finished voice but no finished video.
+- User during the work: "Do you have its old voice?". Yes, all 15 lines; used as they are (no credits).

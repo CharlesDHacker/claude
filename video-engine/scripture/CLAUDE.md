@@ -29,7 +29,7 @@ Every surface has a painted texture: pass `kind` to `mat`/`M` (wood, paint, pane
 no glow, no haze, no dark corners; daylight. No bare set: dress it with `cutout/w3dress.js` (houses, palms, bunting, washing, gulls, crabs, boats, crates,
 drifting petals) and people walking past in the back (`pass` in `op18b.html`). Floors need something too (stars, footprints, an emblem, cracks).
 Places so far: quay, deck, cabin (`w3sets.js`); cove, base, ndeck, dock, war, floes, isleSea (`w3sets2.js`). tea (Mio & Kon's room), door, hut, street, road, moonroad,
-yard, dawn (`w3snow.js`, snowy old Japan). Whole videos to copy from: `op18b.html`, `jp28b.html`.
+yard, dawn (`w3snow.js`, snowy old Japan; `{sp:1}` for spring), `w3peach.js` (spring village: river, road, war boat, demon fort, schoolroom, peaches). Whole videos to copy from: `op18b.html`, `jp28b.html`, `jp22b.html`. Call `fly`/`aim` before the first `use()` in a shot.
 Portrait frames are narrow (Mio & Kon together: x -0.42 and 0.46, camera 3.9 to 4.2 away): keep two people within x -0.6 to 0.6 and the camera about 5 away. Only 3 places stay in memory; never run more than 2 boards at once.
 `capfix.js` is too slow for 3D pages: check captions on the finished contact sheet instead.
 
