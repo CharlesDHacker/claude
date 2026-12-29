@@ -50,4 +50,15 @@ Page `cutout/op18.html` (45 shots), cast `cutout/op18cast.js` (from the fan wiki
 - Signs count as words: keep them out of the caption band (y 1300 to 1436), or the captions jump up.
 - Real names are only in the voice; captions, signs and notes describe the person.
 
+### Second version (2026-12-29): 3D worlds
+
+Page `cutout/op18b.html` (45 shots), same voice, sound `cutout/op18b.sfx.json`, places `cutout/w3sets.js` and `cutout/w3sets2.js`, dressing `cutout/w3dress.js`, video `videos/op18b-tiktok.mp4`. The first version stays as `videos/op18-tiktok.mp4`.
+
+- Asked for by the user after the test clip looked "so hazy and solid colors" and "quite empty". After the fix: "MUCH BETTER on the backgrounds".
+- Nine places in daylight: harbour, pirate deck, cabin, island beach, navy base, warship deck, dry dock, frozen war bay, open sea with an island that splits.
+- 3D things carry the gags: the cage that drops on the buddy, the crown and coins over the rubber boy, the gravestone "(maybe)", the talent sign with a 0, the breaking heart, the wanted poster.
+- 3D body parts only on hits: the rubber boy's fist, grandpa's three fists, the lava fist, the hero's island punch.
+- "Everybody stops" is a true freeze: the whole world stands still and only the camera moves around it.
+- One calm face per shot; people come in from behind or the side and turn.
+
 Related: [series index](INDEX.md), [previous: op17-breathe](op17-breathe.md), [pipeline](../../Pipeline/pipeline-overview.md)

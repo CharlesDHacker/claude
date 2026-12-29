@@ -677,3 +677,10 @@ Finished and delivered (`videos/ut02-lazy-tiktok.mp4`, 66.6 s, 20 MB, -14.0 LUFS
 - Also: "You should also make characters turn at times".
 - Now: bright daylight sets with fine wood, shadow bands and thin ink; flat characters with one calm face per shot; front, side and back views that turn like a page. Rules are in `CLAUDE.md`.
 - An 18 s test clip was made from the finished voice of [OP18](../Videos/one-piece/op18-boat.md). Finished videos stay as they are. Waiting for the user's reaction.
+
+## 2026-12-29: OP18 again, in rich 3D worlds
+
+- User on the test clip: "Imptove on the look of things its so hazy and solid colors", "Especially the background worlds", "It looks quite empty too spice things up".
+- Fix: painted texture on every surface, no blur, no glow, sharp figures, and sets full of houses, flags, washing, birds, crabs, crates and people walking by. Reaction: "MUCH BETTER on the backgrounds".
+- User: "You have the old recording no? So re do the video". So [OP18](../Videos/one-piece/op18-boat.md) was made again from start to end with the old voice (no credits used).
+- This is the look for new videos. Rules are in `CLAUDE.md`. Other finished videos stay as they are.

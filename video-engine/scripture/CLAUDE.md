@@ -16,9 +16,17 @@ moment. No sweat, vein, star or steam marks (`fx: null`) unless the joke is the 
 
 **3D world, flat people (user, 2026-12-29).** Backgrounds, items and now and then a body part (a giant fist, a stretched arm) are real 3D;
 the people stay flat cut-outs, never 3D models. Kit: `cutout/w3.js` (light, ink, camera, figures), `cutout/w3sets.js` (places),
-`cutout/w3kit.js` (things), example page `cutout/w3clip.html`. The look: hard two-tone light, slanted shadow bands, fine wood or stone
+`cutout/w3kit.js` (things), first test page `cutout/w3clip.html`. The look: hard two-tone light, slanted shadow bands, fine wood or stone
 grain, thin ink lines, sets full of things. **Bright daylight, clean colours. No dark lighting, no dark corners** (user: "We dont need that
 dark lighting"), also not for evening scenes: use a light, colourful evening. First try was plain blocks in plastic colours: "these suck alot".
+
+**Rich, clear, full worlds (user, 2026-12-29: "so hazy and solid colors", "It looks quite empty too spice things up", then "MUCH BETTER on the backgrounds").**
+Every surface has a painted texture: pass `kind` to `mat`/`M` (wood, paint, panel, metal, cloth, rock, leaf, ice, sand, lava, rope, soft). No depth blur,
+no glow, no haze, no dark corners; daylight. No bare set: dress it with `cutout/w3dress.js` (houses, palms, bunting, washing, gulls, crabs, boats, crates,
+drifting petals) and people walking past in the back (`pass` in `op18b.html`). Floors need something too (stars, footprints, an emblem, cracks).
+Places so far: quay, deck, cabin (`w3sets.js`); cove, base, ndeck, dock, war, floes, isleSea (`w3sets2.js`). Example of a whole video: `op18b.html`.
+Portrait frames are narrow: keep two people within x -0.6 to 0.6 and the camera about 5 away. Only 3 places stay in memory; never run more than 2 boards at once.
+`capfix.js` is too slow for 3D pages: check captions on the finished contact sheet instead.
 
 **Captions (user, 2026-12-23: "raise it so it sits comfortably and not be infront of text make sure of it").** Bottom edge above y 1436
 (TikTok covers the last 484 px), at most 800 px wide, one steady height (baseline 1400), never over other words or a face, and only one
