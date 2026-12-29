@@ -669,3 +669,11 @@ Finished and delivered (`videos/ut02-lazy-tiktok.mp4`, 66.6 s, 20 MB, -14.0 LUFS
 - So: [OP18](../Videos/one-piece/op18-boat.md), first video under the new topic rule. A face most viewers know, a backstory most forgot: he only wanted to go fishing.
 - Finished and delivered as a TikTok copy: `videos/op18-tiktok.mp4` (84.9 s, -14 LUFS). Waiting for the user's reaction.
 - The voice account is empty (about 11 credits). No new voice until about January 28, 2027, or another account.
+
+## 2026-12-29: calm faces, 3D world, turning
+
+- User: "we just spam facial expressions and its quite corny", and wants 3D mixed in like the reference creator: backgrounds, items, sometimes body parts.
+- First 3D stills (plain blocks, plastic colours): "these suck alot". Second try with evening and night light: "We dont need that dark lighting".
+- Also: "You should also make characters turn at times".
+- Now: bright daylight sets with fine wood, shadow bands and thin ink; flat characters with one calm face per shot; front, side and back views that turn like a page. Rules are in `CLAUDE.md`.
+- An 18 s test clip was made from the finished voice of [OP18](../Videos/one-piece/op18-boat.md). Finished videos stay as they are. Waiting for the user's reaction.

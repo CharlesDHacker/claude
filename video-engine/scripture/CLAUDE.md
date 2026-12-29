@@ -7,9 +7,18 @@ big people, sleeves as their own cloth. Mio and Kon live in `cutout/hosts.js`, a
 scene in `cutout/talk.html` (approved too: "Fucking AMAZING"; match its acting, camera and captions), render with `node cutout/film.js <page> <dir>`. The older notes on image-model parts sheets and 3D
 paper figures are history; the motion, pacing, sound and horror rules still apply.
 
-**Faces and acting (user, 2026-12-23: "for characters add more facial expressions. And see how we could improve animation").** Use the named
-expressions, `emo('...')` in `cutout/act.js` (38 of them, sheet in `docs/design/expressions_v1.jpg`): a new one on every beat of the line, the
-listener reacts too, never the same one twice in a row for one character. Details in `cutout/README.md`.
+**Faces: calm (user, 2026-12-29: "we just spam facial expressions and its quite corny").** Replaces the old "new expression on every beat"
+rule. One quiet face per shot (`calm`, `bored`, `smug`, `happy` with a small mouth), held. At most one big face in a scene, on the punch
+moment. No sweat, vein, star or steam marks (`fx: null`) unless the joke is the mark itself. The body, the turn and the camera do the acting.
+
+**Turning (user, 2026-12-29: "make characters turn at times").** People are seen from the front, the side and the back: `view: [[t, 'back'],
+[t, 'left'], [t, 'front']]` on `actor()`. They walk in side view. New characters get `side` and `back` drawings in `cutout/turn.js`.
+
+**3D world, flat people (user, 2026-12-29).** Backgrounds, items and now and then a body part (a giant fist, a stretched arm) are real 3D;
+the people stay flat cut-outs, never 3D models. Kit: `cutout/w3.js` (light, ink, camera, figures), `cutout/w3sets.js` (places),
+`cutout/w3kit.js` (things), example page `cutout/w3clip.html`. The look: hard two-tone light, slanted shadow bands, fine wood or stone
+grain, thin ink lines, sets full of things. **Bright daylight, clean colours. No dark lighting, no dark corners** (user: "We dont need that
+dark lighting"), also not for evening scenes: use a light, colourful evening. First try was plain blocks in plastic colours: "these suck alot".
 
 **Captions (user, 2026-12-23: "raise it so it sits comfortably and not be infront of text make sure of it").** Bottom edge above y 1436
 (TikTok covers the last 484 px), at most 800 px wide, one steady height (baseline 1400), never over other words or a face, and only one

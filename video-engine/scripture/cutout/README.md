@@ -1,6 +1,6 @@
 # Cut-out cast (2D)
 
-New from scratch, 2026-12-23. Flat 2D drawing (canvas), no 3D and none of the older character code. Our own characters in the construction measured from Kael's videos.
+New from scratch, 2026-12-23. Flat 2D drawing (canvas) for the people; since 2026-12-29 the world and the things can be 3D (`w3.js`, `w3sets.js`, `w3kit.js`, example `w3clip.html`). None of the older character code. Our own characters in the construction measured from Kael's videos.
 
 - `core.js`: the card painter, cloth strips, hands, faces, hair strands. `cast.js`: builds, legs, sleeves, six characters, poses. `sheet.html` + `snap.js`: stills (`node cutout/snap.js m=line out.jpg m=act poses.jpg`).
 - **Every part is a thick card**: dark edge lower left, thin bright edge upper right, bold ink line, a hard shadow band plus soft airbrush. Never one even outline.
@@ -16,6 +16,8 @@ New from scratch, 2026-12-23. Flat 2D drawing (canvas), no 3D and none of the ol
 - Side views (walking) are not built yet.
 
 ## Expressions and movement (2026-12-23)
+
+**Calm faces since 2026-12-29: one quiet face per shot, one big one per scene at most. See `CLAUDE.md`.**
 
 - **38 named expressions**: `emo('smug')`, `emo('furious', { look: -1 })` from `act.js`, used as the `face` of a key. All of them: `docs/design/expressions_v1.jpg`, or `node cutout/snap.js faces out.jpg who=<name>`. They work on every character (the fox moves his ears with them, the skeletons get the closest skull version). `fx` adds marks: sweat, spray, tear, tears, vein, steam, flush, green, gloom, blush, hearts, stars, shine, bubble, drool, ask, bang.
 - A new expression opens up over .16 s, brows slide from the old place to the new one, talking keeps the mood of the mouth and follows the vowels.
