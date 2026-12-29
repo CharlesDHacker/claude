@@ -690,3 +690,4 @@ Finished and delivered (`videos/ut02-lazy-tiktok.mp4`, 66.6 s, 20 MB, -14.0 LUFS
 
 - User: "Do the same for mio and kon". The newest one, [the hat statues](../Videos/japan-myths/jp28-hats.md), was made again from start to end with the old voice (no credits used).
 - User on the walk test: "Mios rob should walk in sync". The robe now follows the legs step by step. Rule is in `CLAUDE.md`.
+- The finished copy was sent: `videos/jp28b-tiktok.mp4` (81 s, -13.9 LUFS). Waiting for the reaction.

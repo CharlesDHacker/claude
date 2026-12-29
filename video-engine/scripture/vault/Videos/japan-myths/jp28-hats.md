@@ -1,7 +1,7 @@
 ---
 title: "JP28: HE GAVE HATS TO ROCKS?!"
 date: 2026-12-28
-tags: [video, jp, in-progress]
+tags: [video, jp, published]
 aliases: ["HE GAVE HATS TO ROCKS?!"]
 ---
 
@@ -12,10 +12,10 @@ aliases: ["HE GAVE HATS TO ROCKS?!"]
 | | |
 |---|---|
 | Series | Japanese Myths |
-| Status | in-progress |
+| Status | published |
 | Source | The folk tale of the hat statues (Kasa Jizo), told on New Year's Eve; checked 2026-12-28 through search summaries of en.wikipedia.org/wiki/Kasa_Jizo, web-japan.org/kidsweb/folk/kasajizo, hiraganatimes.com, gov-online.go.jp (Highlighting Japan, December 2014). Versions differ: five or six statues, one hat short so he gives his own hat or towel. The statues bring rice cakes and food at night and are seen walking away. The small statues are the guardian of children, often drawn child-like. The scarf and the snowman are our joke. |
 | Voices | mio (Nggzl2QAXh3OijoXD116), kon (N2lVS1w4EtoT3dr4eOWO) |
-| Video | not rendered yet |
+| Video | `videos/jp28b-tiktok.mp4` (81.0 s, 53 MB) |
 | Script | `episodes/jp28-hats.lines.json` |
 
 ## Script (24 lines, 199 words)
