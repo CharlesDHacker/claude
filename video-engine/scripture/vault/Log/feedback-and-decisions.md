@@ -684,3 +684,4 @@ Finished and delivered (`videos/ut02-lazy-tiktok.mp4`, 66.6 s, 20 MB, -14.0 LUFS
 - Fix: painted texture on every surface, no blur, no glow, sharp figures, and sets full of houses, flags, washing, birds, crabs, crates and people walking by. Reaction: "MUCH BETTER on the backgrounds".
 - User: "You have the old recording no? So re do the video". So [OP18](../Videos/one-piece/op18-boat.md) was made again from start to end with the old voice (no credits used).
 - This is the look for new videos. Rules are in `CLAUDE.md`. Other finished videos stay as they are.
+- User during the render: "Instead of islands make it the rock hand". Done, and the finished copy was sent: `videos/op18b-tiktok.mp4` (84.9 s, -14 LUFS). Waiting for the reaction.

@@ -15,7 +15,7 @@ aliases: ["HE GOT ON THE WRONG BOAT?!"]
 | Status | published |
 | Source | The pirate manga's fan wiki, checked 2026-12-28 (the pink-haired hero's page, the club captain's page, the visor friend's page). At 14, on a fishing trip, he boarded a pirate ship by accident and was their chore boy for two years; punished if he did not call the captain the most beautiful; built an escape boat in secret and lost the courage to use it; found the rubber boy in a barrel; joined in the insults and was freed; joined the navy as a chore boy; scared off the navy's guns with his own to save his friend, held hostage by his father, which impressed the vice admiral; punched battleships every night for lack of talent; at the war he screamed for both sides to stop, the pause let the rubber boy's submarine dive, and the lava admiral tried to kill him; later called Hero, broke a hand the size of a mountain made from an island, 500,000,000 bounty. The lost fish is our joke. |
 | Voices | nar (Clancy) |
-| Video | `videos/op18-tiktok.mp4` (84.9 s, 26 MB) |
+| Video | `videos/op18b-tiktok.mp4` (84.9 s, 56 MB) |
 | Script | `episodes/op18-boat.lines.json` |
 
 ## Script (16 lines, 242 words)
@@ -55,9 +55,10 @@ Page `cutout/op18.html` (45 shots), cast `cutout/op18cast.js` (from the fan wiki
 Page `cutout/op18b.html` (45 shots), same voice, sound `cutout/op18b.sfx.json`, places `cutout/w3sets.js` and `cutout/w3sets2.js`, dressing `cutout/w3dress.js`, video `videos/op18b-tiktok.mp4`. The first version stays as `videos/op18-tiktok.mp4`.
 
 - Asked for by the user after the test clip looked "so hazy and solid colors" and "quite empty". After the fix: "MUCH BETTER on the backgrounds".
-- Nine places in daylight: harbour, pirate deck, cabin, island beach, navy base, warship deck, dry dock, frozen war bay, open sea with an island that splits.
+- Nine places in daylight: harbour, pirate deck, cabin, island beach, navy base, warship deck, dry dock, frozen war bay, open sea with the giant rock hand.
 - 3D things carry the gags: the cage that drops on the buddy, the crown and coins over the rubber boy, the gravestone "(maybe)", the talent sign with a 0, the breaking heart, the wanted poster.
-- 3D body parts only on hits: the rubber boy's fist, grandpa's three fists, the lava fist, the hero's island punch.
+- 3D body parts only on hits: the rubber boy's fist, grandpa's three fists, the lava fist, the hero's punch.
+- User: "Instead of islands make it the rock hand". The voice still says "islands", so the hand is made out of an island: grass, palms and a house on the fingertips. It cracks and falls apart in 22 chunks (`rockHand` in `cutout/w3sets2.js`).
 - "Everybody stops" is a true freeze: the whole world stands still and only the camera moves around it.
 - One calm face per shot; people come in from behind or the side and turn.
 
