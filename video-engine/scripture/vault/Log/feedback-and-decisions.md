@@ -685,3 +685,8 @@ Finished and delivered (`videos/ut02-lazy-tiktok.mp4`, 66.6 s, 20 MB, -14.0 LUFS
 - User: "You have the old recording no? So re do the video". So [OP18](../Videos/one-piece/op18-boat.md) was made again from start to end with the old voice (no credits used).
 - This is the look for new videos. Rules are in `CLAUDE.md`. Other finished videos stay as they are.
 - User during the render: "Instead of islands make it the rock hand". Done, and the finished copy was sent: `videos/op18b-tiktok.mp4` (84.9 s, -14 LUFS). Waiting for the reaction.
+
+## 2026-12-29: Mio and Kon in the same rich 3D look
+
+- User: "Do the same for mio and kon". The newest one, [the hat statues](../Videos/japan-myths/jp28-hats.md), was made again from start to end with the old voice (no credits used).
+- User on the walk test: "Mios rob should walk in sync". The robe now follows the legs step by step. Rule is in `CLAUDE.md`.

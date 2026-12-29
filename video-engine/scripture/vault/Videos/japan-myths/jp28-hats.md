@@ -1,7 +1,7 @@
 ---
 title: "JP28: HE GAVE HATS TO ROCKS?!"
 date: 2026-12-28
-tags: [video, jp, published]
+tags: [video, jp, in-progress]
 aliases: ["HE GAVE HATS TO ROCKS?!"]
 ---
 
@@ -12,10 +12,10 @@ aliases: ["HE GAVE HATS TO ROCKS?!"]
 | | |
 |---|---|
 | Series | Japanese Myths |
-| Status | published |
+| Status | in-progress |
 | Source | The folk tale of the hat statues (Kasa Jizo), told on New Year's Eve; checked 2026-12-28 through search summaries of en.wikipedia.org/wiki/Kasa_Jizo, web-japan.org/kidsweb/folk/kasajizo, hiraganatimes.com, gov-online.go.jp (Highlighting Japan, December 2014). Versions differ: five or six statues, one hat short so he gives his own hat or towel. The statues bring rice cakes and food at night and are seen walking away. The small statues are the guardian of children, often drawn child-like. The scarf and the snowman are our joke. |
 | Voices | mio (Nggzl2QAXh3OijoXD116), kon (N2lVS1w4EtoT3dr4eOWO) |
-| Video | `videos/jp28-tiktok.mp4` (81.0 s, 25 MB) |
+| Video | not rendered yet |
 | Script | `episodes/jp28-hats.lines.json` |
 
 ## Script (24 lines, 199 words)
@@ -53,5 +53,13 @@ Page `cutout/jp28.html` (42 shots), cast `cutout/jp28cast.js`, places `cutout/jp
 - The voice splitter put words in the wrong gaps. `tools/words_split.py` cuts by the voice service's own word times instead; `tools/cutcheck.py` then says OK.
 - The feast sits on one cart drawing that is reused from the delivery to the doorstep.
 - Overlapping see-through shapes show seams. Put them in one path and fill it once.
+
+**Second version (2026-12-29): 3D worlds, same voice.** Page `cutout/jp28b.html` (42 shots), places and things `cutout/w3snow.js`, side and back views `cutout/turn2.js`, sound `cutout/jp28b.sfx.json`, video `videos/jp28b-tiktok.mp4`.
+
+- Eight bright places: host room, front door, poor hut, New Year street, statue road, the same road on a light violet evening, hut yard, sunrise hill.
+- The shadow on the paper door is a live drawing on the paper, so it stomps and grows; the door slides open on the giant snowman.
+- Robes follow the legs (`skirt`), and walking speed comes from the distance covered.
+- First sheets cut Kon off at the right edge: both hosts now stand at x -0.42 and 0.46 with the camera about 4 away.
+- The snowman, hats, sled, food and the stomping stone foot are 3D things; all people and the six statues are flat.
 
 Related: [series index](INDEX.md), [previous: jp27-santa](jp27-santa.md), [pipeline](../../Pipeline/pipeline-overview.md)

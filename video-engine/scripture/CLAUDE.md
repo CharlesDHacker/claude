@@ -14,6 +14,10 @@ moment. No sweat, vein, star or steam marks (`fx: null`) unless the joke is the 
 **Turning (user, 2026-12-29: "make characters turn at times").** People are seen from the front, the side and the back: `view: [[t, 'back'],
 [t, 'left'], [t, 'front']]` on `actor()`. They walk in side view. New characters get `side` and `back` drawings in `cutout/turn.js`.
 
+**Robes walk in step (user, 2026-12-29: "Mios rob should walk in sync").** A long robe or skirt is drawn with `skirt(...)` in `cutout/turn2.js`: the hem
+reaches from the back leg to the front leg with the same step maths as the legs, the folds and sash tails follow. Never widen a robe on its own timer.
+Walk speed comes from the ground covered (`gait(who, distance, scale)` in `jp28b.html`), so feet never slide. Check 8 phases of a step side by side.
+
 **3D world, flat people (user, 2026-12-29).** Backgrounds, items and now and then a body part (a giant fist, a stretched arm) are real 3D;
 the people stay flat cut-outs, never 3D models. Kit: `cutout/w3.js` (light, ink, camera, figures), `cutout/w3sets.js` (places),
 `cutout/w3kit.js` (things), first test page `cutout/w3clip.html`. The look: hard two-tone light, slanted shadow bands, fine wood or stone
@@ -24,8 +28,9 @@ dark lighting"), also not for evening scenes: use a light, colourful evening. Fi
 Every surface has a painted texture: pass `kind` to `mat`/`M` (wood, paint, panel, metal, cloth, rock, leaf, ice, sand, lava, rope, soft). No depth blur,
 no glow, no haze, no dark corners; daylight. No bare set: dress it with `cutout/w3dress.js` (houses, palms, bunting, washing, gulls, crabs, boats, crates,
 drifting petals) and people walking past in the back (`pass` in `op18b.html`). Floors need something too (stars, footprints, an emblem, cracks).
-Places so far: quay, deck, cabin (`w3sets.js`); cove, base, ndeck, dock, war, floes, isleSea (`w3sets2.js`). Example of a whole video: `op18b.html`.
-Portrait frames are narrow: keep two people within x -0.6 to 0.6 and the camera about 5 away. Only 3 places stay in memory; never run more than 2 boards at once.
+Places so far: quay, deck, cabin (`w3sets.js`); cove, base, ndeck, dock, war, floes, isleSea (`w3sets2.js`). tea (Mio & Kon's room), door, hut, street, road, moonroad,
+yard, dawn (`w3snow.js`, snowy old Japan). Whole videos to copy from: `op18b.html`, `jp28b.html`.
+Portrait frames are narrow (Mio & Kon together: x -0.42 and 0.46, camera 3.9 to 4.2 away): keep two people within x -0.6 to 0.6 and the camera about 5 away. Only 3 places stay in memory; never run more than 2 boards at once.
 `capfix.js` is too slow for 3D pages: check captions on the finished contact sheet instead.
 
 **Captions (user, 2026-12-23: "raise it so it sits comfortably and not be infront of text make sure of it").** Bottom edge above y 1436
