@@ -53,4 +53,4 @@ aliases: ["MOMOTARO WASN'T BORN FROM A PEACH?!"]
 - Loop: the last shot drops a giant peach, the first shot starts with it landing in the river.
 - Voice: the old line clips, mastered again. No credits used.
 
-Related: [series index](INDEX.md), [previous: jp21-kappa](jp21-kappa.md), [next: jp22b-momotaro](jp22b-momotaro.md), [pipeline](../../Pipeline/pipeline-overview.md)
+Related: [series index](INDEX.md), [previous: jp21-kappa](jp21-kappa.md), [next: jp23-issun](jp23-issun.md), [pipeline](../../Pipeline/pipeline-overview.md)
