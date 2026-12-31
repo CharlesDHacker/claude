@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf8><style>@font-face{font-family:Nun;src:url(../fonts/nunito-900.ttf)}body{margin:0}</style><canvas id=v width=1080 height=1920></canvas><script type=module>
+// cast sheet for the kappa video
+import { CAST, draw } from './cast.js'; import './hosts.js'; import './jp24cast.js'; import { side } from './jp23cast.js'; import './turn2.js'; import './jp22cast.js'; import './jp21cast.js'; import { emo as E, act } from './act.js';
+await document.fonts.load('80px Nun'); const g = v.getContext('2d'); { g.font = '80px IPAGothic'; g.fillText('日本一', 0, 0); }
+const put = (who, x, y, s, vw = 'front', o = {}, f = 'calm', pose = 'hang') => { const p = act(who, [{ at: 0, pose, face: E(f, { fx: null }) }], 1, 0, 1, null); Object.assign(p, { t: 1.2, ph: 1.1, ...o }); CAST[who].VV = p.v; g.save(); g.translate(x, y); g.scale(s, s); g.translate(0, -CAST[who].B.foot); if (vw == 'side') side(g, who, p); else if (vw == 'back') CAST[who].back(g, p); else draw(g, who, p, p); g.restore(); };
+const PG = [() => { put('kappa', 200, 640, .95); put('kappa', 550, 640, .95, 'side'); put('kappa', 880, 640, .95, 'back'); put('kappa', 220, 1240, .95, 'front', {}, 'happy', 'cheer'); put('kappa', 640, 1240, .95, 'side', { bow: 1.1, ph: 0, water: .3 }); put('mio', 260, 1860, .85, 'side', { bow: .9, ph: 0 }); put('kappa', 800, 1860, .95, 'front', { water: 0 }, 'pain'); },
+ () => { put('swim', 200, 640, .8); put('swim', 540, 640, .8, 'side'); put('swim', 880, 640, .8, 'back'); put('chef', 240, 1240, .85, 'front', {}, 'happy', 'hips'); put('pupil', 720, 1240, .95); put('pupil', 260, 1840, .95, 'side'); put('pupil', 720, 1840, .95, 'back'); }];
+window.frame = t => { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#bfe6ff'; g.fillRect(0, 0, 1080, 1920); PG[Math.floor(t)](); }; window.SHOTS = PG.map((_, i) => [i, i + 1, '']); frame(0); document.title = 'ok';
+</script>

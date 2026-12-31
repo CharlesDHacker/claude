@@ -18,6 +18,9 @@ moment. No sweat, vein, star or steam marks (`fx: null`) unless the joke is the 
 reaches from the back leg to the front leg with the same step maths as the legs, the folds and sash tails follow. Never widen a robe on its own timer.
 Walk speed comes from the ground covered (`gait(who, distance, scale)` in `jp28b.html`), so feet never slide. Check 8 phases of a step side by side.
 
+More body options: `p.bow` (radians) tips the upper body forward in side view; `len: 0` on a short sleeve and `side.short: 2` give bare arms; `CAST.x.side.draw` replaces the whole side view (animals: `tama`, `horse` in `jp29cast.js`).
+`use()` overwrites the position of the mesh it gets: wrap a mesh that needs its own offset or scale in `G(...)`.
+
 **3D world, flat people (user, 2026-12-29).** Backgrounds, items and now and then a body part (a giant fist, a stretched arm) are real 3D;
 the people stay flat cut-outs, never 3D models. Kit: `cutout/w3.js` (light, ink, camera, figures), `cutout/w3sets.js` (places),
 `cutout/w3kit.js` (things), first test page `cutout/w3clip.html`. The look: hard two-tone light, slanted shadow bands, fine wood or stone
@@ -29,7 +32,7 @@ Every surface has a painted texture: pass `kind` to `mat`/`M` (wood, paint, pane
 no glow, no haze, no dark corners; daylight. No bare set: dress it with `cutout/w3dress.js` (houses, palms, bunting, washing, gulls, crabs, boats, crates,
 drifting petals) and people walking past in the back (`pass` in `op18b.html`). Floors need something too (stars, footprints, an emblem, cracks).
 Places so far: quay, deck, cabin (`w3sets.js`); cove, base, ndeck, dock, war, floes, isleSea (`w3sets2.js`). tea (Mio & Kon's room), door, hut, street, road, moonroad,
-yard, dawn (`w3snow.js`, snowy old Japan; `{sp:1}` for spring), `w3peach.js` (spring village: river, road, war boat, demon fort, schoolroom, peaches). Whole videos to copy from: `op18b.html`, `jp28b.html`, `jp22b.html`. Call `fly`/`aim` before the first `use()` in a shot.
+yard, dawn (`w3snow.js`, snowy old Japan; `{sp:1}` for spring), `w3peach.js` (spring village: river, road, war boat, demon fort, schoolroom, peaches). `w3cat.js` (lucky-cat shop, temple poor / rich, hill of a thousand cats, 3D lucky cat `neko3`, `inst()` for many copies of one thing). Whole videos to copy from: `op18b.html`, `jp28b.html`, `jp22b.html`, `jp29.html`. Call `fly`/`aim` before the first `use()` in a shot.
 Portrait frames are narrow (Mio & Kon together: x -0.42 and 0.46, camera 3.9 to 4.2 away): keep two people within x -0.6 to 0.6 and the camera about 5 away. Only 3 places stay in memory; never run more than 2 boards at once.
 `capfix.js` is too slow for 3D pages: check captions on the finished contact sheet instead.
 

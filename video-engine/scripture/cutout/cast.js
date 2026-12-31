@@ -40,7 +40,7 @@ export function arm(c, B, s, a, k) {
     const w = (k.aw || 21); const b = strip([S0, E, H], t => w * (1.06 - .22 * t));
     card(c, shape(b.pts), skin, { band: 9, edge: .8 }); if (bend > .7) line(c, [[E[0] - s * w * .9, E[1] - 4], [E[0] - s * w * .3, E[1] + 3]], 3);
     if (k.glove) { const g = strip([[E[0] + dx * .62, E[1] + dy * .62], H], () => (k.aw || 21) * 1.12); card(c, shape(g.pts), k.glove, { band: 6, edge: .5 }); }
-    doHand();
+    doHand(); if (k.len === 0) return; // bare arm, no sleeve
     const q = k.len || .62, M = [S0[0] + (E[0] - S0[0]) * q, S0[1] + (E[1] - S0[1]) * q], z = strip([[S0[0] - s * 3, S0[1] - 14], M], t => (k.w || 31) * (.84 + .36 * t));
     card(c, shape(z.pts), k.col, { band: 9, edge: .8, detail: d => { if (k.trim) { const n = z.L.length; line(d, [z.L[n - 5], z.R[n - 5]], 5, k.trim); } line(d, [z.L[z.L.length - 3], z.R[z.R.length - 3]], 2.4, INK, .5); } });
     return;
