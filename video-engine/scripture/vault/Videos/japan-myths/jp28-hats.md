@@ -62,4 +62,4 @@ Page `cutout/jp28.html` (42 shots), cast `cutout/jp28cast.js`, places `cutout/jp
 - First sheets cut Kon off at the right edge: both hosts now stand at x -0.42 and 0.46 with the camera about 4 away.
 - The snowman, hats, sled, food and the stomping stone foot are 3D things; all people and the six statues are flat.
 
-Related: [series index](INDEX.md), [previous: jp27-santa](jp27-santa.md), [pipeline](../../Pipeline/pipeline-overview.md)
+Related: [series index](INDEX.md), [previous: jp27-santa](jp27-santa.md), [next: jp29-luckycat](jp29-luckycat.md), [pipeline](../../Pipeline/pipeline-overview.md)

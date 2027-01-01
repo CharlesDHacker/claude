@@ -697,3 +697,9 @@ Finished and delivered (`videos/ut02-lazy-tiktok.mp4`, 66.6 s, 20 MB, -14.0 LUFS
 - User: "Wanna re do one of our older videos?", "For mio and kon like redo a video in our older videos". Picked [the Peach Boy](../Videos/japan-myths/jp22-momotaro.md): well-known hero, older version few people know, clean old voice.
 - User during the work: "Do you have its old voice?". Yes, all 15 lines; used as they are (no credits).
 - The finished copy was sent: `videos/jp22b-tiktok.mp4` (68.6 s, -13.9 LUFS). Waiting for the reaction.
+
+## 2026-12-31: a brand-new Mio and Kon episode, the lucky cat
+
+- User: "Do another mio", then "No a new one". The started second version of the kappa video is parked: cast drawn (`cutout/jp21cast.js`), old voice mastered, no shots yet. Do not go on with it unasked.
+- New episode: [the lucky cat](../Videos/japan-myths/jp29-luckycat.md). Well-known statue, little-known story; new voice (1,223 credits).
+- The finished copy was sent: `videos/jp29-tiktok.mp4` (80.1 s, -13.9 LUFS). Waiting for the reaction.
